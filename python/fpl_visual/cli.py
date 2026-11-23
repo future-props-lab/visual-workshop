@@ -3,6 +3,7 @@
 import argparse
 import asyncio
 import json
+import sys
 import webbrowser
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
@@ -12,9 +13,14 @@ from fpl_visual.service import APP_ID, PORT, PROJECT_ROOT, initialize
 
 
 def main():
+    if len(sys.argv) > 1 and sys.argv[1].startswith("storage-"):
+        from .storage_maintenance import main as storage_main
+
+        storage_main(PROJECT_ROOT, APP_ID, "fpl_visual", PORT)
+        return
     parser = argparse.ArgumentParser(description="视觉创作工坊 独立服务")
     parser.add_argument("command", choices=["init", "serve", "open", "connect-core", "status"])
-    parser.add_argument("--state-root", type=Path, default=PROJECT_ROOT / ".runtime/application")
+    parser.add_argument("--state-root", type=Path)
     parser.add_argument("--web-root", type=Path)
     parser.add_argument("--port", type=int, default=PORT)
     parser.add_argument("--no-open", action="store_true")
@@ -24,7 +30,14 @@ def main():
         "--renew-identity", action="store_true", help="显式撤销旧应用身份并重新配对；原业务数据保留"
     )
     options = parser.parse_args()
-    root = options.state_root.resolve()
+    from .storage_location import new_application_root, root_for
+
+    candidate = (
+        new_application_root(APP_ID)
+        if options.command == "init" and options.state_root is None
+        else None
+    )
+    root = candidate or root_for(APP_ID, PROJECT_ROOT / ".runtime/application", options.state_root)
     if not 1024 <= options.port <= 65535:
         parser.error("端口必须在 1024–65535 之间")
     if options.command == "init":

@@ -1,3 +1,4 @@
+import { credentialLocation } from "./storage.mjs";
 import { createHash } from "node:crypto";
 import { readFile, lstat } from "node:fs/promises";
 
@@ -12,10 +13,11 @@ export async function applicationRequest(
 ) {
   if (!config.credentialFile)
     throw new Error("请配置此应用初始化生成的 plugin.json 路径。");
-  const stat = await lstat(config.credentialFile);
+  const credentialFile = await credentialLocation(config.credentialFile);
+  const stat = await lstat(credentialFile);
   if (!stat.isFile() || stat.isSymbolicLink() || stat.mode & 0o077)
     throw new Error("应用凭据文件必须仅所有者可读。");
-  const options = JSON.parse(await readFile(config.credentialFile, "utf8"));
+  const options = JSON.parse(await readFile(credentialFile, "utf8"));
   if (options.endpoint !== endpoint.origin || typeof options.token !== "string")
     throw new Error("应用凭据与服务地址不匹配。");
   const path = operation.path.replace(/\{([^}]+)\}/g, (_match, key) => {

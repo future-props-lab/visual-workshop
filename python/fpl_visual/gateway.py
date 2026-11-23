@@ -67,6 +67,12 @@ def create_app(root, *, port=PORT, run_worker=True, web_root=None):
 
     @app.middleware("http")
     async def boundary(request: Request, call_next):
+        if request.method not in {"GET", "HEAD", "OPTIONS"} and (root / ".storage-paused").exists():
+            return JSONResponse(
+                {"code": "storage_migrating", "detail": "存储迁移中，请稍后重试"},
+                503,
+                headers={"Retry-After": "5"},
+            )
         if request.headers.get("host") != f"127.0.0.1:{port}":
             return JSONResponse({"code": "host_not_allowed"}, status_code=403)
         if request.headers.get("sec-fetch-site") == "cross-site":
@@ -167,7 +173,12 @@ def create_app(root, *, port=PORT, run_worker=True, web_root=None):
 
     @app.get("/health")
     async def health():
-        return {"status": "ok", "application": APP_ID, "version": "0.2.0"}
+        return {
+            "status": "ok",
+            "application": APP_ID,
+            "storage_root_id": hashlib.sha256(str(root).encode()).hexdigest(),
+            "version": "0.2.0",
+        }
 
     @app.get("/ready")
     async def ready():
@@ -197,11 +208,14 @@ def create_app(root, *, port=PORT, run_worker=True, web_root=None):
         return {
             "status": "ready",
             "application": APP_ID,
+            "storage_root_id": hashlib.sha256(str(root).encode()).hexdigest(),
             "editing": True,
             "core_connected": any(
                 port.connected.is_set() for port in transport.core.ports.values()
             ),
-            "cross_app_connected": any(port.connected.is_set() for port in transport.core.ports.values()),
+            "cross_app_connected": any(
+                port.connected.is_set() for port in transport.core.ports.values()
+            ),
         }
 
     @app.post("/v1/app/login")

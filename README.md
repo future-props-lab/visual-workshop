@@ -58,3 +58,12 @@ pnpm test:python
 ## 配对恢复
 
 在原 Core 账号下重新生成一次性登录文件，再运行 `connect-core --renew-identity --launch-file ...` 可显式撤销旧应用身份并重新登记。该动作保留业务数据，并将旧身份配置留在状态目录的 `identity-recovery/`。不会自动把私人数据移交给另一个 Core 账号或新的空 Core 配置；这种情况应恢复原配置。普通的“撤销授权”只需再次用该账号登录应用即可重新授权。
+
+
+## 统一存储与显式旧数据导入
+
+本插件的 DSH 列表标题为 `dsh-fpl-visual-workshop`。Core 配置统一存储后，服务默认使用根目录下 `workshops/dsh-visual-workshop/`；显式 `--state-root` 保留隔离用途。代码、环境与构建仍在安装目录 `.runtime/`，未找到已配置磁盘时拒绝创建空库替代。
+
+公开维护命令为 `.runtime/venv/bin/python -m fpl_visual.cli storage-location|storage-info|storage-check|storage-export|storage-import`。导出明确提供 `--state-root`、`--storage-output`、`--storage-receipt`，先正常停服务。导入明确提供 `--storage-bundle`、`--storage-owners`、`--transfer-key-file`；通过所属服务锁、字段检查、稳定冲突映射、原件摘要和外键检查合并，保留原有项目。回执绑定不可变快照，支持中断恢复与幂等重复导入。来源账号映射由 Core 的受保护维护步骤提供。
+
+服务切换期间拒绝业务写入。DSH 连接器使用公开路径定位合同解析当前凭据文件，不持有业务库。迁移后继续通过 Core 核验账号与授权；原站不双向同步，旧历史不自动重放付费或外部写入。

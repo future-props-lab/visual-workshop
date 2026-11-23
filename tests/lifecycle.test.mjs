@@ -42,7 +42,7 @@ server.listen(${port},'127.0.0.1');
     { mode: 0o700 },
   );
   const run = (command) =>
-    execute(process.execPath, ["scripts/application.mjs", command], {
+    execute(process.execPath, ["scripts/application.mjs", command, "--state-root", temporary + "/应用 数据"], {
       cwd: temporary,
     });
   try {

@@ -1,11 +1,15 @@
+import { createHash } from "node:crypto";
 /** Own independent process; the DSH adapter never spawns or stops it. */
 import { spawn, execFileSync } from "node:child_process";
 import { mkdir, readFile, writeFile, open, unlink } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
+import { dirname } from "node:path";
 const root = fileURLToPath(new URL("../", import.meta.url));
-const state = root + ".runtime/application",
-  record = root + ".runtime/process.json";
 const python = root + ".runtime/venv/bin/python";
+const position = process.argv.indexOf("--state-root");
+const state = position >= 0 ? process.argv[position + 1] : JSON.parse(execFileSync(python, ["-m", "fpl_visual.cli", "storage-location"], {cwd:root, encoding:"utf8"})).root;
+const legacyState = root + ".runtime/application";
+const record = state === legacyState ? root + ".runtime/process.json" : state + "/.service/process.json";
 const command = process.argv[2] || "status";
 const args = ["-m", "fpl_visual.cli"];
 async function ready() {
@@ -13,7 +17,14 @@ async function ready() {
     const r = await fetch("http://127.0.0.1:9360/ready", {
       signal: AbortSignal.timeout(2000),
     });
-    return r.ok && (await r.json()).application === "dsh-visual-workshop";
+    const value = r.ok ? await r.json() : null;
+    if (value?.application !== "dsh-visual-workshop") return false;
+    if (value.storage_root_id) return value.storage_root_id === createHash("sha256").update(state).digest("hex");
+    try {
+      const saved = JSON.parse(await readFile(record, "utf8"));
+      const line = execFileSync("ps", ["-p", String(saved.pid), "-o", "command="], {encoding:"utf8"});
+      return saved.state === state && line.includes("fpl_visual.cli serve") && line.includes(state);
+    } catch { return false; }
   } catch {
     return false;
   }
@@ -28,7 +39,8 @@ if (command === "start") {
     cwd: root,
     stdio: "inherit",
   });
-  const log = await open(root + ".runtime/application.log", "a", 0o600);
+  await mkdir(state + "/.service", {recursive:true, mode:0o700});
+  const log = await open(state + "/.service/application.log", "a", 0o600);
   const child = spawn(python, [...args, "serve", "--state-root", state], {
     cwd: root,
     detached: true,
@@ -36,6 +48,7 @@ if (command === "start") {
   });
   child.unref();
   await log.close();
+  await mkdir(dirname(record), {recursive:true, mode:0o700});
   await writeFile(record, JSON.stringify({ pid: child.pid, state }), {
     mode: 0o600,
   });
@@ -46,9 +59,12 @@ if (command === "start") {
     }
     await new Promise((r) => setTimeout(r, 200));
   }
-  throw new Error("应用未就绪，请检查 .runtime/application.log。");
+  throw new Error("应用未就绪，请检查应用存储目录下的 .service/application.log。");
 } else if (command === "stop") {
-  const saved = JSON.parse(await readFile(record, "utf8"));
+  let saved;
+  try { saved = JSON.parse(await readFile(record, "utf8")); }
+  catch (error) { if (error.code === "ENOENT" && !(await ready())) {console.log("应用未启动。");process.exit(0);} throw error; }
+  if (saved.state !== state) throw new Error("启动登记不属于此存储目录。");
   let line = "";
   try {
     line = execFileSync("ps", ["-p", String(saved.pid), "-o", "command="], {
