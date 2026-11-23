@@ -1,0 +1,441 @@
+:root {
+  --canvas-grid-dot: rgb(64 62 57 / 28%);
+}
+
+.generation-source-menu {
+  position: fixed;
+  z-index: 140;
+  width: 188px;
+  padding: 6px;
+  display: grid;
+  gap: 3px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 16px 45px color-mix(in srgb, var(--text) 16%, transparent);
+}
+
+.generation-source-menu > button {
+  min-height: 48px;
+  padding: 7px 9px;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+}
+
+.generation-source-menu > button:hover:not(:disabled),
+.generation-source-menu > button:focus-visible {
+  background: var(--surface-soft);
+}
+
+.generation-source-menu > button:disabled {
+  opacity: 0.42;
+}
+
+.generation-source-menu > button > svg {
+  width: 18px;
+  color: var(--muted);
+}
+
+.generation-source-menu > button > span {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.generation-source-menu strong {
+  font-size: 11px;
+}
+
+.generation-source-menu small {
+  overflow: hidden;
+  color: var(--faint);
+  font-size: 9px;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.generation-source-backdrop {
+  position: fixed;
+  z-index: 135;
+  inset: 0;
+  padding: 24px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, #111 42%, transparent);
+  backdrop-filter: blur(3px);
+}
+
+.generation-source-dialog {
+  width: min(720px, calc(100vw - 32px));
+  max-height: min(720px, calc(100vh - 48px));
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto auto auto minmax(160px, 1fr) auto auto;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: 0 28px 80px color-mix(in srgb, #000 28%, transparent);
+}
+
+.generation-source-dialog > header {
+  min-height: 68px;
+  padding: 14px 16px 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+}
+
+.generation-source-dialog > header > div {
+  display: grid;
+  gap: 2px;
+}
+
+.generation-source-dialog > header span {
+  color: var(--faint);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.generation-source-dialog h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.generation-source-dialog > header > button {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.generation-source-dialog > header > button:hover:not(:disabled) {
+  background: var(--surface-soft);
+  color: var(--text);
+}
+
+.generation-source-dialog > header svg {
+  width: 17px;
+}
+
+.generation-source-cross-controls {
+  padding: 12px 20px 0;
+  display: flex;
+  align-items: end;
+  gap: 12px;
+}
+
+.generation-source-cross-controls > [role="tablist"] {
+  padding: 3px;
+  display: flex;
+  gap: 3px;
+  border-radius: 9px;
+  background: var(--surface-soft);
+}
+
+.generation-source-cross-controls > [role="tablist"] button {
+  min-height: 32px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.generation-source-cross-controls > [role="tablist"] button.active {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+.generation-source-cross-controls > .generation-source-project {
+  min-width: 220px;
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.generation-source-project > .searchable-picker-trigger {
+  min-height: 38px;
+  padding: 0 30px 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 11px;
+}
+
+.generation-source-search {
+  min-height: 40px;
+  margin: 12px 20px;
+  padding: 0 11px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg);
+}
+
+.generation-source-search:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.generation-source-search svg {
+  width: 15px;
+  color: var(--faint);
+}
+
+.generation-source-search input {
+  min-width: 0;
+  min-height: 38px;
+  flex: 1;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 11px;
+}
+
+.generation-source-results {
+  min-height: 0;
+  padding: 0 20px 16px;
+  overflow: auto;
+}
+
+.generation-source-location {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 0 8px;
+  overflow-x: auto;
+  background: var(--surface);
+}
+
+.generation-source-location > span {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 4px;
+  color: var(--faint);
+}
+
+.generation-source-location button {
+  flex: none;
+  padding: 4px 7px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.generation-source-location button:hover:not(:disabled),
+.generation-source-location button[aria-current] {
+  background: var(--surface-soft);
+  color: var(--text);
+}
+
+.generation-source-folders {
+  margin-bottom: 8px;
+}
+
+.generation-source-state {
+  min-height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  color: var(--faint);
+  font-size: 11px;
+}
+
+.generation-source-state svg {
+  width: 16px;
+}
+
+.generation-source-state.is-error,
+.generation-source-error {
+  color: var(--danger);
+}
+
+.generation-source-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.generation-source-grid > button {
+  min-width: 0;
+  min-height: 72px;
+  padding: 7px;
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr) 16px;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 10px;
+  text-align: left;
+}
+
+.generation-source-grid > button:hover:not(:disabled) {
+  border-color: var(--border-strong);
+}
+
+.generation-source-grid > button.selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.generation-source-grid > button:disabled {
+  opacity: 0.5;
+}
+
+.generation-source-grid > button > span:nth-child(2) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.generation-source-grid > button > svg {
+  width: 15px;
+}
+
+.generation-source-preview {
+  width: 54px;
+  height: 54px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--surface-soft);
+  color: var(--faint);
+}
+
+.generation-source-preview img,
+.generation-source-preview video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.generation-source-preview svg {
+  width: 20px;
+}
+
+.generation-source-error {
+  margin: 0;
+  padding: 8px 20px 0;
+  font-size: 10px;
+}
+
+.generation-source-dialog > footer {
+  min-height: 64px;
+  padding: 11px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.generation-source-dialog > footer > span {
+  color: var(--faint);
+  font-size: 10px;
+}
+
+.generation-source-dialog > footer > div {
+  display: flex;
+  gap: 7px;
+}
+
+.generation-source-dialog > footer button {
+  min-height: 36px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.generation-source-dialog > footer button.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: white;
+}
+
+.generation-source-dialog > footer button:disabled {
+  opacity: 0.5;
+}
+
+.generation-source-dialog > footer svg {
+  width: 14px;
+}
+
+@media (max-width: 700px) {
+  .generation-source-backdrop {
+    padding: 10px;
+  }
+  .generation-source-dialog {
+    width: calc(100vw - 20px);
+    max-height: calc(100vh - 20px);
+  }
+  .generation-source-cross-controls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .generation-source-cross-controls > .generation-source-project {
+    min-width: 0;
+  }
+  .generation-source-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+:root[data-theme="dark"] {
+  --canvas-grid-dot: rgb(236 234 225 / 30%);
+}
+
+.workshop-shell {
+  height: 100dvh;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  background: var(--bg);
+}

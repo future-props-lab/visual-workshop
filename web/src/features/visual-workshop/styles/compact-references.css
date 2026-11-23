@@ -1,0 +1,613 @@
+/* One media strip owns references, their provenance and tracking targets. */
+.video-node-composer {
+  --video-control-height: 32px;
+  --video-control-font-size: 12px;
+  --video-control-radius: 7px;
+}
+.video-node-composer .video-composer-header {
+  padding: 8px 10px;
+}
+.video-mode-select {
+  min-width: 105px;
+  max-width: 150px;
+}
+.video-mode-select .custom-select-trigger {
+  min-height: 30px;
+}
+.video-reference-strip {
+  min-width: 0;
+  padding: 0 0 6px;
+  border-bottom: 0;
+}
+.video-design-inline {
+  min-width: 0;
+}
+.reference-strip-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 0 0 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.video-reference-strip
+  .reference-strip-toolbar
+  :is(.custom-select-trigger, .reference-add, .video-composer-close) {
+  height: 32px;
+  min-height: 32px;
+}
+.reference-strip-toolbar .reference-add {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 7px;
+  height: 32px;
+  min-height: 32px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.reference-strip-media {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 4px;
+  min-height: 30px;
+}
+.video-reference-strip .generation-image-picker.is-minimal {
+  display: contents;
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 0;
+}
+.video-reference-strip .generation-image-options {
+  display: contents;
+  align-items: flex-start;
+  flex-wrap: nowrap;
+  gap: 8px;
+  padding: 0;
+  max-height: none;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+}
+.video-reference-strip .generation-image-options .generation-media-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 18px;
+  grid-template-rows: var(--reference-tile-size) var(--reference-caption-height);
+  column-gap: 2px;
+  align-items: center;
+  width: var(--reference-tile-size);
+  flex: 0 0 var(--reference-tile-size);
+  height: auto;
+}
+.video-reference-strip .generation-media-preview {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 5px;
+}
+.video-reference-strip .generation-media-preview img,
+.video-reference-strip .generation-media-preview video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.video-reference-strip
+  .generation-image-picker.is-minimal.is-compact-strip
+  .generation-image-options
+  .generation-media-card
+  > .generation-media-remove {
+  top: 4px;
+}
+.video-reference-strip
+  .generation-media-card:has(> .generation-media-remove):is(
+    :hover,
+    :focus-within
+  )
+  .reference-kind-tag {
+  opacity: 0;
+}
+.video-reference-strip
+  .generation-image-options
+  .generation-media-card
+  > .reference-subject-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  grid-column: 1;
+  grid-row: 2;
+  min-width: 0;
+  width: auto;
+  height: var(--reference-caption-height);
+  min-height: var(--reference-caption-height);
+  margin-top: 0;
+  padding: 2px 3px;
+  border: 0;
+  border-radius: 4px;
+  color: var(--text);
+  background: transparent;
+  font-size: 11px;
+  cursor: pointer;
+}
+.reference-subject-label > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.reference-subject-label > svg {
+  flex: none;
+  color: var(--muted);
+}
+.reference-subject-label:hover {
+  background: var(--surface-hover);
+}
+.reference-media-caption {
+  display: block;
+  width: 72px;
+  height: var(--reference-caption-height);
+  margin-top: 0;
+  padding: 0;
+  line-height: var(--reference-caption-height);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 11px;
+  color: var(--muted);
+}
+.video-reference-strip .generation-media-card > .reference-media-caption {
+  grid-column: 1;
+  grid-row: 2;
+  width: auto;
+  min-width: 0;
+  margin-top: 0;
+}
+.video-reference-strip
+  .generation-image-options
+  .generation-media-card
+  > .reference-details-trigger {
+  position: static;
+  grid-column: 2;
+  grid-row: 2;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  grid-template-columns: none;
+  width: 18px;
+  min-width: 18px;
+  height: var(--reference-caption-height);
+  min-height: var(--reference-caption-height);
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+.video-reference-strip
+  .generation-image-picker.is-minimal
+  .generation-media-card
+  > .reference-details-trigger
+  > svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.video-reference-strip
+  .generation-image-options
+  .generation-media-card
+  > .reference-details-trigger:hover:not(:disabled) {
+  background: var(--surface-hover);
+  color: var(--accent);
+}
+.reference-tooltip {
+  z-index: 220;
+  display: grid;
+  gap: 4px;
+  max-width: min(300px, calc(100vw - 24px));
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 15%);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.reference-tooltip small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.reference-tooltip svg {
+  fill: var(--surface);
+}
+.reference-menu {
+  z-index: 210;
+  min-width: 170px;
+  max-width: min(320px, calc(100vw - 16px));
+  max-height: var(--radix-dropdown-menu-content-available-height);
+  overflow-y: auto;
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 14%);
+  font-size: 14px;
+}
+.reference-menu [role^="menuitem"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+  padding: 6px 9px;
+  border-radius: 5px;
+  outline: none;
+  cursor: pointer;
+}
+.reference-menu [data-highlighted] {
+  color: var(--accent);
+  background: var(--surface-hover);
+}
+.reference-menu [data-disabled] {
+  opacity: 0.4;
+  pointer-events: none;
+}
+.reference-description {
+  display: grid;
+  gap: 5px;
+  padding: 6px 9px 10px;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.reference-description small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.reference-description button {
+  justify-self: start;
+  padding: 4px 7px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--accent);
+  border-radius: 5px;
+  cursor: pointer;
+}
+.reference-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 215;
+  background: rgb(0 0 0 / 35%);
+}
+.reference-dialog {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 216;
+  width: min(460px, calc(100vw - 24px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 20%);
+  font-size: 14px;
+}
+.reference-dialog header,
+.reference-dialog footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.reference-dialog h2 {
+  margin: 0;
+  font-size: 17px;
+}
+.reference-dialog p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.reference-dialog p[role="alert"] {
+  color: var(--accent);
+}
+.reference-dialog label {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+.reference-dialog button {
+  min-height: 30px;
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  background: var(--surface);
+  cursor: pointer;
+}
+.reference-dialog input {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+}
+.reference-dialog .board-primary {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+.reference-subject-choices {
+  display: flex;
+  gap: 8px;
+}
+.reference-subject-choices button {
+  flex: 1;
+  display: grid;
+  gap: 3px;
+}
+.reference-subject-choices button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.reference-subject-choices small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.reference-pending,
+.reference-missing {
+  flex: none;
+  display: grid;
+  gap: 4px;
+  max-width: 150px;
+  min-height: 72px;
+  padding: 8px;
+  border: 1px dashed var(--border);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text);
+  font-size: 12px;
+}
+.reference-pending strong {
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.reference-pending small,
+.reference-missing small {
+  color: var(--muted);
+}
+.reference-empty {
+  padding: 10px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.reference-legacy-trigger {
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-size: 12px;
+  cursor: pointer;
+}
+.reference-strip-media button:focus-visible,
+.reference-menu button:focus-visible,
+.reference-dialog button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (max-width: 600px) {
+  .reference-strip-toolbar {
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+  .reference-strip-toolbar .video-mode-select {
+    width: 105px;
+    max-width: 105px;
+  }
+  .reference-strip-toolbar .reference-add {
+    padding: 4px 5px;
+  }
+  .reference-strip-toolbar .video-composer-close {
+    padding: 5px;
+    min-width: 28px;
+  }
+  .reference-strip-media {
+    max-width: 100%;
+  }
+}
+
+/* Keep the compact controls inset from the tab rule and the card edges. */
+.workbench-generation
+  .video-node-composer
+  .video-composer-body:has(.reference-strip-toolbar) {
+  padding: 12px 14px 0;
+}
+.reference-strip-toolbar .video-mode-select {
+  flex: 0 0 110px;
+  max-width: 110px;
+}
+.reference-strip-toolbar .video-composer-close {
+  flex: 0 0 30px;
+  width: 30px;
+  min-width: 30px;
+  height: 30px;
+  min-height: 30px;
+  margin: 0;
+  padding: 5px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+}
+.reference-strip-toolbar .video-composer-close:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+.reference-strip-toolbar .reference-add {
+  flex: none;
+}
+.workbench-generation:has(.video-reference-strip) .prompt-version-controls {
+  margin: 0;
+  padding: 6px 0;
+  border-bottom: 0;
+}
+@media (max-width: 600px) {
+  .workbench-generation
+    .video-node-composer
+    .video-composer-body:has(.reference-strip-toolbar) {
+    padding: 12px 12px 0;
+  }
+  .reference-strip-toolbar .video-mode-select {
+    flex-basis: 100px;
+    min-width: 100px;
+    max-width: 100px;
+  }
+}
+@media (max-width: 600px) {
+  .reference-strip-toolbar .reference-legacy-trigger {
+    min-width: 0;
+    max-width: 60px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+  }
+}
+/* All video modes use the reference toolbar's compact control dimensions. */
+.video-node-composer :is(.reference-strip-toolbar, .prompt-version-controls) {
+  font-size: var(--video-control-font-size);
+}
+.video-node-composer
+  :is(
+    .reference-strip-toolbar .custom-select-trigger,
+    .reference-strip-toolbar .reference-add,
+    .reference-strip-toolbar .video-composer-close,
+    .prompt-version-controls .custom-select-trigger,
+    .prompt-version-actions button
+  ),
+.video-node-composer
+  .generation-prompt-field
+  .prompt-render-toolbar
+  :is(.custom-select-trigger, button) {
+  height: var(--video-control-height);
+  min-height: var(--video-control-height);
+  border-radius: var(--video-control-radius);
+  font-size: var(--video-control-font-size);
+  line-height: 1.4;
+}
+.video-node-composer
+  :is(
+    .reference-strip-toolbar,
+    .prompt-version-controls,
+    .prompt-render-toolbar
+  )
+  .custom-select-trigger {
+  padding: 0 9px;
+  border-color: var(--border);
+  background: var(--surface);
+}
+.video-node-composer .prompt-version-actions button {
+  width: var(--video-control-height);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.video-node-composer .prompt-version-actions {
+  gap: 4px;
+}
+.video-node-composer .prompt-version-controls {
+  margin: 0;
+  padding: 6px 0;
+}
+.video-node-composer
+  .generation-prompt-field
+  .prompt-render-toolbar
+  .custom-select {
+  flex-basis: 110px;
+}
+.video-node-composer
+  .reference-strip-toolbar
+  > .video-composer-close:last-child {
+  margin-left: auto;
+}
+.video-node-composer
+  .reference-strip-toolbar
+  .reference-add
+  + .video-composer-close {
+  margin-left: 0;
+}
+.video-node-composer .video-composer-body .video-composer-reference {
+  align-items: flex-start;
+  min-height: 0;
+  margin: 0;
+  padding: 2px 2px 4px;
+  gap: 8px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.video-node-composer .video-composer-reference .generation-image-options {
+  align-items: flex-start;
+  gap: 8px;
+  max-height: none;
+  max-width: none;
+  overflow: visible;
+}
+.video-node-composer .video-composer-reference .generation-media-upload > svg {
+  width: 22px;
+  height: 22px;
+}
+.video-node-composer .video-composer-reference .generation-media-upload {
+  border-color: var(--border-strong);
+  background: transparent;
+}
+.video-node-composer .video-composer-reference .generation-media-card {
+  display: grid;
+  grid-template-rows: var(--reference-tile-size) var(--reference-caption-height);
+}
+.video-node-composer
+  .video-composer-reference
+  .generation-image-picker
+  + .generation-image-picker {
+  margin-left: 0;
+  padding-left: 0;
+  border-left: 0;
+}
+.reference-menu [role="separator"] {
+  height: 1px;
+  margin: 4px;
+  background: var(--border);
+}
+.reference-menu [role="menuitem"] > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.reference-menu [role="menuitem"] > small {
+  flex: none;
+  margin-left: 8px;
+  color: var(--muted);
+  font-size: 11px;
+}

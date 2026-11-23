@@ -1,0 +1,616 @@
+.canvas-title {
+  max-width: min(460px, 40vw);
+  padding: 8px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-strong);
+  font-size: 17px;
+  font-weight: 780;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.canvas-title:hover {
+  background: var(--surface-hover);
+}
+
+.canvas-title svg {
+  width: 13px;
+  color: var(--faint);
+}
+
+.canvas-project-identity form input {
+  width: min(420px, 38vw);
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-strong);
+  font-weight: 700;
+  outline: 0;
+}
+
+.visual-canvas-surface {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  /* Focus may reach distant nodes, but the canvas chrome stays anchored. */
+  overflow: clip;
+  cursor: default;
+  touch-action: none;
+  background-color: color-mix(in srgb, var(--bg) 90%, #030405);
+  background-image: radial-gradient(
+    circle,
+    var(--canvas-grid-dot) 1.15px,
+    transparent 1.35px
+  );
+  user-select: none;
+}
+
+.visual-canvas-world {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+
+.canvas-edge-layer {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.canvas-edge-layer path {
+  fill: none;
+  stroke: color-mix(in srgb, var(--text) 58%, transparent);
+  stroke-width: 2.25;
+  transition:
+    stroke 150ms ease,
+    stroke-width 150ms ease;
+}
+
+.canvas-edge-layer path.hit-area {
+  stroke: transparent;
+  stroke-width: 14;
+  pointer-events: stroke;
+  cursor: pointer;
+  outline: none;
+}
+
+.canvas-edge-layer g:hover > path:not(.hit-area),
+.canvas-edge-layer path.hit-area:focus-visible + path,
+.canvas-edge-layer path.selected {
+  stroke: var(--accent);
+  stroke-width: 3.5;
+}
+
+.canvas-edge-layer path:not(.hit-area) {
+  pointer-events: none;
+}
+
+.canvas-edge-layer path.preview {
+  stroke: color-mix(in srgb, var(--accent) 75%, white);
+  stroke-dasharray: 7 6;
+}
+
+.canvas-node {
+  position: absolute;
+  z-index: 2;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--border-strong) 82%, transparent);
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--surface) 96%, transparent);
+  color: var(--text);
+  box-shadow: 0 12px 34px rgb(0 0 0 / 18%);
+  user-select: none;
+}
+
+.canvas-node.text {
+  width: 300px;
+  height: 180px;
+}
+
+.canvas-node.image,
+.canvas-node.video {
+  width: 320px;
+  height: 214px;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.canvas-node.audio {
+  width: 300px;
+  height: 132px;
+}
+
+.canvas-node.audio.selected {
+  overflow: visible;
+}
+
+.canvas-node.selected {
+  --canvas-selection-ring:
+    0 0 0 clamp(2px, calc(2px * var(--canvas-ui-scale, 1)), 8px) var(--accent),
+    0 0 0 clamp(5px, calc(5px * var(--canvas-ui-scale, 1)), 16px)
+      color-mix(in srgb, var(--accent) 22%, transparent);
+  z-index: 5;
+  border-color: var(--accent);
+  box-shadow:
+    var(--canvas-selection-ring),
+    0 18px 44px rgb(0 0 0 / 24%);
+}
+
+.canvas-node.image.selected,
+.canvas-node.video.selected {
+  border: 0;
+  box-shadow: none;
+}
+
+.canvas-node > header {
+  height: 38px;
+  padding: 0 8px 0 11px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
+  cursor: grab;
+}
+
+.canvas-node > header:active {
+  cursor: grabbing;
+}
+
+.canvas-node.image > header,
+.canvas-node.video > header {
+  height: 34px;
+  padding: 0 4px;
+  justify-content: flex-start;
+  gap: 6px;
+  border: 0;
+}
+
+.canvas-node-kind-icon {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  color: var(--text-strong);
+}
+
+.canvas-node-title-edit {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  color: var(--faint);
+}
+
+.canvas-node.image > header strong,
+.canvas-node.image > header input,
+.canvas-node.video > header strong,
+.canvas-node.video > header input {
+  flex: 0 1 auto;
+}
+
+.canvas-node.image > header input,
+.canvas-node.video > header input {
+  width: min(260px, calc(100% - 92px));
+  border-color: transparent;
+  background: transparent;
+}
+
+.canvas-node.image > header input:focus,
+.canvas-node.video > header input:focus {
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
+.canvas-node.image > header .canvas-node-actions,
+.canvas-node.video > header .canvas-node-actions {
+  margin-left: auto;
+}
+
+.canvas-node > header strong,
+.canvas-node > header input {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  color: var(--text-strong);
+  font-size: 12px;
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.canvas-node.selected > header {
+  border-radius: 8px 8px 0 0;
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+}
+
+.canvas-node > header input {
+  height: 27px;
+  padding: 0 6px;
+  border: 1px solid var(--accent-line);
+  border-radius: 6px;
+  background: var(--bg);
+  outline: 0;
+  user-select: text;
+}
+
+.canvas-node-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.canvas-media-node-actions {
+  position: absolute;
+  z-index: 8;
+  top: var(--canvas-media-actions-top, -54px);
+  left: 50%;
+  padding: 5px 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface-strong) 92%, transparent);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 28%);
+  transform: translateX(-50%) scale(var(--canvas-ui-scale, 1));
+  transform-origin: top center;
+  backdrop-filter: blur(16px);
+}
+
+/* Keep the floating toolbar out of the way while the node itself is being pressed;
+   a simple click can expose it after release without showing it during a hold. */
+.canvas-node:active:not(:has(.canvas-node-actions:active)) .canvas-node-actions,
+.canvas-node:has(> .canvas-node-media:active) .canvas-node-actions {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.canvas-node .canvas-node-actions :is(button, a) {
+  box-sizing: border-box;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.canvas-node-actions button:hover,
+.canvas-node-actions a:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.canvas-node-actions a[aria-disabled="true"] {
+  pointer-events: none;
+  opacity: 0.35;
+}
+
+.canvas-node-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.35;
+}
+
+.canvas-node-actions button:last-child:hover {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.canvas-node .canvas-node-actions svg {
+  display: block;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  max-width: none;
+}
+
+.canvas-node > textarea {
+  width: 100%;
+  height: calc(100% - 38px);
+  padding: 13px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.6;
+  outline: 0;
+  resize: none;
+  user-select: text;
+}
+
+.canvas-node-media {
+  position: relative;
+  width: 100%;
+  height: calc(100% - 38px);
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--surface-soft) 82%, #111);
+  cursor: grab;
+}
+
+.canvas-node-media:active {
+  cursor: grabbing;
+}
+
+.canvas-visible-preview > video,
+.canvas-visible-preview > audio {
+  cursor: default;
+}
+
+.canvas-node-media > button {
+  cursor: pointer;
+}
+
+.canvas-node.image > .canvas-node-media,
+.canvas-node.video > .canvas-node-media {
+  height: 180px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface-soft) 88%, #111);
+  box-shadow: 0 16px 38px rgb(0 0 0 / 18%);
+}
+
+.canvas-node.image.selected > .canvas-node-media,
+.canvas-node.video.selected > .canvas-node-media {
+  border-color: var(--accent);
+  box-shadow:
+    var(--canvas-selection-ring),
+    0 18px 44px rgb(0 0 0 / 22%);
+}
+
+.canvas-media-replace {
+  position: absolute;
+  bottom: 26px;
+  left: 50%;
+  min-height: 40px;
+  padding: 0 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid rgb(255 255 255 / 22%);
+  border-radius: 999px;
+  background: rgb(8 9 9 / 88%);
+  color: white;
+  font-size: 11px;
+  font-weight: 750;
+  transform: translateX(-50%);
+  backdrop-filter: blur(12px);
+  white-space: nowrap;
+}
+
+.canvas-media-replace:hover {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: white;
+}
+
+.canvas-media-replace > svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.canvas-node-port {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 2px solid color-mix(in srgb, var(--text-strong) 84%, transparent);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text-strong);
+  box-shadow: 0 8px 20px rgb(0 0 0 / 18%);
+  cursor: pointer;
+  line-height: 0;
+  transform: translateY(-50%);
+}
+
+.canvas-node-port.is-valid-target {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: white;
+  box-shadow: 0 0 0 7px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+.canvas-node-port.is-input {
+  left: -32px;
+}
+
+.canvas-node-port.is-output {
+  right: -32px;
+}
+
+.canvas-node-port svg {
+  width: 13px;
+  height: 13px;
+  display: block;
+}
+
+.canvas-visible-preview > img,
+.canvas-visible-preview > video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.canvas-visible-preview > audio {
+  width: calc(100% - 24px);
+}
+
+.canvas-media-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--faint);
+  font-size: 10px;
+}
+
+.canvas-media-placeholder.is-missing {
+  color: var(--danger);
+}
+
+.canvas-media-placeholder svg {
+  width: 28px;
+  height: 28px;
+  opacity: 0.75;
+}
+
+.canvas-node.image .canvas-media-placeholder span,
+.canvas-node.video .canvas-media-placeholder span {
+  display: none;
+}
+
+.canvas-context-menu {
+  position: absolute;
+  z-index: 30;
+  width: 164px;
+  padding: 6px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--surface) 96%, transparent);
+  box-shadow: 0 22px 60px rgb(0 0 0 / 34%);
+  backdrop-filter: blur(20px);
+}
+
+.canvas-context-menu button {
+  width: 100%;
+  height: 32px;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-strong);
+  font-size: 11px;
+  text-align: left;
+}
+
+.canvas-context-menu button:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+
+.canvas-context-menu button:disabled {
+  opacity: 0.38;
+}
+
+.canvas-context-menu button svg {
+  width: 14px;
+  color: var(--faint);
+}
+
+.canvas-context-menu > i {
+  display: block;
+  height: 1px;
+  margin: 4px 3px;
+  background: var(--border);
+}
+
+.canvas-save-state {
+  min-height: 26px;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 99px;
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.canvas-save-state.saving {
+  color: var(--blue);
+}
+
+.canvas-save-state.error,
+.canvas-save-state.conflict {
+  color: var(--danger);
+}
+
+.canvas-save-state svg {
+  width: 12px;
+}
+
+.canvas-node-inspector {
+  position: absolute;
+  z-index: 14;
+  top: 86px;
+  bottom: 24px;
+  left: 92px;
+  width: min(410px, calc(100vw - 116px));
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--surface) 97%, transparent);
+  box-shadow: 18px 28px 70px rgb(0 0 0 / 24%);
+  backdrop-filter: blur(24px);
+  cursor: default;
+}
+
+.canvas-node-inspector.is-embedded {
+  top: calc(100% + var(--canvas-inspector-gap, 22px));
+  bottom: auto;
+  left: 50%;
+  width: min(680px, calc(100vw - 120px));
+  height: 360px;
+  max-width: calc(100vw - 120px);
+  border-radius: 20px;
+  transform: translateX(-50%) scale(var(--canvas-ui-scale, 1));
+  transform-origin: top center;
+}
+
+.canvas-node-inspector.is-embedded:has(.video-node-composer) {
+  width: min(760px, calc(100vw - 96px));
+  height: min(560px, calc(100vh - 120px));
+}
+
+.canvas-node-inspector.is-embedded.is-image {
+  height: 340px;
+}
+
+.canvas-node-inspector.is-embedded.is-audio {
+  height: 330px;
+}
+
+.canvas-node-inspector.is-embedded:has(.image-node-composer.is-expanded),
+.canvas-node-inspector.is-embedded:has(.video-node-composer.is-expanded) {
+  width: min(760px, calc(100vw - 96px));
+  height: min(460px, calc(100vh - 100px));
+}
+
+.canvas-node-inspector.is-embedded:has(.video-node-composer.is-expanded) {
+  height: min(680px, calc(100vh - 100px));
+}

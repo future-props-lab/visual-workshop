@@ -1,0 +1,12 @@
+[
+  {
+    "source": "backend/studio/config/local_models.py",
+    "destination": "python/fpl_visual/config/local_models.py",
+    "sha256": "2f118bc46c49388fda6877521d43e1fa420a3a82424c0518d0f8ac3779364005"
+  },
+  {
+    "source": "backend/studio/config/local_models.json",
+    "destination": "python/fpl_visual/config/local_models.json",
+    "sha256": "bac76b8d9f0a2e527274d865817c3ef0a391ab5035f9f959680659ef6732510c"
+  }
+]

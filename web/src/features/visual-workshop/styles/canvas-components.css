@@ -1,0 +1,579 @@
+.video-parameter-select .custom-select-menu button.selected::after {
+  content: "✓";
+  position: absolute;
+  top: 50%;
+  right: 7px;
+  transform: translateY(-50%) translateZ(0);
+  will-change: transform;
+}
+
+.video-parameter-switches {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-top: 12px;
+}
+
+.video-parameter-switches label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.video-parameter-switches input[type="checkbox"] {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  min-height: 14px;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  place-content: center;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.video-parameter-switches input[type="checkbox"]:checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.video-parameter-switches input[type="checkbox"]:checked::after {
+  content: "";
+  width: 7px;
+  height: 4px;
+  border-left: 2px solid white;
+  border-bottom: 2px solid white;
+  transform: translateY(-1px) rotate(-45deg);
+}
+
+.video-parameter-switches input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--accent-line);
+  outline-offset: 3px;
+}
+
+.video-composer-submit {
+  width: 40px;
+  height: 40px;
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border: 0;
+  border-radius: 50%;
+  background: var(--text-strong);
+  color: var(--surface);
+  box-shadow: 0 8px 18px rgb(0 0 0 / 20%);
+}
+
+.video-composer-submit:hover:not(:disabled) {
+  background: var(--accent);
+  color: white;
+  transform: translateY(-1px);
+}
+
+.video-composer-submit:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.video-composer-submit svg {
+  width: 18px;
+}
+
+.canvas-conflict {
+  position: absolute;
+  z-index: 35;
+  right: 24px;
+  bottom: 24px;
+  max-width: 570px;
+  padding: 11px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface) 97%, transparent);
+  box-shadow: 0 18px 48px rgb(0 0 0 / 28%);
+}
+
+.canvas-conflict span {
+  min-width: 0;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.canvas-conflict strong {
+  color: var(--danger);
+  font-size: 11px;
+}
+
+.canvas-conflict button {
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.canvas-conflict button.danger {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: white;
+}
+
+.canvas-save-error {
+  position: absolute;
+  z-index: 20;
+  top: 76px;
+  right: 24px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 10px;
+}
+
+.canvas-upload-notice {
+  position: absolute;
+  z-index: 20;
+  top: 76px;
+  right: 24px;
+  max-width: min(360px, calc(100% - 48px));
+  padding: 9px 11px;
+  border-radius: 8px;
+  font-size: 10px;
+  box-shadow: 0 12px 28px rgb(0 0 0 / 14%);
+}
+
+.canvas-upload-notice.is-pending {
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.canvas-upload-notice.is-info {
+  background: color-mix(in srgb, var(--warning-soft) 88%, transparent);
+  color: var(--warning);
+  border: 1px solid color-mix(in srgb, var(--warning) 35%, transparent);
+}
+
+.canvas-upload-notice.is-success {
+  background: color-mix(in srgb, var(--ok-soft) 88%, transparent);
+  color: var(--ok);
+  border: 1px solid color-mix(in srgb, var(--ok) 35%, transparent);
+}
+
+.canvas-upload-notice.is-error {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
+}
+
+.canvas-tool-dock {
+  position: absolute;
+  z-index: 40;
+  top: 50%;
+  left: 24px;
+  padding: 7px;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 5px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: 0 18px 42px rgb(0 0 0 / 16%);
+  transform: translateY(-50%);
+}
+
+.canvas-tool-dock button {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+}
+
+.canvas-tool-dock button:hover,
+.canvas-tool-dock button.active {
+  background: var(--accent);
+  color: white;
+}
+
+.canvas-tool-dock svg {
+  width: 19px;
+}
+
+.canvas-controls {
+  position: absolute;
+  z-index: 40;
+  bottom: 24px;
+  left: 50%;
+  min-height: 58px;
+  padding: 7px 10px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: 0 18px 46px rgb(0 0 0 / 16%);
+  transform: translateX(-50%) translateZ(0);
+  will-change: transform;
+}
+
+.canvas-control-mode {
+  padding: 3px;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+}
+
+.canvas-control-mode button {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--faint);
+}
+
+.canvas-control-mode button.active {
+  background: var(--accent);
+  color: white;
+}
+
+.canvas-control-mode svg {
+  width: 15px;
+}
+
+.canvas-controls > i {
+  width: 1px;
+  height: 26px;
+  margin: 0 7px;
+  background: var(--border);
+}
+
+.canvas-controls button {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 9px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text);
+  font-size: 10px;
+}
+
+.canvas-controls button:hover {
+  background: var(--surface-hover);
+}
+
+.canvas-controls button.canvas-zoom-value {
+  min-width: 58px;
+  border-radius: 10px;
+  font-weight: 700;
+}
+
+.canvas-controls svg {
+  width: 15px;
+}
+
+.canvas-assets-drawer {
+  position: absolute;
+  z-index: 14;
+  top: 86px;
+  bottom: 24px;
+  left: 92px;
+  width: min(336px, calc(100vw - 116px));
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--surface) 95%, transparent);
+  box-shadow: 18px 28px 70px rgb(0 0 0 / 24%);
+  backdrop-filter: blur(24px);
+}
+
+.canvas-assets-drawer > header {
+  min-height: 58px;
+  padding: 0 13px 0 15px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: transparent;
+}
+
+.canvas-assets-title,
+.canvas-assets-header-actions {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.canvas-assets-title {
+  gap: 7px;
+}
+
+.canvas-assets-title strong {
+  color: var(--text-strong);
+  font-size: 16px;
+}
+
+.canvas-assets-header-actions {
+  flex: none;
+  gap: 8px;
+}
+
+.canvas-assets-manage {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding-block: 7px;
+  color: var(--accent-text);
+  font-size: 12px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.canvas-assets-manage:hover {
+  text-decoration: underline;
+}
+
+.canvas-assets-header-actions .file-view-toggle {
+  padding: 2px;
+  border: 0;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--surface-soft) 72%, transparent);
+}
+
+.canvas-assets-header-actions .file-view-toggle button {
+  width: 30px;
+  height: 28px;
+  border-radius: 14px;
+  color: var(--faint);
+}
+
+.canvas-assets-header-actions .file-view-toggle button.active {
+  background: var(--surface-hover);
+  color: var(--text-strong);
+  box-shadow: 0 3px 10px rgb(0 0 0 / 12%);
+}
+
+.canvas-assets-header-actions .file-view-toggle svg {
+  width: 14px;
+  height: 14px;
+}
+
+.canvas-assets-header-actions .canvas-assets-close {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.canvas-assets-header-actions .canvas-assets-close:hover {
+  background: var(--surface-hover);
+  color: var(--text-strong);
+}
+
+.canvas-assets-header-actions .canvas-assets-close svg {
+  width: 16px;
+  height: 16px;
+}
+
+.canvas-assets-tabs {
+  height: 46px;
+  padding: 0 12px;
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.canvas-assets-tabs button {
+  height: 46px;
+  padding: 0 1px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 720;
+  white-space: nowrap;
+}
+
+.canvas-assets-tabs button.active {
+  border-color: var(--text-strong);
+  color: var(--text-strong);
+}
+
+.canvas-assets-drawer .file-browser.is-compact {
+  min-height: 0;
+  padding: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  flex: 1;
+  background: transparent;
+}
+
+.canvas-assets-drawer .file-asset-item.is-canvas-draggable {
+  cursor: grab;
+}
+
+.canvas-assets-drawer .file-asset-item.is-canvas-draggable:active {
+  cursor: grabbing;
+}
+
+.canvas-assets-drawer .file-items.grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.canvas-assets-drawer .file-empty {
+  min-height: 250px;
+  border-color: transparent;
+}
+
+.canvas-generation-drawer {
+  position: absolute;
+  z-index: 14;
+  top: 86px;
+  bottom: 24px;
+  left: 92px;
+  width: min(500px, calc(100vw - 116px));
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--surface) 97%, transparent);
+  box-shadow: 18px 28px 70px rgb(0 0 0 / 24%);
+  backdrop-filter: blur(24px);
+}
+
+.canvas-generation-drawer > header {
+  min-height: 70px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+}
+
+.canvas-generation-drawer > header div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.canvas-generation-drawer > header strong {
+  color: var(--text-strong);
+  font-size: 17px;
+}
+
+.canvas-generation-drawer > header small {
+  color: var(--faint);
+  font-size: 9px;
+}
+
+.canvas-generation-drawer > header button {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.canvas-generation-drawer > header svg {
+  width: 16px;
+}
+
+.generation-kind-tabs {
+  padding: 10px 18px 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+
+.generation-kind-tabs button {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.generation-kind-tabs button.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.generation-kind-tabs svg {
+  width: 16px;
+}
+
+.generation-form {
+  min-height: 0;
+  padding: 16px 18px 20px;
+  overflow-y: auto;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.generation-form > label,
+.generation-form-prompt,
+.generation-form-grid > label {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.generation-form-prompt .generation-prompt-editor-shell {
+  min-height: 118px;
+  padding: 9px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+}

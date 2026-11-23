@@ -1,0 +1,5 @@
+- insert:
+    - id: dsh-visual-workshop
+      name: "@dsh-plugin-fpl/dsh-visual-workshop"
+      config:
+        endpoint: http://127.0.0.1:9360

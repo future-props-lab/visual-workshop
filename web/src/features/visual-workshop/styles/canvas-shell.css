@@ -1,0 +1,119 @@
+.visual-canvas {
+  position: relative;
+  height: 100vh;
+  /* Offscreen nodes must not scroll the shell and displace its controls. */
+  overflow: clip;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.visual-canvas-topbar {
+  position: absolute;
+  z-index: 40;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 76px;
+  padding: 0 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  pointer-events: none;
+  transform: translateZ(0);
+  will-change: transform;
+}
+
+.canvas-project-identity,
+.canvas-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.canvas-project-identity {
+  padding: 5px 10px 5px 6px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 8%);
+}
+
+.canvas-brand-mark {
+  width: 34px;
+  height: 34px;
+  margin-right: 2px;
+  object-fit: contain;
+}
+
+.canvas-project-identity > button:not(.canvas-title),
+.canvas-top-actions > button {
+  min-height: 40px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 8%);
+}
+
+.canvas-project-identity > button:not(.canvas-title) {
+  width: 38px;
+  padding: 0;
+  justify-content: center;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+.canvas-project-identity svg,
+.canvas-top-actions svg {
+  width: 15px;
+}
+
+.canvas-top-actions > .theme-toggle {
+  height: 40px;
+  padding: 3px;
+  border-color: color-mix(in srgb, var(--border) 82%, transparent);
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 8%);
+}
+
+.canvas-top-actions > .theme-toggle button {
+  min-height: 32px;
+  padding: 0 10px;
+  gap: 5px;
+  font-size: 11px;
+}
+
+.canvas-top-actions > .theme-toggle svg {
+  width: 14px;
+  height: 14px;
+}
+
+.canvas-top-actions > button.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.visual-toonflow-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.visual-toonflow-canvas .vue-flow__pane {
+  cursor: inherit;
+}
+
+.visual-toonflow-canvas .visual-canvas-world {
+  transform: none;
+}
+
+.visual-toonflow-canvas .canvas-node {
+  pointer-events: auto;
+}

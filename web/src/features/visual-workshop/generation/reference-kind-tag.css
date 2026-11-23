@@ -1,0 +1,38 @@
+.reference-kind-tag {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  z-index: 2;
+  box-sizing: border-box;
+  display: block;
+  width: 24px;
+  max-width: calc(100% - 24px);
+  height: 14px;
+  padding: 0 2px;
+  overflow: hidden;
+  border-radius: 3px;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 14px;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  background: #69508c;
+}
+.reference-kind-tag.is-scene {
+  background: #315f82;
+}
+.reference-kind-tag.is-prop {
+  background: #79551f;
+}
+.generation-media-preview {
+  position: relative;
+}
+/* Image inputs retain a separate remove action below the category badge. */
+.generation-image-picker.is-minimal
+  .generation-image-options
+  .generation-media-card:has(.reference-kind-tag)
+  > .generation-media-remove {
+  top: calc(var(--reference-tile-size) - 22px);
+}

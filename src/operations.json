@@ -1,0 +1,320 @@
+[
+  {
+    "service": "visual",
+    "method": "POST",
+    "path": "/v1/visual-workshop/asset-card-links",
+    "operation_id": "inspect_visual_asset_card_links_v1_visual_workshop_asset_card_links_post"
+  },
+  {
+    "service": "visual",
+    "method": "GET",
+    "path": "/v1/visual-workshop/asset-cards",
+    "operation_id": "list_account_asset_cards_v1_visual_workshop_asset_cards_get"
+  },
+  {
+    "service": "visual",
+    "method": "POST",
+    "path": "/v1/visual-workshop/asset-cards",
+    "operation_id": "create_account_asset_card_v1_visual_workshop_asset_cards_post"
+  },
+  {
+    "service": "visual",
+    "method": "POST",
+    "path": "/v1/visual-workshop/asset-cards/regroup",
+    "operation_id": "regroup_account_asset_cards_v1_visual_workshop_asset_cards_regroup_post"
+  },
+  {
+    "service": "visual",
+    "method": "GET",
+    "path": "/v1/visual-workshop/asset-cards/{card_id}",
+    "operation_id": "get_account_asset_card_v1_visual_workshop_asset_cards__card_id__get"
+  },
+  {
+    "service": "visual",
+    "method": "PUT",
+    "path": "/v1/visual-workshop/asset-cards/{card_id}",
+    "operation_id": "put_account_asset_card_v1_visual_workshop_asset_cards__card_id__put"
+  },
+  {
+    "service": "visual",
+    "method": "GET",
+    "path": "/v1/visual-workshop/generation-batches",
+    "operation_id": "list_generation_batches_v1_visual_workshop_generation_batches_get"
+  },
+  {
+    "service": "visual",
+    "method": "GET",
+    "path": "/v1/visual-workshop/generation-batches/{batch_id}",
+    "operation_id": "get_generation_batch_v1_visual_workshop_generation_batches__batch_id__get"
+  },
+  {
+    "service": "visual",
+    "method": "POST",
+    "path": "/v1/visual-workshop/generation-batches/{batch_id}/retry-composition",
+    "operation_id": "retry_image_composition_v1_visual_workshop_generation_batches__batch_id__retry_composition_post"
+  },
+  {
+    "service": "visual",
+    "method": "GET",
+    "path": "/v1/visual-workshop/generation-options",
+    "operation_id": "generation_options_v1_visual_workshop_generation_options_get"
+  },
+  {
+    "service": "visual",
+    "method": "GET",
+    "path": "/v1/visual-workshop/generation-tasks",
+    "operation_id": "list_generation_tasks_v1_visual_workshop_generation_tasks_get"
+  },
+  {
+    "service": "visual",
+    "method": "GET",
+    "path": "/v1/visual-workshop/generation-tasks/{task_id}",
+    "operation_id": "get_generation_task_v1_visual_workshop_generation_tasks__task_id__get"
+  },
+  {
+    "service": "visual",
+    "method": "POST",
+    "path": "/v1/visual-workshop/generation-tasks/{task_id}/cancel",
+    "operation_id": "cancel_generation_task_v1_visual_workshop_generation_tasks__task_id__cancel_post"
+  },
+  {
+    "service": "visual",
+    "method": "POST",
+    "path": "/v1/visual-workshop/generation-tasks/{task_id}/retry-materialization",
+    "operation_id": "retry_materialization_v1_visual_workshop_generation_tasks__task_id__retry_materialization_post"
+  },
+  {
+    "service": "visual",
+    "method": "GET",
+    "path": "/v1/visual-workshop/material-usage",
+    "operation_id": "get_visual_material_usage_v1_visual_workshop_material_usage_get"
+  },
+  {
+    "service": "visual",
+    "method": "GET",
+    "path": "/v1/visual-workshop/projects",
+    "operation_id": "list_projects_v1_visual_workshop_projects_get"
+  },
+  {
+    "service": "visual",
+    "method": "POST",
+    "path": "/v1/visual-workshop/projects",
+    "operation_id": "create_project_v1_visual_workshop_projects_post"
+  },
+  {
+    "service": "visual",
+    "method": "POST",
+    "path": "/v1/visual-workshop/projects/snapshot-imports",
+    "operation_id": "import_project_snapshot_v1_visual_workshop_projects_snapshot_imports_post"
+  },
+  {
+    "service": "visual",
+    "method": "DELETE",
+    "path": "/v1/visual-workshop/projects/{project_id}",
+    "operation_id": "delete_project_v1_visual_workshop_projects__project_id__delete"
+  },
+  {
+    "service": "visual",
+    "method": "GET",
+    "path": "/v1/visual-workshop/projects/{project_id}",
+    "operation_id": "get_project_v1_visual_workshop_projects__project_id__get"
+  },
+  {
+    "service": "visual",
+    "method": "PATCH",
+    "path": "/v1/visual-workshop/projects/{project_id}",
+    "operation_id": "patch_project_v1_visual_workshop_projects__project_id__patch"
+  },
+  {
+    "service": "visual",
+    "method": "GET",
+    "path": "/v1/visual-workshop/projects/{project_id}/asset-cards",
+    "operation_id": "list_visual_asset_cards_v1_visual_workshop_projects__project_id__asset_cards_get"
+  },
+  {
+    "service": "visual",
+    "method": "POST",
+    "path": "/v1/visual-workshop/projects/{project_id}/asset-cards",
+    "operation_id": "create_visual_asset_card_v1_visual_workshop_projects__project_id__asset_cards_post"
+  },
+  {
+    "service": "visual",
+    "method": "GET",
+    "path": "/v1/visual-workshop/projects/{project_id}/asset-cards/{card_id}",
+    "operation_id": "get_visual_asset_card_v1_visual_workshop_projects__project_id__asset_cards__card_id__get"
+  },
+  {
+    "service": "visual",
+    "method": "PUT",
+    "path": "/v1/visual-workshop/projects/{project_id}/asset-cards/{card_id}",
+    "operation_id": "put_visual_asset_card_v1_visual_workshop_projects__project_id__asset_cards__card_id__put"
+  },
+  {
+    "service": "visual",
+    "method": "POST",
+    "path": "/v1/visual-workshop/projects/{project_id}/asset-cards/{card_id}/generations",
+    "operation_id": "generate_visual_asset_card_v1_visual_workshop_projects__project_id__asset_cards__card_id__generations_post"
+  },
+  {
+    "service": "visual",
+    "method": "GET",
+    "path": "/v1/visual-workshop/projects/{project_id}/canvas",
+    "operation_id": "get_canvas_v1_visual_workshop_projects__project_id__canvas_get"
+  },
+  {
+    "service": "visual",
+    "method": "PUT",
+    "path": "/v1/visual-workshop/projects/{project_id}/canvas",
+    "operation_id": "put_canvas_v1_visual_workshop_projects__project_id__canvas_put"
+  },
+  {
+    "service": "visual",
+    "method": "POST",
+    "path": "/v1/visual-workshop/projects/{project_id}/canvas/operations",
+    "operation_id": "apply_canvas_operations_v1_visual_workshop_projects__project_id__canvas_operations_post"
+  },
+  {
+    "service": "visual",
+    "method": "GET",
+    "path": "/v1/visual-workshop/projects/{project_id}/creation-links",
+    "operation_id": "get_creation_links_v1_visual_workshop_projects__project_id__creation_links_get"
+  },
+  {
+    "service": "visual",
+    "method": "PUT",
+    "path": "/v1/visual-workshop/projects/{project_id}/creation-links",
+    "operation_id": "save_creation_links_v1_visual_workshop_projects__project_id__creation_links_put"
+  },
+  {
+    "service": "visual",
+    "method": "POST",
+    "path": "/v1/visual-workshop/projects/{project_id}/generation-batches",
+    "operation_id": "create_generation_batch_v1_visual_workshop_projects__project_id__generation_batches_post"
+  },
+  {
+    "service": "visual",
+    "method": "POST",
+    "path": "/v1/visual-workshop/projects/{project_id}/generation-tasks",
+    "operation_id": "create_generation_task_v1_visual_workshop_projects__project_id__generation_tasks_post"
+  },
+  {
+    "service": "visual",
+    "method": "POST",
+    "path": "/v1/visual-workshop/projects/{project_id}/image-compositions",
+    "operation_id": "create_image_composition_v1_visual_workshop_projects__project_id__image_compositions_post"
+  },
+  {
+    "service": "visual",
+    "method": "POST",
+    "path": "/v1/visual-workshop/projects/{project_id}/node-uploads",
+    "operation_id": "upload_material_node_v1_visual_workshop_projects__project_id__node_uploads_post"
+  },
+  {
+    "service": "visual",
+    "method": "PUT",
+    "path": "/v1/visual-workshop/projects/{project_id}/nodes/{node_id}/final-output",
+    "operation_id": "set_node_final_output_v1_visual_workshop_projects__project_id__nodes__node_id__final_output_put"
+  },
+  {
+    "service": "visual",
+    "method": "POST",
+    "path": "/v1/visual-workshop/projects/{project_id}/nodes/{node_id}/output-uploads",
+    "operation_id": "upload_node_output_v1_visual_workshop_projects__project_id__nodes__node_id__output_uploads_post"
+  },
+  {
+    "service": "visual",
+    "method": "GET",
+    "path": "/v1/visual-workshop/projects/{project_id}/nodes/{node_id}/outputs",
+    "operation_id": "list_node_outputs_v1_visual_workshop_projects__project_id__nodes__node_id__outputs_get"
+  },
+  {
+    "service": "visual",
+    "method": "POST",
+    "path": "/v1/visual-workshop/projects/{project_id}/nodes/{node_id}/outputs",
+    "operation_id": "add_node_output_v1_visual_workshop_projects__project_id__nodes__node_id__outputs_post"
+  },
+  {
+    "service": "visual",
+    "method": "DELETE",
+    "path": "/v1/visual-workshop/projects/{project_id}/nodes/{node_id}/outputs/{output_id}",
+    "operation_id": "delete_node_output_v1_visual_workshop_projects__project_id__nodes__node_id__outputs__output_id__delete"
+  },
+  {
+    "service": "visual",
+    "method": "GET",
+    "path": "/v1/visual-workshop/projects/{project_id}/nodes/{node_id}/outputs/{output_id}",
+    "operation_id": "get_node_output_v1_visual_workshop_projects__project_id__nodes__node_id__outputs__output_id__get"
+  },
+  {
+    "service": "visual",
+    "method": "POST",
+    "path": "/v1/visual-workshop/projects/{project_id}/open-folder",
+    "operation_id": "reveal_project_folder_v1_visual_workshop_projects__project_id__open_folder_post"
+  },
+  {
+    "service": "visual",
+    "method": "GET",
+    "path": "/v1/visual-workshop/projects/{project_id}/previs-scenes",
+    "operation_id": "list_previs_scenes_v1_visual_workshop_projects__project_id__previs_scenes_get"
+  },
+  {
+    "service": "visual",
+    "method": "POST",
+    "path": "/v1/visual-workshop/projects/{project_id}/previs-scenes",
+    "operation_id": "create_previs_scene_v1_visual_workshop_projects__project_id__previs_scenes_post"
+  },
+  {
+    "service": "visual",
+    "method": "DELETE",
+    "path": "/v1/visual-workshop/projects/{project_id}/previs-scenes/{scene_id}",
+    "operation_id": "delete_previs_scene_v1_visual_workshop_projects__project_id__previs_scenes__scene_id__delete"
+  },
+  {
+    "service": "visual",
+    "method": "GET",
+    "path": "/v1/visual-workshop/projects/{project_id}/previs-scenes/{scene_id}",
+    "operation_id": "get_previs_scene_v1_visual_workshop_projects__project_id__previs_scenes__scene_id__get"
+  },
+  {
+    "service": "visual",
+    "method": "PUT",
+    "path": "/v1/visual-workshop/projects/{project_id}/previs-scenes/{scene_id}",
+    "operation_id": "update_previs_scene_v1_visual_workshop_projects__project_id__previs_scenes__scene_id__put"
+  },
+  {
+    "service": "visual",
+    "method": "POST",
+    "path": "/v1/visual-workshop/projects/{project_id}/reference-images",
+    "operation_id": "register_project_reference_image_v1_visual_workshop_projects__project_id__reference_images_post"
+  },
+  {
+    "service": "visual",
+    "method": "GET",
+    "path": "/v1/visual-workshop/projects/{project_id}/script",
+    "operation_id": "get_visual_script_v1_visual_workshop_projects__project_id__script_get"
+  },
+  {
+    "service": "visual",
+    "method": "PUT",
+    "path": "/v1/visual-workshop/projects/{project_id}/script",
+    "operation_id": "put_visual_script_v1_visual_workshop_projects__project_id__script_put"
+  },
+  {
+    "service": "visual",
+    "method": "GET",
+    "path": "/v1/visual-workshop/projects/{project_id}/snapshot",
+    "operation_id": "export_project_snapshot_v1_visual_workshop_projects__project_id__snapshot_get"
+  },
+  {
+    "service": "visual",
+    "method": "GET",
+    "path": "/v1/visual-workshop/projects/{project_id}/storyboard",
+    "operation_id": "get_visual_storyboard_v1_visual_workshop_projects__project_id__storyboard_get"
+  },
+  {
+    "service": "visual",
+    "method": "PUT",
+    "path": "/v1/visual-workshop/projects/{project_id}/storyboard",
+    "operation_id": "put_visual_storyboard_v1_visual_workshop_projects__project_id__storyboard_put"
+  }
+]

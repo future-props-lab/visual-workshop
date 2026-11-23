@@ -1,0 +1,172 @@
+@media (min-width: 801px) {
+  .visual-canvas:has(.canvas-node-inspector.is-embedded) .canvas-controls {
+    top: auto;
+    bottom: 24px;
+  }
+}
+@media (max-width: 800px) {
+  .visual-canvas:has(.canvas-node-inspector.is-embedded) .canvas-controls {
+    display: none;
+  }
+}
+
+@media (min-width: 1000px) and (max-width: 1500px) {
+  .canvas-controls.with-assets {
+    left: calc(50% + 230px);
+  }
+}
+
+@media (max-width: 800px) {
+  .workshop-page {
+    padding: 24px 18px 40px;
+  }
+  .generation-task-filters {
+    grid-template-columns: 1fr;
+  }
+  .generation-task-filters > span {
+    text-align: left;
+  }
+  .generation-task-card {
+    grid-template-columns: 150px minmax(0, 1fr);
+  }
+  .generation-task-preview,
+  .generation-task-placeholder {
+    width: 150px;
+  }
+}
+
+@media (max-width: 620px) {
+  .workshop-app-chrome:not(.workshop-app-chrome--compact) {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 700px) {
+  .visual-canvas-topbar {
+    height: 64px;
+    padding: 0 10px;
+  }
+  .canvas-top-actions > button {
+    width: 36px;
+    padding: 0;
+    justify-content: center;
+    font-size: 0;
+  }
+  .canvas-top-actions > .theme-toggle button {
+    width: 32px;
+    padding: 0;
+    font-size: 0;
+  }
+  .canvas-project-identity form input {
+    width: 42vw;
+  }
+  .canvas-title {
+    max-width: 40vw;
+  }
+  .canvas-tool-dock {
+    top: 74px;
+    left: 10px;
+    display: flex;
+    flex-direction: row;
+    transform: none;
+  }
+  .canvas-project-identity {
+    flex: 1;
+    min-width: 0;
+    gap: 5px;
+  }
+  .canvas-project-identity .canvas-title {
+    min-width: 0;
+    flex: 1;
+  }
+  .canvas-brand-mark {
+    display: none;
+  }
+  .visual-canvas {
+    height: var(--visible-height, 100dvh);
+  }
+  .canvas-tool-dock:has(~ .canvas-assets-drawer) {
+    z-index: 2;
+  }
+  .canvas-assets-drawer {
+    top: 68px;
+    right: 10px;
+    bottom: 10px;
+    left: 10px;
+    width: auto;
+    border-radius: 18px;
+  }
+  .canvas-generation-drawer {
+    top: 68px;
+    right: 10px;
+    bottom: 10px;
+    left: 10px;
+    width: auto;
+    border-radius: 18px;
+  }
+  .canvas-node-inspector {
+    top: 68px;
+    right: 10px;
+    bottom: 10px;
+    left: 10px;
+    width: auto;
+    border-radius: 18px;
+  }
+  .canvas-node-inspector.is-embedded,
+  .canvas-node-inspector.is-embedded.is-image {
+    position: fixed;
+    top: 68px;
+    right: 10px;
+    bottom: 10px;
+    left: 10px;
+    width: auto;
+    height: auto;
+    max-width: none;
+    border-radius: 18px;
+    transform: none;
+  }
+  .image-composer-footer,
+  .video-composer-footer {
+    overflow-x: auto;
+  }
+  .image-composer-body {
+    margin: 10px 10px 0;
+  }
+  .image-parameter-popover {
+    right: auto;
+    left: 0;
+    width: min(650px, calc(100vw - 36px));
+  }
+  .image-ratio-options > div {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .canvas-save-state {
+    display: none;
+  }
+  .canvas-conflict {
+    right: 10px;
+    bottom: 78px;
+    left: 10px;
+    align-items: stretch;
+    flex-wrap: wrap;
+  }
+  .canvas-assets-drawer .file-browser-filters {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .canvas-assets-drawer .file-filter-select {
+    display: none;
+  }
+  .canvas-controls {
+    bottom: 14px;
+    min-height: 52px;
+    padding: 5px 7px;
+  }
+  .canvas-control-mode span {
+    width: 29px;
+    height: 29px;
+  }
+  .canvas-controls > i {
+    margin-inline: 3px;
+  }
+}

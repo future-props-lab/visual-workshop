@@ -1,0 +1,195 @@
+.audio-generation-composer {
+  min-height: 0;
+  height: 100%;
+  display: grid;
+  grid-template-rows: 58px auto minmax(160px, 1fr) 82px;
+  background: color-mix(in srgb, var(--surface) 97%, #090a0d);
+}
+
+.audio-generation-reference-stack {
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.audio-generation-composer > header {
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+}
+
+.audio-generation-composer nav,
+.audio-generation-composer footer,
+.audio-format-options,
+.audio-generation-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.audio-generation-composer button {
+  min-height: 36px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-soft);
+  color: var(--muted);
+}
+
+.audio-generation-composer button.active,
+.audio-generation-composer button:hover {
+  border-color: color-mix(in srgb, var(--accent) 75%, var(--border));
+  color: var(--text-strong);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface-soft));
+}
+
+.audio-generation-composer button svg {
+  width: 15px;
+}
+
+.audio-generation-references {
+  padding: 12px 18px 6px;
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.audio-generation-references > strong {
+  color: var(--faint);
+  font-size: 10px;
+}
+
+.audio-generation-editor {
+  min-height: 0;
+  margin: 10px 18px 14px;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--surface-soft) 75%, transparent);
+}
+
+.audio-generation-editor textarea {
+  min-height: 120px;
+  padding: 18px;
+  resize: none;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text-strong);
+  font: inherit;
+  line-height: 1.7;
+}
+
+.audio-generation-meta {
+  padding: 0 12px 12px;
+}
+
+.audio-generation-meta input {
+  min-width: 0;
+  min-height: 36px;
+  padding: 0 10px;
+  flex: 1;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  outline: 0;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.audio-generation-composer > footer {
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+}
+
+.audio-generation-composer footer > label {
+  display: grid;
+  gap: 4px;
+  color: var(--faint);
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.audio-generation-composer input[type="range"] {
+  width: 108px;
+  accent-color: var(--accent);
+}
+
+.audio-model-choice {
+  position: relative;
+}
+
+.audio-model-choice summary {
+  min-width: 190px;
+  min-height: 38px;
+  padding: 0 11px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-radius: 10px;
+  background: var(--surface-soft);
+  color: var(--text-strong);
+  font-size: 10px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.audio-model-choice summary::-webkit-details-marker {
+  display: none;
+}
+
+.audio-model-choice summary svg {
+  width: 13px;
+}
+
+.audio-model-choice > div {
+  position: absolute;
+  z-index: 20;
+  bottom: calc(100% + 7px);
+  left: 0;
+  min-width: 220px;
+  padding: 5px;
+  border: 1px solid var(--border-strong);
+  border-radius: 11px;
+  background: var(--surface);
+  box-shadow: 0 18px 40px rgb(0 0 0 / 36%);
+}
+
+.audio-model-choice > div button {
+  width: 100%;
+  border: 0;
+  justify-content: flex-start;
+}
+
+.audio-format-options button {
+  min-height: 32px;
+  padding: 0 8px;
+  font-size: 9px;
+}
+
+.audio-generation-composer footer > span {
+  min-width: 0;
+  overflow: hidden;
+  flex: 1;
+  color: var(--faint);
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.audio-generation-composer .audio-generate-submit {
+  width: 86px;
+  min-height: 44px;
+  border-color: var(--accent);
+  border-radius: 999px;
+  background: var(--accent);
+  color: white;
+}

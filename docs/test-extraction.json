@@ -1,0 +1,29 @@
+{
+  "tests/apps/visual_workshop/test_storyboard.py": {
+    "sha256": "008f51933d2d3b6b92482b9ad2744a24f7f81b13606a6cb43af1bf7ee18b3cea",
+    "functions": [
+      "test_storyboard_cas_links_sources_and_deleted_nodes_round_trip",
+      "test_storyboard_snapshot_relinks_nodes_and_preserves_old_archives"
+    ],
+    "adaptation": "use authenticated independent HTTP fixture; omit monolith-only SQL assertions covered by owned account boundary tests"
+  },
+  "tests/apps/visual_workshop/test_visual_canvas_groups_and_cards.py": {
+    "sha256": "9a6189e5f114a3174592685601169b2f515f2eb3964402325a9c50c2d32f8730",
+    "functions": [
+      "test_canvas_rejects_new_raw_nodes_in_reserved_design_categories",
+      "test_groups_and_project_cards_round_trip_through_canvas_cas"
+    ],
+    "adaptation": "use authenticated independent HTTP fixture; omit monolith-only SQL assertions covered by owned account boundary tests"
+  },
+  "tests/apps/visual_workshop/test_visual_previs.py": {
+    "sha256": "4a283f96817f3e0b926e9039c1196bfb91efeffa0dd8a98568d15148df63c449",
+    "functions": [
+      "test_previs_scene_conflicts_snapshot_and_idempotent_publication"
+    ],
+    "adaptation": "use authenticated independent HTTP fixture; omit monolith-only SQL assertions covered by owned account boundary tests"
+  },
+  "tests/apps/visual_workshop/test_card_voice.py": {
+    "sha256": "ab5e6c3586c3fe7c48031f9adc6c6fa3f4ae06cba3a67180bb9a0154c544a5ea",
+    "adaptation": "inject independent Visual database with explicit owner in unit tests; no FPL website fixture"
+  }
+}
