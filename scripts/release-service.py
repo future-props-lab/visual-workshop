@@ -8,7 +8,7 @@ root = Path(__file__).resolve().parents[1]
 subprocess.run(["node", "scripts/build-web.mjs"], cwd=root, check=True)
 out = root / ".runtime/packages"
 out.mkdir(parents=True, exist_ok=True)
-target = out / "dsh-visual-workshop-service-0.1.0.tar.gz"
+target = out / "dsh-visual-workshop-service-0.2.0.tar.gz"
 with tarfile.open(target, "w:gz") as archive:
     for name in [
         "python",

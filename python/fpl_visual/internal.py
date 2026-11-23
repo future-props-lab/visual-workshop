@@ -25,11 +25,11 @@ class ComponentTransport(httpx.AsyncBaseTransport):
         self.peer_transfer = None
 
     async def handle_async_request(self, request):
-        if self.peer_transfer is not None:
-            external = await self.peer_transfer.external(request)
-            if external is not None:
-                return external
         component = self.components.get(request.url.host)
+        if component is None and getattr(self, "peer", None) is not None:
+            response = await self.peer.external(request)
+            if response is not None:
+                return response
         if component is None:
             return httpx.Response(
                 503,
@@ -89,6 +89,8 @@ def create_identity(access, catalog):
                 path=grant.source_path,
             )
         )
+        if not await access.active_async(actor):
+            raise HTTPException(401, "account_revoked")
         return {
             "assertion": access.assertion(
                 actor, grant.target_service, grant.target_method, grant.target_path
@@ -101,7 +103,7 @@ def create_identity(access, catalog):
         component(request, body["service"])
         try:
             if body["path"].startswith("/_internal/v1/"):
-                access.verify(
+                actor = access.verify(
                     body["assertion"],
                     body["service"],
                     body["method"],
@@ -109,8 +111,8 @@ def create_identity(access, catalog):
                     durable=True,
                 )
             else:
-                verified(body, durable=True)
-            return {"active": True}
+                actor = verified(body, durable=True)
+            return {"active": await access.active_async(actor)}
         except Exception:
             return {"active": False}
 
@@ -118,11 +120,8 @@ def create_identity(access, catalog):
     async def task_authority(request: Request):
         body = await request.json()
         component(request, body["service"])
-        from fpl_visual.contracts.identity.permissions import ADMIN_PERMISSIONS
-
         return {
-            "allowed": body.get("owner_user_id") == access.owner_id
-            and body.get("permission") in ADMIN_PERMISSIONS,
+            "allowed": await access.task_account(body.get("owner_user_id"), body.get("permission")),
             "revision": 1,
         }
 
@@ -141,6 +140,8 @@ def create_identity(access, catalog):
             ),
             durable=body.change.visual_upload is not None,
         )
+        if not await access.active_async(actor):
+            raise HTTPException(401, "account_revoked")
         body.change.validate_service(body.caller)
         # Enforce the original source-to-mutation binding in the owned policy port.
         from fpl_visual.retention_policy import valid_source
@@ -163,7 +164,10 @@ def create_identity(access, catalog):
         body = await request.json()
         try:
             authority = verify_retention(body["authority"], public_key=access.public_key)
-            active = access.active(authority.actor) and time.time() <= authority.prepare_before
+            active = (
+                await access.active_async(authority.actor)
+                and time.time() <= authority.prepare_before
+            )
             return {"active": active}
         except Exception:
             return {"active": False}

@@ -68,6 +68,10 @@ class CorePort:
                 if "error" in body:
                     error = CoreUnavailable(body["error"].get("message", "Core 请求失败"))
                     error.code = body["error"].get("code", "core_error")
+                    status = body["error"].get("data", {}).get("status", 503)
+                    error.status = (
+                        status if status in {401, 403, 404, 409, 413, 422, 502, 503} else 503
+                    )
                     future.set_exception(error)
                 else:
                     future.set_result(body["result"])
@@ -100,7 +104,7 @@ class CorePort:
                     options["url"],
                     additional_headers={"Authorization": "Bearer " + options["token"]},
                     proxy=None,
-                    max_size=24 * 1024**2,
+                    max_size=64 * 1024**2,
                 ) as socket:
                     self.socket = socket
                     reader = asyncio.create_task(self.read())
@@ -110,7 +114,16 @@ class CorePort:
                             "applications.sync",
                             {
                                 "applications": [
-                                    {"id": self.application_id, "name": self.name, "tools": []}
+                                    {
+                                        "id": self.application_id,
+                                        "name": self.name,
+                                        "tools": [],
+                                        **(
+                                            {"dashboard": options["dashboard"]}
+                                            if options.get("dashboard")
+                                            else {}
+                                        ),
+                                    }
                                 ]
                             },
                         )

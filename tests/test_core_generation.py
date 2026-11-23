@@ -83,8 +83,17 @@ async def test_core_generation_publishes_bytes_and_explicitly_reconciles_lost_re
             }
         raise AssertionError(method)
 
-    monkeypatch.setattr(app.state.core, "call", call)
-    app.state.core.connected.set()
+    port = app.state.core.port(app.state.owner_access.config()["account_id"])
+
+    async def for_actor(actor):
+        return port
+
+    monkeypatch.setattr(app.state.core, "for_actor", for_actor)
+    monkeypatch.setattr(port, "call", call)
+    port.connected.set()
+    models = (
+        await app.state.components["models"].state.for_owner(app.state.owner_access.owner_id)
+    ).state
     created = await client.post(
         "/v1/visual-workshop/projects", json={"title": "Core 生成验收", "kind": "canvas"}
     )
@@ -113,17 +122,17 @@ async def test_core_generation_publishes_bytes_and_explicitly_reconciles_lost_re
             json={"expected_revision": current["revision"]},
         )
         assert cancelled.status_code == 200, cancelled.text
-        await app.state.components["models"].state.dispatcher.process_once()
+        await models.dispatcher.process_once()
         await state.generation_runner.process_once()
         assert not any(method == "task.submit" for method, _ in calls), calls
         return
     for _ in range(5):
         await state.reference_delivery.process_once()
         await state.generation_runner.process_once()
-        await app.state.components["models"].state.dispatcher.process_once()
+        await models.dispatcher.process_once()
         if lost_reply and tasks:
             # The dispatcher must not submit again while its original outcome is unknown.
-            await app.state.components["models"].state.dispatcher.process_once()
+            await models.dispatcher.process_once()
             assert len([m for m, _ in calls if m == "task.submit"]) == 1
             identity = next(iter(tasks))
             response = await client.post(

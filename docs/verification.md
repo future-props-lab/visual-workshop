@@ -1,16 +1,10 @@
-# 验证记录
+# 验证
 
-## 2026-11-23：独立迁入与 DSH 安装
+- Python 回归：18 个，使用隔离数据库与 Core 协议夹具；原业务单元断言保留。
+- 真实 Core HTTP/WS：六应用双账号登录、私人资源隔离、初始 owner 映射；Core 模型任务与资源、跨应用交接实际执行。
+- 功能组合：PPTX 导出、思绪知识库/逐篇社区授权/官方导入/写作/飞书完整同步、Galgame 剧情、录音 WAV 导入与转录、FFmpeg 片段复制与目标画布可读。
+- 外部模型与飞书响应是确定性夹具，无真实付费执行。真实供应商账户和公网部署不在本次验证范围。
 
-- 应用自身环境：18 项 Python 回归和 3 项 Node 插件测试通过；TypeScript 与 Vite 独立构建通过。源码不导入外部 FPL、Core 实现或其他工坊的私有存储。
-- Visual 回归覆盖画布 CAS、设定卡、分镜、三维预演精确帧发布、快照往返、Core 生成与丢失回执核对；生成取消后未发送到 Core 的任务不得提交。Video 回归覆盖编辑操作、幂等/CAS、真实 FFmpeg 预览、媒体 Range 与授权边界。
-- 三个真实独立进程完成项目创建、视频导入、后台处理、片段导出、复制到视觉画布、读取目标视频原件。Core 通过真实 WebSocket、任务和分块资源发布生成结果；供应商执行使用确定性隔离夹具，不发生真实付费调用。
-- Core 0.3.1 和两个应用实际 tarball 在专用 Harness profile 安装通过，两应用以中文名和正确入口登记到 Core；停止 Harness 后两个独立服务仍就绪。工具调用、凭据文件权限和卸载注销由插件 Node 网络测试验证。
-- 真实 Chrome 验证项目列表浅/深主题、浏览器创建项目、宽屏与 768 宽度编辑界面；无 pageerror 和 HTTP 失败。视频时间线沿用原固定深色工作区。完整截图和 JSON 报告为可再生成的本地验收产物。
-- 两个服务归档分别在开发目录外解包、建立全新 Python 环境、初始化隔离状态并启动；就绪探针、通用图标、无私人素材回退与项目创建通过。归档检查无业务状态、凭据、node_modules 或私人品牌资源。
+独立环境中 18 项 Python 与 3 项 Node 测试通过，TypeScript/Vite 生产构建通过。实际服务归档与插件 tarball 已生成。公开 CLI 启动七个真实进程的组合验收通过，实际 Harness 专用 profile 安装七份 tarball 后六个应用登记为 ready；退出 Harness 后应用仍就绪。Chrome 检查应用列表和编辑入口、头像、明暗主题与 1440 / 860 / 390 宽度。总仓库 `scripts/verify_workshops_accounts.py`、`verify-workshops-accounts-ui.mjs`、`verify-workshops-accounts-harness.mjs` 为可复测入口。
 
-组合场景由总工作区 `scripts/verify_workshops.py` 维护，证据位于其 `.local/workshops-integration/1795430801637205000/`，最终 result.json 全部通过。独立归档验收证据位于本次 FPL 工作目录 `.local/plugin-apps-import/release-validation/result.json`，不构成服务运行依赖。
-
-## 未覆盖范围
-
-没有导入旧 FPL 数据；不访问旧账号、供应商凭据或历史项目。不替代每种真实供应商的带凭据付费验收、复杂长视频负载与每个三维编辑器第三方导入格式的完整兼容测试。通用对话入口交由 Core，工坊不复制原网站的账号、管理员平台与全局 Amadeus 服务。桌面正式插件安装由同期安装任务单独验证，隔离测试不修改桌面 profile。
+证据位于联合工作区 `.local/workshops-accounts/`；运行状态、凭据和本机头像不提交。外部供应商及飞书协议为确定性夹具，不代表真实付费账户验收。

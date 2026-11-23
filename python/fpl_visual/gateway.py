@@ -9,7 +9,6 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from starlette.staticfiles import StaticFiles
 
-from fpl_visual.contracts.identity.permissions import ADMIN_PERMISSIONS
 from fpl_visual.runtime.lifecycle.locking import service_lock
 from fpl_visual.service import APP_ID, PORT, PROJECT_ROOT, SERVICE, create_components
 
@@ -30,7 +29,7 @@ def create_app(root, *, port=PORT, run_worker=True, web_root=None):
 
     app = FastAPI(
         title="视觉创作工坊",
-        version="0.1.0",
+        version="0.2.0",
         lifespan=lifespan,
         docs_url=None,
         redoc_url=None,
@@ -40,8 +39,7 @@ def create_app(root, *, port=PORT, run_worker=True, web_root=None):
     app.state.core = getattr(transport, "core", None)
     app.state.components = transport.components
     app.state.catalog = catalog
-    app.state.peers = transport.peer_transfer
-    transport.peer_transfer.install(app)
+    transport.peer.install(app)
     origin = f"http://127.0.0.1:{port}"
 
     def csrf(actor):
@@ -60,17 +58,7 @@ def create_app(root, *, port=PORT, run_worker=True, web_root=None):
         ).hexdigest()
         if not hmac.compare_digest(request.headers.get("authorization", ""), "Bearer " + expected):
             return None
-        from fpl_visual.contracts.identity.claims import Actor
-        from fpl_visual.contracts.identity.permissions import role_scopes
-
-        return Actor(
-            access.owner_id,
-            "user",
-            "management_api_key",
-            tuple(role_scopes("user")),
-            api_key_id="dsh-plugin-v1",
-            local=False,
-        )
+        return getattr(request.state, "plugin_actor", None)
 
     def actor(request):
         if current := plugin_actor(request):
@@ -83,7 +71,28 @@ def create_app(root, *, port=PORT, run_worker=True, web_root=None):
             return JSONResponse({"code": "host_not_allowed"}, status_code=403)
         if request.headers.get("sec-fetch-site") == "cross-site":
             return JSONResponse({"code": "origin_not_allowed"}, status_code=403)
-        peer_request = request.url.path.startswith("/__app_peer/")
+        try:
+            if request.url.path.startswith("/v1/") and request.url.path not in {
+                "/v1/app/session",
+                "/v1/app/login",
+                "/v1/app/appearance",
+            }:
+                if request.headers.get("authorization"):
+                    expected = hmac.new(
+                        access.state["session_secret"].encode(), b"dsh-plugin-v1", hashlib.sha256
+                    ).hexdigest()
+                    if not hmac.compare_digest(
+                        request.headers["authorization"], "Bearer " + expected
+                    ):
+                        raise HTTPException(401, {"code": "plugin_credential_required"})
+                    request.state.plugin_actor = await access.plugin_identity()
+                else:
+                    await access.resolve(request.cookies.get(access.cookie, ""))
+        except HTTPException as exc:
+            return JSONResponse(exc.detail, status_code=exc.status_code)
+        peer_request = (
+            request.url.path.startswith("/__app_peer/") or request.url.path == "/__core_peer"
+        )
         if peer_request and ("origin" in request.headers or "cookie" in request.headers):
             return JSONResponse({"code": "peer_request_required"}, status_code=403)
         if (
@@ -93,7 +102,7 @@ def create_app(root, *, port=PORT, run_worker=True, web_root=None):
         ):
             if request.headers.get("origin") != origin:
                 return JSONResponse({"code": "origin_not_allowed"}, status_code=403)
-            if request.url.path != "/v1/app/session":
+            if request.url.path not in {"/v1/app/session", "/v1/app/login"}:
                 try:
                     current = actor(request)
                     if not hmac.compare_digest(
@@ -113,9 +122,52 @@ def create_app(root, *, port=PORT, run_worker=True, web_root=None):
             response.headers["Cache-Control"] = "no-store"
         return response
 
+    @app.post("/v1/app/core-reconcile")
+    async def reconcile(request: Request):
+        current = actor(request)
+        if current.auth_kind != "session":
+            raise HTTPException(403, "owner_session_required")
+        body = await request.json()
+        identity, core_id = body.get("task_id"), body.get("core_task_id")
+        if not isinstance(identity, str) or not isinstance(core_id, str):
+            raise HTTPException(422, "invalid_task_identity")
+        models = (await transport.components["models"].state.for_owner(current.user_id)).state
+        ledger = models.ledger
+        local = ledger.local_task(identity)
+        if local is None:
+            raise HTTPException(404, "generation_task_not_found")
+        plan = ledger.plan(local["plan"])
+        if plan is None or plan["owner"] != current.user_id:
+            raise HTTPException(404, "generation_task_not_found")
+        try:
+            value = await transport.core.call(current, "task.get", {"id": core_id})
+        except Exception:
+            raise HTTPException(503, {"code": "core_task_unconfirmed"}) from None
+        expected = json.loads(plan["executions"])[identity]
+        actual = value.get("request", {})
+        if any(actual.get(k) != v for k, v in expected.items() if k != "application_id"):
+            raise HTTPException(409, {"code": "core_request_mismatch"})
+        if not actual.get("application_id", "").endswith("-" + expected["application_id"]):
+            raise HTTPException(409, {"code": "core_application_mismatch"})
+        ledger.bind_task(identity, core_id)
+        return {"reconciled": True}
+
+    @app.get("/v1/app/core")
+    async def open_core(request: Request, target: str = "models"):
+        actor(request)
+        paths = {
+            "models": "/model-service",
+            "assistant": "/model-test",
+            "account": "/account",
+            "home": "/",
+        }
+        if target not in paths:
+            raise HTTPException(404, "core_target_not_found")
+        return RedirectResponse(access.config()["origin"] + paths[target], 303)
+
     @app.get("/health")
     async def health():
-        return {"status": "ok", "application": APP_ID, "version": "0.1.0"}
+        return {"status": "ok", "application": APP_ID, "version": "0.2.0"}
 
     @app.get("/ready")
     async def ready():
@@ -146,9 +198,26 @@ def create_app(root, *, port=PORT, run_worker=True, web_root=None):
             "status": "ready",
             "application": APP_ID,
             "editing": True,
-            "core_connected": transport.core.connected.is_set(),
-            "cross_app_connected": bool(transport.peer_transfer.store.all()),
+            "core_connected": any(
+                port.connected.is_set() for port in transport.core.ports.values()
+            ),
+            "cross_app_connected": any(port.connected.is_set() for port in transport.core.ports.values()),
         }
+
+    @app.post("/v1/app/login")
+    async def login():
+        import secrets
+
+        state = secrets.token_urlsafe(32)
+        response = JSONResponse({"url": access.login_url(state)})
+        response.set_cookie(
+            APP_ID.replace("-", "_") + "_login_state",
+            state,
+            httponly=True,
+            samesite="lax",
+            max_age=120,
+        )
+        return response
 
     @app.post("/v1/app/session")
     async def exchange(request: Request):
@@ -156,9 +225,21 @@ def create_app(root, *, port=PORT, run_worker=True, web_root=None):
         ticket = body.get("ticket")
         if not isinstance(ticket, str) or len(ticket) > 256:
             raise HTTPException(422, {"code": "invalid_ticket"})
+        if not hmac.compare_digest(
+            str(body.get("state", "")),
+            request.cookies.get(APP_ID.replace("-", "_") + "_login_state", ""),
+        ) or not body.get("state"):
+            raise HTTPException(403, {"code": "login_state_invalid"})
         token = await access.exchange(ticket)
         current = access.session(token)
+        import asyncio
+
+        try:
+            await asyncio.wait_for(transport.core.for_actor(current), 2)
+        except (Exception, asyncio.TimeoutError):
+            pass
         response = JSONResponse({"signed_in": True})
+        response.delete_cookie(APP_ID.replace("-", "_") + "_login_state")
         response.set_cookie(access.cookie, token, httponly=True, samesite="strict", max_age=86400)
         response.set_cookie(
             APP_ID.replace("-", "_") + "_csrf",
@@ -171,21 +252,24 @@ def create_app(root, *, port=PORT, run_worker=True, web_root=None):
     @app.get("/v1/auth/me")
     async def me(request: Request):
         current = actor(request)
+        profile = access.profile(current)
+        from fpl_visual.contracts.identity.permissions import role_permissions
+
         return {
             "user": {
                 "id": current.user_id,
-                "username": "local-owner",
-                "display_name": "本机所有者",
+                "username": profile["username"],
+                "display_name": profile["display_name"],
                 "email": None,
                 "avatar_url": None,
-                "is_platform_admin": True,
-                "platform_role": "admin",
-                "revision": 0,
+                "is_platform_admin": current.platform_role == "admin",
+                "platform_role": current.platform_role,
+                "revision": profile["revision"],
             },
             "must_change_password": False,
             "storage_upgrade_required": False,
             "session_expires_at": None,
-            "permission_keys": sorted(ADMIN_PERMISSIONS),
+            "permission_keys": sorted(role_permissions(current.platform_role)),
         }
 
     @app.post("/v1/auth/logout")
@@ -195,34 +279,6 @@ def create_app(root, *, port=PORT, run_worker=True, web_root=None):
         response.delete_cookie(access.cookie)
         response.delete_cookie(APP_ID.replace("-", "_") + "_csrf")
         return response
-
-    @app.post("/v1/app/core-reconcile")
-    async def reconcile(request: Request):
-        current = actor(request)
-        if current.auth_kind != "session":
-            raise HTTPException(403, "owner_session_required")
-        body = await request.json()
-        identity, core_id = body.get("task_id"), body.get("core_task_id")
-        if not isinstance(identity, str) or not isinstance(core_id, str):
-            raise HTTPException(422, "invalid_task_identity")
-        models = transport.components["models"].state
-        ledger = models.ledger
-        local = ledger.local_task(identity)
-        plan = ledger.plan(local["plan"])
-        if plan is None or plan["owner"] != current.user_id:
-            raise HTTPException(404, "generation_task_not_found")
-        try:
-            value = await transport.core.call("task.get", {"id": core_id})
-        except Exception:
-            raise HTTPException(503, {"code": "core_task_unconfirmed"}) from None
-        expected = json.loads(plan["executions"])[identity]
-        actual = value.get("request", {})
-        if any(actual.get(k) != v for k, v in expected.items() if k != "application_id"):
-            raise HTTPException(409, {"code": "core_request_mismatch"})
-        if not actual.get("application_id", "").endswith("-" + expected["application_id"]):
-            raise HTTPException(409, {"code": "core_application_mismatch"})
-        ledger.bind_task(identity, core_id)
-        return {"reconciled": True}
 
     @app.get("/v1/automation/runtime")
     async def runtime(request: Request):
@@ -241,12 +297,34 @@ def create_app(root, *, port=PORT, run_worker=True, web_root=None):
             raise HTTPException(404, {"code": "operation_not_found"})
         component = transport.components.get(operation.service)
         if component is None:
-            raise HTTPException(
-                503,
-                {
-                    "code": "capability_not_connected",
-                    "message": "所需的应用或 Core 能力尚未连接。",
+            import httpx
+
+            assertion = access.assertion(
+                current, operation.service, request.method, request.url.path
+            )
+            outbound = httpx.Request(
+                request.method,
+                "http://"
+                + operation.service
+                + ":8080"
+                + request.url.path
+                + ("?" + request.url.query if request.url.query else ""),
+                headers={
+                    "X-Fpl-Context": assertion,
+                    "Content-Type": request.headers.get("content-type", "application/octet-stream"),
                 },
+                content=request.stream(),
+            )
+            response = await transport.handle_async_request(outbound)
+            from fastapi.responses import StreamingResponse
+
+            return StreamingResponse(
+                response.aiter_raw(),
+                status_code=response.status_code,
+                headers=dict(response.headers),
+                background=__import__(
+                    "starlette.background", fromlist=["BackgroundTask"]
+                ).BackgroundTask(response.aclose),
             )
         # Stream the original body and response. Request-bound assertions are minted only here.
         assertion = access.assertion(current, operation.service, request.method, request.url.path)

@@ -25,5 +25,6 @@
   "tests/apps/visual_workshop/test_card_voice.py": {
     "sha256": "ab5e6c3586c3fe7c48031f9adc6c6fa3f4ae06cba3a67180bb9a0154c544a5ea",
     "adaptation": "inject independent Visual database with explicit owner in unit tests; no FPL website fixture"
-  }
+  },
+  "validation": "独立 Python 环境运行保留的原业务断言；跨应用端到端用例在总仓库使用公开 CLI/HTTP/WS 验收。不得将未选入的旧网站组合测试计为通过。"
 }

@@ -1,26 +1,18 @@
-import asyncio
-
 import httpx
-from fpl_visual import auth_store
-from fpl_visual.owner_access import OwnerAccess, create_ticket
+from fpl_visual.owner_access import create_ticket
 
 
-async def test_owner_ticket_is_transactional_and_revoked_session_stays_revoked(application):
-    app, client, root = application
-    ticket = create_ticket(root)
-    results = await asyncio.gather(
-        client.post("/v1/app/session", json={"ticket": ticket}),
-        client.post("/v1/app/session", json={"ticket": ticket}),
+async def test_core_session_revocation_is_checked_on_each_request(paired_application):
+    app, clients, root, authority = paired_application
+    client = clients[0]
+    assert (await client.get("/v1/auth/me")).status_code == 200
+    authority.tokens.pop("alpha-token")
+    assert (await client.get("/v1/auth/me")).status_code == 401
+    # Legacy owner tickets are no longer a browser authentication bypass.
+    response = await client.post(
+        "/v1/app/session", json={"ticket": create_ticket(root), "state": "no-core-state"}
     )
-    assert sorted(r.status_code for r in results) == [200, 401]
-    client.headers["X-CSRF-Token"] = client.cookies["dsh_visual_workshop_csrf"]
-    token = client.cookies[app.state.owner_access.cookie]
-    current = app.state.owner_access.session(token)
-    assert OwnerAccess(root).session(token).user_id == current.user_id
-    response = await client.post("/v1/auth/logout")
-    assert response.status_code == 200
-    assert not auth_store.active(root / "owner-auth.db", current.session_id)
-    assert not OwnerAccess(root).active(current)
+    assert response.status_code in {401, 403}
 
 
 async def test_public_boundary_blocks_private_routes_wrong_host_origin_and_missing_csrf(

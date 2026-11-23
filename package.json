@@ -1,6 +1,6 @@
 {
   "name": "@dsh-plugin-fpl/dsh-visual-workshop",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "main": "src/index.mjs",
   "files": [
@@ -21,11 +21,12 @@
     "status": "node scripts/application.mjs status",
     "open": "node scripts/application.mjs open",
     "setup": "python3 scripts/setup.py",
-    "pack:plugin": "pnpm pack --pack-destination .runtime/packages",
-    "release:service": "python3 scripts/release-service.py"
+    "pack:plugin": "node scripts/pack-plugin.mjs",
+    "release:service": "python3 scripts/release-service.py",
+    "test:python": "UV_PROJECT_ENVIRONMENT=.runtime/venv UV_CACHE_DIR=.runtime/uv-cache uv run --locked pytest"
   },
   "peerDependencies": {
-    "@dsh-plugin-fpl/dsh-core": "^0.3.1"
+    "@dsh-plugin-fpl/dsh-core": "^0.4.0"
   },
   "dsh": {
     "bundle": {

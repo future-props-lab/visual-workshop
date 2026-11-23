@@ -4,9 +4,9 @@ import importlib
 from pathlib import Path
 
 from fpl_visual.contracts.gateway.routing import RouteCatalog
+from fpl_visual.core_access import CoreAccess as OwnerAccess
 from fpl_visual.identity_clients.authorization import LiveAuthorization
 from fpl_visual.internal import ComponentTransport, create_identity
-from fpl_visual.owner_access import OwnerAccess
 from fpl_visual.runtime.http.capability_client import CapabilityClient
 from fpl_visual.settings import Settings
 
@@ -24,6 +24,9 @@ def initialize(root):
     from fpl_visual.runtime.database.migrations import apply
 
     initialize_auth(root)
+    from fpl_visual.core_access import initialize as initialize_identity
+
+    initialize_identity(root)
     from fpl_visual.peer_store import MIGRATIONS as PEER_MIGRATIONS
 
     apply(root / "peers.db", "workshop-peer", PEER_MIGRATIONS)
@@ -47,6 +50,13 @@ def create_components(root, *, run_worker=True):
     access = OwnerAccess(root)
     catalog = RouteCatalog.read(CONTRACT_ROOT / "ownership.json")
     transport = ComponentTransport()
+    transport.access = access
+    from fpl_visual.core_peer import CorePeer
+
+    transport.peer = CorePeer(root, access, transport, SERVICE)
+    from fpl_visual.core_pool import CorePool
+
+    transport.core = CorePool(root, access, "visual-workshop", "视觉创作工坊")
     transport.components["identity"] = create_identity(access, catalog)
     credentials = access.state["credentials"]
     peers = access.state["peers"]
@@ -122,14 +132,12 @@ def create_components(root, *, run_worker=True):
             schema_path=CONTRACT_ROOT / "source-openapi.json",
         )
     transport.components[SERVICE] = business_app(**options)
-    from fpl_visual.core_models import create_models
-    from fpl_visual.core_port import CorePort
+    from fpl_visual.account_models import create_models
 
-    transport.core = CorePort(root, "visual-workshop", "视觉创作工坊")
     transport.components["models"] = create_models(
         root, access, transport.core, transport, run_worker=run_worker
     )
-    from fpl_visual.peer_transfer import PeerTransfer
+    from fpl_visual.core_segment_transfer import install as install_segments
 
-    transport.peer_transfer = PeerTransfer(root, APP_ID, SERVICE, access, transport)
+    install_segments(transport, access, SERVICE)
     return access, catalog, transport

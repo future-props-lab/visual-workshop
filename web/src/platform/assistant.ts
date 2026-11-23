@@ -7,7 +7,7 @@ export function openAmadeus(source?: {
   // Common conversation and agent execution belong to the paired Core service.
   // No project draft is uploaded or changed by opening this entry.
   void source;
-  window.open("http://127.0.0.1:9310/model-test", "_blank", "noopener,noreferrer");
+  window.open("/v1/app/core?target=assistant", "_blank", "noopener,noreferrer");
   return Promise.resolve();
 }
 

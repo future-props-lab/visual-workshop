@@ -42,7 +42,7 @@ function StudioHeaderActions({
     <div className="studio-header-actions">
       <a
         className="studio-header-chip"
-        href="http://127.0.0.1:9310/model-service"
+        href="/v1/app/core?target=models"
         target="_blank"
         rel="noreferrer"
       >

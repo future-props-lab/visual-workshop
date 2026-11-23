@@ -115,7 +115,7 @@ export function apply(ctx, config = {}) {
           description: "统一管理图像、视频与自由画布项目。",
           capabilities: ["图像", "视频", "画布", "设定库"],
           package_name: "@dsh-plugin-fpl/dsh-visual-workshop",
-          version: "0.1.0",
+          version: "0.2.0",
           icon: "image",
           ...(ready
             ? {

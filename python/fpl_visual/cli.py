@@ -7,35 +7,22 @@ import webbrowser
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-from fpl_visual.owner_access import OwnerAccess, atomic_json, create_ticket
-from fpl_visual.service import APP_ID, PORT, PROJECT_ROOT, SERVICE, initialize
+from fpl_visual.owner_access import OwnerAccess, atomic_json
+from fpl_visual.service import APP_ID, PORT, PROJECT_ROOT, initialize
 
 
 def main():
     parser = argparse.ArgumentParser(description="视觉创作工坊 独立服务")
-    parser.add_argument(
-        "command",
-        choices=[
-            "init",
-            "serve",
-            "open",
-            "connect-core",
-            "status",
-            "pair-invitation",
-            "link-app",
-            "reconcile",
-        ],
-    )
+    parser.add_argument("command", choices=["init", "serve", "open", "connect-core", "status"])
     parser.add_argument("--state-root", type=Path, default=PROJECT_ROOT / ".runtime/application")
     parser.add_argument("--web-root", type=Path)
     parser.add_argument("--port", type=int, default=PORT)
     parser.add_argument("--no-open", action="store_true")
     parser.add_argument("--launch-file", type=Path)
     parser.add_argument("--output", type=Path)
-    parser.add_argument("--task-id")
-    parser.add_argument("--core-task-id")
-    parser.add_argument("--pair-file", type=Path)
-    parser.add_argument("--core-origin", default="http://127.0.0.1:9310")
+    parser.add_argument(
+        "--renew-identity", action="store_true", help="显式撤销旧应用身份并重新配对；原业务数据保留"
+    )
     options = parser.parse_args()
     root = options.state_root.resolve()
     if not 1024 <= options.port <= 65535:
@@ -66,64 +53,22 @@ def main():
             access_log=False,
         )
     elif options.command == "open":
-        ticket = create_ticket(root)
-        url = f"http://127.0.0.1:{options.port}/apps/visual-workshop#ticket={ticket}"
+        url = f"http://127.0.0.1:{options.port}/apps/visual-workshop"
         if options.output:
-            options.output.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+            options.output.parent.mkdir(parents=True, exist_ok=True, mode=448)
             atomic_json(options.output, {"url": url})
         if not options.no_open:
             webbrowser.open(url)
-        print("已创建单次登录链接。" if options.no_open else "已打开应用。")
-    elif options.command == "pair-invitation":
-        if options.output is None:
-            parser.error("请用 --output 指定受保护的配对邀请文件")
-        from fpl_visual.peer_store import PeerStore
-
-        access = OwnerAccess(root)
-        token = PeerStore(root / "peers.db").invitation()
-        atomic_json(
-            options.output,
-            {
-                "application": APP_ID,
-                "endpoint": f"http://127.0.0.1:{options.port}",
-                "owner": access.owner_id,
-                "invitation": token,
-            },
-        )
-        print("已生成两分钟有效的工坊配对邀请。")
-    elif options.command == "link-app":
-        if options.launch_file is None:
-            parser.error("请用 --launch-file 指定另一工坊生成的配对邀请文件")
-        asyncio.run(link_app(root, options.port, options.launch_file))
-        print("两个工坊已建立受限片段交接连接。")
-    elif options.command == "reconcile":
-        if not options.task_id or not options.core_task_id:
-            parser.error("请提供原视觉任务 ID --task-id 和已核对的 Core 回执 ID --core-task-id")
-        asyncio.run(reconcile(root, options.port, options.task_id, options.core_task_id))
-        print("已核对原 Core 任务回执；没有提交新请求。")
+        print("应用链接已写入指定文件。" if options.no_open else "已打开应用。")
     elif options.command == "connect-core":
-        if options.pair_file:
-            from fpl_visual.peer_transfer import endpoint
-
-            if options.pair_file.is_symlink() or options.pair_file.stat().st_mode & 0o077:
-                raise ValueError("Core 配对文件必须仅所有者可读")
-            pair = json.loads(options.pair_file.read_text())
-            origin = endpoint(options.core_origin)
-            if not isinstance(pair.get("token"), str) or len(pair["token"]) < 32:
-                raise ValueError("Core 配对文件无效")
-            atomic_json(
-                root / "core.json",
-                {
-                    "url": origin.replace("http://", "ws://", 1) + "/v1/bridge",
-                    "id": pair["id"],
-                    "token": pair["token"],
-                },
+        if options.launch_file is None:
+            parser.error("请用 --launch-file 指定 Core 生成的受保护登录链接")
+        asyncio.run(
+            connect_core(
+                root, options.launch_file, port=options.port, renew_identity=options.renew_identity
             )
-        else:
-            if options.launch_file is None:
-                parser.error("请提供 Core 配对文件 --pair-file 或受保护登录链接 --launch-file")
-            asyncio.run(connect_core(root, options.launch_file))
-        print("已创建仅供本应用使用的 Core 配对，可在 Core 集成中心撤销。")
+        )
+        print("已连接 Core 统一账号与公共能力。")
     else:
         print(
             json.dumps(
@@ -138,17 +83,17 @@ def main():
         )
 
 
-async def connect_core(root, launch_file):
+async def connect_core(root, launch_file, *, port=PORT, renew_identity=False):
     import httpx
 
-    if launch_file.is_symlink() or launch_file.stat().st_mode & 0o077:
+    if launch_file.is_symlink() or launch_file.stat().st_mode & 63:
         raise ValueError("Core 登录链接文件必须仅所有者可读")
     value = json.loads(launch_file.read_text())
     url = urlsplit(value["url"])
     if (
         url.scheme != "http"
         or url.hostname != "127.0.0.1"
-        or not url.port
+        or (not url.port)
         or url.username
         or url.query
     ):
@@ -163,88 +108,76 @@ async def connect_core(root, launch_file):
         response = await client.post("/v1/session", json={"ticket": ticket})
         response.raise_for_status()
         csrf = response.json()["csrf"]
-        pair = await client.post(
-            "/v1/bridges", headers={"X-Core-CSRF": csrf}, json={"name": "视觉创作工坊"}
-        )
-        pair.raise_for_status()
-        pair = pair.json()
+        core_owner = response.json()["owner"]["id"]
+        identity_file = root / "identity.json"
+        if identity_file.is_file():
+            existing = json.loads(identity_file.read_text())
+            if existing["account_id"] != core_owner or existing["origin"] != origin:
+                raise ValueError(
+                    "应用已属于另一个 Core 账号或服务；请使用原 Core 恢复配置，不会自动移交私人数据。"
+                )
+            if renew_identity:
+                response = await client.delete(
+                    "/v1/identity/applications/" + existing["id"], headers={"X-Core-CSRF": csrf}
+                )
+                response.raise_for_status()
+                import time
+
+                recovery = root / "identity-recovery"
+                recovery.mkdir(exist_ok=True, mode=0o700)
+                atomic_json(recovery / (str(time.time_ns()) + ".json"), existing)
+                identity_file.unlink()
+
+        if (root / "core.json").is_file():
+            pair = json.loads((root / "core.json").read_text())
+        else:
+            pair_response = await client.post(
+                "/v1/bridges", headers={"X-Core-CSRF": csrf}, json={"name": "视觉创作工坊"}
+            )
+            pair_response.raise_for_status()
+            pair = pair_response.json()
+            atomic_json(
+                root / "core.json",
+                {
+                    "url": f"ws://127.0.0.1:{url.port}/v1/bridge",
+                    "id": pair["id"],
+                    "token": pair["token"],
+                },
+            )
+        if not (root / "identity.json").is_file():
+            response = await client.post(
+                "/v1/identity/applications",
+                headers={"X-Core-CSRF": csrf},
+                json={
+                    "id": "dsh-visual-workshop",
+                    "origin": f"http://127.0.0.1:{port}",
+                    "callback": "/apps/visual-workshop",
+                    "bridge_id": pair["id"],
+                },
+            )
+            response.raise_for_status()
+            value = response.json()
+            atomic_json(
+                root / "identity.json",
+                {
+                    **value,
+                    "application_origin": value["origin"],
+                    "origin": origin,
+                    "legacy_owner_id": OwnerAccess(root).owner_id,
+                },
+            )
+        else:
+            value = json.loads((root / "identity.json").read_text())
+        account_root = root / "account-core" / value["account_id"]
+        account_root.mkdir(parents=True, exist_ok=True, mode=448)
         atomic_json(
-            root / "core.json",
+            account_root / "core.json",
             {
                 "url": f"ws://127.0.0.1:{url.port}/v1/bridge",
                 "id": pair["id"],
                 "token": pair["token"],
             },
         )
-
-
-async def link_app(root, port, descriptor_file):
-    import hashlib
-    import secrets
-    from uuid import uuid4
-
-    import httpx
-
-    from fpl_visual.peer_store import PeerStore
-    from fpl_visual.peer_transfer import endpoint
-
-    if descriptor_file.is_symlink() or descriptor_file.stat().st_mode & 0o077:
-        raise ValueError("配对邀请必须为仅所有者可读的普通文件")
-    descriptor = json.loads(descriptor_file.read_text())
-    expected = "dsh-video-editor" if SERVICE == "visual" else "dsh-visual-workshop"
-    if descriptor["application"] != expected:
-        raise ValueError("配对邀请不属于目标工坊")
-    target = endpoint(descriptor["endpoint"])
-    key = hashlib.sha256(descriptor["invitation"].encode()).hexdigest()
-    pending = root / ("pair-pending-" + key + ".json")
-    access = OwnerAccess(root)
-    if pending.exists():
-        body = json.loads(pending.read_text())
-    else:
-        body = {
-            "id": str(uuid4()),
-            "invitation": descriptor["invitation"],
-            "application": APP_ID,
-            "endpoint": f"http://127.0.0.1:{port}",
-            "owner": access.owner_id,
-            "token": secrets.token_urlsafe(48),
-        }
-        atomic_json(pending, body)
-    async with httpx.AsyncClient(trust_env=False, follow_redirects=False, timeout=10) as client:
-        response = await client.post(target + "/__app_peer/pair", json=body)
-        response.raise_for_status()
-        result = response.json()
-    if result["application"] != expected or result["owner"] != descriptor["owner"]:
-        raise ValueError("配对回执与已核对的邀请不符")
-    PeerStore(root / "peers.db").remember(
-        {
-            "application": expected,
-            "endpoint": target,
-            "remote_owner": result["owner"],
-            "inbound_token": body["token"],
-            "outbound_token": result["token"],
-        }
-    )
-    pending.unlink()
-
-
-async def reconcile(root, port, task_id, core_task_id):
-    import httpx
-
-    origin = f"http://127.0.0.1:{port}"
-    ticket = create_ticket(root)
-    async with httpx.AsyncClient(
-        base_url=origin, headers={"Origin": origin}, trust_env=False
-    ) as client:
-        response = await client.post("/v1/app/session", json={"ticket": ticket})
-        response.raise_for_status()
-        csrf = client.cookies["dsh_visual_workshop_csrf"]
-        response = await client.post(
-            "/v1/app/core-reconcile",
-            json={"task_id": task_id, "core_task_id": core_task_id},
-            headers={"X-CSRF-Token": csrf},
-        )
-        response.raise_for_status()
 
 
 if __name__ == "__main__":

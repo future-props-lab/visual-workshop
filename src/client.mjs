@@ -110,6 +110,12 @@ export async function applicationRequest(
       "video/mp4": "mp4",
       "image/png": "png",
       "application/json": "json",
+      "application/vnd.openxmlformats-officedocument.presentationml.presentation":"pptx",
+      "application/pdf":"pdf",
+      "audio/wav":"wav",
+      "audio/mpeg":"mp3",
+      "text/plain":"txt",
+      "text/markdown":"md",
     }[mime] || "bin";
   const resource = await ctx.dshCore.importResource(
     Buffer.concat(chunks),
