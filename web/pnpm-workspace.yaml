@@ -1,5 +1,3 @@
 packages: []
 allowBuilds:
-  esbuild: true
-  vue-demi: true
-  "@parcel/watcher": false
+  esbuild@0.28.2: true
