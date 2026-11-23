@@ -57,7 +57,22 @@ if (command === "start") {
   } catch {}
   if (line && line.includes("fpl_visual.cli serve") && line.includes(state)) {
     process.kill(saved.pid, "SIGTERM");
-    console.log("已请求应用优雅停止。");
+    let stopped = false;
+    for (let attempt = 0; attempt < 150; attempt++) {
+      try {
+        process.kill(saved.pid, 0);
+      } catch (error) {
+        if (error.code === "ESRCH") {
+          stopped = true;
+          break;
+        }
+        throw error;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    if (!stopped)
+      throw new Error("应用仍在优雅停止，请稍后查看状态；没有强制中断任务。");
+    console.log("应用已优雅停止。");
   } else if (line) throw new Error("PID 已被其他进程使用，拒绝停止。");
   await unlink(record);
 } else if (command === "status") {

@@ -46,7 +46,7 @@ pnpm pack --pack-destination .runtime/packages
 
 ```sh
 .runtime/venv/bin/python -m pytest -q tests
-node --test tests/plugin.test.mjs
+node --test tests/*.test.mjs
 node scripts/build-web.mjs
 python3 scripts/release-service.py
 ```
