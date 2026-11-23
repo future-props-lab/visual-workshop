@@ -13,6 +13,8 @@ with tarfile.open(target, "w:gz") as archive:
     for name in [
         "python",
         "contracts",
+        "locale",
+        "cordis.patch.yml",
         "scripts",
         "web",
         "src",
