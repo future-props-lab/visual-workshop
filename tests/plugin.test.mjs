@@ -7,7 +7,7 @@ import { apply } from "../src/index.mjs";
 import { applicationRequest } from "../src/client.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-test("registers only a ready owned service, calls declared tools, and leaves service alive on unload", async () => {
+test("registers only a ready owned service, calls declared tools, and supports explicit connection-only mode on unload", async () => {
   await mkdir(root + ".local", { recursive: true });
   const temporary = await mkdtemp(root + ".local/plugin-");
   const applications = new Map();
@@ -67,7 +67,12 @@ test("registers only a ready owned service, calls declared tools, and leaves ser
     },
   };
   try {
-    apply(ctx, { endpoint, credentialFile: file });
+    for await (const dispose of apply(ctx, {
+      endpoint,
+      credentialFile: file,
+      manageService: false,
+    }))
+      cleanups.push(dispose);
     for (
       let i = 0;
       i < 100 && !applications.get("visual-workshop")?.dashboard.url;
@@ -131,4 +136,59 @@ test("rejects nonlocal addresses and URLs carrying credentials", () => {
     "http://127.0.0.1:9360/?token=x",
   ])
     assert.throws(() => apply({}, { endpoint }), /本机独立服务地址/);
+});
+
+test("managed enable waits for service start; unload stops it and failure never registers", async () => {
+  const events = [],
+    cleanups = [];
+  const service = {
+    async start() {
+      events.push("start");
+    },
+    async stop() {
+      events.push("stop");
+    },
+  };
+  const ctx = {
+    dshCore: {
+      manageLocalService(options) {
+        assert.equal(options.id, "dsh-visual-workshop");
+        return service;
+      },
+      registerApplication() {
+        events.push("register");
+        return () => events.push("unregister");
+      },
+    },
+  };
+  for await (const dispose of apply(ctx, {
+    endpoint: "http://127.0.0.1:9",
+    serviceDirectory: "/isolated/service",
+  }))
+    cleanups.push(dispose);
+  assert.deepEqual(events.slice(0, 2), ["start", "register"]);
+  for (const dispose of cleanups.reverse()) await dispose();
+  assert.equal(events.at(-1), "stop");
+  assert.ok(events.indexOf("unregister") < events.indexOf("stop"));
+  const failed = apply(
+    {
+      dshCore: {
+        manageLocalService() {
+          return {
+            start: async () => {
+              throw new Error("isolated start failure");
+            },
+            stop: async () => {},
+          };
+        },
+        registerApplication() {
+          assert.fail("registered failed service");
+        },
+      },
+    },
+    { endpoint: "http://127.0.0.1:9", serviceDirectory: "/isolated/service" },
+  );
+  await assert.rejects(async () => {
+    for await (const dispose of failed) cleanups.push(dispose);
+  }, /isolated start failure/);
 });

@@ -18,3 +18,5 @@ Core 负责统一账号、可撤销的应用授权和账号隔离的供应商凭
 公开维护命令为 `.runtime/venv/bin/python -m fpl_visual.cli storage-location|storage-info|storage-check|storage-export|storage-import`。导出明确提供 `--state-root`、`--storage-output`、`--storage-receipt`，先正常停服务。导入明确提供 `--storage-bundle`、`--storage-owners`、`--transfer-key-file`；通过所属服务锁、字段检查、稳定冲突映射、原件摘要和外键检查合并，保留原有项目。回执绑定不可变快照，支持中断恢复与幂等重复导入。来源账号映射由 Core 的受保护维护步骤提供。
 
 服务切换期间拒绝业务写入。DSH 连接器使用公开路径定位合同解析当前凭据文件，不持有业务库。迁移后继续通过 Core 核验账号与授权；原站不双向同步，旧历史不自动重放付费或外部写入。
+
+Core 0.5 的本机 Node 生命周期接口供插件开关调用；独立服务、数据布局和既有业务迁移保持原归属。

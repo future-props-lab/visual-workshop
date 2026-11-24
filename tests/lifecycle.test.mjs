@@ -32,8 +32,13 @@ test("stop waits for an owned delayed process before immediate restart", async (
   );
   await writeFile(temporary + "/scripts/application.mjs", source);
   await writeFile(
+    temporary + "/scripts/launcher-lock.mjs",
+    await readFile(root + "scripts/launcher-lock.mjs", "utf8"),
+  );
+  await writeFile(
     temporary + "/.runtime/venv/bin/python",
     `#!/usr/bin/env node
+if(process.argv.includes('-c')){const r=require('node:child_process').spawnSync('/usr/bin/python3',process.argv.slice(2),{stdio:'inherit'});process.exit(r.status??1)}
 if(process.argv.includes('init'))process.exit(0);
 const server=require('node:http').createServer((_q,r)=>r.end(JSON.stringify({application:'dsh-visual-workshop',status:'ready'})));
 process.on('SIGTERM',()=>setTimeout(()=>process.exit(0),750));
@@ -42,9 +47,20 @@ server.listen(${port},'127.0.0.1');
     { mode: 0o700 },
   );
   const run = (command) =>
-    execute(process.execPath, ["scripts/application.mjs", command, "--state-root", temporary + "/应用 数据"], {
-      cwd: temporary,
-    });
+    execute(
+      process.execPath,
+      [
+        "scripts/application.mjs",
+        command,
+        "--port",
+        String(port),
+        "--state-root",
+        temporary + "/应用 数据",
+      ],
+      {
+        cwd: temporary,
+      },
+    );
   try {
     await run("start");
     const started = Date.now();

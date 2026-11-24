@@ -11,9 +11,11 @@ export async function applicationRequest(
   arguments_,
   context,
 ) {
-  if (!config.credentialFile)
-    throw new Error("请配置此应用初始化生成的 plugin.json 路径。");
-  const credentialFile = await credentialLocation(config.credentialFile);
+  const credentialFile = await credentialLocation(
+    config.credentialFile,
+    "dsh-" + applicationId,
+    config.serviceDirectory,
+  );
   const stat = await lstat(credentialFile);
   if (!stat.isFile() || stat.isSymbolicLink() || stat.mode & 0o077)
     throw new Error("应用凭据文件必须仅所有者可读。");
@@ -112,12 +114,13 @@ export async function applicationRequest(
       "video/mp4": "mp4",
       "image/png": "png",
       "application/json": "json",
-      "application/vnd.openxmlformats-officedocument.presentationml.presentation":"pptx",
-      "application/pdf":"pdf",
-      "audio/wav":"wav",
-      "audio/mpeg":"mp3",
-      "text/plain":"txt",
-      "text/markdown":"md",
+      "application/vnd.openxmlformats-officedocument.presentationml.presentation":
+        "pptx",
+      "application/pdf": "pdf",
+      "audio/wav": "wav",
+      "audio/mpeg": "mp3",
+      "text/plain": "txt",
+      "text/markdown": "md",
     }[mime] || "bin";
   const resource = await ctx.dshCore.importResource(
     Buffer.concat(chunks),

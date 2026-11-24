@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 from .storage_io import copy_tree, inventory
-from .storage_location import root_for
+from .storage_location import new_application_root, root_for
 
 
 def main(repository, application, module, port):
@@ -30,7 +30,14 @@ def main(repository, application, module, port):
     parser.add_argument("--storage-owners", type=Path)
     parser.add_argument("--transfer-key-file", type=Path)
     options = parser.parse_args()
-    root = root_for(application, repository / ".runtime/application", options.state_root)
+    candidate = (
+        new_application_root(application)
+        if options.command == "storage-location" and options.state_root is None
+        else None
+    )
+    root = candidate or root_for(
+        application, repository / ".runtime/application", options.state_root
+    )
     if options.command == "storage-location":
         result = {"root": str(root)}
     elif options.command == "storage-info":

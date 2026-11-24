@@ -8,6 +8,12 @@ const operations = JSON.parse(
 export const inject = ["dshCore"];
 export const name = "dsh-visual-workshop";
 export const Config = Schema.object({
+  manageService: Schema.boolean()
+    .default(true)
+    .description("随插件开关启动和正常停止服务"),
+  serviceDirectory: Schema.string().description(
+    "独立服务安装目录；留空使用本机安装包登记",
+  ),
   endpoint: Schema.string()
     .default("http://127.0.0.1:9360")
     .description("独立工坊服务地址"),
@@ -15,7 +21,7 @@ export const Config = Schema.object({
     "应用初始化生成的 plugin.json 路径",
   ),
 });
-export function apply(ctx, config = {}) {
+export const apply = (ctx, config = {}) => {
   const endpoint = new URL(config.endpoint || "http://127.0.0.1:9360");
   if (
     endpoint.protocol !== "http:" ||
@@ -27,7 +33,25 @@ export function apply(ctx, config = {}) {
     endpoint.pathname !== "/"
   )
     throw new Error("应用连接必须是本机独立服务地址。");
-  ctx.effect(() => {
+  return (async function* () {
+    const service =
+      config.manageService === false
+        ? null
+        : ctx.dshCore.manageLocalService?.({
+            id: "dsh-visual-workshop",
+            endpoint: endpoint.href,
+            installation: new URL(
+              "./service-installation.json",
+              import.meta.url,
+            ),
+            serviceDirectory: config.serviceDirectory,
+          });
+    if (config.manageService !== false && !service)
+      throw new Error("自动启停需要 dsh-fpl-core 0.5，请先更新 Core 插件");
+    yield async () => {
+      await service?.stop();
+    };
+    await service?.start();
     let disposed = false,
       unregister,
       state;
@@ -115,7 +139,7 @@ export function apply(ctx, config = {}) {
           description: "统一管理图像、视频与自由画布项目。",
           capabilities: ["图像", "视频", "画布", "设定库"],
           package_name: "@dsh-plugin-fpl/dsh-visual-workshop",
-          version: "0.2.0",
+          version: "0.3.0",
           icon: "image",
           ...(ready
             ? {
@@ -145,10 +169,10 @@ export function apply(ctx, config = {}) {
     register(false);
     void probe();
     const timer = setInterval(() => void probe(), 5000);
-    return () => {
+    yield () => {
       disposed = true;
       clearInterval(timer);
       unregister?.();
     };
-  });
-}
+  })();
+};

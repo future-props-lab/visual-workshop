@@ -2,7 +2,7 @@
 
 独立应用服务、迁入的 FPL 界面和 DeepSeek Harness 插件。默认端口 **9360**，交付分支 **main**。图像、视频和自由画布项目、素材卡、剧本、Core 生成、白模预演以及视频片段接收。
 
-应用拥有业务、素材与任务；**未来道具研究所（Core 0.4.0+）**统一管理账号和公共模型能力。运行不依赖 FPL 源码或其他应用的私有数据库。
+应用拥有业务、素材与任务；**未来道具研究所（Core 0.5.0+）**统一管理账号和公共模型能力。运行不依赖 FPL 源码或其他应用的私有数据库。
 
 ## 安装与启动
 
@@ -22,7 +22,7 @@ pnpm open
 
 登录文件必须为仅所有者可读的普通文件。每次连接另一个应用前重新生成一次登录文件。应用登录使用 Core 账号，不建立另一套密码。Core 的“账号与授权”可设置初始账号密码、创建账号、重置密码及撤销授权。
 
-启动后打开 [本机应用](http://127.0.0.1:9360/apps/visual-workshop)，并会在该账号的 Core 应用目录登记。另一个账号首次使用时，通过 Core 登录本应用，保存与前一个账号隔离的状态。`pnpm status` 查看状态，`pnpm stop` 优雅停止；关闭 DSH 不停止应用。
+启动后打开 [本机应用](http://127.0.0.1:9360/apps/visual-workshop)，并会在该账号的 Core 应用目录登记。另一个账号首次使用时，通过 Core 登录本应用，保存与前一个账号隔离的状态。`pnpm status` 查看状态，`pnpm stop` 优雅停止；未启用插件托管时使用 pnpm stop 停止应用。
 
 ## DSH 插件与发布包
 
@@ -31,7 +31,7 @@ pnpm pack:plugin
 pnpm release:service
 ```
 
-产物在 `.runtime/packages/`。在 DSH 中安装插件 tarball，配置 `endpoint` 和初始化生成的 `.runtime/application/plugin.json` **绝对路径**。详见 [插件安装](docs/PLUGIN.zh.md)。插件登记应用与公开工具，不启动或停止 Python。
+产物在 `.runtime/packages/`。在 DSH 中安装插件 tarball，配置 `endpoint` 和初始化生成的 `.runtime/application/plugin.json` **绝对路径**。详见 [插件安装](docs/PLUGIN.zh.md)。插件通过本应用公开启动器管理启停，并登记入口与工具。
 
 `src/icon.svg` 是可分发的通用回退。此机器的应用头像放 `.runtime/assets/brand/visual-workshop-mark.png`，本地打包器会使用它；头像不提交到 Git。服务页面、Core 卡片和浏览器 favicon 使用同一个应用头像入口。
 
@@ -67,3 +67,10 @@ pnpm test:python
 公开维护命令为 `.runtime/venv/bin/python -m fpl_visual.cli storage-location|storage-info|storage-check|storage-export|storage-import`。导出明确提供 `--state-root`、`--storage-output`、`--storage-receipt`，先正常停服务。导入明确提供 `--storage-bundle`、`--storage-owners`、`--transfer-key-file`；通过所属服务锁、字段检查、稳定冲突映射、原件摘要和外键检查合并，保留原有项目。回执绑定不可变快照，支持中断恢复与幂等重复导入。来源账号映射由 Core 的受保护维护步骤提供。
 
 服务切换期间拒绝业务写入。DSH 连接器使用公开路径定位合同解析当前凭据文件，不持有业务库。迁移后继续通过 Core 核验账号与授权；原站不双向同步，旧历史不自动重放付费或外部写入。
+
+
+## 插件开关与本机服务（0.5）
+
+按用户选择，启用插件会调用所属应用公开启动器，等待就绪后登记；关闭、卸载或退出 Harness 会正常停止该服务，保留项目、账号、配对与任务回执，不自动重提结果未知的付费调用。Core 关闭时先等待依赖工坊停止，再停止自身。
+
+本机安装包保存路径型服务安装描述，不包含解释器、账号或密钥。其他机器请先安装并 setup 独立服务，在插件参数 serviceDirectory 指定正式服务目录。manageService 默认 true；显式设为 false 可保留只连接、服务常驻模式。统一存储下自动定位本应用 plugin.json，原 credentialFile 仍兼容。启动失败会报告原因与安装目录 .runtime/plugin-lifecycle 私有日志；迁移停写期间拒绝从插件启动。
