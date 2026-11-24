@@ -74,3 +74,13 @@ pnpm test:python
 按用户选择，启用插件会调用所属应用公开启动器，等待就绪后登记；关闭、卸载或退出 Harness 会正常停止该服务，保留项目、账号、配对与任务回执，不自动重提结果未知的付费调用。Core 关闭时先等待依赖工坊停止，再停止自身。
 
 本机安装包保存路径型服务安装描述，不包含解释器、账号或密钥。其他机器请先安装并 setup 独立服务，在插件参数 serviceDirectory 指定正式服务目录。manageService 默认 true；显式设为 false 可保留只连接、服务常驻模式。统一存储下自动定位本应用 plugin.json，原 credentialFile 仍兼容。启动失败会报告原因与安装目录 .runtime/plugin-lifecycle 私有日志；迁移停写期间拒绝从插件启动。
+
+## DSH 托管安装与原生工具（候选）
+
+macOS 用户可在 DSH `0.2.2-rc.1` 或 `0.2.2-rc.5` 中启用 Core 和本插件，进入设置 → **FPL 安装与连接**，依次安装 Core、本工坊并授权当前账号。请使用同一批包含托管安装与原生工具接口的 Core 候选包；旧 Core 0.5 包不包含这些新接口。安装会准备固定 Python 3.13.15 和锁定依赖；媒体操作另需 FFmpeg / ffprobe。
+
+`pnpm pack:plugin` 生成自带服务源码与已编译界面的 `.runtime/packages/*.tgz`，不再写入本机服务路径。代码环境与业务数据分开；原来的独立服务启动、`serviceDirectory`、`manageService=false` 和手动配对继续可用。安装授权通过本工坊公开 `connect-core --authorization-file` CLI 接收私有回执，不迁移旧账号数据。
+
+原生工具由提供方 `native-tools.config.json` 白名单选择，通过 `pnpm tools:generate` 从本工坊公开契约生成；`src/workflow.md` 随插件登记为可选 DSH Skill。通用 request 工具继续保留。先读当前 revision，编辑时传版本与请求 ID，长任务凭回执查询；未知结果不自动重提。文件通过 Core 资源交接，传输有摘要和 256 MiB 上限。
+
+本次为未发布候选，源码暂保留现有版本号；正式发布前须分配新版本、提高最小 Core 依赖并复验包摘要。

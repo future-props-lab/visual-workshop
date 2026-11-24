@@ -15159,7 +15159,7 @@ export interface components {
              * Provider Kind
              * @enum {string}
              */
-            provider_kind: "volcengine_image" | "senseaudio_image" | "volcengine_video" | "senseaudio_video" | "zealman_video" | "autodl_video" | "senseaudio_music" | "senseaudio_sfx";
+            provider_kind: "volcengine_image" | "volcengine_video" | "zealman_video" | "autodl_video";
             /** Provider Name */
             provider_name: string;
             /** Provider Task Id */
@@ -16806,11 +16806,8 @@ export interface components {
             progress: number;
             /** Provider Id */
             provider_id: string | null;
-            /**
-             * Provider Kind
-             * @enum {string}
-             */
-            provider_kind: "senseaudio_image" | "volcengine_image" | "senseaudio_video" | "volcengine_video" | "zealman_video" | "autodl_video";
+            /** Provider Kind */
+            provider_kind: string;
             /** Provider Name */
             provider_name: string;
             /** Request Payload */
@@ -16972,7 +16969,7 @@ export interface components {
              * Provider Kind
              * @enum {string}
              */
-            provider_kind: "openai" | "senseaudio_asr" | "senseaudio_asr_pro";
+            provider_kind: "openai";
             /** Provider Name */
             provider_name: string;
             /** Slug */
@@ -17141,11 +17138,8 @@ export interface components {
             parameters: components["schemas"]["ModelTestTranscriptionParametersOut"];
             /** Provider Id */
             provider_id: string | null;
-            /**
-             * Provider Kind
-             * @enum {string}
-             */
-            provider_kind: "openai" | "senseaudio_asr" | "senseaudio_asr_pro";
+            /** Provider Kind */
+            provider_kind: string;
             /** Provider Name */
             provider_name: string;
             result_detail: components["schemas"]["ModelTestTranscriptionResultDetailOut"];
@@ -18923,7 +18917,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "local_qwen_tts" | "local_zonos_tts" | "local_relayvsr" | "local_ffmpeg" | "volcengine_image" | "openai" | "deepseek" | "anthropic" | "senseaudio_image" | "volcengine_video" | "senseaudio_video" | "zealman_video" | "autodl_video" | "senseaudio_asr" | "senseaudio_asr_pro" | "senseaudio_realtime" | "senseaudio_music" | "senseaudio_sfx";
+            kind: "local_qwen_tts" | "local_zonos_tts" | "local_relayvsr" | "local_ffmpeg" | "volcengine_image" | "openai" | "deepseek" | "anthropic" | "volcengine_video" | "zealman_video" | "autodl_video";
             /** Name */
             name: string;
             /** Supplier Id */
@@ -18951,7 +18945,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "local_qwen_tts" | "local_zonos_tts" | "local_relayvsr" | "local_ffmpeg" | "volcengine_image" | "openai" | "deepseek" | "anthropic" | "senseaudio_image" | "volcengine_video" | "senseaudio_video" | "zealman_video" | "autodl_video" | "senseaudio_asr" | "senseaudio_asr_pro" | "senseaudio_realtime" | "senseaudio_music" | "senseaudio_sfx";
+            kind: "local_qwen_tts" | "local_zonos_tts" | "local_relayvsr" | "local_ffmpeg" | "volcengine_image" | "openai" | "deepseek" | "anthropic" | "volcengine_video" | "zealman_video" | "autodl_video";
             /** Managed Fields */
             managed_fields?: string[];
             /** Models */
@@ -19230,7 +19224,7 @@ export interface components {
              * Provider Kind
              * @enum {string}
              */
-            provider_kind: "local_qwen_tts" | "local_zonos_tts" | "local_relayvsr" | "local_ffmpeg" | "volcengine_image" | "openai" | "deepseek" | "anthropic" | "senseaudio_image" | "volcengine_video" | "senseaudio_video" | "zealman_video" | "autodl_video" | "senseaudio_asr" | "senseaudio_asr_pro" | "senseaudio_realtime" | "senseaudio_music" | "senseaudio_sfx";
+            provider_kind: "local_qwen_tts" | "local_zonos_tts" | "local_relayvsr" | "local_ffmpeg" | "volcengine_image" | "openai" | "deepseek" | "anthropic" | "volcengine_video" | "zealman_video" | "autodl_video";
             /** Provider Name */
             provider_name: string;
             /** Slug */
@@ -21463,7 +21457,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "local_qwen_tts" | "local_zonos_tts" | "local_relayvsr" | "local_ffmpeg" | "volcengine_image" | "openai" | "deepseek" | "anthropic" | "senseaudio_image" | "volcengine_video" | "senseaudio_video" | "zealman_video" | "autodl_video" | "senseaudio_asr" | "senseaudio_asr_pro" | "senseaudio_realtime" | "senseaudio_music" | "senseaudio_sfx";
+            kind: "local_qwen_tts" | "local_zonos_tts" | "local_relayvsr" | "local_ffmpeg" | "volcengine_image" | "openai" | "deepseek" | "anthropic" | "volcengine_video" | "zealman_video" | "autodl_video";
             /** Models */
             models?: components["schemas"]["TemplateModel"][];
             /** Name */
@@ -21499,7 +21493,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "local_qwen_tts" | "local_zonos_tts" | "local_relayvsr" | "local_ffmpeg" | "volcengine_image" | "openai" | "deepseek" | "anthropic" | "senseaudio_image" | "volcengine_video" | "senseaudio_video" | "zealman_video" | "autodl_video" | "senseaudio_asr" | "senseaudio_asr_pro" | "senseaudio_realtime" | "senseaudio_music" | "senseaudio_sfx";
+            kind: "local_qwen_tts" | "local_zonos_tts" | "local_relayvsr" | "local_ffmpeg" | "volcengine_image" | "openai" | "deepseek" | "anthropic" | "volcengine_video" | "zealman_video" | "autodl_video";
             /** Models */
             models?: components["schemas"]["TemplateModel"][];
             /** Name */

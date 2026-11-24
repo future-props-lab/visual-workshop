@@ -653,7 +653,7 @@ export function useGenerationDrawerController({
   useEffect(() => {
     const preferred = models.find((model) =>
       kind === "image"
-        ? model.slug === "senseaudio-image-2.0-260319"
+        ? model.slug === "doubao-seedream-4-5-251128"
         : model.slug === "doubao-seedance-2-0-260128",
     );
     if (!models.some((model) => model.id === modelId)) {

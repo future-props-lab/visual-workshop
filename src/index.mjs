@@ -5,6 +5,7 @@ import { applicationRequest } from "./client.mjs";
 const operations = JSON.parse(
   readFileSync(new URL("./operations.json", import.meta.url), "utf8"),
 );
+const nativeTools = JSON.parse(readFileSync(new URL("./native-tools.json", import.meta.url), "utf8"));
 export const inject = ["dshCore"];
 export const name = "dsh-visual-workshop";
 export const Config = Schema.object({
@@ -34,10 +35,7 @@ export const apply = (ctx, config = {}) => {
   )
     throw new Error("应用连接必须是本机独立服务地址。");
   return (async function* () {
-    const service =
-      config.manageService === false
-        ? null
-        : ctx.dshCore.manageLocalService?.({
+    const service = ctx.dshCore.manageLocalService?.({
             id: "dsh-visual-workshop",
             endpoint: endpoint.href,
             installation: new URL(
@@ -45,13 +43,28 @@ export const apply = (ctx, config = {}) => {
               import.meta.url,
             ),
             serviceDirectory: config.serviceDirectory,
+            manageService: config.manageService,
+            manifest: new URL("./runtime/service.json", import.meta.url),
           });
     if (config.manageService !== false && !service)
       throw new Error("自动启停需要 dsh-fpl-core 0.5，请先更新 Core 插件");
     yield async () => {
-      await service?.stop();
+      if (service?.dispose) await service.dispose();
+      else await service?.stop();
     };
-    await service?.start();
+    try { await service?.start(); }
+    catch (error) { if (error.code !== "setup_required") throw error; }
+    const removeNative = ctx.dshCore.registerNativeTools?.(ctx, nativeTools,
+      (operation, args, execution) => applicationRequest(ctx, config, endpoint, "visual-workshop", operation, args, execution));
+    yield () => removeNative?.();
+    const skillScope = ctx.inject(["skills"], scope => {
+      scope.effect(() => scope.skills.register({
+        name: "fpl-visual-workshop", description: "视觉创作工坊的读取、编辑、任务与资源交接流程。",
+        source: "bundled", provider: name,
+        content: readFileSync(new URL("./workflow.md", import.meta.url), "utf8"),
+      }));
+    });
+    yield () => skillScope.dispose();
     let disposed = false,
       unregister,
       state;

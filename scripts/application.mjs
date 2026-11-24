@@ -213,7 +213,7 @@ async function run() {
     });
 }
 const release = ["start", "stop"].includes(command)
-  ? await acquireLifecycleLock(record + ".lock", python)
+  ? await acquireLifecycleLock(record + ".lock", process.env.DSH_FPL_LOCK_PYTHON || python)
   : async () => {};
 try {
   await run();

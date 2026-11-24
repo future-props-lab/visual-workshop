@@ -25,9 +25,7 @@ export async function credentialLocation(
         );
       } catch {
         if (!serviceDirectory)
-          throw new Error(
-            "请填写服务安装目录或应用初始化生成的 credentialFile。",
-          );
+          throw Object.assign(new Error("请填写服务安装目录或应用初始化生成的 credentialFile。"), { code: "FPL_SETUP_REQUIRED" });
       }
       if (
         installation &&

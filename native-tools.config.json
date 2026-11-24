@@ -1,0 +1,58 @@
+[
+  {
+    "name": "fpl_visual_list_projects",
+    "title": "列出视觉项目",
+    "method": "GET",
+    "path": "/v1/visual-workshop/projects",
+    "requiresFfmpeg": false
+  },
+  {
+    "name": "fpl_visual_create_project",
+    "title": "创建视觉项目",
+    "method": "POST",
+    "path": "/v1/visual-workshop/projects",
+    "requiresFfmpeg": false
+  },
+  {
+    "name": "fpl_visual_get_project",
+    "title": "读取视觉项目",
+    "method": "GET",
+    "path": "/v1/visual-workshop/projects/{project_id}",
+    "requiresFfmpeg": false
+  },
+  {
+    "name": "fpl_visual_get_canvas",
+    "title": "读取画布",
+    "method": "GET",
+    "path": "/v1/visual-workshop/projects/{project_id}/canvas",
+    "requiresFfmpeg": false
+  },
+  {
+    "name": "fpl_visual_edit_canvas",
+    "title": "提交画布编辑",
+    "method": "POST",
+    "path": "/v1/visual-workshop/projects/{project_id}/canvas/operations",
+    "requiresFfmpeg": false
+  },
+  {
+    "name": "fpl_visual_generate",
+    "title": "提交视觉生成任务",
+    "method": "POST",
+    "path": "/v1/visual-workshop/projects/{project_id}/generation-tasks",
+    "requiresFfmpeg": false
+  },
+  {
+    "name": "fpl_visual_task_status",
+    "title": "查询视觉生成任务",
+    "method": "GET",
+    "path": "/v1/visual-workshop/generation-tasks/{task_id}",
+    "requiresFfmpeg": false
+  },
+  {
+    "name": "fpl_visual_cancel_task",
+    "title": "取消视觉生成任务",
+    "method": "POST",
+    "path": "/v1/visual-workshop/generation-tasks/{task_id}/cancel",
+    "requiresFfmpeg": false
+  }
+]

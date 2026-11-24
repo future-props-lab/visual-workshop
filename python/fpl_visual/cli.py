@@ -25,6 +25,7 @@ def main():
     parser.add_argument("--port", type=int, default=PORT)
     parser.add_argument("--no-open", action="store_true")
     parser.add_argument("--launch-file", type=Path)
+    parser.add_argument("--authorization-file", type=Path)
     parser.add_argument("--output", type=Path)
     parser.add_argument(
         "--renew-identity", action="store_true", help="显式撤销旧应用身份并重新配对；原业务数据保留"
@@ -74,6 +75,14 @@ def main():
             webbrowser.open(url)
         print("应用链接已写入指定文件。" if options.no_open else "已打开应用。")
     elif options.command == "connect-core":
+        if options.authorization_file is not None:
+            if options.launch_file is not None or options.renew_identity:
+                parser.error("安装授权与旧配对恢复参数不能混用")
+            from .install_authorization import apply_authorization
+
+            asyncio.run(apply_authorization(root, options.authorization_file, APP_ID, options.port, legacy_owner=True))
+            print("已核验并保存 Core 安装授权。")
+            return
         if options.launch_file is None:
             parser.error("请用 --launch-file 指定 Core 生成的受保护登录链接")
         asyncio.run(

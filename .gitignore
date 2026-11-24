@@ -13,3 +13,6 @@ __pycache__/
 *.key
 *.pem
 .DS_Store
+
+# Generated production payload included only in npm tarballs
+/src/runtime/

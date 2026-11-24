@@ -485,13 +485,9 @@ class GenerationTaskOut(BaseModel):
     model_id: str | None
     provider_kind: Literal[
         "volcengine_image",
-        "senseaudio_image",
         "volcengine_video",
-        "senseaudio_video",
         "zealman_video",
         "autodl_video",
-        "senseaudio_music",
-        "senseaudio_sfx",
     ]
     kind: Literal["image", "video", "audio"]
     provider_name: str
