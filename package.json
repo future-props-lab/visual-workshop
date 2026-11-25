@@ -25,7 +25,8 @@
     "release:service": "python3 scripts/release-service.py",
     "test:python": "UV_PROJECT_ENVIRONMENT=.runtime/venv UV_CACHE_DIR=.runtime/uv-cache uv run --locked pytest",
     "prepack": "node scripts/prepack.mjs",
-    "tools:generate": "python3 scripts/generate-native-tools.py"
+    "tools:generate": "python3 scripts/generate-native-tools.py",
+    "build:local": "node scripts/build-web.mjs --local"
   },
   "peerDependencies": {
     "@dsh-plugin-fpl/dsh-core": "^0.5.0"

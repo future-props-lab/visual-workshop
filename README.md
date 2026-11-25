@@ -84,3 +84,9 @@ macOS 用户可在 DSH `0.2.2-rc.1` 或 `0.2.2-rc.5` 中启用 Core 和本插件
 原生工具由提供方 `native-tools.config.json` 白名单选择，通过 `pnpm tools:generate` 从本工坊公开契约生成；`src/workflow.md` 随插件登记为可选 DSH Skill。通用 request 工具继续保留。先读当前 revision，编辑时传版本与请求 ID，长任务凭回执查询；未知结果不自动重提。文件通过 Core 资源交接，传输有摘要和 256 MiB 上限。
 
 本次为未发布候选，源码暂保留现有版本号；正式发布前须分配新版本、提高最小 Core 依赖并复验包摘要。
+
+## 本机原版加载动画
+
+`pnpm build:local` 使用 `.runtime/assets/brand/loading/` 中完整的 12 个原 FPL 加载素材，显示红莉栖跑步与八件悬浮道具。素材缺失时构建停止；安装原品牌包后再构建。整页连接、打开工坊使用 page 加载状态，页面内部跳转使用 region；延迟显示、后台暂停和减少动态效果沿用原版组件。
+
+素材只用于本机，来源与 SHA256 记录在 `.runtime/assets/brand/loading-source.json`。运行与构建不依赖原 FPL 目录；通用分发继续使用 `pnpm build`，不包含个人角色素材。
