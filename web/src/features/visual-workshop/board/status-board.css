@@ -65,12 +65,13 @@
   color: var(--board-muted);
 }
 .board-task-card {
-  border: 1px solid var(--board-border);
-  border-radius: 9px;
+  border: 1px solid color-mix(in srgb, var(--board-border) 80%, transparent);
+  border-radius: 12px;
   background: var(--board-panel);
-  box-shadow: 0 2px 5px #00000003;
+  box-shadow: 0 2px 6px #00000008;
   overflow: hidden;
   flex-shrink: 0;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
 }
 .board-task-card:hover {
   border-color: color-mix(
@@ -84,28 +85,28 @@
   display: flex;
   align-items: center;
   width: 100%;
-  gap: 9px;
+  gap: 11px;
   border: 0;
-  padding: 10px 10px 7px;
+  padding: 14px 14px 10px;
   border-radius: 0;
   background: transparent;
   text-align: left;
   justify-content: flex-start;
 }
 .board-card-preview {
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 44px;
   display: grid;
   place-items: center;
   background: var(--board-stage);
   overflow: hidden;
-  border-radius: 6px;
+  border-radius: 8px;
   flex-shrink: 0;
 }
 .board-task-card[data-kind="text"] .board-card-preview {
-  background: var(--board-soft);
-  color: var(--board-muted);
-  box-shadow: inset 0 0 0 1px var(--board-border);
+  background: color-mix(in srgb, #6f87a4 10%, var(--board-panel));
+  color: color-mix(in srgb, #6f87a4 72%, var(--board-text));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, #6f87a4 14%, transparent);
 }
 .board-card-preview svg {
   width: 18px;
@@ -123,7 +124,8 @@
 }
 .board-card-identity strong {
   font-size: 13px;
-  line-height: 1.5;
+  line-height: 1.55;
+  font-weight: 600;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -140,10 +142,46 @@
   flex-wrap: wrap;
 }
 .board-card-body {
-  padding: 0 10px 10px;
+  padding: 0 14px 12px;
   display: flex;
   flex-direction: column;
+  gap: 10px;
+}
+.board-card-body:empty {
+  display: none;
+}
+.board-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 9px 12px;
+  border-top: 1px solid color-mix(in srgb, var(--board-border) 65%, transparent);
+  background: color-mix(in srgb, var(--board-soft) 45%, var(--board-panel));
+}
+.board-card-footer .board-card-tags {
+  flex: 1;
+  min-width: 0;
+}
+.visual-project-board .board-card-footer .visual-node-approval.is-switch {
+  margin-left: auto;
+  min-height: 28px;
+  padding: 4px 6px;
   gap: 7px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: 11px;
+  line-height: 1.3;
+  background: transparent;
+  color: var(--board-muted);
+}
+.visual-project-board .board-card-footer .visual-node-approval.is-switch:hover {
+  border-color: var(--board-border);
+  background: var(--board-soft);
+}
+.visual-project-board .board-card-footer .visual-node-approval.is-approved {
+  color: var(--board-success);
 }
 .board-task-card.is-done .board-card-open {
   flex-direction: column;
@@ -188,6 +226,10 @@
   font-size: 11px;
   line-height: 1.6;
   overflow-wrap: anywhere;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--board-soft) 70%, var(--board-panel));
+  border-left: 2px solid color-mix(in srgb, var(--status-color) 45%, var(--board-border));
 }
 .board-card-inputs {
   font-size: 10px;
@@ -302,9 +344,14 @@
 .board-task-card.is-done:not([data-kind="image"]) .board-card-open {
   flex-direction: row;
   align-items: center;
-  padding: 10px 10px 7px;
+  padding: 14px;
 }
 .board-task-card.is-done:not([data-kind="image"]) .board-card-preview {
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 44px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .board-task-card {
+    transition: none;
+  }
 }

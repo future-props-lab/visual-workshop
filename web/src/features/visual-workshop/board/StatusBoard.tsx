@@ -3,7 +3,7 @@ import { executionDetails } from "@shared/ui/taskExecutionPresentation";
 import { Link2, Play } from "lucide-react";
 import { GenerationSpinner } from "../generation/GenerationActivity";
 import { nodeGenerationActivity } from "../generation/generationActivityModel";
-import { statusIcons, statusKeys, typeIcons } from "./boardPresentation";
+import { statusIcons, statusKeys } from "./boardPresentation";
 import type { GenerationBatch, GenerationTask, VisualCanvasNode } from "../api";
 import {
   boardStatuses,
@@ -85,7 +85,6 @@ function StatusCard({
       (category) => category.id === node.category_id,
     )?.name ?? "未分类";
   const tags = [category, ...(node.tags ?? [])];
-  const Icon = typeIcons[node.kind];
   return (
     <article
       data-kind={node.kind}
@@ -108,29 +107,13 @@ function StatusCard({
         <div className="board-card-identity">
           <strong>{node.title}</strong>
           <span className="board-card-kind">
-            <Icon size={12} />
             {nodeTypeNames[node.kind]}
-            <span>·</span>
+            <span aria-hidden>·</span>
             {node.final_version ? `最终 v${node.final_version}` : "暂无输出"}
           </span>
         </div>
       </button>
       <div className="board-card-body">
-        <NodeApproval
-          node={node}
-          onChange={(approved) => c.patchNode(node.id, { approved }, true)}
-        />
-        <div className="board-card-tags">
-          {tags.slice(0, 2).map((tag) => (
-            <span key={tag}>{tag}</span>
-          ))}
-          {tags.length > 2 && (
-            <details>
-              <summary>+{tags.length - 2}</summary>
-              <div>{tags.slice(2).join(" · ")}</div>
-            </details>
-          )}
-        </div>
         {description && <p className="board-card-description">{description}</p>}
         {status === "生成中" && (
           <div className="board-progress">
@@ -190,6 +173,23 @@ function StatusCard({
           </div>
         )}
       </div>
+      <footer className="board-card-footer">
+        <div className="board-card-tags">
+          {tags.slice(0, 2).map((tag) => (
+            <span key={tag}>{tag}</span>
+          ))}
+          {tags.length > 2 && (
+            <details>
+              <summary>+{tags.length - 2}</summary>
+              <div>{tags.slice(2).join(" · ")}</div>
+            </details>
+          )}
+        </div>
+        <NodeApproval
+          node={node}
+          onChange={(approved) => c.patchNode(node.id, { approved }, true)}
+        />
+      </footer>
     </article>
   );
 }
