@@ -4,7 +4,6 @@ import {
   ArrowUp,
   FileText,
   GripVertical,
-  ImageOff,
   MessageSquare,
   Music2,
   Plus,
@@ -13,9 +12,7 @@ import {
 } from "lucide-react";
 import { CustomSelect } from "@shared/ui/CustomSelect";
 import { ConfirmDialog } from "@shared/ui/ConfirmDialog";
-import type { Card, ScriptBlock } from "./api";
-import { AssetChip } from "./ScriptAssets";
-import { ImagePreview } from "@shared/ui/ImagePreview";
+import type { ScriptBlock } from "./api";
 import {
   blockKinds,
   blockPrefix,
@@ -25,7 +22,6 @@ import {
 
 export function ScriptBlockEditor({
   blocks,
-  cards,
   busy,
   readOnly,
   onChange,
@@ -33,7 +29,6 @@ export function ScriptBlockEditor({
   locate,
 }: {
   blocks: ScriptBlock[];
-  cards: Card[];
   busy: boolean;
   readOnly: boolean;
   onChange: (blocks: ScriptBlock[]) => void;
@@ -111,7 +106,7 @@ export function ScriptBlockEditor({
       {blocks.map((block, i) => {
         const Icon = icons[block.kind];
         const prefix = blockPrefix(block);
-        const speaker = cards.find((c) => c.id === block.speaker_card_id);
+        const speakerName = block.speaker_name || prefix.replace(/[：:]\s*$/, "").trim();
         return (
           <div className="script-block-row" key={block.id}>
             <div className="script-block-rail">
@@ -188,60 +183,25 @@ export function ScriptBlockEditor({
               </header>
               {block.kind === "dialogue" && (
                 <div className="block-speaker">
-                  {readOnly ? (
-                    <AssetChip
-                      card={speaker}
-                      name={block.speaker_name || "未指定角色"}
-                    />
-                  ) : (
-                    <CustomSelect
-                      ariaLabel={`Block ${i + 1} 角色`}
-                      leadingIcon={
-                        speaker?.adopted_asset_id && !speaker.archived ? (
-                          <ImagePreview
-                            src={`/v1/files/${speaker.adopted_asset_id}/thumbnail`}
-                            alt={speaker.title}
-                            size={320}
-                            interactive={false}
-                          />
-                        ) : (
-                          <ImageOff size={16} />
-                        )
-                      }
-                      value={block.speaker_card_id ?? ""}
-                      disabled={busy}
-                      options={[
-                        {
-                          value: "",
-                          label: block.speaker_name || "未绑定角色素材",
-                        },
-                        ...(block.speaker_card_id &&
-                        (!speaker || speaker.archived)
-                          ? [
-                              {
-                                value: block.speaker_card_id,
-                                label: `${block.speaker_name || speaker?.title || "原角色"}（素材已不可用）`,
-                                disabled: true,
-                              },
-                            ]
-                          : []),
-                        ...cards
-                          .filter((c) => c.kind === "character" && !c.archived)
-                          .map((c) => ({ value: c.id, label: c.title })),
-                      ]}
-                      onChange={(id) => {
-                        const card = cards.find((c) => c.id === id);
-                        const name = card?.title ?? block.speaker_name;
-                        patch(block.id, {
-                          speaker_card_id: id || null,
-                          speaker_name: name,
-                          text: name
-                            ? `${name}：${block.text.slice(prefix.length)}`
-                            : block.text,
-                        });
-                      }}
-                    />
-                  )}
+                  <span className="script-speaker-label" title={speakerName}>
+                    {readOnly ? <span>{speakerName || "未指定角色"}</span> : (
+                      <input
+                        aria-label={`Block ${i + 1} 角色名`}
+                        placeholder="角色名"
+                        value={speakerName}
+                        maxLength={24}
+                        disabled={busy}
+                        onChange={event => {
+                          const name = event.target.value;
+                          const dialogue = block.text.slice(prefix.length);
+                          patch(block.id, {
+                            speaker_name: name,
+                            text: name ? `${name}：${dialogue}` : dialogue,
+                          });
+                        }}
+                      />
+                    )}
+                  </span>
                 </div>
               )}
               {readOnly ? (

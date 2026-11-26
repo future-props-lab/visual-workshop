@@ -133,7 +133,7 @@ export function CompactImageGenerationDrawer({
           </>}
           <ReferenceDropNotice notice={dropNotice} />
           <div className="video-composer-prompt image-composer-prompt">
-            {controller.promptVersions && (
+            {controller.promptVersions && !controller.promptVersions.comparing && (
               <PromptVersionControls versions={controller.promptVersions} />
             )}
             {controller.promptVersions?.comparing ? <InputPromptDiff versions={controller.promptVersions} /> : <GenerationPromptEditor
@@ -365,7 +365,7 @@ export function CompactImageGenerationDrawer({
           ) : null}
           <button
             className="video-composer-submit"
-            disabled={isSubmitting || generating || !modelId || !prompt.trim()}
+            disabled={controller.promptVersions?.comparing || isSubmitting || generating || !modelId || !prompt.trim()}
             type="submit"
             aria-label={
               generating ? "图片生成中" : isSubmitting ? "正在提交" : "生成图片"

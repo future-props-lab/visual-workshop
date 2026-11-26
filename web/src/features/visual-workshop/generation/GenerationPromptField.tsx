@@ -119,7 +119,6 @@ export function GenerationPromptField({
   };
 
   if (versions?.comparing) return <div className="generation-prompt-field" style={{ display: "flex", flexDirection: "column", minHeight: 0, flex: 1 }}>
-    <PromptVersionControls versions={versions} inline />
     <InputPromptDiff versions={versions} />
   </div>;
 

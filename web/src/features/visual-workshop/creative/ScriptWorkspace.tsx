@@ -1,6 +1,6 @@
-import { ScriptBlockEditor } from "./ScriptBlockEditor";
+import { ScriptContentEditor, type ScriptXmlDraft } from "./ScriptContentEditor";
 import { ScriptShotInspector } from "./ScriptShotInspector";
-import { ScriptAssetBindings, AssetChips } from "./ScriptAssets";
+import { AssetChips } from "./ScriptAssets";
 import { TextInputDialog } from "@shared/ui/TextInputDialog";
 import { blocksText, newBlock } from "./scriptBlocks";
 import "./script-blocks.css";
@@ -135,6 +135,8 @@ export default function ScriptWorkspace({
   const [target, setTarget] = useState("");
   const pendingShot = useRef<Shot | undefined>(undefined);
   const [draft, setDraft] = useState<Script>();
+  const [xmlDrafts, setXmlDrafts] = useState<Record<string, ScriptXmlDraft>>({});
+  const hasDraft = Boolean(draft) || Object.keys(xmlDrafts).length > 0;
   const current = draft ?? script.data;
   const [episodeId, setEpisodeId] = useState("");
   const [groupId, setGroupId] = useState("");
@@ -212,16 +214,22 @@ export default function ScriptWorkspace({
   }, [scene?.id, initialSceneId, initialSource]);
 
   useEffect(() => {
-    if (!draft || !activeWorkspace) return;
+    if (!hasDraft || !activeWorkspace) return;
     const warn = (event: BeforeUnloadEvent) => {
       if (!leaving.current) event.preventDefault();
     };
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [draft, activeWorkspace]);
+  }, [hasDraft, activeWorkspace]);
 
   function commit(action?: (saved?: Script) => void | Promise<void>) {
     if (flight.current) return;
+    const invalid = Object.entries(xmlDrafts).find(([, value]) => value.error);
+    if (invalid) {
+      const shot = current?.episodes.flatMap(ep => ep.scenes.flatMap(group => group.shots)).find(shot => shot.id === invalid[0]);
+      setError(`镜头「${shot?.title ?? "未命名"}」的 XML 尚未同步，请先修正源码或还原为当前内容。`);
+      return;
+    }
     flight.current = true;
     setBusy(true);
     setError("");
@@ -233,6 +241,7 @@ export default function ScriptWorkspace({
           client.setQueryData(key, saved);
           setDraft(undefined);
         }
+        setXmlDrafts({});
         leaving.current = true;
         try {
           await action?.(saved);
@@ -250,13 +259,17 @@ export default function ScriptWorkspace({
 
   useNavigationGuard((resume) => {
     if (!activeWorkspace) return false;
-    if (leaving.current || (!draft && !flight.current)) return false;
+    if (leaving.current || (!hasDraft && !flight.current)) return false;
     commit(() => resume());
     return true;
   });
 
   function updateEpisodes(episodes: Script["episodes"]) {
-    if (current && !readOnly) setDraft({ ...current, episodes });
+    if (current && !readOnly) {
+      setDraft({ ...current, episodes });
+      const ids = new Set(episodes.flatMap(ep => ep.scenes.flatMap(group => group.shots.map(shot => shot.id))));
+      setXmlDrafts(values => Object.fromEntries(Object.entries(values).filter(([id]) => ids.has(id))));
+    }
   }
 
   function changeEpisode(patch: Partial<Script["episodes"][number]>) {
@@ -432,7 +445,7 @@ export default function ScriptWorkspace({
       className="visual-previs-library visual-script"
       aria-label="分集剧本"
     >
-      {renderHeader?.(busy, (action) => commit(action), Boolean(draft))}
+      {renderHeader?.(busy, (action) => commit(action), hasDraft)}
       <div className="visual-previs-layout script-linked-layout">
         <WorkspaceSidebar label="剧本" icon={FileText}>
           <aside className="visual-previs-scenes" aria-label="集、场景与镜头">
@@ -551,7 +564,7 @@ export default function ScriptWorkspace({
                   aria-label="保存剧本"
                   title="保存剧本"
                   className="creative-primary"
-                  disabled={!draft || busy}
+                  disabled={!hasDraft || busy}
                   onClick={() => commit()}
                 >
                   <Save size={14} aria-hidden />
@@ -587,7 +600,7 @@ export default function ScriptWorkspace({
           {error && (
             <div className="creative-feedback" role="alert">
               {error}{" "}
-              {draft && (
+              {hasDraft && (
                 <button
                   className="creative-quiet"
                   disabled={busy}
@@ -728,22 +741,6 @@ export default function ScriptWorkspace({
                         readOnly={readOnly}
                         onChange={changeGroup}
                       />
-                      <details className="script-extra-settings">
-                        <summary>素材与三维场景</summary>
-                        <ScriptAssetBindings
-                          project={project}
-                          scene={group}
-                          cards={cards.data ?? []}
-                          busy={busy}
-                          readOnly={readOnly}
-                          onChange={changeGroup}
-                          onOpenStage={
-                            onOpenStage
-                              ? (id) => commit(() => onOpenStage(id))
-                              : undefined
-                          }
-                        />
-                      </details>
                     </section>
                   )}
                   {group && editingGroup !== group.id && (
@@ -929,10 +926,16 @@ export default function ScriptWorkspace({
                         }
                       />
                     )}
-                    <ScriptBlockEditor
+                    <ScriptContentEditor
                       key={scene.id}
                       blocks={scene.blocks}
-                      cards={cards.data ?? []}
+                      xmlDraft={xmlDrafts[scene.id]}
+                      onXmlDraftChange={value => setXmlDrafts(values => {
+                        const next = { ...values };
+                        if (value) next[scene.id] = value;
+                        else delete next[scene.id];
+                        return next;
+                      })}
                       busy={busy}
                       readOnly={readOnly}
                       locate={
@@ -944,6 +947,11 @@ export default function ScriptWorkspace({
                       }
                       onChange={(blocks) => {
                         changeScene({ blocks, text: blocksText(blocks) });
+                        setXmlDrafts(values => {
+                          const next = { ...values };
+                          delete next[scene.id];
+                          return next;
+                        });
                         setSelection(undefined);
                       }}
                       onSelection={(start, end) => {
@@ -954,7 +962,7 @@ export default function ScriptWorkspace({
                     <footer className="script-block-footer">
                       {scene.blocks.length} 个 Block ·{" "}
                       {scene.text.length.toLocaleString()} / 12,000 字
-                      <span>{draft ? "有未保存修改" : "已保存"}</span>
+                      <span>{hasDraft ? "有未保存修改" : "已保存"}</span>
                     </footer>
                     {cards.isError && (
                       <p role="alert">
@@ -1186,6 +1194,7 @@ export default function ScriptWorkspace({
             const result = await script.refetch();
             if (result.isSuccess) {
               setDraft(undefined);
+              setXmlDrafts({});
               setSelection(undefined);
               setError("");
               setReloadOpen(false);

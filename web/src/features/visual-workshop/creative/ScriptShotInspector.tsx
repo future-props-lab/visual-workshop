@@ -112,15 +112,8 @@ export function ScriptShotInspector({
           <div className="script-preview-empty">
             <ImageOff size={25} />
             <span>
-              {scene.scene_card_id ? "场景图片不可用" : "尚未绑定场景素材"}
+              {scene.scene_card_id ? "场景图片不可用" : "场景素材在工作台关联"}
             </span>
-            <button
-              className="creative-quiet"
-              disabled={busy}
-              onClick={onEditScene}
-            >
-              关联场景素材
-            </button>
           </div>
         )}
       </div>

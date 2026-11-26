@@ -86,6 +86,13 @@ def test_inactive_materials_are_retained_and_exported():
     assert nodes[0]["generation_draft"]["prompt_versions"][1]["references"]["reference_asset_ids"] == ["copied"]
 
 
+def test_inactive_frame_and_legacy_subject_defaults_are_preserved():
+    refs = capture_references(dict(first_frame_asset_id="frame", workflow_parameters={"video_subject_to_replace": None}), [], "target")
+    assert refs.legacy_subject == ""
+    data = [video(dict(prompt_versions=[version("v1", "", refs.model_dump())], active_prompt_version_id="v1"))]
+    assert "frame" in canvas_asset_ids(data)
+
+
 def test_project_import_remaps_inactive_edge_ids_and_binding_keys():
     edge = dict(id="historical", source_node_id="source", target_node_id="target", binding="final")
     refs = capture_references({}, [edge], "target").model_dump()

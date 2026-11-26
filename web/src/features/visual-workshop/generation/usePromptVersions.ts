@@ -41,7 +41,7 @@ export function usePromptVersions(
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
   const [message, setMessage] = useState("");
-  const [baselineId, setBaselineId] = useState("");
+  const [comparisonIds, setComparisonIds] = useState({ before: "", after: "" });
   const [comparing, setComparing] = useState(false);
   const change = useRef(onChange);
   change.current = onChange;
@@ -146,9 +146,26 @@ export function usePromptVersions(
     const active = versions[Math.min(index, versions.length - 1)];
     void restore({ prompt: active.prompt ?? "", prompt_versions: versions, active_prompt_version_id: active.id });
   };
-  const baseline = state.prompt_versions.find(version => version.id === baselineId && version.id !== state.active_prompt_version_id)
-    ?? state.prompt_versions.filter(version => version.id !== state.active_prompt_version_id).at(-1);
+  const activeIndex = state.prompt_versions.findIndex(version => version.id === state.active_prompt_version_id);
+  const comparison = state.prompt_versions.find(version => version.id === comparisonIds.after)
+    ?? state.prompt_versions[activeIndex];
+  const baseline = state.prompt_versions.find(version => version.id === comparisonIds.before && version.id !== comparison?.id)
+    ?? state.prompt_versions.slice(0, activeIndex).reverse().find(version => version.id !== comparison?.id)
+    ?? state.prompt_versions.find(version => version.id !== comparison?.id);
+  const startComparison = (before: string, after: string) => {
+    const ids = latest.current.prompt_versions.map(version => version.id);
+    if (before === after || !ids.includes(before) || !ids.includes(after)) return;
+    setComparisonIds({ before, after });
+    setComparing(true);
+  };
+  const selectComparison = (side: "before" | "after", id: string) => {
+    const before = baseline?.id ?? "";
+    const after = comparison?.id ?? "";
+    // Selecting the opposite side swaps the pair without ever restoring a draft.
+    startComparison(side === "before" ? id : id === before ? after : before,
+      side === "after" ? id : id === after ? before : after);
+  };
   return { ...state, read, update, edit, select, add, rename, remove, busy, message,
     comparing: comparing && state.prompt_versions.length > 1, setComparing,
-    baselineId: baseline?.id ?? "", baseline, setBaselineId };
+    baseline, comparison, startComparison, selectComparison };
 }

@@ -277,7 +277,7 @@ export function CompactAudioGenerationDrawer({
         <ReferenceDropNotice notice={dropNotice} />
       </div>
       <div className="audio-generation-editor">
-        {onDraftChange && <PromptVersionControls versions={promptVersions} />}
+        {onDraftChange && !promptVersions.comparing && <PromptVersionControls versions={promptVersions} />}
         {promptVersions.comparing ? <InputPromptDiff versions={promptVersions} /> : <>
         <textarea
           aria-label="音频提示词"
@@ -378,7 +378,7 @@ export function CompactAudioGenerationDrawer({
         {notice ? <span role="status">{notice}</span> : null}
         <button
           className="audio-generate-submit"
-          disabled={generating || create.isPending}
+          disabled={promptVersions.comparing || generating || create.isPending}
           aria-busy={generating || create.isPending}
         >
           {create.isPending || generating ? (

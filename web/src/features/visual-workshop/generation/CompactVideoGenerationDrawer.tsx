@@ -736,6 +736,7 @@ export function CompactVideoGenerationDrawer({
           <button
             className="video-composer-submit"
             disabled={
+              controller.promptVersions?.comparing ||
               createMutation.isPending ||
               generating ||
               !modelId ||

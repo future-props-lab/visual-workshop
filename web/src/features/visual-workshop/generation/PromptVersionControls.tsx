@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Copy, Pencil, Plus, Trash2, Columns2 } from "lucide-react";
+import { Copy, Pencil, Plus, Trash2, Columns2, ArrowLeftRight, X } from "lucide-react";
 import { CustomSelect } from "@shared/ui/CustomSelect";
 import { ConfirmDialog } from "@shared/ui/ConfirmDialog";
 import { TextInputDialog } from "@shared/ui/TextInputDialog";
 import type { PromptVersion, usePromptVersions } from "./usePromptVersions";
+import { InputComparisonDialog } from "./InputComparisonDialog";
 import "./prompt-versions.css";
 
 export function PromptVersionControls({
@@ -17,19 +18,33 @@ export function PromptVersionControls({
     action: "rename" | "delete";
     version: PromptVersion;
   }>();
+  const [choosingComparison, setChoosingComparison] = useState(false);
   const active = versions.prompt_versions.find(
     (version) => version.id === versions.active_prompt_version_id,
   )!;
   const atLimit = versions.prompt_versions.length >= 20;
   return (
     <div
-      className={`prompt-version-controls${inline ? " is-inline" : ""}`}
+      className={`prompt-version-controls${inline ? " is-inline" : ""}${versions.comparing ? " is-comparing" : ""}`}
       role="group"
       aria-label="输入版本管理"
       onSubmit={(event) => event.stopPropagation()}
       aria-busy={versions.busy}
     >
-      <div className="prompt-version-selection">
+      {versions.comparing ? <>
+        <div className="input-comparison-caption"><Columns2 size={14} /><strong>版本对比</strong><span>只读</span></div>
+        <div className="input-comparison-inline">
+          <div className="input-comparison-side before"><span>左</span><CustomSelect ariaLabel="Diff 左侧版本" value={versions.baseline?.id ?? ""}
+            options={versions.prompt_versions.map(item => ({ value: item.id, label: item.name }))}
+            onChange={id => versions.selectComparison("before", id)} /></div>
+          <button type="button" className="icon-btn" aria-label="交换左右版本" title="交换左右版本"
+            onClick={() => versions.startComparison(versions.comparison!.id, versions.baseline!.id)}><ArrowLeftRight size={14} /></button>
+          <div className="input-comparison-side after"><span>右</span><CustomSelect ariaLabel="Diff 右侧版本" value={versions.comparison?.id ?? ""}
+            options={versions.prompt_versions.map(item => ({ value: item.id, label: item.name }))}
+            onChange={id => versions.selectComparison("after", id)} /></div>
+        </div>
+        <button type="button" className="input-comparison-exit" aria-label="退出输入对比" onClick={() => versions.setComparing(false)}><X size={14} />退出对比</button>
+      </> : <><div className="prompt-version-selection">
         <span>输入版本</span>
         <CustomSelect
           ariaLabel="输入版本"
@@ -43,19 +58,15 @@ export function PromptVersionControls({
           onChange={versions.select}
         />
       </div>
-      {versions.comparing && <CustomSelect className="input-baseline-select" ariaLabel="替换前基准输入版本"
-        value={versions.baselineId} options={versions.prompt_versions.filter(item => item.id !== versions.active_prompt_version_id).map(item => ({ value: item.id, label: `对照 ${item.name}` }))}
-        onChange={versions.setBaselineId} />}
       <div className="prompt-version-actions">
-        <button type="button" aria-label={versions.comparing ? "退出输入对比" : "对比输入版本"}
-          aria-pressed={versions.comparing} className={versions.comparing ? "is-active" : ""}
+        <button type="button" aria-label="对比输入版本"
           disabled={versions.prompt_versions.length < 2 || versions.busy}
-          title={versions.comparing ? "退出只读对比" : "比较提示词和引用素材"}
-          onClick={() => versions.setComparing(!versions.comparing)}><Columns2 size={14} /></button>
+          title="选择两个版本比较提示词和引用素材"
+          onClick={() => setChoosingComparison(true)}><Columns2 size={14} /></button>
         <button
           type="button"
           aria-label="新增输入版本"
-          disabled={atLimit || versions.busy}
+          disabled={atLimit || versions.busy || versions.comparing}
           title={atLimit ? "最多保留 20 个版本" : "新增空白版本"}
           onClick={() => versions.add()}
         >
@@ -64,7 +75,7 @@ export function PromptVersionControls({
         <button
           type="button"
           aria-label="复制输入版本"
-          disabled={atLimit || versions.busy}
+          disabled={atLimit || versions.busy || versions.comparing}
           title={atLimit ? "最多保留 20 个版本" : "复制当前版本"}
           onClick={() => versions.add(true)}
         >
@@ -73,6 +84,7 @@ export function PromptVersionControls({
         <button
           type="button"
           aria-label="重命名输入版本"
+          disabled={versions.busy || versions.comparing}
           title="重命名当前版本"
           onClick={() => setDialog({ action: "rename", version: active })}
         >
@@ -81,7 +93,7 @@ export function PromptVersionControls({
         <button
           type="button"
           aria-label="删除输入版本"
-          disabled={versions.prompt_versions.length <= 1 || versions.busy}
+          disabled={versions.prompt_versions.length <= 1 || versions.busy || versions.comparing}
           title={
             versions.prompt_versions.length <= 1
               ? "至少保留一个版本"
@@ -91,7 +103,8 @@ export function PromptVersionControls({
         >
           <Trash2 size={14} aria-hidden />
         </button>
-      </div>
+      </div></>}
+      {choosingComparison && <InputComparisonDialog versions={versions} onClose={() => setChoosingComparison(false)} />}
       {versions.message && <span className="input-version-message" role="status">{versions.message}</span>}
       <TextInputDialog
         open={dialog?.action === "rename"}

@@ -23,6 +23,14 @@ export const blocksText = (blocks: ScriptBlock[]) =>
   blocks.map((block) => block.text + block.separator).join("");
 export function blockPrefix(block: ScriptBlock) {
   if (block.kind !== "dialogue") return "";
+  if (block.speaker_name) {
+    const start = block.text.match(/^\s*/)?.[0] ?? "";
+    for (const delimiter of ["：", ":"]) {
+      const prefix = start + block.speaker_name + delimiter;
+      if (block.text.startsWith(prefix))
+        return prefix + (block.text.slice(prefix.length).match(/^\s*/)?.[0] ?? "");
+    }
+  }
   return block.text.match(/^\s*[^：:\r\n]{1,24}[：:]\s*/)?.[0] ?? "";
 }
 

@@ -187,13 +187,6 @@
   margin-bottom: 4px;
   flex-wrap: wrap;
 }
-.block-speaker .custom-select {
-  max-width: 190px;
-}
-.block-speaker .custom-select > button {
-  font-size: 11px;
-  min-height: 28px;
-}
 .block-insert {
   position: absolute;
   bottom: -11px;
@@ -532,25 +525,42 @@
 .script-block .block-type .custom-select-trigger {
   font-size: 12px;
 }
-.script-block .block-speaker .custom-select {
-  min-width: 110px;
-  width: max-content;
+.script-speaker-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   max-width: 220px;
-}
-.script-block .block-speaker .custom-select-trigger {
-  background: var(--block-tint);
-  border-color: transparent;
   min-height: 34px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  background: var(--block-tint);
   font-size: 12px;
   padding: 3px 8px;
 }
-.block-speaker .fpl-image-preview,
-.block-speaker img {
-  width: 26px;
-  height: 26px;
-  border-radius: 4px;
-  object-fit: cover;
-  flex: none;
+.script-speaker-label > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.visual-project-workspace .visual-script .script-block .script-speaker-label input {
+  field-sizing: content;
+  min-width: 3em;
+  max-width: 14em;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  line-height: 1.5;
+}
+.script-speaker-label:focus-within {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
 }
 .visual-project-workspace
   .visual-script

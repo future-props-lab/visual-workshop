@@ -24,6 +24,32 @@ function mount() {
   return { read: () => versions, current, restore, change };
 }
 describe("unified input variants", () => {
+  it("compares any two historical versions without switching or publishing the current input", () => {
+    const h = mount();
+    act(() => h.read().edit("unsaved current prompt"));
+    h.change.mockClear();
+    act(() => h.read().startComparison("v2", "v3"));
+    expect(h.read().baseline?.prompt).toBe("new");
+    expect(h.read().comparison?.prompt).toBe("legacy");
+    expect(h.read().comparison?.references).toBeUndefined();
+    expect(h.read().active_prompt_version_id).toBe("v1");
+    expect(h.read().prompt).toBe("unsaved current prompt");
+    act(() => h.read().selectComparison("before", "v3"));
+    expect([h.read().baseline?.id, h.read().comparison?.id]).toEqual(["v3", "v2"]);
+    act(() => h.read().setComparing(false));
+    expect(h.read().prompt).toBe("unsaved current prompt");
+    expect(h.restore).not.toHaveBeenCalled();
+    expect(h.change).not.toHaveBeenCalled();
+  });
+  it("rejects identical or missing comparison selections", () => {
+    const h = mount();
+    act(() => h.read().startComparison("v1", "v1"));
+    expect(h.read().comparing).toBe(false);
+    act(() => h.read().startComparison("v1", "deleted"));
+    expect(h.read().comparing).toBe(false);
+    expect(h.restore).not.toHaveBeenCalled();
+    expect(h.change).not.toHaveBeenCalled();
+  });
   it("selects prompt and references together and closes read-only comparison", async () => {
     const h = mount();
     act(() => h.read().setComparing(true));
