@@ -32,4 +32,4 @@ select = ["E4", "E7", "E9", "F", "I"]
 "contracts" = "fpl_visual/resources/contracts"
 
 [tool.uv.sources]
-fpl-core = { path = "../fpl-core/python", editable = true }
+fpl-core = { path = ".runtime/core-source/python", editable = true }

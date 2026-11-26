@@ -1,0 +1,109 @@
+"""Exercise real Git fetches, immutable pins and reversible local-source selection."""
+
+import importlib.util
+import json
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts/core_dependency.py"
+spec = importlib.util.spec_from_file_location("core_dependency", SCRIPT)
+dependency = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(dependency)
+
+
+class CoreDependencyTests(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.base = Path(self.temporary.name).resolve()
+        self.remote = self.base / "remote"
+        self.remote.mkdir()
+        self.product = self.base / "product"
+        self.product.mkdir()
+        self.write("python/pyproject.toml", '[project]\nname = "fpl-core"\nversion = "0.4.0"\n')
+        self.write(".gitignore", "node_modules/\ndist/\n.runtime/\n")
+        for package in ["core-ui", "desktop-runtime"]:
+            self.write(f"packages/{package}/package.json", json.dumps({"name": "@fpl/" + package, "version": "0.1.0"}))
+        self.write("web/vite.library.config.ts", "// fixture")
+        self.write("scripts/package-desktop.py", "# fixture")
+        self.run_git("init", "--quiet")
+        self.run_git("add", ".")
+        self.commit()
+        self.pin = self.run_git("rev-parse", "HEAD")
+        self.lock = {"schema": 1, "repository": str(self.remote), "revision": self.pin,
+                     "python_version": "0.4.0", "packages": {"core-ui": "0.1.0", "desktop-runtime": "0.1.0"}}
+        self.lockfile = self.product / "fpl-core.lock.json"
+        self.lockfile.write_text(json.dumps(self.lock))
+
+    def write(self, name, text):
+        path = self.remote / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+
+    def run_git(self, *args):
+        return dependency.git(self.remote, *args)
+
+    def commit(self):
+        self.run_git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "--quiet", "-m", "fixture")
+
+    def test_fetch_exact_commit_not_latest_and_reuse_without_network(self):
+        self.write("newer.txt", "not in pinned version")
+        self.run_git("add", ".")
+        self.commit()
+        source = dependency.prepare_core(self.product)
+        self.assertEqual(dependency.git(source, "rev-parse", "HEAD"), self.pin)
+        self.assertFalse((source / "newer.txt").exists())
+        self.assertEqual((self.product / ".runtime/core-source").resolve(), source)
+        self.remote.rename(self.base / "remote-offline")
+        self.assertEqual(dependency.prepare_core(self.product), source)
+
+    def test_explicit_local_source_and_switch_back_leave_locks_unchanged(self):
+        pinned = dependency.prepare_core(self.product)
+        before = self.lockfile.read_bytes()
+        self.write("uncommitted.txt", "developer work")
+        source = dependency.prepare_core(self.product, self.remote)
+        self.assertEqual(source, self.remote)
+        self.assertEqual((self.product / ".runtime/core-source").resolve(), self.remote)
+        self.assertTrue((source / "uncommitted.txt").exists())
+        self.assertEqual(dependency.prepare_core(self.product), pinned)
+        self.assertTrue((self.remote / "uncommitted.txt").exists())
+        self.assertEqual(self.lockfile.read_bytes(), before)
+
+    def test_modified_cached_source_is_rejected(self):
+        source = dependency.prepare_core(self.product)
+        (source / "web/vite.library.config.ts").write_text("modified")
+        with self.assertRaisesRegex(ValueError, "modified"):
+            dependency.prepare_core(self.product)
+
+    def test_failed_download_preserves_selected_local_source(self):
+        dependency.prepare_core(self.product, self.remote)
+        self.lock["repository"] = str(self.base / "missing")
+        self.lockfile.write_text(json.dumps(self.lock))
+        with self.assertRaises(subprocess.CalledProcessError):
+            dependency.prepare_core(self.product)
+        self.assertEqual((self.product / ".runtime/core-source").resolve(), self.remote)
+        self.assertEqual(list((self.product / ".runtime/core-sources").iterdir()), [])
+
+    def test_wrong_local_version_preserves_selected_pin(self):
+        pinned = dependency.prepare_core(self.product)
+        self.write("python/pyproject.toml", '[project]\nname = "fpl-core"\nversion = "9.0.0"\n')
+        with self.assertRaisesRegex(ValueError, "version"):
+            dependency.prepare_core(self.product, self.remote)
+        self.assertEqual((self.product / ".runtime/core-source").resolve(), pinned)
+
+    def test_refuses_moving_branch_pin_and_concurrent_setup(self):
+        self.lock["revision"] = "main"
+        self.lockfile.write_text(json.dumps(self.lock))
+        with self.assertRaisesRegex(ValueError, "40-character"):
+            dependency.prepare_core(self.product)
+        with dependency.setup_lock(self.product):
+            with self.assertRaisesRegex(RuntimeError, "Another setup"):
+                dependency.setup_lock(self.product)
+        with dependency.setup_lock(self.product):
+            pass
+
+
+if __name__ == "__main__":
+    unittest.main()

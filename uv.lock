@@ -323,7 +323,7 @@ requires-dist = [
     { name = "cryptography", specifier = ">=44" },
     { name = "defusedxml", specifier = ">=0.7" },
     { name = "fastapi", specifier = ">=0.115,<1" },
-    { name = "fpl-core", editable = "../fpl-core/python" },
+    { name = "fpl-core", editable = ".runtime/core-source/python" },
     { name = "httpx", specifier = ">=0.28,<0.29" },
     { name = "jsonschema", specifier = ">=4" },
     { name = "mcp", specifier = ">=1" },
@@ -367,7 +367,7 @@ wheels = [
 [[package]]
 name = "fpl-core"
 version = "0.4.0"
-source = { editable = "../fpl-core/python" }
+source = { editable = ".runtime/core-source/python" }
 dependencies = [
     { name = "aiosqlite" },
     { name = "argon2-cffi" },

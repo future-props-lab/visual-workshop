@@ -4,22 +4,31 @@
 
 ## 开发与构建
 
-在联合工作区先构建公共 UI：
+独立克隆本仓库后即可安装。需要 Git、Python 3.11+（安装脚本）、Node.js 22.12+、pnpm、uv；后端 Python 由 uv 按项目要求准备。
 
 ```sh
-pnpm --dir ../fpl-core/web exec vite build --config vite.library.config.ts
-pnpm --dir web install --frozen-lockfile
-pnpm setup
-pnpm --dir desktop install --frozen-lockfile
+pnpm run setup --desktop
 pnpm --dir desktop start
 ```
+
+`setup` 按 `fpl-core.lock.json` 下载固定提交到 `.runtime/core-sources/`，通过 `.runtime/core-source` 选择依赖；自动安装 Python 包、构建公共 UI 和产品界面。无需手动克隆或启动 Core。再次运行默认 setup 会回到固定版本，不会自动跟随 Core 的 main。
+
+联合开发时显式选择本地 Core（保留 editable Python 引用）：
+
+```sh
+pnpm run setup --desktop --core-source ../fpl-core
+```
+
+本地 Core 的 Python 实现修改后重启产品；公共 UI 修改后重新运行此命令来构建并刷新产品依赖。选择只保存在忽略的 `.runtime` 中，不改提交内的依赖锁。切回固定版本使用 `pnpm run setup --desktop`。更换来源前先退出产品。
+
+升级公共依赖时更新 `fpl-core.lock.json` 的完整提交 SHA；若包版本或依赖变化，同时更新 Python/npm 清单与锁文件，再重新运行 setup 和验收。
 
 桌面默认使用独立用户数据目录；`FPL_DESKTOP_STATE_ROOT` 可指定隔离验收目录。首次从空状态初始化，已有外部 Core 的 `identity.json` 不会直接转为桌面账号，须先显式迁入新的桌面目录。
 
 由公共构建器生成自包含应用：
 
 ```sh
-python3 ../fpl-core/scripts/package-desktop.py \
+python3 .runtime/core-source/scripts/package-desktop.py \
   --product . --module fpl_visual --application-id dsh-visual-workshop \
   --title 视觉创作工坊 --path /apps/visual-workshop --port 9366 --dmg
 ```

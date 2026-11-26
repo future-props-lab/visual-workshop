@@ -6,12 +6,25 @@
 
 macOS Apple Silicon 桌面迁移候选、构建命令和未完成项见 [桌面说明](docs/desktop.md)。
 
-## 安装与启动
+## 独立源码安装与联合开发
+
+只克隆本仓库即可。准备 Git、Python 3.11+、Node.js 22.12+、pnpm、uv 和 FFmpeg/ffprobe 后执行：
+
+```sh
+pnpm run setup --desktop
+pnpm --dir desktop start
+```
+
+安装脚本自动获取 `fpl-core.lock.json` 指定的完整提交（当前为 `63018dae000da4b498fa91998ed4466f0bd14224`），安装 Core Python 包并构建公共 UI，无需手动克隆 Core。省略 `--desktop` 可只准备后端和 Web 构建；下面的旧独立服务入口仍需要连接外部 Core。
+
+联合开发显式使用 `pnpm run setup --desktop --core-source ../fpl-core`；重新执行不带 `--core-source` 的 setup 即切回固定版本。来源选择位于忽略的 `.runtime/`，不会改写仓库依赖锁。更多说明见[桌面开发与构建](docs/desktop.md)。
+
+## 兼容独立服务安装与启动
 
 需要 Node.js 22+、pnpm、uv 和 FFmpeg/ffprobe。
 
 ```sh
-pnpm setup
+pnpm run setup
 pnpm start
 ```
 
