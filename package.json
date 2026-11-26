@@ -50,10 +50,10 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/dsh-plugin-fpl/dsh-visual-workshop.git"
+    "url": "https://github.com/future-props-lab/visual-workshop.git"
   },
   "bugs": {
-    "url": "https://github.com/dsh-plugin-fpl/dsh-visual-workshop/issues"
+    "url": "https://github.com/future-props-lab/visual-workshop/issues"
   },
   "keywords": [
     "dsh-plugin",
