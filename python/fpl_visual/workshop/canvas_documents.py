@@ -115,6 +115,14 @@ class CanvasDocuments:
         await self.validate_assets(project_id, body.nodes, row.nodes or [])
         await self._validate_tasks(project_id, body.nodes)
         removed = set(old) - {node.id for node in body.nodes}
+        saved_edges = [
+            edge
+            for node in body.nodes if node.kind != "text" and node.generation_draft
+            for version in node.generation_draft.prompt_versions if version.references
+            for edge in version.references.incoming_edges
+        ]
+        if any(edge.source_node_id in removed for edge in saved_edges):
+            raise VisualCanvasError("请先解除各输入版本的引用，再删除节点", code="node_in_use", status=409)
         if any(
             edge.get("source_node_id") in removed and edge.get("target_node_id") not in removed
             for edge in row.edges or []
@@ -122,7 +130,7 @@ class CanvasDocuments:
             raise VisualCanvasError(
                 "请先解除下游输入引用，再删除节点", code="node_in_use", status=409
             )
-        for edge in body.edges:
+        for edge in [*body.edges, *saved_edges]:
             if edge.binding == "fixed":
                 output = await self.session.get(VisualNodeOutput, edge.output_id)
                 if (

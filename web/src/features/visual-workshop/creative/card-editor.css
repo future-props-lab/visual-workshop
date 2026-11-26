@@ -1,5 +1,5 @@
-.creative-card-dialog {
-  width: min(1180px, calc(100vw - 48px));
+.creative-dialog.creative-card-dialog {
+  width: min(1280px, calc(100vw - 48px));
   height: min(840px, calc(100dvh - 48px));
   max-width: none;
   max-height: min(880px, calc(100dvh - 48px));
@@ -80,7 +80,7 @@
   min-width: 0;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.25fr) minmax(360px, 1fr);
 }
 
 .card-editor-media,
@@ -412,8 +412,8 @@
   margin-inline-start: auto;
 }
 
-@media (max-width: 760px) {
-  .creative-card-dialog {
+@media (max-width: 900px) {
+  .creative-dialog.creative-card-dialog {
     width: calc(100vw - 24px);
     max-height: calc(100dvh - 24px);
     border-radius: 14px;

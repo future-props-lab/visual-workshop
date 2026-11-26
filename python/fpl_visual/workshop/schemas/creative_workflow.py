@@ -2,7 +2,7 @@
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator, computed_field
 
 Identifier = Annotated[
     str, StringConstraints(pattern=r"^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$")
@@ -15,11 +15,61 @@ class WorkflowModel(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
-class ScriptScene(WorkflowModel):
+class ScriptBlock(WorkflowModel):
+    id: Identifier
+    kind: Literal['narrative', 'dialogue', 'sound', 'music'] = 'narrative'
+    text: LongText = ''
+    separator: Annotated[str, StringConstraints(pattern=r'^[\t \r\n]*$', max_length=12000)] = '\n\n'
+    speaker_name: Annotated[str, StringConstraints(max_length=120)] = ''
+    speaker_card_id: Identifier | None = None
+
+
+class ScriptShot(WorkflowModel):
     id: Identifier
     title: Title
     heading: Annotated[str, StringConstraints(max_length=240)] = ""
-    text: LongText = ""
+    blocks: list[ScriptBlock] = Field(default_factory=list, max_length=200)
+
+    @model_validator(mode='before')
+    @classmethod
+    def import_text(cls, value):
+        if isinstance(value, dict):
+            value = dict(value)
+            legacy = value.pop('text', '')
+            if 'blocks' not in value and legacy and 'id' in value:
+                if not isinstance(legacy, str) or not isinstance(value['id'], str):
+                    raise ValueError('镜头标识与正文必须是字符串')
+                from fpl_visual.workshop.script_blocks import split_script_text
+                value['blocks'] = split_script_text(legacy, value['id'])
+        return value
+
+    @computed_field
+    @property
+    def text(self) -> str:
+        return ''.join(block.text + block.separator for block in self.blocks)
+
+    @model_validator(mode='after')
+    def block_text_limit(self):
+        if len(self.text) > 12000:
+            raise ValueError('镜头正文不能超过 12000 字')
+        return self
+
+
+class ScriptScene(WorkflowModel):
+    id: Identifier
+    title: Title
+    interior: Literal["", "内景", "外景", "内外景"] = ""
+    location: Annotated[str, StringConstraints(max_length=240)] = ""
+    time: Annotated[str, StringConstraints(max_length=240)] = ""
+    characters: Annotated[str, StringConstraints(max_length=1200)] = ""
+    props: Annotated[str, StringConstraints(max_length=1200)] = ""
+    synopsis: LongText = ""
+    atmosphere: Annotated[str, StringConstraints(max_length=1200)] = ""
+    cinematography: Annotated[str, StringConstraints(max_length=1200)] = ""
+    scene_card_id: Identifier | None = None
+    character_card_ids: list[Identifier] = Field(default_factory=list, max_length=80)
+    prop_card_ids: list[Identifier] = Field(default_factory=list, max_length=80)
+    shots: list[ScriptShot] = Field(default_factory=list, max_length=200)
 
 
 class ScriptEpisode(WorkflowModel):
@@ -36,8 +86,12 @@ class ScriptDocument(WorkflowModel):
         ids = [episode.id for episode in self.episodes]
         scenes = [scene for episode in self.episodes for scene in episode.scenes]
         ids.extend(scene.id for scene in scenes)
+        ids.extend(shot.id for scene in scenes for shot in scene.shots)
+        ids.extend(block.id for scene in scenes for shot in scene.shots for block in shot.blocks)
         if len(ids) != len(set(ids)):
-            raise ValueError("集与场的标识不能重复")
+            raise ValueError("集、场景、镜头与 Block 的标识不能重复")
+        if any(sum(len(scene.shots) for scene in episode.scenes) > 200 for episode in self.episodes):
+            raise ValueError("每集最多包含 200 个镜头")
         if len(self.model_dump_json().encode()) > 2 * 1024 * 1024:
             raise ValueError("剧本文档不能超过 2 MiB")
         return self

@@ -1,0 +1,239 @@
+/* Document layout overrides the retired two-column script form. */
+.visual-project-workspace .visual-script .script-page {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: min(100%, 1120px);
+  padding: 24px 32px 40px;
+}
+.script-page .script-breadcrumb {
+  flex-wrap: nowrap;
+  min-width: 0;
+  gap: 6px;
+  margin: 0 0 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+.script-page .script-breadcrumb > svg {
+  flex: none;
+  color: var(--muted);
+  width: 12px;
+}
+.script-page .script-breadcrumb > button {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 42%;
+  min-width: 0;
+  min-height: 26px;
+  padding: 3px 5px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  text-align: left;
+  font-size: inherit;
+}
+.script-page .script-breadcrumb > span {
+  flex: none;
+  color: var(--text);
+  font-weight: 550;
+}
+.script-page .script-episode-tools {
+  margin: 0 0 20px;
+}
+.script-shot-editor {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.script-shot-editor .script-title-line {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 12px;
+  margin: 0 0 14px;
+  align-items: center;
+}
+.script-shot-editor .script-field-label {
+  grid-column: 1 / -1;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--accent-hover);
+}
+.visual-project-workspace
+  .visual-script
+  .script-page
+  .script-shot-editor
+  input.script-title {
+  width: 100%;
+  height: auto;
+  min-height: 40px;
+  padding: 6px 0;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  font-size: clamp(18px, 1.4vw, 23px);
+  font-weight: 650;
+  line-height: 1.45;
+  letter-spacing: -0.02em;
+}
+.visual-project-workspace
+  .visual-script
+  .script-page
+  .script-shot-editor
+  input.script-title:hover {
+  border-color: var(--border);
+}
+.visual-project-workspace
+  .visual-script
+  .script-page
+  .script-shot-editor
+  input.script-location {
+  flex: none;
+  height: 36px;
+  padding: 8px 10px;
+  font-size: 12px;
+  border-radius: 6px;
+  margin: 0 0 16px;
+}
+.script-shot-editor .script-shot-context {
+  padding: 0;
+  margin: 0 0 24px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  font-size: 12px;
+}
+.script-shot-context summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding: 11px 12px;
+  list-style: none;
+  cursor: pointer;
+  border-radius: 8px;
+}
+.script-shot-context summary::-webkit-details-marker {
+  display: none;
+}
+.script-shot-context summary::after {
+  content: "⌄";
+  margin-left: auto;
+  color: var(--muted);
+}
+.script-shot-context[open] summary::after {
+  content: "⌃";
+}
+.script-context-label {
+  color: var(--muted);
+}
+.script-context-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.script-context-meta {
+  color: var(--muted);
+  font-size: 11px;
+}
+.script-context-content {
+  padding: 0 12px 12px;
+  border-top: 1px solid var(--border);
+}
+.script-context-content dl {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+}
+.script-context-content dl > div {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 8px;
+  line-height: 1.65;
+}
+.script-context-content dt {
+  color: var(--muted);
+}
+.script-context-content dd {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.script-context-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+.script-shot-context .script-context-actions label {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.script-context-actions select {
+  width: auto;
+  max-width: 220px;
+  padding: 5px 8px;
+}
+.script-shot-editor .script-body-heading {
+  margin: 0 0 10px;
+  align-items: baseline;
+}
+.script-shot-editor .script-body-heading > span {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+.visual-project-workspace
+  .visual-script
+  .script-page
+  .script-shot-editor
+  textarea.script-text {
+  box-sizing: border-box;
+  width: 100%;
+  height: clamp(340px, 49vh, 650px);
+  min-height: 320px;
+  margin: 0;
+  padding: 20px 22px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 2;
+  resize: vertical;
+}
+.script-shot-editor :is(input, textarea, select):focus-visible,
+.script-shot-context summary:focus-visible {
+  outline: 2px solid var(--accent-hover);
+  outline-offset: 2px;
+}
+@media (max-width: 700px) {
+  .visual-project-workspace .visual-script .script-page {
+    padding: 16px 14px 28px;
+  }
+  .script-page .script-breadcrumb {
+    margin-bottom: 20px;
+    gap: 2px;
+  }
+  .script-page .script-breadcrumb > button {
+    max-width: 35%;
+  }
+  .script-context-meta {
+    flex-basis: 80%;
+  }
+  .visual-project-workspace
+    .visual-script
+    .script-shot-editor
+    textarea.script-text {
+    padding: 14px;
+    font-size: 13px;
+  }
+}

@@ -103,6 +103,21 @@ export function cloneCanvasSelection(
         ),
       };
     }
+    if (base.generation_draft?.prompt_versions) {
+      const remapKey = (key: string) => key.startsWith("edge:") ? `edge:${edgeIds.get(key.slice(5))}` : key;
+      const keepKey = (key: string) => !key.startsWith("edge:") || edgeIds.has(key.slice(5));
+      base.generation_draft = { ...base.generation_draft,
+        prompt_versions: base.generation_draft.prompt_versions.map(version => !version.references ? version : ({ ...version,
+          references: { ...version.references,
+            incoming_edges: (version.references.incoming_edges ?? []).filter(edge => edgeIds.has(edge.id)).map(edge => ({ ...edge,
+              id: edgeIds.get(edge.id)!, target_node_id: ids.get(node.id)!,
+              source_node_id: edge.binding === "fixed" ? edge.source_node_id : ids.get(edge.source_node_id)!,
+            })),
+            reference_order: version.references.reference_order?.filter(keepKey).map(remapKey) ?? null,
+            reference_subjects: version.references.reference_subjects ? Object.fromEntries(Object.entries(version.references.reference_subjects).filter(([key]) => keepKey(key)).map(([key, value]) => [remapKey(key), value])) : null,
+          },
+        })) };
+    }
     return {
       ...base,
       generation_task_id: null,

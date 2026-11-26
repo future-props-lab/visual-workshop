@@ -577,6 +577,7 @@ export function VisualWorkshopCanvasView({
                     : undefined
                 }
                 referenceContext={{
+                  replaceNodeInput: controller.replaceNodeInput,
                   nodes,
                   edges,
                   replaceEdges,

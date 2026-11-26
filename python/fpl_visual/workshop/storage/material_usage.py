@@ -68,6 +68,12 @@ async def material_usage(session, owner):
         select(VisualPrevisScene).where(VisualPrevisScene.project_id.in_(ids))
     ):
         frozen |= strings(row.document)
+    for canvas in await session.scalars(
+        select(VisualCanvasDocument).where(VisualCanvasDocument.project_id.in_(ids))
+    ):
+        for node in canvas.nodes or []:
+            for version in (node.get("generation_draft") or {}).get("prompt_versions", []):
+                frozen |= strings(version.get("references"))
     revisions = {
         row.project_id: row.revision
         for row in await session.scalars(

@@ -1,15 +1,16 @@
 import { useRef } from "react";
 import { ArrowDown, ArrowUp, Clapperboard, GripVertical } from "lucide-react";
-import type { Script } from "./api";
+import type { ScriptScene } from "./api";
 import type { Shot } from "../storyboard/api";
 import type { VisualCanvasNode } from "../api";
 import { OutputPreview } from "../board/OutputPreview";
 import "./script-episode.css";
 
-type Episode = Script["episodes"][number];
+type Episode = { id: string; title: string; scenes: ScriptScene[] };
 
 export function ScriptEpisodeOverview({
   episode,
+  showHeading = true,
   shots,
   nodes,
   busy,
@@ -19,6 +20,7 @@ export function ScriptEpisodeOverview({
   onProduction,
 }: {
   episode: Episode;
+  showHeading?: boolean;
   shots: Shot[];
   nodes: VisualCanvasNode[];
   busy: boolean;
@@ -46,13 +48,15 @@ export function ScriptEpisodeOverview({
     onOrder(scenes);
   }
   return (
-    <section className="script-episode-overview" aria-label="整集分镜">
-      <header className="script-episode-heading">
-        <h2>{episode.title}</h2>
-        <span>{episode.scenes.length} 个分镜 · 按顺序串联</span>
-        {!readOnly && <small>拖动或上下移动分镜，保存剧本后保留顺序。</small>}
-      </header>
-      <ol className="script-episode-sequence" aria-label="本集分镜顺序">
+    <section className="script-episode-overview" aria-label="场景镜头">
+      {showHeading && (
+        <header className="script-episode-heading">
+          <h2>{episode.title}</h2>
+          <span>{episode.scenes.length} 个镜头 · 按顺序串联</span>
+          {!readOnly && <small>拖动或上下移动镜头，保存剧本后保留顺序。</small>}
+        </header>
+      )}
+      <ol className="script-episode-sequence" aria-label="场景镜头顺序">
         {episode.scenes.map((scene, index) => {
           const linked = byScene.get(scene.id) ?? [];
           const media = linked.flatMap((shot) => {
@@ -109,7 +113,7 @@ export function ScriptEpisodeOverview({
                     </button>
                     <button
                       type="button"
-                      aria-label={`上移分镜 ${scene.title}`}
+                      aria-label={`上移镜头 ${scene.title}`}
                       disabled={busy || index === 0}
                       onClick={() =>
                         reorder(scene.id, episode.scenes[index - 1].id)
@@ -119,7 +123,7 @@ export function ScriptEpisodeOverview({
                     </button>
                     <button
                       type="button"
-                      aria-label={`下移分镜 ${scene.title}`}
+                      aria-label={`下移镜头 ${scene.title}`}
                       disabled={busy || index === episode.scenes.length - 1}
                       onClick={() =>
                         reorder(scene.id, episode.scenes[index + 1].id)
@@ -144,7 +148,7 @@ export function ScriptEpisodeOverview({
               <div className="script-episode-block-copy">
                 <h3>{scene.title}</h3>
                 {scene.heading && <small>{scene.heading}</small>}
-                <p>{scene.text || "尚未填写分镜内容"}</p>
+                <p>{scene.text || "尚未填写镜头内容"}</p>
               </div>
               <footer>
                 <button
@@ -152,7 +156,7 @@ export function ScriptEpisodeOverview({
                   disabled={busy}
                   onClick={() => onEdit(scene.id)}
                 >
-                  {readOnly ? "查看剧本" : "编辑分镜"}
+                  {readOnly ? "查看剧本" : "编辑镜头"}
                 </button>
                 <span>
                   {media.length

@@ -11,6 +11,7 @@ import {
   type VisualCanvasEdge,
   type VisualCanvasGroup,
   type VisualCanvasNode,
+  type VisualCanvasGenerationDraft,
 } from "@features/visual-workshop/api";
 
 type CanvasSnapshot = {
@@ -403,6 +404,26 @@ export function useCanvasPersistence(
     [recordHistory, scheduleSave],
   );
 
+  const replaceNodeInput = useCallback(async (
+    nodeId: string, draft: VisualCanvasGenerationDraft, incoming: VisualCanvasEdge[],
+  ) => {
+    await prepareCanvasForAgent();
+    if (!nodesRef.current.some(node => node.id === nodeId)) throw new Error("节点已不存在");
+    if (incoming.some(edge => edge.target_node_id !== nodeId || !nodesRef.current.some(node => node.id === edge.source_node_id)))
+      throw new Error("输入版本引用的上游节点已不存在，请先修复引用。");
+    recordHistory({ nodes: nodesRef.current, edges: edgesRef.current });
+    const nextNodes = nodesRef.current.map(node => node.id === nodeId && node.kind !== "text"
+      ? { ...node, generation_draft: draft } as VisualCanvasNode : node);
+    const nextEdges = [...edgesRef.current.filter(edge => edge.target_node_id !== nodeId), ...incoming];
+    nodesRef.current = nextNodes;
+    edgesRef.current = nextEdges;
+    setNodes(nextNodes);
+    setEdges(nextEdges);
+    scheduleSave(true);
+    // Keep the complete pending draft on conflict; never save nodes and edges separately.
+    await prepareCanvasForAgent();
+  }, [prepareCanvasForAgent, recordHistory, scheduleSave]);
+
   const replaceProjectCardIds = useCallback(
     async (ids: string[], association?: { nodeId: string; cardId: string }) => {
       projectCardIdsRef.current = ids;
@@ -561,6 +582,7 @@ export function useCanvasPersistence(
     applyServerCanvas,
     replaceNodes,
     patchNode,
+    replaceNodeInput,
     replaceEdges,
   };
 }

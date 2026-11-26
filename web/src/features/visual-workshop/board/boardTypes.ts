@@ -32,6 +32,7 @@ export type BoardController = Pick<
   | "removeEdge"
   | "linkGenerationTask"
   | "patchNode"
+  | "replaceNodeInput"
   | "prepareCanvasForAgent"
   | "projectCardIds"
   | "projectId"

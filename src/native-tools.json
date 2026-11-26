@@ -837,14 +837,6 @@
         },
         "VisualMaterialCategory": {
           "properties": {
-            "groups": {
-              "items": {
-                "type": "string"
-              },
-              "maxItems": 100,
-              "title": "Groups",
-              "type": "array"
-            },
             "id": {
               "maxLength": 64,
               "minLength": 1,
@@ -856,6 +848,14 @@
               "minLength": 1,
               "title": "Name",
               "type": "string"
+            },
+            "groups": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 100,
+              "title": "Groups",
+              "type": "array"
             }
           },
           "required": [
@@ -1404,6 +1404,16 @@
               "maxLength": 6000,
               "title": "Prompt",
               "type": "string"
+            },
+            "references": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/VisualInputReferenceSnapshot"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
           },
           "required": [
@@ -1411,6 +1421,243 @@
             "name"
           ],
           "title": "VisualPromptVersion",
+          "type": "object"
+        },
+        "VisualInputReferenceSnapshot": {
+          "properties": {
+            "mode": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "text",
+                    "image",
+                    "frames",
+                    "reference",
+                    "music",
+                    "sfx"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Mode"
+            },
+            "reference_asset_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Reference Asset Id"
+            },
+            "reference_asset_ids": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 30,
+              "title": "Reference Asset Ids",
+              "type": "array"
+            },
+            "first_frame_asset_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "First Frame Asset Id"
+            },
+            "last_frame_asset_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Last Frame Asset Id"
+            },
+            "audio_asset_ids": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 10,
+              "title": "Audio Asset Ids",
+              "type": "array"
+            },
+            "video_asset_ids": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 10,
+              "title": "Video Asset Ids",
+              "type": "array"
+            },
+            "design_references": {
+              "items": {
+                "$ref": "#/$defs/VisualInputDesignReference"
+              },
+              "maxItems": 30,
+              "title": "Design References",
+              "type": "array"
+            },
+            "reference_subjects": {
+              "anyOf": [
+                {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "maxProperties": 60,
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Reference Subjects"
+            },
+            "reference_order": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 60,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Reference Order"
+            },
+            "prompt_reference_names": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "maxProperties": 50,
+              "title": "Prompt Reference Names",
+              "type": "object"
+            },
+            "legacy_subject": {
+              "default": "",
+              "maxLength": 6000,
+              "title": "Legacy Subject",
+              "type": "string"
+            },
+            "incoming_edges": {
+              "items": {
+                "$ref": "#/$defs/VisualInputEdge"
+              },
+              "maxItems": 2000,
+              "title": "Incoming Edges",
+              "type": "array"
+            }
+          },
+          "title": "VisualInputReferenceSnapshot",
+          "type": "object"
+        },
+        "VisualInputDesignReference": {
+          "properties": {
+            "card_id": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Card Id",
+              "type": "string"
+            },
+            "card_revision": {
+              "minimum": 0,
+              "title": "Card Revision",
+              "type": "integer"
+            },
+            "asset_id": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Asset Id",
+              "type": "string"
+            },
+            "title": {
+              "maxLength": 120,
+              "minLength": 1,
+              "title": "Title",
+              "type": "string"
+            }
+          },
+          "required": [
+            "card_id",
+            "card_revision",
+            "asset_id",
+            "title"
+          ],
+          "title": "VisualInputDesignReference",
+          "type": "object"
+        },
+        "VisualInputEdge": {
+          "properties": {
+            "id": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Id",
+              "type": "string"
+            },
+            "source_node_id": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Source Node Id",
+              "type": "string"
+            },
+            "target_node_id": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Target Node Id",
+              "type": "string"
+            },
+            "binding": {
+              "default": "final",
+              "enum": [
+                "final",
+                "fixed"
+              ],
+              "title": "Binding",
+              "type": "string"
+            },
+            "output_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Output Id"
+            },
+            "purpose": {
+              "default": "reference",
+              "enum": [
+                "reference",
+                "context",
+                "first_frame",
+                "last_frame"
+              ],
+              "title": "Purpose",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "source_node_id",
+            "target_node_id"
+          ],
+          "title": "VisualInputEdge",
           "type": "object"
         },
         "VisualCanvasVideoNode": {
@@ -1805,6 +2052,16 @@
               "maxLength": 20000,
               "title": "Prompt",
               "type": "string"
+            },
+            "references": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/VisualInputReferenceSnapshot"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
           },
           "required": [
@@ -2365,14 +2622,6 @@
         },
         "VisualMaterialCategory": {
           "properties": {
-            "groups": {
-              "items": {
-                "type": "string"
-              },
-              "maxItems": 100,
-              "title": "Groups",
-              "type": "array"
-            },
             "id": {
               "maxLength": 64,
               "minLength": 1,
@@ -2384,6 +2633,14 @@
               "minLength": 1,
               "title": "Name",
               "type": "string"
+            },
+            "groups": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 100,
+              "title": "Groups",
+              "type": "array"
             }
           },
           "required": [
@@ -2932,6 +3189,16 @@
               "maxLength": 6000,
               "title": "Prompt",
               "type": "string"
+            },
+            "references": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/VisualInputReferenceSnapshot"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
           },
           "required": [
@@ -2939,6 +3206,243 @@
             "name"
           ],
           "title": "VisualPromptVersion",
+          "type": "object"
+        },
+        "VisualInputReferenceSnapshot": {
+          "properties": {
+            "mode": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "text",
+                    "image",
+                    "frames",
+                    "reference",
+                    "music",
+                    "sfx"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Mode"
+            },
+            "reference_asset_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Reference Asset Id"
+            },
+            "reference_asset_ids": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 30,
+              "title": "Reference Asset Ids",
+              "type": "array"
+            },
+            "first_frame_asset_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "First Frame Asset Id"
+            },
+            "last_frame_asset_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Last Frame Asset Id"
+            },
+            "audio_asset_ids": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 10,
+              "title": "Audio Asset Ids",
+              "type": "array"
+            },
+            "video_asset_ids": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 10,
+              "title": "Video Asset Ids",
+              "type": "array"
+            },
+            "design_references": {
+              "items": {
+                "$ref": "#/$defs/VisualInputDesignReference"
+              },
+              "maxItems": 30,
+              "title": "Design References",
+              "type": "array"
+            },
+            "reference_subjects": {
+              "anyOf": [
+                {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "maxProperties": 60,
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Reference Subjects"
+            },
+            "reference_order": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 60,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Reference Order"
+            },
+            "prompt_reference_names": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "maxProperties": 50,
+              "title": "Prompt Reference Names",
+              "type": "object"
+            },
+            "legacy_subject": {
+              "default": "",
+              "maxLength": 6000,
+              "title": "Legacy Subject",
+              "type": "string"
+            },
+            "incoming_edges": {
+              "items": {
+                "$ref": "#/$defs/VisualInputEdge"
+              },
+              "maxItems": 2000,
+              "title": "Incoming Edges",
+              "type": "array"
+            }
+          },
+          "title": "VisualInputReferenceSnapshot",
+          "type": "object"
+        },
+        "VisualInputDesignReference": {
+          "properties": {
+            "card_id": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Card Id",
+              "type": "string"
+            },
+            "card_revision": {
+              "minimum": 0,
+              "title": "Card Revision",
+              "type": "integer"
+            },
+            "asset_id": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Asset Id",
+              "type": "string"
+            },
+            "title": {
+              "maxLength": 120,
+              "minLength": 1,
+              "title": "Title",
+              "type": "string"
+            }
+          },
+          "required": [
+            "card_id",
+            "card_revision",
+            "asset_id",
+            "title"
+          ],
+          "title": "VisualInputDesignReference",
+          "type": "object"
+        },
+        "VisualInputEdge": {
+          "properties": {
+            "id": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Id",
+              "type": "string"
+            },
+            "source_node_id": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Source Node Id",
+              "type": "string"
+            },
+            "target_node_id": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Target Node Id",
+              "type": "string"
+            },
+            "binding": {
+              "default": "final",
+              "enum": [
+                "final",
+                "fixed"
+              ],
+              "title": "Binding",
+              "type": "string"
+            },
+            "output_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Output Id"
+            },
+            "purpose": {
+              "default": "reference",
+              "enum": [
+                "reference",
+                "context",
+                "first_frame",
+                "last_frame"
+              ],
+              "title": "Purpose",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "source_node_id",
+            "target_node_id"
+          ],
+          "title": "VisualInputEdge",
           "type": "object"
         },
         "VisualCanvasVideoNode": {
@@ -3333,6 +3837,16 @@
               "maxLength": 20000,
               "title": "Prompt",
               "type": "string"
+            },
+            "references": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/VisualInputReferenceSnapshot"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
           },
           "required": [

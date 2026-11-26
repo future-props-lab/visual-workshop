@@ -6,6 +6,7 @@ from datetime import datetime
 from pydantic import ValidationError
 from sqlalchemy import select
 
+from fpl_visual.workshop.input_versions import reference_versions
 from fpl_visual.workshop.outputs.models import VisualNodeOutput
 from fpl_visual.workshop.outputs.queries import output_out
 from fpl_visual.workshop.outputs.schemas import VisualNodeOutputOut
@@ -88,6 +89,28 @@ def import_outputs(value, nodes, edges, asset_ids, project_id):
                 ),
             )
         )
+    # Saved variants can contain edges absent from the currently selected graph.
+    for node in nodes:
+        for refs in reference_versions(node.get("generation_draft") or {}):
+            for edge in refs.get("incoming_edges", []):
+                edge_ids.setdefault(edge["id"], new_id())
+    for node in nodes:
+        for refs in reference_versions(node.get("generation_draft") or {}):
+            for edge in refs.get("incoming_edges", []):
+                if edge["source_node_id"] not in node_ids or edge["target_node_id"] != node["id"]:
+                    raise ProjectSnapshotError("输入版本引用的节点不存在")
+                edge["id"] = edge_ids[edge["id"]]
+                edge["source_node_id"] = node_ids[edge["source_node_id"]]
+                edge["target_node_id"] = node_ids[edge["target_node_id"]]
+                if edge.get("binding") == "fixed":
+                    source = next((record for record in records if record.id == edge.get("output_id")), None)
+                    if source is None or node_ids[source.node_id] != edge["source_node_id"]:
+                        raise ProjectSnapshotError("输入版本的固定引用输出不存在")
+                    edge["output_id"] = output_ids[source.id]
+            if refs.get("reference_order") is not None:
+                refs["reference_order"] = [f"edge:{edge_ids[key[5:]]}" if key.startswith("edge:") and key[5:] in edge_ids else key for key in refs["reference_order"]]
+            if refs.get("reference_subjects") is not None:
+                refs["reference_subjects"] = {(f"edge:{edge_ids[key[5:]]}" if key.startswith("edge:") and key[5:] in edge_ids else key): value for key, value in refs["reference_subjects"].items()}
     for node in nodes:
         source_id = node["id"]
         final = node.get("final_output_id")

@@ -1,5 +1,12 @@
+import { ScriptBlockEditor } from "./ScriptBlockEditor";
+import { ScriptShotInspector } from "./ScriptShotInspector";
+import { ScriptAssetBindings, AssetChips } from "./ScriptAssets";
+import { TextInputDialog } from "@shared/ui/TextInputDialog";
+import { blocksText, newBlock } from "./scriptBlocks";
+import "./script-blocks.css";
 import { BoardMenu } from "../board/BoardMenu";
 import { ScriptDirectory } from "./ScriptDirectory";
+import { ScriptSceneOverview } from "./ScriptSceneOverview";
 import { ScriptEpisodeOverview } from "./ScriptEpisodeOverview";
 import type { VisualCanvasNode } from "../api";
 import { WorkspaceSidebar } from "../WorkspaceSidebar";
@@ -9,6 +16,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowDown,
+  ArrowLeft,
   ArrowUp,
   ArrowUpDown,
   Box,
@@ -17,16 +25,20 @@ import {
   FileText,
   Save,
   Shapes,
+  Pencil,
   X,
 } from "lucide-react";
 import { apiErrorMessage } from "@platform/api/errors";
 import { useNavigationGuard } from "@shared/ui/navigationGuards";
 import {
+  listProjectCards,
+  projectCardsKey,
   getScript,
   saveScript,
   scriptKey,
   type Script,
   type ScriptScene,
+  type ScriptGroup,
   type ScriptSeed,
 } from "./api";
 import { getStoryboard, saveStoryboard, type Shot } from "../storyboard/api";
@@ -36,6 +48,8 @@ import { visualWorkshopQueryKeys as keys } from "../queryKeys";
 import { ScriptCardExtraction } from "./ScriptCardExtraction";
 import "../previs/previs.css";
 import "./creative.css";
+import "./script-editor.css";
+import "./script-overview.css";
 
 type Navigate = (action: () => void | Promise<void>) => void;
 
@@ -71,6 +85,8 @@ export default function ScriptWorkspace({
   activeWorkspace = true,
   renderHeader,
   onPrevis,
+  onOpenStage,
+  onOpenNode,
   initialSceneId,
   initialSource,
   onStoryboard,
@@ -92,6 +108,8 @@ export default function ScriptWorkspace({
     dirty: boolean,
   ) => ReactNode;
   onPrevis?: (seed: ScriptSeed) => void;
+  onOpenStage?: (id: string) => void;
+  onOpenNode?: (id: string) => void;
 }) {
   const client = useQueryClient();
   const key = scriptKey(project);
@@ -103,7 +121,10 @@ export default function ScriptWorkspace({
     queryKey: keys.storyboard(project),
     queryFn: ({ signal }) => getStoryboard(project, signal),
   });
-  const textInput = useRef<HTMLTextAreaElement>(null);
+  const cards = useQuery({
+    queryKey: projectCardsKey(project),
+    queryFn: ({ signal }) => listProjectCards(project, signal),
+  });
   const workspace = useRef<HTMLElement>(null);
   const [selection, setSelection] = useState<{
     scene: string;
@@ -116,12 +137,15 @@ export default function ScriptWorkspace({
   const [draft, setDraft] = useState<Script>();
   const current = draft ?? script.data;
   const [episodeId, setEpisodeId] = useState("");
-  const [overview, setOverview] = useState(false);
+  const [groupId, setGroupId] = useState("");
+  const [deleteDestination, setDeleteDestination] = useState("");
+  const [overview, setOverview] = useState(!initialSceneId);
   const [sceneId, setSceneId] = useState(initialSceneId ?? "");
   useEffect(() => {
     if (initialSceneId) {
       setSceneId(initialSceneId);
       setEpisodeId("");
+      setGroupId("");
       setOverview(false);
     }
   }, [initialSceneId]);
@@ -130,21 +154,51 @@ export default function ScriptWorkspace({
   const [extract, setExtract] = useState<ScriptSeed>();
   const [deleting, setDeleting] = useState<{
     episode: string;
+    group?: string;
     scene?: string;
   }>();
   const [reloadOpen, setReloadOpen] = useState(false);
+  const [renamingEpisode, setRenamingEpisode] = useState(false);
+  const [editingGroup, setEditingGroup] = useState("");
   const flight = useRef(false);
   const leaving = useRef(false);
   const episode =
     current?.episodes.find((item) => item.id === episodeId) ??
     current?.episodes.find((item) =>
-      item.scenes.some((scene) => scene.id === sceneId),
+      item.scenes.some((group) =>
+        group.shots.some((shot) => shot.id === sceneId),
+      ),
     ) ??
     current?.episodes[0];
+  const group =
+    episode?.scenes.find((item) => item.id === groupId) ??
+    episode?.scenes.find((item) =>
+      item.shots.some((shot) => shot.id === sceneId),
+    );
   const scene = overview
     ? undefined
-    : (episode?.scenes.find((item) => item.id === sceneId) ??
-      episode?.scenes[0]);
+    : group?.shots.find((item) => item.id === sceneId);
+  function selectEntry(owner: string, group?: string, shot?: string) {
+    setEpisodeId(owner);
+    setGroupId(group ?? "");
+    setSceneId(shot ?? "");
+    setOverview(!shot);
+    setSelection(undefined);
+    setEditingGroup("");
+    requestAnimationFrame(() => {
+      const page =
+        workspace.current?.querySelector<HTMLElement>(".creative-window");
+      if (page) page.scrollTop = 0;
+    });
+  }
+  function changeGroup(patch: Partial<ScriptGroup>) {
+    if (episode && group)
+      changeEpisode({
+        scenes: episode.scenes.map((item) =>
+          item.id === group.id ? { ...item, ...patch } : item,
+        ),
+      });
+  }
 
   const activeScene = useRef(scene);
   activeScene.current = scene;
@@ -153,8 +207,6 @@ export default function ScriptWorkspace({
     if (!scene || scene.id !== initialSceneId || !initialSource) return;
     const range = locateExcerpt(scene.text, initialSource);
     if (range) {
-      textInput.current?.focus();
-      textInput.current?.setSelectionRange(range.start, range.end);
       setSelection({ scene: scene.id, ...range });
     }
   }, [scene?.id, initialSceneId, initialSource]);
@@ -219,59 +271,94 @@ export default function ScriptWorkspace({
   const deleteEpisode = current?.episodes.find(
     (item) => item.id === deleting?.episode,
   );
-  const deleteScene = deleteEpisode?.scenes.find(
+  const deleteGroup = deleteEpisode?.scenes.find(
+    (item) => item.id === deleting?.group,
+  );
+  const deleteScene = deleteGroup?.shots.find(
     (item) => item.id === deleting?.scene,
   );
   function deleteEntry() {
     if (readOnly || busy || flight.current || !current || !deleteEpisode)
       return;
-    if (deleting?.scene) {
-      if (!deleteScene) return;
-      const remaining = deleteEpisode.scenes.filter(
-        (item) => item.id !== deleteScene.id,
+    let episodes = current.episodes;
+    if (deleting?.scene && deleteGroup) {
+      episodes = episodes.map((owner) =>
+        owner.id !== deleteEpisode.id
+          ? owner
+          : {
+              ...owner,
+              scenes: owner.scenes.map((g) =>
+                g.id !== deleteGroup.id
+                  ? g
+                  : {
+                      ...g,
+                      shots: g.shots.filter(
+                        (shot) => shot.id !== deleting.scene,
+                      ),
+                    },
+              ),
+            },
       );
-      updateEpisodes(
-        current.episodes.map((item) =>
-          item.id === deleteEpisode.id ? { ...item, scenes: remaining } : item,
-        ),
+      if (scene?.id === deleting.scene)
+        selectEntry(deleteEpisode.id, deleteGroup.id);
+    } else if (deleteGroup) {
+      if (
+        deleteGroup.shots.length &&
+        !deleteEpisode.scenes.some(
+          (g) => g.id === deleteDestination && g.id !== deleteGroup.id,
+        )
+      )
+        return;
+      episodes = episodes.map((owner) =>
+        owner.id !== deleteEpisode.id
+          ? owner
+          : {
+              ...owner,
+              scenes: owner.scenes
+                .filter((g) => g.id !== deleteGroup.id)
+                .map((g) =>
+                  g.id === deleteDestination
+                    ? { ...g, shots: [...g.shots, ...deleteGroup.shots] }
+                    : g,
+                ),
+            },
       );
-      if (scene?.id === deleteScene.id) {
-        const index = deleteEpisode.scenes.indexOf(deleteScene);
-        setEpisodeId(deleteEpisode.id);
-        setSceneId(remaining[Math.min(index, remaining.length - 1)]?.id ?? "");
-        setSelection(undefined);
-      }
+      selectEntry(deleteEpisode.id);
     } else {
-      const remaining = current.episodes.filter(
-        (item) => item.id !== deleteEpisode.id,
-      );
-      updateEpisodes(remaining);
-      if (episode?.id === deleteEpisode.id) {
-        const index = current.episodes.indexOf(deleteEpisode);
-        const next = remaining[Math.min(index, remaining.length - 1)];
-        setEpisodeId(next?.id ?? "");
-        setSceneId(next?.scenes[0]?.id ?? "");
-        setSelection(undefined);
-      }
+      episodes = episodes.filter((owner) => owner.id !== deleteEpisode.id);
+      if (episode?.id === deleteEpisode.id) selectEntry(episodes[0]?.id ?? "");
     }
+    updateEpisodes(episodes);
     setDeleting(undefined);
-    requestAnimationFrame(() => {
-      const next =
-        textInput.current ??
-        workspace.current?.querySelector<HTMLElement>(
-          ".script-episode-tools input, .visual-previs-scenes-heading button",
-        );
-      next?.focus();
-    });
+    setSelection(undefined);
   }
-
   function changeScene(patch: Partial<ScriptScene>) {
-    if (episode && scene)
-      changeEpisode({
-        scenes: episode.scenes.map((item) =>
+    if (group && scene)
+      changeGroup({
+        shots: group.shots.map((item) =>
           item.id === scene.id ? { ...item, ...patch } : item,
         ),
       });
+  }
+  function moveShot(destination: string) {
+    if (
+      !episode ||
+      !group ||
+      !scene ||
+      !episode.scenes.some((g) => g.id === destination)
+    )
+      return;
+    changeEpisode({
+      scenes: episode.scenes.map((g) =>
+        g.id === group.id
+          ? { ...g, shots: g.shots.filter((s) => s.id !== scene.id) }
+          : g.id === destination
+            ? { ...g, shots: [...g.shots, scene] }
+            : g,
+      ),
+    });
+    setGroupId(destination);
+    setSelection(undefined);
   }
 
   function handoff(action: (seed: ScriptSeed) => void) {
@@ -280,6 +367,7 @@ export default function ScriptWorkspace({
       if (saved)
         action({
           scene,
+          context: group,
           source: { scene_id: scene.id, revision: saved.revision },
         });
     });
@@ -289,18 +377,11 @@ export default function ScriptWorkspace({
     scene
       ? shot.source?.scene_id === scene.id
       : overview &&
-        episode?.scenes.some((entry) => entry.id === shot.source?.scene_id),
+        (group ? group.shots : episode?.scenes.flatMap((g) => g.shots))?.some(
+          (entry) => entry.id === shot.source?.scene_id,
+        ),
   );
   const range = selection?.scene === scene?.id ? selection : undefined;
-  function captureSelection(input: HTMLTextAreaElement) {
-    if (!scene) return;
-    if (input.selectionEnd > input.selectionStart) setLinksOpen(true);
-    setSelection({
-      scene: scene.id,
-      start: input.selectionStart,
-      end: input.selectionEnd,
-    });
-  }
   function linkSelection() {
     if (!scene || !range || range.end <= range.start) return;
     const excerpt = scene.text.slice(range.start, range.end);
@@ -354,20 +435,20 @@ export default function ScriptWorkspace({
       {renderHeader?.(busy, (action) => commit(action), Boolean(draft))}
       <div className="visual-previs-layout script-linked-layout">
         <WorkspaceSidebar label="剧本" icon={FileText}>
-          <aside className="visual-previs-scenes" aria-label="集与分镜">
+          <aside className="visual-previs-scenes" aria-label="集、场景与镜头">
             <ScriptDirectory
               episodes={current?.episodes ?? []}
               selectedEpisode={episode?.id}
               selectedScene={scene?.id}
+              selectedGroup={group?.id}
               targetScene={initialSceneId}
               busy={busy || !current}
               readOnly={readOnly}
-              onDelete={(episode, scene) => setDeleting({ episode, scene })}
-              onSelect={(episode, scene) => {
-                setEpisodeId(episode);
-                setSceneId(scene ?? "");
-                setOverview(!scene);
+              onDelete={(episode, group, scene) => {
+                setDeleteDestination("");
+                setDeleting({ episode, group, scene });
               }}
+              onSelect={selectEntry}
               onNewEpisode={() => {
                 if (!current) return;
                 const id = crypto.randomUUID();
@@ -379,17 +460,11 @@ export default function ScriptWorkspace({
                     scenes: [],
                   },
                 ]);
-                setEpisodeId(id);
-                setSceneId("");
-                setOverview(true);
+                selectEntry(id);
                 return id;
               }}
-              onNewScene={(ownerId) => {
+              onNewGroup={(ownerId) => {
                 if (!current) return;
-                const owner = current.episodes.find(
-                  (item) => item.id === ownerId,
-                );
-                if (!owner) return;
                 const id = crypto.randomUUID();
                 updateEpisodes(
                   current.episodes.map((item) =>
@@ -400,17 +475,62 @@ export default function ScriptWorkspace({
                             ...item.scenes,
                             {
                               id,
-                              title: `分镜 ${String(item.scenes.length + 1).padStart(2, "0")}`,
-                              ...exampleScene,
+                              title: `场景 ${String(item.scenes.length + 1).padStart(2, "0")}`,
+                              shots: [],
+                              scene_card_id: null,
+                              character_card_ids: [],
+                              prop_card_ids: [],
+                              interior: "",
+                              location: "",
+                              time: "",
+                              characters: "",
+                              props: "",
+                              synopsis: "",
+                              atmosphere: "",
+                              cinematography: "",
                             },
                           ],
                         }
                       : item,
                   ),
                 );
-                setEpisodeId(ownerId);
-                setSceneId(id);
-                setOverview(false);
+                selectEntry(ownerId, id);
+                return id;
+              }}
+              onNewScene={(ownerId, groupId) => {
+                if (!current) return;
+                const id = crypto.randomUUID();
+                updateEpisodes(
+                  current.episodes.map((item) =>
+                    item.id === ownerId
+                      ? {
+                          ...item,
+                          scenes: item.scenes.map((g) =>
+                            g.id === groupId
+                              ? {
+                                  ...g,
+                                  shots: [
+                                    ...g.shots,
+                                    {
+                                      id,
+                                      title: `镜头 ${String(g.shots.length + 1).padStart(2, "0")}`,
+                                      ...exampleScene,
+                                      blocks: [
+                                        newBlock(
+                                          "narrative",
+                                          exampleScene.text,
+                                        ),
+                                      ],
+                                    },
+                                  ],
+                                }
+                              : g,
+                          ),
+                        }
+                      : item,
+                  ),
+                );
+                selectEntry(ownerId, groupId, id);
               }}
             />
           </aside>
@@ -425,9 +545,6 @@ export default function ScriptWorkspace({
               <Clapperboard size={16} />
               关联分镜 {related.length}
             </button>
-            <span className="script-document-context">
-              {episode?.scenes.length ?? 0} 镜
-            </span>
             {!readOnly && (
               <div className="script-document-actions">
                 <button
@@ -493,166 +610,389 @@ export default function ScriptWorkspace({
           )}
           {episode ? (
             <div
-              className={`script-page${overview ? " script-episode-page" : ""}`}
+              className={`script-page${overview ? " script-episode-page" : " is-block-workspace"}`}
             >
-              {!readOnly && (
-                <div className="script-episode-tools">
-                  <label>
-                    分集名称{" "}
-                    <input
-                      aria-label="分集名称"
-                      value={episode.title}
+              {overview && (
+                <header className="script-overview-title">
+                  {group && (
+                    <button
+                      className="script-parent-back"
                       disabled={busy}
-                      maxLength={120}
-                      onChange={(event) =>
-                        changeEpisode({ title: event.target.value })
-                      }
-                    />
-                  </label>
-                  <BoardMenu
-                    label="调整本集顺序"
-                    triggerIcon={<ArrowUpDown size={14} aria-hidden />}
-                    triggerClassName="script-sort-trigger"
-                    items={[-1, 1].map((delta) => ({
-                      label: delta < 0 ? "上移本集" : "下移本集",
-                      icon:
-                        delta < 0 ? (
-                          <ArrowUp size={14} />
-                        ) : (
-                          <ArrowDown size={14} />
-                        ),
-                      disabled:
-                        busy ||
-                        (current?.episodes.indexOf(episode) ?? 0) + delta < 0 ||
-                        (current?.episodes.indexOf(episode) ?? 0) + delta >=
-                          (current?.episodes.length ?? 0),
-                      onSelect: () =>
-                        current &&
-                        updateEpisodes(
-                          move(
-                            current.episodes,
-                            (item) => item.id,
-                            episode.id,
-                            delta,
-                          ),
-                        ),
-                    }))}
-                  />
-                </div>
-              )}
-              {overview && episode.scenes.length > 0 ? (
-                <ScriptEpisodeOverview
-                  key={episode.id}
-                  episode={episode}
-                  shots={board.data?.shots ?? []}
-                  nodes={nodes}
-                  busy={busy}
-                  readOnly={readOnly}
-                  onOrder={(scenes) => changeEpisode({ scenes })}
-                  onEdit={(id) => {
-                    setSceneId(id);
-                    setOverview(false);
-                  }}
-                  onProduction={
-                    onStoryboard
-                      ? (id) => commit(() => onStoryboard(id))
-                      : undefined
-                  }
-                />
-              ) : scene ? (
-                <>
-                  {readOnly ? (
-                    <h2>{scene.title}</h2>
-                  ) : (
-                    <div className="script-title-line">
-                      <span className="script-field-label">分镜名称</span>
+                      aria-label="返回分集"
+                      title="返回分集"
+                      onClick={() => selectEntry(episode.id)}
+                    >
+                      <ArrowLeft size={16} />
+                    </button>
+                  )}
+                  <div>
+                    {group && editingGroup === group.id && !readOnly ? (
                       <input
-                        className="script-title"
-                        aria-label="分镜名称"
-                        value={scene.title}
-                        disabled={busy}
+                        className="script-overview-name"
+                        aria-label="场景名称"
+                        value={group.title}
                         maxLength={120}
+                        disabled={busy}
                         onChange={(event) =>
-                          changeScene({ title: event.target.value })
+                          changeGroup({ title: event.target.value })
                         }
                       />
+                    ) : (
+                      <h1>{group?.title ?? episode.title}</h1>
+                    )}
+                    <span className="script-header-meta">
+                      {group
+                        ? `${group.shots.length} 镜`
+                        : `${episode.scenes.length} 场 · ${episode.scenes.reduce((n, g) => n + g.shots.length, 0)} 镜`}
+                    </span>
+                    {group &&
+                      [group.interior, group.location, group.time].some(
+                        Boolean,
+                      ) && (
+                        <span className="script-header-context">
+                          {[group.interior, group.location, group.time]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </span>
+                      )}
+                  </div>
+                  {!readOnly &&
+                    (group ? (
+                      <button
+                        className="creative-quiet"
+                        disabled={busy}
+                        aria-expanded={editingGroup === group.id}
+                        aria-controls="script-scene-settings"
+                        onClick={() =>
+                          setEditingGroup(
+                            editingGroup === group.id ? "" : group.id,
+                          )
+                        }
+                      >
+                        <Pencil size={14} />
+                        {editingGroup === group.id ? "收起设定" : "编辑场景"}
+                      </button>
+                    ) : (
                       <BoardMenu
-                        label="调整本分镜顺序"
-                        triggerIcon={<ArrowUpDown size={14} aria-hidden />}
-                        triggerClassName="script-sort-trigger"
-                        items={[-1, 1].map((delta) => ({
-                          label: delta < 0 ? "上移本分镜" : "下移本分镜",
-                          icon:
-                            delta < 0 ? (
-                              <ArrowUp size={14} />
-                            ) : (
-                              <ArrowDown size={14} />
-                            ),
-                          disabled:
-                            busy ||
-                            episode.scenes.indexOf(scene) + delta < 0 ||
-                            episode.scenes.indexOf(scene) + delta >=
-                              episode.scenes.length,
-                          onSelect: () =>
-                            changeEpisode({
-                              scenes: move(
-                                episode.scenes,
-                                (item) => item.id,
-                                scene.id,
-                                delta,
-                              ),
-                            }),
-                        }))}
+                        label="分集操作"
+                        triggerClassName="script-overview-menu"
+                        items={[
+                          {
+                            label: "重命名本集",
+                            icon: <Pencil size={14} />,
+                            disabled: busy,
+                            onSelect: () => setRenamingEpisode(true),
+                          },
+                          ...(current && current.episodes.length > 1
+                            ? [-1, 1].map((delta) => ({
+                                label: delta < 0 ? "上移本集" : "下移本集",
+                                icon:
+                                  delta < 0 ? (
+                                    <ArrowUp size={14} />
+                                  ) : (
+                                    <ArrowDown size={14} />
+                                  ),
+                                disabled:
+                                  busy ||
+                                  current.episodes.indexOf(episode) + delta <
+                                    0 ||
+                                  current.episodes.indexOf(episode) + delta >=
+                                    current.episodes.length,
+                                onSelect: () =>
+                                  updateEpisodes(
+                                    move(
+                                      current.episodes,
+                                      (item) => item.id,
+                                      episode.id,
+                                      delta,
+                                    ),
+                                  ),
+                              }))
+                            : []),
+                        ]}
                       />
+                    ))}
+                </header>
+              )}
+              {overview ? (
+                <>
+                  {group && editingGroup === group.id && (
+                    <section
+                      className="script-scene-edit-panel"
+                      id="script-scene-settings"
+                      aria-label="编辑场景设定"
+                    >
+                      <ScriptSceneOverview
+                        scene={group}
+                        busy={busy}
+                        readOnly={readOnly}
+                        onChange={changeGroup}
+                      />
+                      <details className="script-extra-settings">
+                        <summary>素材与三维场景</summary>
+                        <ScriptAssetBindings
+                          project={project}
+                          scene={group}
+                          cards={cards.data ?? []}
+                          busy={busy}
+                          readOnly={readOnly}
+                          onChange={changeGroup}
+                          onOpenStage={
+                            onOpenStage
+                              ? (id) => commit(() => onOpenStage(id))
+                              : undefined
+                          }
+                        />
+                      </details>
+                    </section>
+                  )}
+                  {group && editingGroup !== group.id && (
+                    <div className="script-scene-reading">
+                      {group.synopsis && <p>{group.synopsis}</p>}
+                      {group.character_card_ids?.length || group.characters ? (
+                        <AssetChips
+                          ids={group.character_card_ids ?? []}
+                          names={group.characters}
+                          cards={cards.data ?? []}
+                        />
+                      ) : null}
+                      {group.prop_card_ids?.length || group.props ? (
+                        <AssetChips
+                          ids={group.prop_card_ids ?? []}
+                          names={group.props}
+                          cards={cards.data ?? []}
+                        />
+                      ) : null}
+                      {(group.atmosphere || group.cinematography) && (
+                        <details className="script-extra-settings">
+                          <summary>场景说明</summary>
+                          {group.atmosphere && <p>{group.atmosphere}</p>}
+                          {group.cinematography && (
+                            <p>{group.cinematography}</p>
+                          )}
+                        </details>
+                      )}
                     </div>
                   )}
-                  {readOnly ? (
-                    <p>{scene.heading}</p>
-                  ) : (
-                    <input
-                      className="script-location"
-                      aria-label="场景信息"
-                      placeholder="室内 · 咖啡馆 · 夜"
-                      value={scene.heading ?? ""}
-                      disabled={busy}
-                      maxLength={240}
-                      onChange={(event) =>
-                        changeScene({ heading: event.target.value })
-                      }
-                    />
-                  )}
-                  <div className="script-body-heading">
-                    <span>分镜正文</span>
-                    <small>
-                      {scene.text.length.toLocaleString()} / 12,000 字
-                    </small>
-                  </div>
-                  {readOnly ? (
-                    <div className="script-readonly">{scene.text}</div>
-                  ) : (
-                    <textarea
-                      ref={textInput}
-                      onSelect={(event) =>
-                        captureSelection(event.currentTarget)
-                      }
-                      onKeyUp={(event) => captureSelection(event.currentTarget)}
-                      onMouseUp={(event) =>
-                        captureSelection(event.currentTarget)
-                      }
-                      className="script-text"
-                      aria-label="剧本文本"
-                      placeholder="写下这个分镜的画面、运镜、动作、对白和声音。"
-                      value={scene.text ?? ""}
-                      disabled={busy}
-                      maxLength={12000}
-                      onChange={(event) =>
-                        changeScene({ text: event.target.value })
-                      }
-                    />
+                  {(group ? [group] : episode.scenes).map((g) => (
+                    <section className="script-scene-section" key={g.id}>
+                      {!group && (
+                        <header className="script-scene-section-heading">
+                          <button
+                            className="script-scene-title-link"
+                            disabled={busy}
+                            onClick={() => selectEntry(episode.id, g.id)}
+                          >
+                            {g.title}
+                            <ChevronRight size={16} />
+                          </button>
+                          <span>
+                            {g.shots.length} 镜
+                            {[g.interior, g.location, g.time].some(Boolean)
+                              ? ` · ${[g.interior, g.location, g.time].filter(Boolean).join(" · ")}`
+                              : ""}
+                          </span>
+                          {!readOnly && episode.scenes.length > 1 && (
+                            <BoardMenu
+                              label={`调整场景顺序 ${g.title}`}
+                              triggerClassName="script-overview-menu"
+                              items={[-1, 1].map((delta) => ({
+                                label: delta < 0 ? "上移场景" : "下移场景",
+                                icon:
+                                  delta < 0 ? (
+                                    <ArrowUp size={14} />
+                                  ) : (
+                                    <ArrowDown size={14} />
+                                  ),
+                                disabled:
+                                  busy ||
+                                  episode.scenes.indexOf(g) + delta < 0 ||
+                                  episode.scenes.indexOf(g) + delta >=
+                                    episode.scenes.length,
+                                onSelect: () =>
+                                  changeEpisode({
+                                    scenes: move(
+                                      episode.scenes,
+                                      (item) => item.id,
+                                      g.id,
+                                      delta,
+                                    ),
+                                  }),
+                              }))}
+                            />
+                          )}
+                        </header>
+                      )}
+                      <ScriptEpisodeOverview
+                        showHeading={false}
+                        episode={{ id: g.id, title: g.title, scenes: g.shots }}
+                        shots={board.data?.shots ?? []}
+                        nodes={nodes}
+                        busy={busy}
+                        readOnly={readOnly}
+                        onOrder={(shots) =>
+                          changeEpisode({
+                            scenes: episode.scenes.map((item) =>
+                              item.id === g.id ? { ...item, shots } : item,
+                            ),
+                          })
+                        }
+                        onEdit={(id) => selectEntry(episode.id, g.id, id)}
+                        onProduction={
+                          onStoryboard
+                            ? (id) => commit(() => onStoryboard(id))
+                            : undefined
+                        }
+                      />
+                      {!g.shots.length && (
+                        <p>此场景还没有镜头，可从左侧新建镜头。</p>
+                      )}
+                    </section>
+                  ))}
+                  {!episode.scenes.length && (
+                    <p>本集还没有场景，可从左侧新建场景。</p>
                   )}
                 </>
+              ) : scene ? (
+                <div className="script-shot-layout">
+                  <section className="script-shot-editor" aria-label="镜头文稿">
+                    <div className="script-title-line">
+                      <button
+                        className="script-parent-back"
+                        disabled={busy}
+                        aria-label="返回场景"
+                        title="返回场景"
+                        onClick={() => selectEntry(episode.id, group?.id)}
+                      >
+                        <ArrowLeft size={16} />
+                      </button>
+                      {readOnly ? (
+                        <h2>{scene.title}</h2>
+                      ) : (
+                        <input
+                          className="script-title"
+                          aria-label="镜头名称"
+                          value={scene.title}
+                          disabled={busy}
+                          maxLength={120}
+                          onChange={(event) =>
+                            changeScene({ title: event.target.value })
+                          }
+                        />
+                      )}
+                      {!readOnly && (
+                        <BoardMenu
+                          label="调整本镜头顺序"
+                          triggerIcon={<ArrowUpDown size={14} aria-hidden />}
+                          triggerClassName="script-sort-trigger"
+                          items={[-1, 1].map((delta) => ({
+                            label: delta < 0 ? "上移本镜头" : "下移本镜头",
+                            icon:
+                              delta < 0 ? (
+                                <ArrowUp size={14} />
+                              ) : (
+                                <ArrowDown size={14} />
+                              ),
+                            disabled:
+                              busy ||
+                              (group?.shots.indexOf(scene) ?? 0) + delta < 0 ||
+                              (group?.shots.indexOf(scene) ?? 0) + delta >=
+                                (group?.shots.length ?? 0),
+                            onSelect: () =>
+                              group &&
+                              changeGroup({
+                                shots: move(
+                                  group.shots,
+                                  (item) => item.id,
+                                  scene.id,
+                                  delta,
+                                ),
+                              }),
+                          }))}
+                        />
+                      )}
+                    </div>
+                    {readOnly ? (
+                      scene.heading ? (
+                        <p className="script-shot-heading">{scene.heading}</p>
+                      ) : null
+                    ) : (
+                      <input
+                        className="script-location"
+                        aria-label="场景信息"
+                        placeholder="室内 · 咖啡馆 · 夜"
+                        value={scene.heading ?? ""}
+                        disabled={busy}
+                        maxLength={240}
+                        onChange={(event) =>
+                          changeScene({ heading: event.target.value })
+                        }
+                      />
+                    )}
+                    <ScriptBlockEditor
+                      key={scene.id}
+                      blocks={scene.blocks}
+                      cards={cards.data ?? []}
+                      busy={busy}
+                      readOnly={readOnly}
+                      locate={
+                        scene.id === initialSceneId
+                          ? initialSource
+                            ? locateExcerpt(scene.text, initialSource)
+                            : undefined
+                          : undefined
+                      }
+                      onChange={(blocks) => {
+                        changeScene({ blocks, text: blocksText(blocks) });
+                        setSelection(undefined);
+                      }}
+                      onSelection={(start, end) => {
+                        setSelection({ scene: scene.id, start, end });
+                        setLinksOpen(true);
+                      }}
+                    />
+                    <footer className="script-block-footer">
+                      {scene.blocks.length} 个 Block ·{" "}
+                      {scene.text.length.toLocaleString()} / 12,000 字
+                      <span>{draft ? "有未保存修改" : "已保存"}</span>
+                    </footer>
+                    {cards.isError && (
+                      <p role="alert">
+                        素材读取失败
+                        <button onClick={() => void cards.refetch()}>
+                          重试
+                        </button>
+                      </p>
+                    )}
+                  </section>
+                  {group && activeWorkspace && (
+                    <ScriptShotInspector
+                      key={scene.id}
+                      project={project}
+                      scene={group}
+                      groups={episode.scenes}
+                      cards={cards.data ?? []}
+                      nodes={nodes}
+                      productions={related}
+                      busy={busy}
+                      readOnly={readOnly}
+                      onMove={moveShot}
+                      onEditScene={() => selectEntry(episode.id, group.id)}
+                      onOpenStage={
+                        onOpenStage
+                          ? (id) => commit(() => onOpenStage(id))
+                          : undefined
+                      }
+                      onOpenNode={
+                        onOpenNode
+                          ? (id) => commit(() => onOpenNode(id))
+                          : undefined
+                      }
+                    />
+                  )}
+                </div>
               ) : (
-                <p>本集还没有分镜。</p>
+                <p>本集还没有场景。</p>
               )}
             </div>
           ) : (
@@ -680,7 +1020,7 @@ export default function ScriptWorkspace({
               <X size={16} />
             </button>
           </header>
-          {!readOnly && !overview && (
+          {!readOnly && scene && (
             <section
               className="script-link-selection"
               aria-label="选段关联镜头"
@@ -762,23 +1102,72 @@ export default function ScriptWorkspace({
           </div>
         </aside>
       </div>
+      <TextInputDialog
+        open={renamingEpisode}
+        title="重命名本集"
+        label="分集名称"
+        initialValue={episode?.title ?? ""}
+        maxLength={120}
+        pending={busy}
+        confirmLabel="完成"
+        onCancel={() => setRenamingEpisode(false)}
+        onConfirm={(title) => {
+          changeEpisode({ title });
+          setRenamingEpisode(false);
+        }}
+      />
       <ConfirmDialog
         open={Boolean(deleteEpisode)}
-        title={`删除${deleting?.scene ? "分镜" : "整集"}“${deleteScene?.title ?? deleteEpisode?.title ?? ""}”？`}
+        title={`删除${deleting?.scene ? "镜头" : deleting?.group ? "场景" : "整集"}“${deleteScene?.title ?? deleteGroup?.title ?? deleteEpisode?.title ?? ""}”？`}
         description={
           <>
-            {!deleting?.scene && (
+            {!deleting?.scene && !deleting?.group && (
               <p>
-                将删除本集及其全部 {deleteEpisode?.scenes.length ?? 0} 个分镜。
+                将删除本集及其全部{" "}
+                {deleteEpisode?.scenes.reduce(
+                  (n, g) => n + g.shots.length,
+                  0,
+                ) ?? 0}{" "}
+                个镜头。
               </p>
             )}
+            {deleteGroup &&
+              !deleting?.scene &&
+              deleteGroup.shots.length > 0 && (
+                <label>
+                  先将 {deleteGroup.shots.length} 个镜头移动到
+                  <CustomSelect
+                    ariaLabel="删除场景前移动镜头"
+                    value={deleteDestination}
+                    onChange={setDeleteDestination}
+                    options={[
+                      { value: "", label: "请选择接收场景" },
+                      ...(deleteEpisode?.scenes
+                        .filter((g) => g.id !== deleteGroup.id)
+                        .map((g) => ({ value: g.id, label: g.title })) ?? []),
+                    ]}
+                  />
+                  {deleteEpisode?.scenes.length === 1 && (
+                    <p>请先新建一个接收场景。</p>
+                  )}
+                </label>
+              )}
             <p>
               确认后从当前草稿移除，保存剧本后生效。已关联的分镜和素材会保留。
             </p>
           </>
         }
         confirmLabel="删除"
-        confirmDisabled={busy || readOnly}
+        confirmDisabled={
+          busy ||
+          readOnly ||
+          Boolean(
+            deleteGroup &&
+              !deleting?.scene &&
+              deleteGroup.shots.length &&
+              !deleteDestination,
+          )
+        }
         onCancel={() => setDeleting(undefined)}
         onConfirm={deleteEntry}
       />

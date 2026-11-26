@@ -10,6 +10,7 @@ from fpl_visual.workshop.canvas_asset_values import (
     expected_assets,
 )
 from fpl_visual.workshop.canvas_documents import CanvasDocuments
+from fpl_visual.workshop.input_versions import normalize_input_versions
 from fpl_visual.workshop.canvas_values import canvas_out
 from fpl_visual.workshop.generation_records import ACTIVE_TASK_STATUSES
 from fpl_visual.workshop.handoffs.segment_handoffs import require_canvas_unreserved
@@ -262,6 +263,10 @@ class CanvasWrites:
         return await self.references.commit_source(self.session, prepared, apply)
 
     async def _save(self, project_id, row, body, *, method, path, record_operation=None):
+        try:
+            normalize_input_versions(body, row.nodes or [], row.edges or [])
+        except (ValueError, ValidationError) as exc:
+            raise ProjectResourceError(str(exc), "invalid_input_version", 422) from exc
         existing = existing_assets(row.nodes or [])
         used = {asset_id for asset_id, _ in expected_assets(body.nodes)}
         history = await self.history_assets(project_id, {node.id for node in body.nodes})

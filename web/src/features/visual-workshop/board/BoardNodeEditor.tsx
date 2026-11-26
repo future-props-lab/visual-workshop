@@ -51,6 +51,7 @@ export function BoardNodeEditor({
       ) : (
         <CanvasNodeInspector
           referenceContext={{
+            replaceNodeInput: c.replaceNodeInput,
             projectCardIds: c.projectCardIds,
             registerReferenceImage: c.registerReferenceImage,
             collectCard: (card) =>

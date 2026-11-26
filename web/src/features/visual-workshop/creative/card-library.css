@@ -1,5 +1,5 @@
-.design-library-page > .creative-card-library {
-  max-width: 1120px;
+.workshop-page.design-library-page > .creative-card-library {
+  max-width: 1440px;
   margin: 24px auto 0;
 }
 
@@ -173,10 +173,28 @@
   filter: drop-shadow(0 14px 20px rgb(82 51 33 / 16%));
 }
 
-.card-library-grid {
-  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+.creative-card-grid.card-library-grid {
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   padding: 16px;
+}
+
+@container (min-width: 600px) {
+  .creative-card-grid.card-library-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 900px) {
+  .creative-card-grid.card-library-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 1200px) {
+  .creative-card-grid.card-library-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 .card-library-grid .creative-design-card {
@@ -189,7 +207,7 @@
 }
 
 @media (max-width: 680px) {
-  .design-library-page > .creative-card-library {
+  .workshop-page.design-library-page > .creative-card-library {
     margin-top: 12px;
   }
 
@@ -282,23 +300,22 @@
 .card-family-main .creative-card-cover {
   width: 100%;
 }
-.card-family-title strong {
+.card-library-family .card-family-title strong {
   display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
   max-width: 100%;
 }
-.card-family-summary {
-  display: flex;
+.card-library-family .card-family-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
-  flex-wrap: nowrap;
   min-width: 0;
   min-height: 28px;
   gap: 6px;
 }
-.card-family-title {
-  flex: 1;
+.card-library-family .card-family-title {
+  grid-column: 1 / -1;
   min-width: 0;
   padding: 0;
   border: 0;

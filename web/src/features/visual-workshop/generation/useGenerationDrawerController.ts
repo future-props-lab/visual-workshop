@@ -1,3 +1,4 @@
+import { captureReferences, attachActiveReferences, referenceDraftPatch, type InputReferences } from "./inputVersions";
 import { useReferenceImageOrder } from "./useReferenceImageOrder";
 import { useProjectReferenceIssues } from "./useProjectReferenceIssues";
 import { useReferenceSubjectBindings } from "./useReferenceSubjectBindings";
@@ -89,9 +90,17 @@ export function useGenerationDrawerController({
   const savePrompt = useRef<
     (next: PromptVersionState, immediate: boolean) => void
   >(() => {});
+  const restoringInput = useRef(false);
+  const inputReferences = useRef<InputReferences>(captureReferences(draft));
+  const lastDraft = useRef(draft);
+  lastDraft.current = draft;
+  if (!restoringInput.current) inputReferences.current = captureReferences(draft,
+    referenceContext?.edges.filter(edge => edge.target_node_id === canvasNodeId) ?? []);
+  const restoreInput = useRef<(next: PromptVersionState, refs: InputReferences) => Promise<void>>(async () => {});
   const promptVersions = usePromptVersions(
     imageDraft ?? videoDraft,
     (next, immediate) => savePrompt.current(next, immediate),
+    { references: () => inputReferences.current, restore: (next, refs) => restoreInput.current(next, refs) },
   );
   const { prompt, edit: setPrompt, read: readPrompt } = promptVersions;
   const [size, setSize] = useState(imageDraft?.size ?? "1024x1024");
@@ -285,12 +294,20 @@ export function useGenerationDrawerController({
   const selectedImageSize =
     availableImageSizes.find((option) => option.value === size) ??
     availableImageSizes[0];
+  const publishDraft = useCallback((value: VisualCanvasImageGenerationDraft | VisualCanvasVideoGenerationDraft, immediate: boolean) => {
+    const refs = captureReferences(value, referenceContext?.edges.filter(edge => edge.target_node_id === canvasNodeId) ?? []);
+    const next = attachActiveReferences(value, refs);
+    inputReferences.current = refs;
+    lastDraft.current = next;
+    promptVersions.update(() => ({ prompt: next.prompt ?? "", prompt_versions: next.prompt_versions!, active_prompt_version_id: next.active_prompt_version_id! }), false, false);
+    onDraftChange?.(next, immediate);
+  }, [canvasNodeId, onDraftChange, referenceContext?.edges, promptVersions.update]);
   const persistDraft = useCallback(
     (changes: Record<string, unknown> = {}, immediate = false) => {
-      if (!lockedKind || !onDraftChange) return;
+      if (!lockedKind || !onDraftChange || restoringInput.current) return;
       const parsedSeed = Number(seed);
       if (lockedKind === "image") {
-        onDraftChange(
+        publishDraft(
           {
             model_id: modelId || null,
             ...readPrompt(),
@@ -317,7 +334,7 @@ export function useGenerationDrawerController({
         VisualCanvasVideoGenerationDraft["design_references"]
       >;
       const imageIds = (changes.reference_asset_ids ?? references) as string[];
-      onDraftChange(
+      publishDraft(
         {
           model_id: modelId || null,
           ...readPrompt(),
@@ -386,6 +403,7 @@ export function useGenerationDrawerController({
       canvasNodeId,
       modelId,
       onDraftChange,
+      publishDraft,
       readPrompt,
       promptReferenceNames,
       ratio,
@@ -402,6 +420,34 @@ export function useGenerationDrawerController({
     ],
   );
   savePrompt.current = (next, immediate) => persistDraft(next, immediate);
+  restoreInput.current = async (next, refs) => {
+    if (!lockedKind || lockedKind === "audio") return;
+    const incoming = refs.incoming_edges ?? [];
+    if (referenceContext && incoming.some(edge => !referenceContext.nodes.some(node => node.id === edge.source_node_id)))
+      throw new Error("输入版本引用的上游节点已不存在，请先修复引用。");
+    restoringInput.current = true;
+    const value = { ...(lastDraft.current ?? draft), ...referenceDraftPatch(refs, lockedKind), ...next } as VisualCanvasImageGenerationDraft | VisualCanvasVideoGenerationDraft;
+    if (lockedKind === "video") {
+      const video = value as VisualCanvasVideoGenerationDraft;
+      video.workflow_parameters = { ...(video.workflow_parameters ?? {}), video_subject_to_replace: refs.legacy_subject ?? "" };
+      setVideoMode((refs.mode ?? "text") as VideoMode);
+      setFirstFrame(refs.first_frame_asset_id ? [refs.first_frame_asset_id] : []);
+      setLastFrame(refs.last_frame_asset_id ? [refs.last_frame_asset_id] : []);
+      setReferences(refs.reference_asset_ids ?? []);
+      setAudioReferences(refs.audio_asset_ids ?? []);
+      setVideoReferences(refs.video_asset_ids ?? []);
+      imageOrder.setOrder(refs.reference_order ?? null);
+      replaceReferenceSubjects(refs.reference_subjects ?? {});
+      setWorkflowValues(current => ({ ...current, video_subject_to_replace: refs.legacy_subject ?? "" }));
+    } else setImageReference(refs.reference_asset_ids ?? (refs.reference_asset_id ? [refs.reference_asset_id] : []));
+    setPromptReferenceNames(refs.prompt_reference_names ?? {});
+    inputReferences.current = refs;
+    lastDraft.current = value;
+    try {
+      if (canvasNodeId && referenceContext) await referenceContext.replaceNodeInput(canvasNodeId, value, incoming);
+      else onDraftChange?.(value, true);
+    } finally { restoringInput.current = false; }
+  };
   const selectModel = (id: string) => {
     const model = models.find((item) => item.id === id);
     setModelId(id);
@@ -515,14 +561,10 @@ export function useGenerationDrawerController({
       (current) => ({
         ...current,
         prompt: reorderPictureReferences(current.prompt, previous, next),
-        prompt_versions: current.prompt_versions.map((version) => ({
+        prompt_versions: current.prompt_versions.map((version) => version.id === current.active_prompt_version_id ? ({
           ...version,
-          prompt: reorderPictureReferences(
-            version.prompt ?? "",
-            previous,
-            next,
-          ),
-        })),
+          prompt: reorderPictureReferences(version.prompt ?? "", previous, next),
+        }) : version),
       }),
       true,
       false,
@@ -697,6 +739,7 @@ export function useGenerationDrawerController({
   });
   const submit = async (event: FormEvent) => {
     event.preventDefault();
+    if (promptVersions.comparing) { setNotice("请退出只读对比后再生成。"); return; }
     if (referenceIssues.blocking) {
       setNotice("请先修复未收录到当前项目或不可用的参考设定。");
       return;
@@ -894,6 +937,7 @@ export function useGenerationDrawerController({
   };
 
   return {
+    inputReferences: inputReferences.current,
     imageReferences,
     referenceOrder: imageOrder.order,
     canvasNodeId,

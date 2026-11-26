@@ -1,3 +1,4 @@
+import { nodeParameters, configuredDurationLabel } from "./nodeParameters";
 import type { StoryboardWorkbench } from "./workbench";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -122,10 +123,12 @@ export default function StoryboardWorkspace({
   const shots = current?.shots ?? [];
   const scenes =
     script.data?.episodes.flatMap((episode) =>
-      episode.scenes.map((scene) => ({
-        id: scene.id,
-        label: `${episode.title} / ${scene.title}`,
-      })),
+      episode.scenes
+        .flatMap((group) => group.shots)
+        .map((scene) => ({
+          id: scene.id,
+          label: `${episode.title} / ${scene.title}`,
+        })),
     ) ?? [];
   const shown = shots.filter(
     (shot) =>
@@ -251,7 +254,7 @@ export default function StoryboardWorkspace({
   const linkedNode = nodeById.get(selected?.video_node_id ?? "");
   const previewNode = linkedNode?.kind === "video" ? linkedNode : undefined;
   const sourceScene = script.data?.episodes
-    .flatMap((episode) => episode.scenes)
+    .flatMap((episode) => episode.scenes.flatMap((scene) => scene.shots))
     .find((scene) => scene.id === selected?.source?.scene_id);
   const sourceLocated =
     selected?.source && sourceScene
@@ -436,11 +439,7 @@ export default function StoryboardWorkspace({
             ]}
           />
           <small>
-            {shots.length} 镜 · 规划{" "}
-            {shots
-              .reduce((sum, shot) => sum + (shot.duration ?? 0), 0)
-              .toFixed(1)}{" "}
-            秒
+            {shots.length} 镜 · {configuredDurationLabel(shots, nodes)}
           </small>
           {!readOnly && (
             <>
@@ -533,9 +532,7 @@ export default function StoryboardWorkspace({
                   <span className="storyboard-shot-number">
                     <GripVertical size={14} />
                     镜头 {String(shots.indexOf(shot) + 1).padStart(3, "0")}
-                    <small>
-                      {shot.duration ? `${shot.duration}s` : "未定时长"}
-                    </small>
+                    <small>{nodeParameters(shot, nodes).label}</small>
                   </span>
                   <span className="storyboard-shot-image">
                     {node ? (
@@ -717,8 +714,7 @@ export default function StoryboardWorkspace({
                 onSearch={setSearch}
                 footer={
                   <small>
-                    {shots.length} 镜 ·{" "}
-                    {shots.reduce((n, shot) => n + (shot.duration ?? 0), 0)} 秒
+                    {shots.length} 镜 · {configuredDurationLabel(shots, nodes)}
                   </small>
                 }
               >

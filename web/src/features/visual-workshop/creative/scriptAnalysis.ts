@@ -1,7 +1,7 @@
 import { api, unwrap } from "@platform/api/client";
 import { postSse } from "@platform/api/sse";
 import { z } from "zod";
-import type { CardKind, ScriptScene } from "./api";
+import type { CardKind, ScriptScene, ScriptGroup } from "./api";
 
 const textValue = z.string().trim().max(240);
 const mention = z.object({
@@ -31,8 +31,23 @@ const analysis = z.object({
 export type ScriptAnalysis = z.infer<typeof analysis>;
 export const textModelsKey = ["model-inference-options"] as const;
 
-export function scriptText(scene: ScriptScene) {
-  return [scene.heading, scene.text].filter(Boolean).join("\n");
+export function scriptText(scene: ScriptScene, context?: ScriptGroup) {
+  const shared = context
+    ? [
+        context.title,
+        context.interior,
+        context.location,
+        context.time,
+        context.characters,
+        context.props,
+        context.synopsis,
+        context.atmosphere,
+        context.cinematography,
+      ]
+        .filter(Boolean)
+        .join(" · ")
+    : "";
+  return [shared, scene.heading, scene.text].filter(Boolean).join("\n");
 }
 
 export async function getTextModels() {

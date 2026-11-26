@@ -1,0 +1,39 @@
+.input-reference-diff, .input-prompt-diff { min-width: 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.input-prompt-diff { display: flex; flex-direction: column; flex: 1; min-height: 160px; }
+.input-diff-head, .input-diff-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+.input-diff-head { flex: none; border-bottom: 1px solid var(--border); color: var(--muted); font-size: 12px; }
+.input-diff-head > span { padding: 7px 10px; }
+.input-diff-head > span + span, .input-diff-cell + .input-diff-cell { border-left: 1px solid var(--border); }
+.input-diff-cell { min-width: 0; padding: 7px 9px; position: relative; }
+.input-diff-cell pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; font: inherit; line-height: 1.65; }
+.input-diff-cell.before { background: color-mix(in srgb, #d66060 8%, transparent); }
+.input-diff-cell.after { background: color-mix(in srgb, #4b9b65 8%, transparent); }
+.input-diff-cell mark { background: color-mix(in srgb, #d66060 28%, transparent); color: inherit; border-radius: 2px; }
+.input-diff-cell.after mark { background: color-mix(in srgb, #4b9b65 30%, transparent); }
+.input-diff-cell:has(> .input-diff-sign) { padding-left: 23px; }
+.input-diff-sign { color: var(--danger, #c85353); font-weight: 700; }
+.input-diff-cell > .input-diff-sign { position: absolute; left: 7px; top: 8px; }
+.input-diff-cell.after > .input-diff-sign, .input-diff-reference.after > .input-diff-sign { color: #4b9b65; }
+.input-diff-text { overflow: auto; min-height: 0; flex: 1; font-size: 14px; }
+.input-diff-text-options { display: flex; flex: none; justify-content: space-between; padding: 5px 9px; gap: 6px; color: var(--muted); font-size: 11px; }
+.input-diff-text-options label { display: flex; align-items: center; gap: 4px; }
+.input-diff-text-options input { width: 13px; height: 13px; margin: 0; accent-color: var(--accent); }
+.input-diff-fold { padding: 5px 9px; color: var(--muted); font-size: 12px; border-block: 1px solid var(--border); }
+.input-diff-fold pre { white-space: pre-wrap; font: inherit; }
+.input-diff-reference-list { max-height: 200px; overflow: auto; }
+.input-diff-reference { display: flex; align-items: center; gap: 6px; position: relative; min-width: 0; }
+.input-diff-reference > .input-diff-sign { flex: none; }
+.input-diff-reference > span:last-child { min-width: 0; }
+.input-diff-reference strong { display: block; font-size: 12px; font-weight: 500; overflow-wrap: anywhere; }
+.input-diff-reference small { display: block; font-size: 10px; color: var(--muted); overflow-wrap: anywhere; }
+.input-diff-reference .image-preview { flex: 0 0 46px; width: 46px; height: 46px; }
+.input-diff-reference img { width: 46px; height: 46px; object-fit: cover; border-radius: 5px; }
+.input-diff-placeholder, .input-diff-legacy { color: var(--muted); font-size: 12px; }
+.input-diff-legacy { margin: 0; padding: 8px; }
+.input-diff-kind { flex: 0 0 30px; text-align: center; color: var(--muted); }
+.input-diff-rules { padding: 5px 8px; font-size: 11px; color: var(--muted); }
+.input-diff-rules pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.prompt-version-controls .input-version-message { flex-basis: 100%; color: var(--muted); font-size: 11px; }
+.prompt-version-controls .input-baseline-select { width: 110px; flex: 0 1 110px; font-size: 12px; }
+.prompt-version-actions .is-active { color: var(--accent); background: var(--surface-hover); }
+@media(max-width:700px) { .input-diff-cell { padding: 5px; } .input-diff-text { font-size: 12px; } .input-diff-reference { flex-wrap: wrap; } }

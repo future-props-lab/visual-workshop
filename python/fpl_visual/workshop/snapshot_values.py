@@ -2,6 +2,8 @@
 
 from pathlib import Path
 
+from fpl_visual.workshop.input_versions import reference_versions
+
 from fpl_visual.workshop.schemas.workshop import VisualCanvasDocumentPutIn
 from fpl_visual.contracts.asset_library.project_snapshots import ProjectSnapshotImportWarning
 from fpl_visual.runtime.files.project_archives import ProjectSnapshotError
@@ -17,13 +19,14 @@ def canvas_asset_ids(nodes: list[dict]) -> set[str]:
         draft = node.get("generation_draft")
         if not isinstance(draft, dict):
             continue
-        for key in ("reference_asset_id", "first_frame_asset_id", "last_frame_asset_id"):
-            if draft.get(key):
-                result.add(str(draft[key]))
-        for key in ("reference_asset_ids", "audio_asset_ids", "video_asset_ids"):
-            values = draft.get(key)
-            if isinstance(values, list):
-                result.update(str(value) for value in values if value)
+        for refs in reference_versions(draft):
+            for key in ("reference_asset_id", "first_frame_asset_id", "last_frame_asset_id"):
+                if refs.get(key):
+                    result.add(str(refs[key]))
+            for key in ("reference_asset_ids", "audio_asset_ids", "video_asset_ids"):
+                values = refs.get(key)
+                if isinstance(values, list):
+                    result.update(str(value) for value in values if value)
     return result
 
 
@@ -134,33 +137,34 @@ def remap_canvas(
         draft = node.get("generation_draft")
         if not isinstance(draft, dict):
             continue
-        for key in ("reference_asset_id", "first_frame_asset_id", "last_frame_asset_id"):
-            if draft.get(key) is not None:
-                draft[key] = mapped_asset(draft[key], f"canvas.nodes[{index}].{key}")
-        for key in ("reference_asset_ids", "audio_asset_ids", "video_asset_ids"):
-            draft[key] = [
-                mapped_asset(value, f"canvas.nodes[{index}].{key}") for value in draft.get(key, [])
-            ]
-        if "design_references" in draft:
-            draft["design_references"] = []
-        if draft.get("reference_subjects") is not None:
-            draft["reference_subjects"] = {
-                (f"asset:{asset_ids[key[6:]]}" if key.startswith("asset:") else key): value
-                for key, value in draft["reference_subjects"].items()
-                if not key.startswith("asset:") or key[6:] in asset_ids
-            }
-        if draft.get("reference_order") is not None:
-            draft["reference_order"] = [
-                f"asset:{asset_ids[key[6:]]}" if key.startswith("asset:") else key
-                for key in draft["reference_order"]
-                if not key.startswith("asset:") or key[6:] in asset_ids
-            ]
-        if "prompt_reference_names" in draft:
-            draft["prompt_reference_names"] = {
-                asset_ids[source_id]: name
-                for source_id, name in draft["prompt_reference_names"].items()
-                if source_id in asset_ids
-            }
+        for refs in reference_versions(draft):
+            for key in ("reference_asset_id", "first_frame_asset_id", "last_frame_asset_id"):
+                if refs.get(key) is not None:
+                    refs[key] = mapped_asset(refs[key], f"canvas.nodes[{index}].{key}")
+            for key in ("reference_asset_ids", "audio_asset_ids", "video_asset_ids"):
+                refs[key] = [
+                    mapped_asset(value, f"canvas.nodes[{index}].{key}") for value in refs.get(key, [])
+                ]
+            if "design_references" in refs:
+                refs["design_references"] = []
+            if refs.get("reference_subjects") is not None:
+                refs["reference_subjects"] = {
+                    (f"asset:{asset_ids[key[6:]]}" if key.startswith("asset:") else key): value
+                    for key, value in refs["reference_subjects"].items()
+                    if not key.startswith("asset:") or key[6:] in asset_ids
+                }
+            if refs.get("reference_order") is not None:
+                refs["reference_order"] = [
+                    f"asset:{asset_ids[key[6:]]}" if key.startswith("asset:") else key
+                    for key in refs["reference_order"]
+                    if not key.startswith("asset:") or key[6:] in asset_ids
+                ]
+            if "prompt_reference_names" in refs:
+                refs["prompt_reference_names"] = {
+                    asset_ids[source_id]: name
+                    for source_id, name in refs["prompt_reference_names"].items()
+                    if source_id in asset_ids
+                }
         source_model = draft.get("model_id")
         if source_model:
             draft["model_id"] = model_ids.get(source_model)

@@ -186,6 +186,7 @@ export function CanvasNodeInspector({
         </>
       )}
       <GenerationDrawer
+        key={node.id}
         compact
         referenceContext={referenceContext}
         referenceInputs={resolvedInputs.inputs}

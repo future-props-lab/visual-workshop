@@ -10,7 +10,10 @@ def check_source(script, source):
     if source is not None and (
         script.revision != source.revision
         or not any(
-            scene.id == source.scene_id for episode in script.episodes for scene in episode.scenes
+            shot.id == source.scene_id
+            for episode in script.episodes
+            for scene in episode.scenes
+            for shot in scene.shots
         )
     ):
         raise ProjectResourceError("来源剧本已经变化，请重新读取", "visual_script_conflict", 409)

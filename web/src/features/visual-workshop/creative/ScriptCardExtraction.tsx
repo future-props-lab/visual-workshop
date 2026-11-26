@@ -84,7 +84,7 @@ export function ScriptCardExtraction({
                 try {
                   const items = extractCards(
                     await analyzeScript(
-                      scriptText(seed.scene),
+                      scriptText(seed.scene, seed.context),
                       model,
                       controller.signal,
                     ),

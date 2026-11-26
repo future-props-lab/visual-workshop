@@ -63,10 +63,11 @@ class SqlStoryboardRecords:
                     check_source(script, shot.source)
                     if shot.source.excerpt:
                         scene = next(
-                            scene
+                            entry
                             for episode in script.episodes
                             for scene in episode.scenes
-                            if scene.id == shot.source.scene_id
+                            for entry in scene.shots
+                            if entry.id == shot.source.scene_id
                         )
                         if (
                             shot.source.start is None

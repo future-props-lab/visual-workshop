@@ -139,6 +139,7 @@ export function useVisualCanvasController({
     applyServerCanvas,
     replaceNodes,
     patchNode,
+    replaceNodeInput,
     replaceEdges,
   } = useCanvasPersistence(projectId, canvasQuery.data);
 
@@ -855,6 +856,7 @@ export function useVisualCanvasController({
     startConnection,
     finishConnection,
     patchNode,
+    replaceNodeInput,
     linkGenerationTask,
     renameMutation,
     upload,

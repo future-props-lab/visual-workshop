@@ -19980,34 +19980,76 @@ export interface components {
         ScriptEpisode: {
             /** Id */
             id: string;
-            /** Scenes */
-            scenes?: components["schemas"]["ScriptScene"][];
             /** Title */
             title: string;
+            /** Scenes */
+            scenes?: components["schemas"]["ScriptScene"][];
         };
         /** ScriptOut */
         ScriptOut: {
             /** Episodes */
-            episodes?: components["schemas"]["ScriptEpisode"][];
+            episodes?: components["schemas"]["ScriptEpisodeRead"][];
             /** Revision */
             revision: number;
         };
         /** ScriptScene */
         ScriptScene: {
-            /**
-             * Heading
-             * @default
-             */
-            heading: string;
             /** Id */
             id: string;
-            /**
-             * Text
-             * @default
-             */
-            text: string;
             /** Title */
             title: string;
+            /**
+             * Interior
+             * @default
+             * @enum {string}
+             */
+            interior: "" | "内景" | "外景" | "内外景";
+            /**
+             * Location
+             * @default
+             */
+            location: string;
+            /**
+             * Time
+             * @default
+             */
+            time: string;
+            /**
+             * Characters
+             * @default
+             */
+            characters: string;
+            /**
+             * Props
+             * @default
+             */
+            props: string;
+            /**
+             * Synopsis
+             * @default
+             */
+            synopsis: string;
+            /**
+             * Atmosphere
+             * @default
+             */
+            atmosphere: string;
+            /**
+             * Cinematography
+             * @default
+             */
+            cinematography: string;
+            /**
+             * Scene Card Id
+             * @default null
+             */
+            scene_card_id: string | null;
+            /** Character Card Ids */
+            character_card_ids?: string[];
+            /** Prop Card Ids */
+            prop_card_ids?: string[];
+            /** Shots */
+            shots?: components["schemas"]["ScriptShot"][];
         };
         /** ScriptSource */
         ScriptSource: {
@@ -24184,12 +24226,12 @@ export interface components {
         };
         /** VisualMaterialCategory */
         VisualMaterialCategory: {
-            /** Groups */
-            groups?: string[];
             /** Id */
             id: string;
             /** Name */
             name: string;
+            /** Groups */
+            groups?: string[];
         };
         /** VisualNodeFinalOutputIn */
         VisualNodeFinalOutputIn: {
@@ -24275,6 +24317,7 @@ export interface components {
              * @default
              */
             prompt: string;
+            references?: components["schemas"]["VisualInputReferenceSnapshot"] | null;
         };
         /** VisualVideoPromptVersion */
         VisualVideoPromptVersion: {
@@ -24287,6 +24330,7 @@ export interface components {
              * @default
              */
             prompt: string;
+            references?: components["schemas"]["VisualInputReferenceSnapshot"] | null;
         };
         /** VisualWorkshopProjectCreateIn */
         VisualWorkshopProjectCreateIn: {
@@ -24389,6 +24433,245 @@ export interface components {
             video_subject_to_replace?: string | null;
             /** Width */
             width?: number | null;
+        };
+        /** ScriptShot */
+        ScriptShot: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /**
+             * Heading
+             * @default
+             */
+            heading: string;
+            /** Blocks */
+            blocks?: components["schemas"]["ScriptBlock"][];
+        };
+        /** ScriptBlock */
+        ScriptBlock: {
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @default narrative
+             * @enum {string}
+             */
+            kind: "narrative" | "dialogue" | "sound" | "music";
+            /**
+             * Text
+             * @default
+             */
+            text: string;
+            /**
+             * Separator
+             * @default
+             */
+            separator: string;
+            /**
+             * Speaker Name
+             * @default
+             */
+            speaker_name: string;
+            /**
+             * Speaker Card Id
+             * @default null
+             */
+            speaker_card_id: string | null;
+        };
+        /** ScriptBlock */
+        ScriptBlockRead: {
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @default narrative
+             * @enum {string}
+             */
+            kind: "narrative" | "dialogue" | "sound" | "music";
+            /**
+             * Text
+             * @default
+             */
+            text: string;
+            /**
+             * Separator
+             * @default
+             */
+            separator: string;
+            /**
+             * Speaker Name
+             * @default
+             */
+            speaker_name: string;
+            /**
+             * Speaker Card Id
+             * @default null
+             */
+            speaker_card_id: string | null;
+        };
+        /** ScriptEpisode */
+        ScriptEpisodeRead: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /** Scenes */
+            scenes?: components["schemas"]["ScriptSceneRead"][];
+        };
+        /** ScriptScene */
+        ScriptSceneRead: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /**
+             * Interior
+             * @default
+             * @enum {string}
+             */
+            interior: "" | "内景" | "外景" | "内外景";
+            /**
+             * Location
+             * @default
+             */
+            location: string;
+            /**
+             * Time
+             * @default
+             */
+            time: string;
+            /**
+             * Characters
+             * @default
+             */
+            characters: string;
+            /**
+             * Props
+             * @default
+             */
+            props: string;
+            /**
+             * Synopsis
+             * @default
+             */
+            synopsis: string;
+            /**
+             * Atmosphere
+             * @default
+             */
+            atmosphere: string;
+            /**
+             * Cinematography
+             * @default
+             */
+            cinematography: string;
+            /**
+             * Scene Card Id
+             * @default null
+             */
+            scene_card_id: string | null;
+            /** Character Card Ids */
+            character_card_ids?: string[];
+            /** Prop Card Ids */
+            prop_card_ids?: string[];
+            /** Shots */
+            shots?: components["schemas"]["ScriptShotRead"][];
+        };
+        /** ScriptShot */
+        ScriptShotRead: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /**
+             * Heading
+             * @default
+             */
+            heading: string;
+            /** Blocks */
+            blocks?: components["schemas"]["ScriptBlockRead"][];
+            /** Text */
+            readonly text: string;
+        };
+        /** VisualInputDesignReference */
+        VisualInputDesignReference: {
+            /** Card Id */
+            card_id: string;
+            /** Card Revision */
+            card_revision: number;
+            /** Asset Id */
+            asset_id: string;
+            /** Title */
+            title: string;
+        };
+        /** VisualInputEdge */
+        VisualInputEdge: {
+            /** Id */
+            id: string;
+            /** Source Node Id */
+            source_node_id: string;
+            /** Target Node Id */
+            target_node_id: string;
+            /**
+             * Binding
+             * @default final
+             * @enum {string}
+             */
+            binding: "final" | "fixed";
+            /** Output Id */
+            output_id?: string | null;
+            /**
+             * Purpose
+             * @default reference
+             * @enum {string}
+             */
+            purpose: "reference" | "context" | "first_frame" | "last_frame";
+        };
+        /** VisualInputReferenceSnapshot */
+        VisualInputReferenceSnapshot: {
+            /** Mode */
+            mode?: ("text" | "image" | "frames" | "reference" | "music" | "sfx") | null;
+            /** Reference Asset Id */
+            reference_asset_id?: string | null;
+            /** Reference Asset Ids */
+            reference_asset_ids?: string[];
+            /** First Frame Asset Id */
+            first_frame_asset_id?: string | null;
+            /** Last Frame Asset Id */
+            last_frame_asset_id?: string | null;
+            /** Audio Asset Ids */
+            audio_asset_ids?: string[];
+            /** Video Asset Ids */
+            video_asset_ids?: string[];
+            /** Design References */
+            design_references?: components["schemas"]["VisualInputDesignReference"][];
+            /** Reference Subjects */
+            reference_subjects?: {
+                [key: string]: string;
+            } | null;
+            /** Reference Order */
+            reference_order?: string[] | null;
+            /** Prompt Reference Names */
+            prompt_reference_names?: {
+                [key: string]: string;
+            };
+            /**
+             * Legacy Subject
+             * @default
+             */
+            legacy_subject: string;
+            /** Incoming Edges */
+            incoming_edges?: components["schemas"]["VisualInputEdge"][];
+        };
+        /** VisualMaterialCategory */
+        VisualMaterialCategoryRead: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Groups */
+            groups?: string[];
         };
     };
     responses: never;

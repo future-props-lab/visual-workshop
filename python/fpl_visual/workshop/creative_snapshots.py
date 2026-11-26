@@ -15,6 +15,7 @@ from fpl_visual.workshop.storage.models import (
 from fpl_visual.workshop.storyboard.snapshots import export_storyboard
 from fpl_visual.runtime.files.project_archives import ProjectSnapshotError
 from fpl_visual.runtime.ids import new_id
+from fpl_visual.workshop.script_blocks import stored_episodes
 
 
 async def export_creative_workflow(session, project_id):
@@ -55,7 +56,18 @@ def import_creative_workflow(payload, owner, project_id, asset_ids):
             if payload.get("script") is not None
             else None
         )
-        rows = [VisualScript(project_id=project_id, **script.model_dump())] if script else []
+        # Account library identities do not travel as authorized project bindings.
+        if script:
+            for episode in script.episodes:
+                for scene in episode.scenes:
+                    scene.scene_card_id = None
+                    scene.character_card_ids = []
+                    scene.prop_card_ids = []
+                    for shot in scene.shots:
+                        for block in shot.blocks:
+                            block.speaker_card_id = None
+        rows = [VisualScript(project_id=project_id, episodes=stored_episodes(script.episodes),
+                             revision=script.revision)] if script else []
         for card in cards:
             parent = by_id.get(card.parent_id)
             if card.parent_id and (

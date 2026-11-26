@@ -11,6 +11,7 @@ from fpl_visual.workshop.schemas.creative_workflow import (
 )
 from fpl_visual.workshop.storage.models import VisualAssetCard, VisualScript
 from fpl_visual.runtime.project_errors import ProjectResourceError
+from fpl_visual.workshop.script_blocks import stored_episodes
 
 
 class SqlCreativeRecords:
@@ -37,7 +38,26 @@ class SqlCreativeRecords:
             if current.revision != body.expected_revision:
                 raise ProjectResourceError("剧本已在其他窗口更新", "visual_script_conflict", 409)
             row = await self.session.get(VisualScript, project_id)
-            episodes = [episode.model_dump() for episode in body.episodes]
+            available = {card.id: card for card in await self.cards(project_id)}
+            def references(episodes):
+                for episode in episodes:
+                    for scene in episode.scenes:
+                        if scene.scene_card_id:
+                            yield scene.scene_card_id, 'scene'
+                        for identity in scene.character_card_ids:
+                            yield identity, 'character'
+                        for identity in scene.prop_card_ids:
+                            yield identity, 'prop'
+                        for shot in scene.shots:
+                            for block in shot.blocks:
+                                if block.speaker_card_id:
+                                    yield block.speaker_card_id, 'character'
+            previous = set(references(current.episodes))
+            for identity, kind in references(body.episodes):
+                card = available.get(identity)
+                if (identity, kind) not in previous and (not card or card.kind != kind or card.archived):
+                    raise ProjectResourceError('素材不存在、类型不符或未加入当前项目', 'visual_script_reference', 422)
+            episodes = stored_episodes(body.episodes)
             if row is None:
                 self.session.add(VisualScript(project_id=project_id, episodes=episodes, revision=1))
             else:

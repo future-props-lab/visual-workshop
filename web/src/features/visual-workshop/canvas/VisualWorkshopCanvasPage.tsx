@@ -479,6 +479,8 @@ function ProjectWorkspacePage(props: VisualWorkshopCanvasPageProps) {
                 return { ...shot, video_node_id: node.id };
               }}
               onPrevis={openPrevis}
+              onOpenStage={id=>openPrevis(undefined,id)}
+              onOpenNode={locateNode}
               renderHeader={(busy, leave, dirty) =>
                 renderEditorNavigation("script", busy, leave, dirty)
               }

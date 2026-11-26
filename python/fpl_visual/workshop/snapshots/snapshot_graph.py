@@ -181,6 +181,16 @@ class SnapshotValues:
         scene_ids = dict(zip(self.creative.get("previs_scene_ids", []), scene_keys, strict=False))
         storyboard, _detached = import_storyboard(self.creative, project_id, node_ids, scene_ids)
         _detached |= bool(self.creative.get("creation_links"))
+        script_cards_detached = any(
+            scene.get('scene_card_id') or scene.get('character_card_ids') or scene.get('prop_card_ids')
+            or any(block.get('speaker_card_id') for shot in scene.get('shots', []) for block in shot.get('blocks', []))
+            for episode in (self.creative.get('script') or {}).get('episodes', [])
+            for scene in episode.get('scenes', [])
+        )
+        if script_cards_detached:
+            warnings.append(ProjectSnapshotImportWarning(
+                code='storyboard_cards_detached', field='script.episodes.scenes',
+                message='剧本与 Block 已导入；账号素材关联需要在目标项目重新选择。'))
         if storyboard:
             creative.append(storyboard)
         if _detached:

@@ -4,11 +4,14 @@ from typing import ClassVar
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
+from .input_references import VisualInputReferenceSnapshot
+
 
 class VisualPromptVersion(BaseModel):
     id: str = Field(min_length=1, max_length=64)
     name: str = Field(min_length=1, max_length=120)
     prompt: str = Field(default="", max_length=6000)
+    references: VisualInputReferenceSnapshot | None = None
 
     @field_validator("id", "name")
     @classmethod

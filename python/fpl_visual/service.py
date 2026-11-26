@@ -40,6 +40,8 @@ def initialize(root):
     ]:
         migrations = importlib.import_module("fpl_visual." + module).MIGRATIONS
         apply(root / service / "service.db", service, migrations)
+    from fpl_visual.workshop.storage.script_block_upgrade import upgrade_script_blocks
+    upgrade_script_blocks(root / "visual" / "service.db")
 
 
 def create_components(root, *, run_worker=True):

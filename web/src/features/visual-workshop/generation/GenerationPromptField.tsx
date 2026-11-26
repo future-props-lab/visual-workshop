@@ -9,6 +9,7 @@ import {
 import { Copy, Info, ScanText, Text } from "lucide-react";
 import * as Tooltip from "@radix-ui/react-tooltip";
 import { CustomSelect } from "@shared/ui/CustomSelect";
+import { InputPromptDiff } from "./InputDiff";
 import { GenerationPromptEditor } from "./GenerationPromptEditor";
 import { PromptVersionControls } from "./PromptVersionControls";
 import type { usePromptVersions } from "./usePromptVersions";
@@ -116,6 +117,11 @@ export function GenerationPromptField({
       setCopyNotice("复制失败，请切换到普通文本后选择复制。");
     }
   };
+
+  if (versions?.comparing) return <div className="generation-prompt-field" style={{ display: "flex", flexDirection: "column", minHeight: 0, flex: 1 }}>
+    <PromptVersionControls versions={versions} inline />
+    <InputPromptDiff versions={versions} />
+  </div>;
 
   return (
     <div

@@ -7,6 +7,7 @@ import type { GenerationKind } from "@features/visual-workshop/generation/option
 import type { VisualCanvasNode, VisualCanvasEdge } from "../api";
 
 export type CanvasReferenceContext = {
+  replaceNodeInput: (nodeId: string, draft: VisualCanvasGenerationDraft, incoming: VisualCanvasEdge[]) => Promise<void>;
   projectCardIds?: string[];
   registerReferenceImage?: (
     input: Omit<

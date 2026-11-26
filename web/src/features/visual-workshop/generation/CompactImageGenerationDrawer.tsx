@@ -1,3 +1,4 @@
+import { InputReferenceDiff, InputPromptDiff } from "./InputDiff";
 import { LoadingState } from "@shared/ui/LoadingState";
 import { ProjectReferenceIssues } from "./ProjectReferenceIssues";
 import { useState } from "react";
@@ -82,9 +83,11 @@ export function CompactImageGenerationDrawer({
       className={`canvas-generation-drawer is-compact image-node-composer${composerExpanded ? " is-expanded" : ""}`}
       aria-label="节点 AI 生成"
     >
-      <form className="video-node-composer-form" onSubmit={submit}>
+      <form className="video-node-composer-form" onSubmit={submit} inert={controller.promptVersions?.busy || undefined}>
         <div className="image-composer-body">
           <ProjectReferenceIssues issues={controller.referenceIssues} />
+          {controller.promptVersions?.comparing ? <InputReferenceDiff versions={controller.promptVersions}
+            current={controller.inputReferences} projectId={projectId} context={controller.referenceContext} /> : <>
           {controller.layout === "workbench" && (
             <div className="image-workbench-heading">
               <span>
@@ -127,12 +130,13 @@ export function CompactImageGenerationDrawer({
             />
             {controller.layout !== "workbench" && expandControl}
           </div>
+          </>}
           <ReferenceDropNotice notice={dropNotice} />
           <div className="video-composer-prompt image-composer-prompt">
             {controller.promptVersions && (
               <PromptVersionControls versions={controller.promptVersions} />
             )}
-            <GenerationPromptEditor
+            {controller.promptVersions?.comparing ? <InputPromptDiff versions={controller.promptVersions} /> : <GenerationPromptEditor
               value={prompt}
               assets={promptAssets}
               label="图片提示词"
@@ -140,7 +144,7 @@ export function CompactImageGenerationDrawer({
               canvasHistoryShortcuts
               onChange={setPrompt}
               onBlur={() => persistDraft({}, true)}
-            />
+            />}
           </div>
         </div>
 

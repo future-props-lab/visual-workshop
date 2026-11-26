@@ -24,6 +24,7 @@ from fpl_visual.workshop.storage.migrations.versions.v0015 import (
 from fpl_visual.workshop.storage.migrations.versions.v0016 import SQL as STORYBOARDS
 from fpl_visual.workshop.storage.migrations.versions.v0017 import SQL as CREATION_LINKS
 from fpl_visual.workshop.storage.migrations.versions.v0018 import SQL as CARD_VOICE
+from fpl_visual.workshop.storage.migrations.versions.v0019 import SQL as SCRIPT_SCENES
 from fpl_visual.runtime.database.migrations import Migration
 
 MIGRATIONS = (
@@ -45,4 +46,5 @@ MIGRATIONS = (
     Migration("0016_visual_storyboards", STORYBOARDS),
     Migration("0017_visual_creation_links", CREATION_LINKS),
     Migration("0018_visual_card_voice", CARD_VOICE),
+    Migration("0019_visual_script_scenes", SCRIPT_SCENES),
 )

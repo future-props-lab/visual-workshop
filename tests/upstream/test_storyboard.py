@@ -26,7 +26,9 @@ async def test_storyboard_cas_links_sources_and_deleted_nodes_round_trip(applica
                 {
                     "id": str(uuid4()),
                     "title": "第一集",
-                    "scenes": [{"id": scene, "title": "雨夜", "heading": "外景", "text": "开场"}],
+                    "scenes": [{"id": str(uuid4()), "title": "雨夜场景", "shots": [
+                        {"id": scene, "title": "雨夜", "heading": "外景", "text": "开场"}
+                    ]}],
                 }
             ],
         },

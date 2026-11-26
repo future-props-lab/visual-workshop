@@ -22,6 +22,7 @@ import { CustomSelect } from "@shared/ui/CustomSelect";
 import { type VideoMode } from "@features/visual-workshop/generation/options";
 import { GenerationPromptField } from "./GenerationPromptField";
 import { promptReferenceSlotsForInputs } from "./promptReferenceSlots";
+import { InputReferenceDiff } from "./InputDiff";
 import { GenerationSpinner } from "./GenerationActivity";
 import { ProjectMediaPicker } from "@features/visual-workshop/generation/ProjectMediaPicker";
 import { ReferenceDropNotice } from "@features/visual-workshop/generation/ReferenceDropNotice";
@@ -257,9 +258,11 @@ export function CompactVideoGenerationDrawer({
       className={`canvas-generation-drawer is-compact video-node-composer${composerExpanded ? " is-expanded" : ""}`}
       aria-label="节点 AI 生成"
     >
-      <form className="video-node-composer-form" onSubmit={submit}>
+      <form className="video-node-composer-form" onSubmit={submit} inert={controller.promptVersions?.busy || undefined}>
         <div className="video-composer-body">
           <ProjectReferenceIssues issues={controller.referenceIssues} />
+          {controller.promptVersions?.comparing ? <InputReferenceDiff versions={controller.promptVersions}
+            current={controller.inputReferences} projectId={projectId} context={controller.referenceContext} /> : <>
           {!showUnifiedReferenceBar && (
             <header className="reference-strip-toolbar">
               {modeControl}
@@ -489,6 +492,7 @@ export function CompactVideoGenerationDrawer({
               ) : null}
             </div>
           ) : null}
+          </>}
           <ReferenceDropNotice notice={dropNotice} />
           {referenceDrop.dialogs}
           {referenceDrop.feedback}

@@ -31032,6 +31032,12 @@
             "title": "Id",
             "type": "string"
           },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
           "scenes": {
             "items": {
               "$ref": "#/components/schemas/ScriptScene"
@@ -31039,12 +31045,6 @@
             "maxItems": 200,
             "title": "Scenes",
             "type": "array"
-          },
-          "title": {
-            "maxLength": 120,
-            "minLength": 1,
-            "title": "Title",
-            "type": "string"
           }
         },
         "required": [
@@ -31059,14 +31059,14 @@
         "properties": {
           "episodes": {
             "items": {
-              "$ref": "#/components/schemas/ScriptEpisode"
+              "$ref": "#/components/schemas/ScriptEpisodeRead"
             },
             "maxItems": 100,
             "title": "Episodes",
             "type": "array"
           },
           "revision": {
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Revision",
             "type": "integer"
           }
@@ -31080,21 +31080,9 @@
       "ScriptScene": {
         "additionalProperties": false,
         "properties": {
-          "heading": {
-            "default": "",
-            "maxLength": 240,
-            "title": "Heading",
-            "type": "string"
-          },
           "id": {
             "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
             "title": "Id",
-            "type": "string"
-          },
-          "text": {
-            "default": "",
-            "maxLength": 12000,
-            "title": "Text",
             "type": "string"
           },
           "title": {
@@ -31102,6 +31090,98 @@
             "minLength": 1,
             "title": "Title",
             "type": "string"
+          },
+          "interior": {
+            "default": "",
+            "enum": [
+              "",
+              "内景",
+              "外景",
+              "内外景"
+            ],
+            "title": "Interior",
+            "type": "string"
+          },
+          "location": {
+            "default": "",
+            "maxLength": 240,
+            "title": "Location",
+            "type": "string"
+          },
+          "time": {
+            "default": "",
+            "maxLength": 240,
+            "title": "Time",
+            "type": "string"
+          },
+          "characters": {
+            "default": "",
+            "maxLength": 1200,
+            "title": "Characters",
+            "type": "string"
+          },
+          "props": {
+            "default": "",
+            "maxLength": 1200,
+            "title": "Props",
+            "type": "string"
+          },
+          "synopsis": {
+            "default": "",
+            "maxLength": 12000,
+            "title": "Synopsis",
+            "type": "string"
+          },
+          "atmosphere": {
+            "default": "",
+            "maxLength": 1200,
+            "title": "Atmosphere",
+            "type": "string"
+          },
+          "cinematography": {
+            "default": "",
+            "maxLength": 1200,
+            "title": "Cinematography",
+            "type": "string"
+          },
+          "scene_card_id": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Scene Card Id"
+          },
+          "character_card_ids": {
+            "items": {
+              "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            "maxItems": 80,
+            "title": "Character Card Ids",
+            "type": "array"
+          },
+          "prop_card_ids": {
+            "items": {
+              "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            "maxItems": 80,
+            "title": "Prop Card Ids",
+            "type": "array"
+          },
+          "shots": {
+            "items": {
+              "$ref": "#/components/schemas/ScriptShot"
+            },
+            "maxItems": 200,
+            "title": "Shots",
+            "type": "array"
           }
         },
         "required": [
@@ -31144,7 +31224,7 @@
             "type": "array"
           },
           "expected_revision": {
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Expected Revision",
             "type": "integer"
           }
@@ -42391,14 +42471,6 @@
       },
       "VisualMaterialCategory": {
         "properties": {
-          "groups": {
-            "items": {
-              "type": "string"
-            },
-            "maxItems": 100,
-            "title": "Groups",
-            "type": "array"
-          },
           "id": {
             "maxLength": 64,
             "minLength": 1,
@@ -42410,6 +42482,14 @@
             "minLength": 1,
             "title": "Name",
             "type": "string"
+          },
+          "groups": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Groups",
+            "type": "array"
           }
         },
         "required": [
@@ -42677,6 +42757,16 @@
             "maxLength": 6000,
             "title": "Prompt",
             "type": "string"
+          },
+          "references": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VisualInputReferenceSnapshot"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -42705,6 +42795,16 @@
             "maxLength": 20000,
             "title": "Prompt",
             "type": "string"
+          },
+          "references": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VisualInputReferenceSnapshot"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -43076,6 +43176,611 @@
           }
         },
         "title": "WorkflowVideoParameters",
+        "type": "object"
+      },
+      "ScriptShot": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "heading": {
+            "default": "",
+            "maxLength": 240,
+            "title": "Heading",
+            "type": "string"
+          },
+          "blocks": {
+            "items": {
+              "$ref": "#/components/schemas/ScriptBlock"
+            },
+            "maxItems": 200,
+            "title": "Blocks",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ],
+        "title": "ScriptShot",
+        "type": "object"
+      },
+      "ScriptBlock": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "default": "narrative",
+            "enum": [
+              "narrative",
+              "dialogue",
+              "sound",
+              "music"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "text": {
+            "default": "",
+            "maxLength": 12000,
+            "title": "Text",
+            "type": "string"
+          },
+          "separator": {
+            "default": "\n\n",
+            "maxLength": 12000,
+            "pattern": "^[\\t \\r\\n]*$",
+            "title": "Separator",
+            "type": "string"
+          },
+          "speaker_name": {
+            "default": "",
+            "maxLength": 120,
+            "title": "Speaker Name",
+            "type": "string"
+          },
+          "speaker_card_id": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Speaker Card Id"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "ScriptBlock",
+        "type": "object"
+      },
+      "ScriptBlockRead": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "default": "narrative",
+            "enum": [
+              "narrative",
+              "dialogue",
+              "sound",
+              "music"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "text": {
+            "default": "",
+            "maxLength": 12000,
+            "title": "Text",
+            "type": "string"
+          },
+          "separator": {
+            "default": "\n\n",
+            "maxLength": 12000,
+            "pattern": "^[\\t \\r\\n]*$",
+            "title": "Separator",
+            "type": "string"
+          },
+          "speaker_name": {
+            "default": "",
+            "maxLength": 120,
+            "title": "Speaker Name",
+            "type": "string"
+          },
+          "speaker_card_id": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Speaker Card Id"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "ScriptBlock",
+        "type": "object"
+      },
+      "ScriptEpisodeRead": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "scenes": {
+            "items": {
+              "$ref": "#/components/schemas/ScriptSceneRead"
+            },
+            "maxItems": 200,
+            "title": "Scenes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ],
+        "title": "ScriptEpisode",
+        "type": "object"
+      },
+      "ScriptSceneRead": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "interior": {
+            "default": "",
+            "enum": [
+              "",
+              "内景",
+              "外景",
+              "内外景"
+            ],
+            "title": "Interior",
+            "type": "string"
+          },
+          "location": {
+            "default": "",
+            "maxLength": 240,
+            "title": "Location",
+            "type": "string"
+          },
+          "time": {
+            "default": "",
+            "maxLength": 240,
+            "title": "Time",
+            "type": "string"
+          },
+          "characters": {
+            "default": "",
+            "maxLength": 1200,
+            "title": "Characters",
+            "type": "string"
+          },
+          "props": {
+            "default": "",
+            "maxLength": 1200,
+            "title": "Props",
+            "type": "string"
+          },
+          "synopsis": {
+            "default": "",
+            "maxLength": 12000,
+            "title": "Synopsis",
+            "type": "string"
+          },
+          "atmosphere": {
+            "default": "",
+            "maxLength": 1200,
+            "title": "Atmosphere",
+            "type": "string"
+          },
+          "cinematography": {
+            "default": "",
+            "maxLength": 1200,
+            "title": "Cinematography",
+            "type": "string"
+          },
+          "scene_card_id": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Scene Card Id"
+          },
+          "character_card_ids": {
+            "items": {
+              "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            "maxItems": 80,
+            "title": "Character Card Ids",
+            "type": "array"
+          },
+          "prop_card_ids": {
+            "items": {
+              "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            "maxItems": 80,
+            "title": "Prop Card Ids",
+            "type": "array"
+          },
+          "shots": {
+            "items": {
+              "$ref": "#/components/schemas/ScriptShotRead"
+            },
+            "maxItems": 200,
+            "title": "Shots",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ],
+        "title": "ScriptScene",
+        "type": "object"
+      },
+      "ScriptShotRead": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "heading": {
+            "default": "",
+            "maxLength": 240,
+            "title": "Heading",
+            "type": "string"
+          },
+          "blocks": {
+            "items": {
+              "$ref": "#/components/schemas/ScriptBlockRead"
+            },
+            "maxItems": 200,
+            "title": "Blocks",
+            "type": "array"
+          },
+          "text": {
+            "readOnly": true,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "text"
+        ],
+        "title": "ScriptShot",
+        "type": "object"
+      },
+      "VisualInputDesignReference": {
+        "properties": {
+          "card_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Card Id",
+            "type": "string"
+          },
+          "card_revision": {
+            "minimum": 0,
+            "title": "Card Revision",
+            "type": "integer"
+          },
+          "asset_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "card_id",
+          "card_revision",
+          "asset_id",
+          "title"
+        ],
+        "title": "VisualInputDesignReference",
+        "type": "object"
+      },
+      "VisualInputEdge": {
+        "properties": {
+          "id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          },
+          "source_node_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Source Node Id",
+            "type": "string"
+          },
+          "target_node_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Target Node Id",
+            "type": "string"
+          },
+          "binding": {
+            "default": "final",
+            "enum": [
+              "final",
+              "fixed"
+            ],
+            "title": "Binding",
+            "type": "string"
+          },
+          "output_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output Id"
+          },
+          "purpose": {
+            "default": "reference",
+            "enum": [
+              "reference",
+              "context",
+              "first_frame",
+              "last_frame"
+            ],
+            "title": "Purpose",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "source_node_id",
+          "target_node_id"
+        ],
+        "title": "VisualInputEdge",
+        "type": "object"
+      },
+      "VisualInputReferenceSnapshot": {
+        "properties": {
+          "mode": {
+            "anyOf": [
+              {
+                "enum": [
+                  "text",
+                  "image",
+                  "frames",
+                  "reference",
+                  "music",
+                  "sfx"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mode"
+          },
+          "reference_asset_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Asset Id"
+          },
+          "reference_asset_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 30,
+            "title": "Reference Asset Ids",
+            "type": "array"
+          },
+          "first_frame_asset_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Frame Asset Id"
+          },
+          "last_frame_asset_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Frame Asset Id"
+          },
+          "audio_asset_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Audio Asset Ids",
+            "type": "array"
+          },
+          "video_asset_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Video Asset Ids",
+            "type": "array"
+          },
+          "design_references": {
+            "items": {
+              "$ref": "#/components/schemas/VisualInputDesignReference"
+            },
+            "maxItems": 30,
+            "title": "Design References",
+            "type": "array"
+          },
+          "reference_subjects": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "maxProperties": 60,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Subjects"
+          },
+          "reference_order": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 60,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Order"
+          },
+          "prompt_reference_names": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "maxProperties": 50,
+            "title": "Prompt Reference Names",
+            "type": "object"
+          },
+          "legacy_subject": {
+            "default": "",
+            "maxLength": 6000,
+            "title": "Legacy Subject",
+            "type": "string"
+          },
+          "incoming_edges": {
+            "items": {
+              "$ref": "#/components/schemas/VisualInputEdge"
+            },
+            "maxItems": 2000,
+            "title": "Incoming Edges",
+            "type": "array"
+          }
+        },
+        "title": "VisualInputReferenceSnapshot",
+        "type": "object"
+      },
+      "VisualMaterialCategoryRead": {
+        "properties": {
+          "id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "groups": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Groups",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "VisualMaterialCategory",
         "type": "object"
       }
     }

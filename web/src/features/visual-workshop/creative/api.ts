@@ -2,8 +2,17 @@ import type { components } from "@generated/api";
 import { api, unwrap } from "@platform/api/client";
 
 type ScriptResponse = components["schemas"]["ScriptOut"];
-type ScriptEpisode = Omit<components["schemas"]["ScriptEpisode"], "scenes"> & {
-  scenes: ScriptScene[];
+export type ScriptGroup = Omit<
+  components["schemas"]["ScriptScene"],
+  "shots"
+> & {
+  shots: ScriptScene[];
+};
+export type ScriptEpisode = Omit<
+  components["schemas"]["ScriptEpisode"],
+  "scenes"
+> & {
+  scenes: ScriptGroup[];
 };
 export type Script = Omit<ScriptResponse, "episodes"> & {
   episodes: ScriptEpisode[];
@@ -14,17 +23,33 @@ function normalizedScript(value: ScriptResponse): Script {
     ...value,
     episodes: (value.episodes ?? []).map((episode) => ({
       ...episode,
-      scenes: episode.scenes ?? [],
+      scenes: (episode.scenes ?? []).map((scene) => ({
+        ...scene,
+        shots: (scene.shots ?? []).map((shot) => ({
+          ...shot,
+          blocks: shot.blocks ?? [],
+          text: shot.text,
+        })),
+      })),
     })),
   };
 }
-export type ScriptScene = components["schemas"]["ScriptScene"];
+// Existing production source IDs refer to script shots, not narrative scenes.
+export type ScriptBlock = Required<components["schemas"]["ScriptBlock"]>;
+export type ScriptScene = Omit<
+  components["schemas"]["ScriptShot"],
+  "blocks"
+> & { blocks: ScriptBlock[]; text: string };
 export type ScriptSource = components["schemas"]["ScriptSource"];
 export type Card = components["schemas"]["CardOut"];
 export type CardData = Partial<components["schemas"]["CardData"]> &
   Pick<components["schemas"]["CardData"], "title" | "kind">;
 export type CardKind = Card["kind"];
-export type ScriptSeed = { scene: ScriptScene; source: ScriptSource };
+export type ScriptSeed = {
+  scene: ScriptScene;
+  context?: ScriptGroup;
+  source: ScriptSource;
+};
 
 const script = "/v1/visual-workshop/projects/{project_id}/script";
 const cards = "/v1/visual-workshop/projects/{project_id}/asset-cards";
@@ -75,7 +100,16 @@ export async function saveScript(project_id: string, value: Script) {
     await unwrap(
       await api.PUT(script, {
         params: { path: { project_id } },
-        body: { episodes: value.episodes, expected_revision: value.revision },
+        body: {
+          episodes: value.episodes.map((episode) => ({
+            ...episode,
+            scenes: episode.scenes.map((scene) => ({
+              ...scene,
+              shots: scene.shots.map(({ text: _projection, ...shot }) => shot),
+            })),
+          })),
+          expected_revision: value.revision,
+        },
       }),
     ),
   );

@@ -124,15 +124,25 @@ export default function ScriptPrevisDraft({
   });
   const scenes =
     script.data?.episodes.flatMap((episode) =>
-      episode.scenes.map((scene) => ({
-        scene,
-        label: `${episode.title} / ${scene.title}`,
-      })),
+      episode.scenes.flatMap((group) =>
+        group.shots.map((scene) => ({
+          scene,
+          context: group,
+          label: `${episode.title} / ${group.title} / ${scene.title}`,
+        })),
+      ),
     ) ?? [];
   const selected =
     scenes.find((entry) => entry.scene.id === chosen)?.scene ??
     (seed?.scene.id === chosen ? seed.scene : undefined);
-  const raw = mode === "script" && selected ? scriptText(selected) : paste;
+  const raw =
+    mode === "script" && selected
+      ? scriptText(
+          selected,
+          scenes.find((entry) => entry.scene.id === selected.id)?.context ??
+            seed?.context,
+        )
+      : paste;
   const source =
     mode === "script" && selected && script.data
       ? { scene_id: selected.id, revision: script.data.revision }
