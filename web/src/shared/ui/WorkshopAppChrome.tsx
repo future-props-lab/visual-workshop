@@ -1,3 +1,4 @@
+import {ProjectFilesLink} from './ProjectFilesLink';
 import { Search } from "lucide-react";
 import type { ReactNode } from "react";
 import { ThemeToggle } from "./ThemeToggle";
@@ -42,6 +43,7 @@ export function WorkshopAppChrome({
         </div>
       )}
       <div className="workshop-app-chrome__actions">
+        <ProjectFilesLink />
         {actions}
         {!utilities && showThemeToggle ? (
           <div className="workshop-app-chrome__theme">

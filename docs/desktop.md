@@ -2,6 +2,10 @@
 
 当前为 macOS Apple Silicon 的迁移候选。Core 在视觉产品 Python 后端进程内运行，桌面不需要另行启动 Core；旧 `serve` 和 DSH 接入仍保留过渡入口。
 
+Dock 与窗口使用本应用 Logo；本机有品牌头像时优先使用，否则使用仓库自带的通用图标。
+
+桌面启动后先打开本产品的 Core 首页（`/core/`），点击项目入口进入对应工坊。工坊的“返回首页”回到同一产品的 Core 首页；编辑器的“返回项目列表”仍保留原有含义。
+
 ## 开发与构建
 
 独立克隆本仓库后即可安装。需要 Git、Python 3.11+（安装脚本）、Node.js 22.12+、pnpm、uv；后端 Python 由 uv 按项目要求准备。
@@ -30,7 +34,7 @@ pnpm run setup --desktop --core-source ../fpl-core
 ```sh
 python3 .runtime/core-source/scripts/package-desktop.py \
   --product . --module fpl_visual --application-id dsh-visual-workshop \
-  --title 视觉创作工坊 --path /apps/visual-workshop --port 9366 --dmg
+  --title 视觉创作工坊 --path /core/ --port 9366 --dmg
 ```
 
 产物在 `.runtime/desktop/<desktop版本>/`。构建目录已存在时停止，不覆盖已验收候选。使用当前锁文件与公共 wheel；正式公开分发需另行签名、公证和核对第三方运行组件的许可材料。

@@ -28,6 +28,7 @@ def test_embedded_bootstrap_identity_and_generation_catalog(tmp_path, monkeypatc
         assert client.get('/v1/app/storage').json()['path'] == str(root)
         assert client.get('/v1/core/storage').status_code == 403
         assert client.get("/ready").status_code == 200
+        assert client.get("/", follow_redirects=False).headers["location"] == "/core/"
         assert client.get('/app-icon.svg').status_code == 200
         assert client.get('/brand/absent.png').status_code == 200
         assert client.get("/__desktop/status").status_code == 401

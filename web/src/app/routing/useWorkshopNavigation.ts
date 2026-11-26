@@ -19,7 +19,7 @@ export function useWorkshopNavigation(module: Routes) {
   const navigate = useCallback(
     (page: string, projectId?: string, documentId?: string) => {
       const target =
-        page === "apps" ? "/apps" : module.pathFor(page, projectId, documentId);
+        page === "apps" ? "/v1/app/core?target=home" : module.pathFor(page, projectId, documentId);
       if (target) go(target);
     },
     [go, module],

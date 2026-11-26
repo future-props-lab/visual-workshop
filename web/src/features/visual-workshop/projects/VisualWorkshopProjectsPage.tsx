@@ -243,7 +243,7 @@ export function VisualWorkshopProjectsPage({
           editor={editor}
           noun="项目"
           pending={pending}
-          deleteDescription="删除项目时会一并删除项目私有素材和文件夹；文件管理中的源文件不会受到影响。"
+          deleteDescription="删除项目时会一并删除项目私有素材和文件夹；其他项目的引用与保留的原件不会受到影响。"
           onTitleChange={(title) =>
             editor.mode === "rename" && setEditor({ ...editor, title })
           }

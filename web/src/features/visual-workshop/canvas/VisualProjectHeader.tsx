@@ -1,3 +1,4 @@
+import {ProjectFilesLink} from '@shared/ui/ProjectFilesLink';
 import {
   ProjectCreativeTools,
   type CreativeToolActions,
@@ -74,6 +75,7 @@ export function VisualProjectHeader({
     }[saveState];
   return (
     <header className="visual-project-header visual-canvas-topbar">
+        <ProjectFilesLink />
       <div className="project-header-identity">
         <button
           type="button"

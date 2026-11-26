@@ -1,6 +1,6 @@
 import { lazy, Suspense, useId, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Boxes, FolderOpen, Folders } from "lucide-react";
+import { ArrowLeft, FolderOpen, Folders } from "lucide-react";
 import { AssetBrowser, ReadOnlyFiles } from "@features/files";
 import { WorkshopAppChrome } from "@shared/ui/WorkshopAppChrome";
 import { getVisualWorkshopProjects } from "../api";
@@ -22,10 +22,9 @@ const projectTabs = [
 
 const importTabs = [
   { id: "cross", label: "跨项目", icon: Folders },
-  { id: "library", label: "总文件", icon: Boxes },
 ] as const;
 
-type AssetTab = "files" | CardKind | "cross" | "library";
+type AssetTab = "files" | CardKind | "cross";
 
 export function VisualWorkshopAssetsPage({
   utilities,
@@ -45,7 +44,7 @@ export function VisualWorkshopAssetsPage({
   const [tab, setTab] = useState<AssetTab>("files");
   const [crossSourceProjectId, setCrossSourceProjectId] = useState("");
   const tabs = readOnly ? projectTabs : [...projectTabs, ...importTabs];
-  const showsImport = !readOnly && (tab === "cross" || tab === "library");
+  const showsImport = !readOnly && tab === "cross";
   const mediaSourceProjects = useQuery({
     queryKey: visualWorkshopQueryKeys.projectsForMediaSource,
     queryFn: getVisualWorkshopProjects,
@@ -127,14 +126,6 @@ export function VisualWorkshopAssetsPage({
             projectId={projectId}
             browseProjectId={crossSourceProjectId || undefined}
             onBrowseProjectIdChange={setCrossSourceProjectId}
-            sourceProjects={sourceProjects}
-            sourceProjectsLoading={mediaSourceProjects.isLoading}
-            onImported={() => setTab("files")}
-          />
-        ) : tab === "library" ? (
-          <AssetBrowser
-            importSource="library"
-            projectId={projectId}
             sourceProjects={sourceProjects}
             sourceProjectsLoading={mediaSourceProjects.isLoading}
             onImported={() => setTab("files")}
