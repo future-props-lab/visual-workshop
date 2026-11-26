@@ -61,16 +61,13 @@ def create_models(root, access, pool, transport, *, run_worker=True):
             # Resume only previously registered account bridges and their own ledgers.
             if access.identity_file.is_file():
                 config = access.config()
-                for directory in (root / "account-core").glob("*"):
-                    if not (directory / "core.json").is_file():
-                        continue
-                    owner = (
-                        config.get("legacy_owner_id")
-                        if directory.name == config["account_id"] and config.get("legacy_owner_id")
-                        else directory.name
-                    )
+                owners = pool.owners() if hasattr(pool, "owners") else [
+                    directory.name for directory in (root / "account-core").glob("*")
+                    if (directory / "core.json").is_file()]
+                for identity in owners:
+                    owner = config.get("legacy_owner_id") if identity == config["account_id"] and config.get("legacy_owner_id") else identity
                     await child(owner)
-                    pool.start(directory.name)
+                    pool.start(identity)
             yield
 
     app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)

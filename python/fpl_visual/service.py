@@ -44,12 +44,16 @@ def initialize(root):
     upgrade_script_blocks(root / "visual" / "service.db")
 
 
-def create_components(root, *, run_worker=True):
+def create_components(root, *, run_worker=True, embedded_core=None):
     from fpl_visual.assembly.application.application import create_app as business_app
     from fpl_visual.assembly.media.application import create_app as media_app
     from fpl_visual.assembly.rendering.application import create_app as rendering_app
 
-    access = OwnerAccess(root)
+    if embedded_core is None:
+        access = OwnerAccess(root)
+    else:
+        from .embedded import EmbeddedAccess
+        access = EmbeddedAccess(root, embedded_core)
     catalog = RouteCatalog.read(CONTRACT_ROOT / "ownership.json")
     transport = ComponentTransport()
     transport.access = access
@@ -58,7 +62,11 @@ def create_components(root, *, run_worker=True):
     transport.peer = CorePeer(root, access, transport, SERVICE)
     from fpl_visual.core_pool import CorePool
 
-    transport.core = CorePool(root, access, "visual-workshop", "视觉创作工坊")
+    if embedded_core is None:
+        transport.core = CorePool(root, access, "visual-workshop", "视觉创作工坊")
+    else:
+        from .embedded import EmbeddedPool
+        transport.core = EmbeddedPool(root, access, embedded_core)
     transport.components["identity"] = create_identity(access, catalog)
     credentials = access.state["credentials"]
     peers = access.state["peers"]

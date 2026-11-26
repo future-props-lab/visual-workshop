@@ -58,7 +58,7 @@ function VisualWorkspace() {
           next === "visual-workshop-assets" ? projectId : undefined,
         )
       }
-      onBack={() => window.location.assign("http://127.0.0.1:9310/apps")}
+      onBack={() => window.location.assign("/core/")}
     >
       <Suspense
         fallback={<LoadingState label="正在打开页面…" variant="region" />}

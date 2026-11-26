@@ -51,14 +51,14 @@ export function WorkshopSidebar({
         <button
           className="workshop-back"
           type="button"
-          aria-label="返回应用中心"
+          aria-label="返回首页"
           onClick={onBack}
         >
           <span className="workshop-back-icon">
             <ArrowLeft aria-hidden />
           </span>
           <span className="workshop-back-copy">
-            <strong>返回应用中心</strong>
+            <strong>返回首页</strong>
             <small>{backSubtitle}</small>
           </span>
         </button>

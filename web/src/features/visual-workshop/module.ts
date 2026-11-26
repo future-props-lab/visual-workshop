@@ -9,7 +9,7 @@ const visualWorkshopModule = {
   shell: "visual-workshop",
   shellConfig: {
     subtitle: "Visual Workshop",
-    backSubtitle: "浏览全部应用",
+    backSubtitle: "视觉创作工坊",
     navigation: [
       {
         page: "visual-workshop-projects",

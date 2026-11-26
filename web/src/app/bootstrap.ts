@@ -2,7 +2,7 @@ import { startBootLoading } from "./bootLoading";
 
 // Keep refresh feedback independent of React and feature downloads.
 const stopBootLoading = startBootLoading();
-void import("./entries/visual").then(stopBootLoading).catch(() => {
+void (location.pathname.startsWith("/core/") ? import("./entries/core") : import("./entries/visual")).then(stopBootLoading).catch(() => {
   stopBootLoading();
   const panel = document.createElement("section");
   panel.setAttribute("role", "alert");

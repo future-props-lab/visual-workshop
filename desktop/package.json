@@ -1,0 +1,16 @@
+{
+  "name": "fpl-visual-desktop",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "main": "main.mjs",
+  "scripts": {
+    "start": "electron ."
+  },
+  "dependencies": {
+    "@fpl/desktop-runtime": "file:../../fpl-core/packages/desktop-runtime"
+  },
+  "devDependencies": {
+    "electron": "45.5.0"
+  }
+}

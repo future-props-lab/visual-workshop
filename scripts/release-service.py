@@ -2,6 +2,9 @@
 
 import subprocess
 import tarfile
+import io
+import json
+import tomllib
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
@@ -10,6 +13,22 @@ out = root / ".runtime/packages"
 out.mkdir(parents=True, exist_ok=True)
 version = __import__("json").loads((root / "package.json").read_text())["version"]
 target = out / f"dsh-visual-workshop-service-{version}.tar.gz"
+metadata = tomllib.loads((root / "pyproject.toml").read_text())
+core_source = metadata["tool"]["uv"]["sources"]["fpl-core"]["path"]
+provider = (root / core_source).resolve()
+ui_source = json.loads((root / "web/package.json").read_text())["dependencies"]["@fpl/core-ui"]
+ui = (root / "web" / ui_source.removeprefix("file:")).resolve()
+overrides = {name: (root / name).read_bytes().replace(core_source.encode(), b"vendor/fpl-core")
+             for name in ["pyproject.toml", "uv.lock"]}
+for name in ["web/package.json", "web/pnpm-lock.yaml"]:
+    overrides[name] = (root / name).read_bytes().replace(ui_source.encode(), b"file:../vendor/core-ui")
+
+def add_bytes(archive, name, data):
+    info = tarfile.TarInfo("visual-workshop/" + name)
+    info.size = len(data)
+    info.mode = 0o644
+    archive.addfile(info, io.BytesIO(data))
+
 with tarfile.open(target, "w:gz") as archive:
     for name in [
         "python",
@@ -47,14 +66,25 @@ with tarfile.open(target, "w:gz") as archive:
                 for p in path.relative_to(root).parts
             ):
                 continue
-            archive.add(
-                path, arcname="dsh-visual-workshop/" + str(path.relative_to(root)), recursive=False
-            )
+            relative = str(path.relative_to(root))
+            if relative in overrides:
+                add_bytes(archive, relative, overrides[relative])
+            else:
+                archive.add(path, arcname="visual-workshop/" + relative, recursive=False)
+    for directory, prefix, names in [
+        (provider, "vendor/fpl-core", ["pyproject.toml", "dsh_core_worker", "fpl_core"]),
+        (ui, "vendor/core-ui", ["package.json", "index.d.ts", "dist"]),
+    ]:
+        for name in names:
+            item = directory / name
+            for path in [item] if item.is_file() else item.rglob("*"):
+                if path.is_file() and "__pycache__" not in path.parts and not path.name.endswith(".pyc"):
+                    archive.add(path, arcname="visual-workshop/" + prefix + "/" + str(path.relative_to(directory)), recursive=False)
     for path in (root / ".runtime/web").rglob("*"):
         if path.is_file():
             archive.add(
                 path,
-                arcname="dsh-visual-workshop/.runtime/web/"
+                arcname="visual-workshop/.runtime/web/"
                 + str(path.relative_to(root / ".runtime/web")),
                 recursive=False,
             )

@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@fpl/core-ui':
+        specifier: file:../../fpl-core/packages/core-ui
+        version: file:../../fpl-core/packages/core-ui(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@gltf-transform/core':
         specifier: ^4.5.1
         version: 4.5.1
@@ -443,6 +446,13 @@ packages:
 
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
+
+  '@fpl/core-ui@file:../../fpl-core/packages/core-ui':
+    resolution: {directory: ../../fpl-core/packages/core-ui, type: directory}
+    peerDependencies:
+      '@tanstack/react-query': ^5
+      react: ^19
+      react-dom: ^19
 
   '@gltf-transform/core@4.5.1':
     resolution: {integrity: sha512-OWgBYssKHKoXMIrMb2N20jXqWRnMP9HdtcTFQBEAJtz4P+OOxx5fozl5eAeK7nktIs5uDE/lu4NbkE5VCZaR9g==}
@@ -2962,6 +2972,12 @@ snapshots:
       react-dom: 19.3.1(react@19.3.1)
 
   '@floating-ui/utils@0.2.12': {}
+
+  '@fpl/core-ui@file:../../fpl-core/packages/core-ui(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      '@tanstack/react-query': 5.108.2(@types/react@19.3.0)(react@19.3.1)
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
 
   '@gltf-transform/core@4.5.1':
     dependencies:

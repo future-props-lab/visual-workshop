@@ -19,7 +19,7 @@ def main():
         storage_main(PROJECT_ROOT, APP_ID, "fpl_visual", PORT)
         return
     parser = argparse.ArgumentParser(description="视觉创作工坊 独立服务")
-    parser.add_argument("command", choices=["init", "serve", "open", "connect-core", "status"])
+    parser.add_argument("command", choices=["init", "serve", "desktop", "open", "connect-core", "status"])
     parser.add_argument("--state-root", type=Path)
     parser.add_argument("--web-root", type=Path)
     parser.add_argument("--port", type=int, default=PORT)
@@ -41,7 +41,20 @@ def main():
     root = candidate or root_for(APP_ID, PROJECT_ROOT / ".runtime/application", options.state_root)
     if not 1024 <= options.port <= 65535:
         parser.error("端口必须在 1024–65535 之间")
-    if options.command == "init":
+    if options.command == "desktop":
+        import os
+        from .embedded import prepare
+        from .gateway import create_app
+        import uvicorn
+
+        secret = os.environ.get("FPL_DESKTOP_LAUNCH_SECRET", "")
+        if len(secret) < 32 or options.state_root is None:
+            parser.error("桌面入口需要独立数据目录和启动凭据")
+        host = prepare(root, options.port)
+        uvicorn.run(create_app(root, port=options.port, web_root=options.web_root,
+            embedded_core=host, launch_secret=secret), host="127.0.0.1", port=options.port,
+            proxy_headers=False, access_log=False)
+    elif options.command == "init":
         initialize(root)
         import hashlib
         import hmac

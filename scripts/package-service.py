@@ -37,6 +37,19 @@ else:
     for name in ["application.mjs", "launcher-lock.mjs"]:
         add(root / "scripts" / name, "scripts/" + name)
     add(root / "src/icon.svg", "src/icon.svg")
+# Materialize the version-pinned public Core dependency inside the payload.
+# Installed products do not depend on a sibling development checkout.
+import tomllib
+metadata = tomllib.loads((root / "pyproject.toml").read_text())
+source = metadata.get("tool", {}).get("uv", {}).get("sources", {}).get("fpl-core", {})
+if source.get("path"):
+    provider = (root / source["path"]).resolve()
+    tree(provider / "dsh_core_worker", "vendor/fpl-core/dsh_core_worker")
+    tree(provider / "fpl_core", "vendor/fpl-core/fpl_core")
+    add(provider / "pyproject.toml", "vendor/fpl-core/pyproject.toml")
+    for document in ["pyproject.toml", "uv.lock"]:
+        files[document] = files[document].replace(source["path"].encode(), b"vendor/fpl-core")
+
 tree(web, "web/dist" if core else ".runtime/web")
 files["package.json"] = (json.dumps({"name": pkg["name"], "version": pkg["version"], "type": "module", "private": True}) + "\n").encode()
 archive = output / "service.zip"

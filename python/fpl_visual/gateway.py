@@ -4,6 +4,7 @@ import hashlib
 import hmac
 import json
 from contextlib import AsyncExitStack, asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
@@ -13,15 +14,17 @@ from fpl_visual.runtime.lifecycle.locking import service_lock
 from fpl_visual.service import APP_ID, PORT, PROJECT_ROOT, SERVICE, create_components
 
 
-def create_app(root, *, port=PORT, run_worker=True, web_root=None):
+def create_app(root, *, port=PORT, run_worker=True, web_root=None, embedded_core=None, launch_secret=None):
     root = root.resolve()
-    access, catalog, transport = create_components(root, run_worker=run_worker)
+    access, catalog, transport = create_components(root, run_worker=run_worker, embedded_core=embedded_core)
     web = web_root or PROJECT_ROOT / ".runtime/web"
 
     @asynccontextmanager
     async def lifespan(app):
         with service_lock(root / "application"):
             async with AsyncExitStack() as stack:
+                if embedded_core is not None:
+                    await stack.enter_async_context(embedded_core)
                 await stack.enter_async_context(transport.core.lifespan())
                 for component in transport.components.values():
                     await stack.enter_async_context(component.router.lifespan_context(component))
@@ -81,6 +84,7 @@ def create_app(root, *, port=PORT, run_worker=True, web_root=None):
             if request.url.path.startswith("/v1/") and request.url.path not in {
                 "/v1/app/session",
                 "/v1/app/login",
+                "/v1/app/password-session",
                 "/v1/app/appearance",
             }:
                 if request.headers.get("authorization"):
@@ -105,10 +109,11 @@ def create_app(root, *, port=PORT, run_worker=True, web_root=None):
             request.method not in {"GET", "HEAD", "OPTIONS"}
             and plugin_actor(request) is None
             and not peer_request
+            and not (embedded_core is not None and request.url.path == "/__desktop/session")
         ):
             if request.headers.get("origin") != origin:
                 return JSONResponse({"code": "origin_not_allowed"}, status_code=403)
-            if request.url.path not in {"/v1/app/session", "/v1/app/login"}:
+            if request.url.path not in {"/v1/app/session", "/v1/app/login", "/v1/app/password-session"}:
                 try:
                     current = actor(request)
                     if not hmac.compare_digest(
@@ -127,6 +132,19 @@ def create_app(root, *, port=PORT, run_worker=True, web_root=None):
         if request.url.path.startswith("/v1/"):
             response.headers["Cache-Control"] = "no-store"
         return response
+
+    if embedded_core is not None:
+        from fpl_core.desktop import install_routes
+
+        def active_tasks():
+            from .storage_models import models_for
+            from .storage_records import active_jobs
+            return sum(active_jobs(root / name / "service.db", models_for(name))
+                       for name in ["visual", "assets", "rendering"])
+
+        install_routes(app, embedded_core, access, csrf, application_id=APP_ID,
+            title="视觉创作工坊", path="/apps/visual-workshop", port=port,
+            launch_secret=launch_secret, active_tasks=active_tasks)
 
     @app.post("/v1/app/core-reconcile")
     async def reconcile(request: Request):
@@ -169,7 +187,7 @@ def create_app(root, *, port=PORT, run_worker=True, web_root=None):
         }
         if target not in paths:
             raise HTTPException(404, "core_target_not_found")
-        return RedirectResponse(access.config()["origin"] + paths[target], 303)
+        return RedirectResponse(access.config()["origin"] + ("/core" if embedded_core is not None else "") + paths[target], 303)
 
     @app.get("/health")
     async def health():
@@ -364,7 +382,9 @@ def create_app(root, *, port=PORT, run_worker=True, web_root=None):
 
     if (web / "assets").is_dir():
         app.mount("/assets", StaticFiles(directory=web / "assets"), name="assets")
+    import os
     public = PROJECT_ROOT / ".runtime/assets"
+    bundled_assets = Path(os.environ["FPL_APP_RESOURCES"]) if os.environ.get("FPL_APP_RESOURCES") else None
 
     @app.get("/brand/{asset:path}")
     async def brand_asset(asset: str):
@@ -372,7 +392,7 @@ def create_app(root, *, port=PORT, run_worker=True, web_root=None):
         target = (directory / asset).resolve()
         if directory not in target.parents:
             raise HTTPException(404)
-        return FileResponse(target if target.is_file() else PROJECT_ROOT / "src/icon.svg")
+        return FileResponse(target if target.is_file() else (bundled_assets / "icon.svg" if bundled_assets is not None else PROJECT_ROOT / "src/icon.svg"))
 
     providers = PROJECT_ROOT / ".runtime/assets/providers"
     if providers.is_dir():
@@ -380,6 +400,8 @@ def create_app(root, *, port=PORT, run_worker=True, web_root=None):
 
     @app.get("/app-icon.svg")
     async def application_icon():
+        if bundled_assets is not None:
+            return FileResponse(bundled_assets / "icon.svg")
         personal = PROJECT_ROOT / ".runtime/assets/brand/visual-workshop-mark.png"
         return FileResponse(personal if personal.is_file() else PROJECT_ROOT / "src/icon.svg")
 
@@ -387,6 +409,7 @@ def create_app(root, *, port=PORT, run_worker=True, web_root=None):
     async def home():
         return RedirectResponse("/apps/visual-workshop")
 
+    @app.get("/core/{page:path}")
     @app.get("/apps/visual-workshop")
     @app.get("/apps/visual-workshop/{page:path}")
     async def browser(page: str = ""):
