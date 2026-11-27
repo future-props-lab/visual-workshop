@@ -786,6 +786,8 @@ export function ProjectBoard({
       </div>
       {c.assetsOpen && (
         <CanvasAssetsDrawer
+          onChooseAttachment={file => c.upload.mutateAsync([file])}
+          attachmentDisabled={c.upload.isPending || !c.canvasReady || Boolean(c.conflict)}
           projectId={c.projectId}
           assetTab={c.assetTab}
           assetView={c.assetView}

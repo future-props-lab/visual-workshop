@@ -129,6 +129,17 @@ def test_archive_existing_file_preserves_bytes_and_is_idempotent(tmp_path):
         assert client.get(archived.json()["content_url"]).content == image.getvalue()
         assert client.post("/v1/app/project-files", json=application_body).status_code == 200
 
+        # A hidden archival copy can be linked to another readable project
+        # without changing its bytes or depending on the deleted legacy source.
+        another = client.post(
+            "/v1/visual-workshop/projects", json={"title": "Second attachment project", "kind": "canvas"}
+        ).json()["id"]
+        copied_body = {"project_id": another, "source": "core", "source_id": archived.json()["resource_id"]}
+        reused = client.post("/v1/app/project-files", json=copied_body)
+        assert reused.status_code == 200, reused.text
+        assert client.get(reused.json()["content_url"]).content == image.getvalue()
+        assert client.post("/v1/app/project-files", json=copied_body).status_code == 200
+
         user = host.accounts.create("second", "Second", "isolated-second-password")
         audience = host.options.identity_id or host.options.application_id
         host.accounts.grant(user["id"], audience)

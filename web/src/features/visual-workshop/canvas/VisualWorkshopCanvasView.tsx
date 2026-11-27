@@ -810,6 +810,8 @@ export function VisualWorkshopCanvasView({
       )}
       {!embedded && assetsOpen ? (
         <CanvasAssetsDrawer
+          onChooseAttachment={file => upload.mutateAsync([file])}
+          attachmentDisabled={upload.isPending}
           projectId={projectId}
           assetTab={assetTab}
           onAssetTabChange={setAssetTab}

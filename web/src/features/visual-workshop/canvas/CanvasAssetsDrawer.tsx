@@ -1,9 +1,14 @@
+import {
+  ProductFilePicker,
+  readLibraryFile,
+} from "@shared/ui/LibraryAttachmentPicker";
 import type { DragEvent } from "react";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowUpRight, Grid2X2, List, X } from "lucide-react";
 import { AssetBrowser, type AssetViewMode } from "@features/files";
 import type { ManagedFile } from "@features/files";
+import { importManagedFiles } from "@features/files";
 import { getVisualWorkshopProjects } from "@features/visual-workshop/api";
 import { visualWorkshopQueryKeys } from "@features/visual-workshop/queryKeys";
 import { visualWorkshopPath } from "../paths";
@@ -44,6 +49,8 @@ function assetDragStartHandler(
 
 export function CanvasAssetsDrawer({
   projectId,
+  onChooseAttachment,
+  attachmentDisabled,
   assetTab,
   onAssetTabChange,
   assetView,
@@ -51,6 +58,8 @@ export function CanvasAssetsDrawer({
   onClose,
 }: {
   projectId: string;
+  onChooseAttachment?: (file: File) => Promise<unknown>;
+  attachmentDisabled?: boolean;
   assetTab: CanvasAssetTab;
   onAssetTabChange: (tab: CanvasAssetTab) => void;
   assetView: AssetViewMode;
@@ -84,6 +93,40 @@ export function CanvasAssetsDrawer({
           <strong>素材库</strong>
         </div>
         <div className="canvas-assets-header-actions">
+          {onChooseAttachment && (
+            <ProductFilePicker
+              label="从文件库选用"
+              projectId={projectId}
+              accept="image/*,audio/*,video/*"
+              disabled={attachmentDisabled}
+              multiple
+              onSelect={async (items, signal) => {
+                for (const item of items) {
+                  signal.throwIfAborted();
+                  if (item.source === "core")
+                    await onChooseAttachment(
+                      await readLibraryFile(item, signal),
+                    );
+                  else if (
+                    item.source === "project" &&
+                    item.projectId !== projectId
+                  )
+                    await importManagedFiles(projectId, {
+                      sourceScope: "project",
+                      sourceProjectId: item.projectId!,
+                      assetIds: [item.id],
+                    });
+                  else if (item.source === "application")
+                    await importManagedFiles(projectId, {
+                      sourceScope: "library",
+                      assetIds: [item.id],
+                    });
+                }
+                signal.throwIfAborted();
+                onAssetTabChange("project");
+              }}
+            />
+          )}
           <a
             className="canvas-assets-manage"
             href={visualWorkshopPath("visual-workshop-assets", projectId)}
