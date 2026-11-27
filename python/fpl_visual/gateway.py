@@ -324,6 +324,9 @@ def create_app(root, *, port=PORT, run_worker=True, web_root=None, embedded_core
     async def appearance():
         return {"loading_art": (public / "brand/loading/kurisu-run.webm").is_file()}
 
+    from fpl_visual.agent_preview import install_agent_preview
+    install_agent_preview(app, actor, access, transport)
+
     @app.api_route("/v1/{path:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD"])
     async def dispatch(path: str, request: Request):
         current = actor(request)
