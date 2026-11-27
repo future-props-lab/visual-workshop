@@ -6,17 +6,21 @@ const escapeAttribute = (value: string) => escapeText(value).replace(/"/g, "&quo
 const attribute = (name: string, value: string) => ` ${name}="${escapeAttribute(value)}"`;
 const uuid = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
-/** XML is an editing projection. Asset bindings never appear in the source. */
+function dialogueProjection(block: ScriptBlock) {
+  const prefix = blockPrefix(block);
+  const inferredSpeaker = prefix.replace(/[：:]\s*$/, "").trim();
+  const speaker = block.speaker_name || inferredSpeaker;
+  // Only hide a plain speaker label. Qualifiers such as “冈部（惊讶）:”
+  // contain content that must remain visible and editable in the XML body.
+  return { speaker, prefix: inferredSpeaker === speaker ? prefix : "" };
+}
+
+/** XML exposes content and local identities; storage and formatting stay internal. */
 export function scriptBlocksXml(blocks: ScriptBlock[]) {
-  const lines = blocks.map(block => {
-    const prefix = blockPrefix(block);
-    const speaker = block.speaker_name || prefix.replace(/[：:]\s*$/, "").trim();
-    let attrs = attribute("id", block.id);
-    if (block.kind === "dialogue") {
-      attrs += attribute("speaker", speaker);
-      if (prefix !== (speaker ? `${speaker}：` : "")) attrs += attribute("prefix", prefix);
-    }
-    if (block.separator !== "\n\n") attrs += attribute("separator", block.separator);
+  const lines = blocks.map((block, index) => {
+    const { prefix, speaker } = dialogueProjection(block);
+    let attrs = attribute("id", `b${index + 1}`);
+    if (block.kind === "dialogue") attrs += attribute("speaker", speaker);
     return `  <${block.kind}${attrs}>${escapeText(block.text.slice(prefix.length))}</${block.kind}>`;
   });
   return ["<shot>", ...lines, "</shot>"].join("\n");
@@ -24,7 +28,7 @@ export function scriptBlocksXml(blocks: ScriptBlock[]) {
 
 function fail(message: string): never { throw new Error(message); }
 
-export function parseScriptBlocksXml(source: string, previous: ScriptBlock[]): ScriptBlock[] {
+export function parseScriptBlocksXml(source: string, previous: ScriptBlock[], blockIds = previous.map(block => block.id)): ScriptBlock[] {
   if (source.length > 240_000) fail("XML 源码过长，请缩减至 240,000 字以内。");
   if (/<!DOCTYPE|<!ENTITY/i.test(source)) fail("请使用普通 XML 标签，不支持 DTD 或实体声明。");
   const doc = new DOMParser().parseFromString(source, "application/xml");
@@ -33,7 +37,17 @@ export function parseScriptBlocksXml(source: string, previous: ScriptBlock[]): S
   if (root.tagName !== "shot" || root.attributes.length) fail("根标签应为 <shot>，且不带属性。");
   if ([...root.childNodes].some(node => (node.nodeType === 3 || node.nodeType === 4) && node.textContent?.trim())) fail("正文应放在叙述、对白、音效或音乐标签内。");
   if (root.children.length > 200) fail("每个镜头最多包含 200 个 Block。");
-  const explicitIds = new Set([...root.children].map(element => element.getAttribute("id")));
+  // Freeze this lookup with the source draft: reordering/deleting blocks must
+  // not change what b1, b2, ... refer to on the next keystroke.
+  const resolvedIds = [...root.children].map((element, index) => {
+    const value = element.getAttribute("id");
+    if (value === null) return undefined;
+    if (uuid.test(value)) return value; // Accept previously copied XML.
+    const id = /^b[1-9]\d*$/.test(value) ? blockIds[Number(value.slice(1)) - 1] : undefined;
+    if (!id) fail(`第 ${index + 1} 项的 id 无法识别；请保留原短编号，新增标签可以省略 id。`);
+    return id;
+  });
+  const explicitIds = new Set(resolvedIds);
   const seen = new Set<string>();
   const result = [...root.children].map((element, index): ScriptBlock => {
     const kind = element.tagName as ScriptBlock["kind"];
@@ -42,16 +56,21 @@ export function parseScriptBlocksXml(source: string, previous: ScriptBlock[]): S
     const allowed = kind === "dialogue" ? ["id", "speaker", "prefix", "separator"] : ["id", "separator"];
     if ([...element.attributes].some(attr => !allowed.includes(attr.name))) fail(`第 ${index + 1} 项含不支持的属性。XML 不包含素材关联。`);
     const priorId = previous[index]?.id;
-    const id = element.getAttribute("id") ?? (priorId && !explicitIds.has(priorId) ? priorId : crypto.randomUUID());
-    if (!uuid.test(id)) fail(`第 ${index + 1} 项的 id 格式不正确；新增标签可以省略 id。`);
+    // An omitted ID means a new block, never a replacement for an original
+    // block at the same position. Only reuse an ID assigned within this draft.
+    const id = resolvedIds[index] ?? (priorId && !blockIds.includes(priorId) && !explicitIds.has(priorId) && !seen.has(priorId) ? priorId : crypto.randomUUID());
     if (seen.has(id)) fail(`第 ${index + 1} 项的 id 重复；复制标签时请移除 id。`);
     seen.add(id);
     const old = previous.find(block => block.id === id);
     const speaker = kind === "dialogue" ? element.getAttribute("speaker") ?? "" : "";
     if (speaker.length > 120 || /[\r\n]/.test(speaker)) fail(`第 ${index + 1} 项角色名应在 120 字以内，且不含换行。`);
-    const prefix = kind === "dialogue" ? element.getAttribute("prefix") ?? (speaker ? `${speaker}：` : "") : "";
+    const oldDialogue = old?.kind === "dialogue" ? dialogueProjection(old) : undefined;
+    // Legacy attributes are accepted on import but never emitted. Omitting
+    // them preserves the matched block's formatting, including an empty tail.
+    const prefix = kind === "dialogue" ? element.getAttribute("prefix")
+      ?? (oldDialogue?.speaker === speaker ? oldDialogue.prefix : speaker ? `${speaker}：` : "") : "";
     const text = prefix + (element.textContent ?? "");
-    const separator = element.getAttribute("separator") ?? "\n\n";
+    const separator = element.getAttribute("separator") ?? old?.separator ?? "\n\n";
     if (!/^[\t \r\n]*$/.test(separator) || separator.length > 12_000) fail(`第 ${index + 1} 项 separator 只能包含空格、制表符或换行。`);
     const unchangedInferredSpeaker = old?.kind === kind && old.speaker_name === "" && kind === "dialogue" && speaker === blockPrefix(old).replace(/[：:]\s*$/, "").trim();
     return {
@@ -61,6 +80,14 @@ export function parseScriptBlocksXml(source: string, previous: ScriptBlock[]): S
       speaker_name: kind !== "dialogue" ? old?.speaker_name ?? "" : unchangedInferredSpeaker ? "" : speaker,
       speaker_card_id: old?.speaker_card_id ?? null,
     };
+  });
+  result.forEach((block, index) => {
+    const next = result[index + 1];
+    if (!next || block.separator || root.children[index].hasAttribute("separator")) return;
+    const oldIndex = previous.findIndex(old => old.id === block.id);
+    // Inserting after a tail with no newline must not join two paragraphs.
+    // Preserve intentionally adjacent blocks when their adjacency is unchanged.
+    if (previous[oldIndex + 1]?.id !== next.id) block.separator = "\n\n";
   });
   if (blocksText(result).length > 12_000) fail("镜头正文（含角色名与段落分隔）不能超过 12,000 字。");
   return result;

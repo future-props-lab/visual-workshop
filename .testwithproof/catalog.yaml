@@ -1,0 +1,12 @@
+version: 1
+features:
+  - id: script-xml
+    title: 精简 XML 剪贴板往返
+    description: 真实 Chrome、系统剪贴板 API 与粘贴快捷键、隔离后端及数据库；不模拟保存接口。
+    criteria:
+      - id: script-xml.clipboard
+        title: 复制、修改、粘回、新增、删除与重排后持久化
+        expected: XML 不暴露内部字段；粘贴后可视化正文、类型、角色名和顺序正确；保留段落 UUID 稳定，新增段落获得新 UUID 且不继承删除项元数据；保存与刷新后结果一致。
+        tests: [{executor: scriptXml, id: script-xml.clipboard}]
+        evidence: [steps, screenshot, trace, file]
+        reviewRequired: false

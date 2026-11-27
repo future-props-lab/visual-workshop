@@ -16,3 +16,8 @@ __pycache__/
 
 # Generated production payload included only in npm tarballs
 /src/runtime/
+
+.testwithproof/runs/
+.testwithproof/lock
+.testwithproof/server.json
+.testwithproof/exports/

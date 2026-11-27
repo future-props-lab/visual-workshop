@@ -23,10 +23,10 @@ afterEach(() => { act(() => root?.unmount()); root = undefined; container?.remov
 const first = { id: crypto.randomUUID(), title: "镜头一", heading: "", blocks: [newBlock("narrative", "原始正文")], text: "原始正文\n\n" };
 const second = { ...first, id: crypto.randomUUID(), title: "镜头二", blocks: [newBlock("narrative", "另一个镜头")] };
 const initial = { revision: 2, episodes: [{ id: crypto.randomUUID(), title: "第一集", scenes: [{ id: crypto.randomUUID(), title: "场景", shots: [first, second] }] }] } as Script;
-function mount() {
+function mount(script = initial) {
   container = document.createElement("div"); document.body.append(container);
   const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } });
-  client.setQueryData(scriptKey("fixture"), initial);
+  client.setQueryData(scriptKey("fixture"), script);
   client.setQueryData(projectCardsKey("fixture"), []);
   client.setQueryData(visualWorkshopQueryKeys.storyboard("fixture"), { revision: 1, shots: [] });
   const guards = new Set<Guard>();
@@ -76,4 +76,26 @@ it("keeps the exact XML draft and existing revision after a failed CAS save", as
   expect(container.textContent).toContain("剧本已在其他窗口更新");
   expect(container.textContent).toContain("有未保存修改");
   expect(vi.mocked(saveScript).mock.calls[0][1].revision).toBe(2);
+});
+it("retains short ID mappings across shot switches and a failed save", async () => {
+  const extra = { ...newBlock("sound", "雨声"), separator: "\t\n" };
+  const script = structuredClone(initial);
+  script.episodes[0].scenes[0].shots[0].blocks.push(extra);
+  mount(script);
+  act(() => button("XML 源码").click());
+  expect(source().value).not.toMatch(/\b(?:prefix|separator)=/);
+  const reordered = '<shot><sound id="b2">细雨</sound><narrative id="b1">原始正文</narrative></shot>';
+  edit(reordered);
+  act(() => button("镜头二").click());
+  act(() => button("镜头一").click());
+  edit(reordered.replace("细雨", "大雨"));
+  vi.mocked(saveScript).mockRejectedValueOnce(new Error("剧本已在其他窗口更新"));
+  await act(async () => { button("保存剧本").click(); });
+  edit(source().value.replace("大雨", "雨停"));
+  vi.mocked(saveScript).mockImplementationOnce(async (_project, value) => ({ ...value, revision: 3 }));
+  await act(async () => { button("保存剧本").click(); });
+  const blocks = vi.mocked(saveScript).mock.calls.at(-1)![1].episodes[0].scenes[0].shots[0].blocks;
+  expect(blocks.map(block => block.id)).toEqual([extra.id, first.blocks[0].id]);
+  expect(blocks[0].text).toBe("雨停");
+  expect(blocks[0].separator).toBe("\t\n");
 });

@@ -4,7 +4,7 @@ import { ScriptBlockEditor } from "./ScriptBlockEditor";
 import { parseScriptBlocksXml, scriptBlocksXml } from "./scriptXml";
 import "./script-xml.css";
 
-export type ScriptXmlDraft = { source: string; error: string };
+export type ScriptXmlDraft = { source: string; error: string; blockIds?: string[] };
 type Props = ComponentProps<typeof ScriptBlockEditor> & {
   xmlDraft?: ScriptXmlDraft;
   onXmlDraftChange: (draft?: ScriptXmlDraft) => void;
@@ -21,12 +21,13 @@ export function ScriptContentEditor({ xmlDraft, onXmlDraftChange, ...props }: Pr
     if (props.locate && !error) setMode("visual");
   }, [props.locate?.start, props.locate?.end]);
   function edit(value: string) {
+    const blockIds = xmlDraft?.blockIds ?? props.blocks.map(block => block.id);
     try {
-      const blocks = parseScriptBlocksXml(value, props.blocks);
+      const blocks = parseScriptBlocksXml(value, props.blocks, blockIds);
       props.onChange(blocks);
-      onXmlDraftChange({ source: value, error: "" });
+      onXmlDraftChange({ source: value, error: "", blockIds });
     } catch (failure) {
-      onXmlDraftChange({ source: value, error: failure instanceof Error ? failure.message : "XML 无法解析。" });
+      onXmlDraftChange({ source: value, error: failure instanceof Error ? failure.message : "XML 无法解析。", blockIds });
     }
   }
   return <div className="script-content-editor">
@@ -58,7 +59,7 @@ export function ScriptContentEditor({ xmlDraft, onXmlDraftChange, ...props }: Pr
     </div>
     <div role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-${mode}`}>
       {mode === "visual" ? <ScriptBlockEditor {...props} /> : <>
-        <p className="script-xml-hint">当前镜头内容 · narrative 叙述 / dialogue 对白（speaker 为角色名）/ sound 音效 / music 音乐。{!props.readOnly && "有效修改自动同步，点击“保存剧本”保存。"}</p>
+        <p className="script-xml-hint">当前镜头内容 · narrative 叙述 / dialogue 对白（speaker 为角色名）/ sound 音效 / music 音乐。id 为段落短编号，修改或排序时保留，新增段落可省略。{!props.readOnly && "有效修改自动同步，点击“保存剧本”保存。"}</p>
         <div className="script-xml-code">
           <pre ref={gutter} className="script-xml-lines" aria-hidden="true">{source.split("\n").map((_, i) => i + 1).join("\n")}</pre>
           <textarea className="script-xml-input" aria-label="当前镜头 XML 源码" aria-invalid={!!error}
