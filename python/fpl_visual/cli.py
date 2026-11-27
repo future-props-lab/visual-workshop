@@ -19,7 +19,7 @@ def main():
         storage_main(PROJECT_ROOT, APP_ID, "fpl_visual", PORT)
         return
     parser = argparse.ArgumentParser(description="视觉创作工坊 独立服务")
-    parser.add_argument("command", choices=["init", "serve", "desktop", "open", "connect-core", "status"])
+    parser.add_argument("command", choices=["init", "serve", "desktop", "open", "connect-core", "status", "connect-agent"])
     parser.add_argument("--state-root", type=Path)
     parser.add_argument("--web-root", type=Path)
     parser.add_argument("--port", type=int, default=PORT)
@@ -41,7 +41,17 @@ def main():
     root = candidate or root_for(APP_ID, PROJECT_ROOT / ".runtime/application", options.state_root)
     if not 1024 <= options.port <= 65535:
         parser.error("端口必须在 1024–65535 之间")
-    if options.command == "desktop":
+    if options.command == "connect-agent":
+        import hashlib
+        import hmac
+        if options.output is None or not (root / "owner.json").is_file():
+            parser.error("connect-agent 需要已初始化的 --state-root 和私有 --output 路径")
+        access = OwnerAccess(root)
+        token = hmac.new(access.state["session_secret"].encode(), b"dsh-plugin-v1", hashlib.sha256).hexdigest()
+        options.output.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        atomic_json(options.output, {"endpoint": f"http://127.0.0.1:{options.port}", "token": token})
+        print("Agent 连接凭据已写入指定私有文件；服务与项目保持运行。")
+    elif options.command == "desktop":
         import os
         from .embedded import prepare
         from .gateway import create_app
