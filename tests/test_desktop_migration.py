@@ -8,7 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 from fpl_core import CoreHost, CoreOptions
 
-from fpl_visual.desktop_migration import migrate
+from fpl_visual.desktop_migration import migrate, reconcile_owner
 from fpl_visual.embedded import prepare
 from fpl_visual.gateway import create_app
 from fpl_visual.owner_access import OwnerAccess, atomic_json
@@ -17,14 +17,16 @@ from fpl_visual.service import initialize
 
 @pytest.mark.asyncio
 @pytest.mark.twp('embedded-desktop.migration')
-async def test_offline_copy_preserves_identity_resources_and_is_idempotent(tmp_path, monkeypatch, request):
+@pytest.mark.parametrize('legacy_mapping', [True, False])
+async def test_offline_copy_preserves_identity_resources_and_is_idempotent(tmp_path, monkeypatch, request, legacy_mapping):
     source, core_source, target = (tmp_path / name for name in ['app-source','core-source','desktop'])
     initialize(source)
     legacy_owner = OwnerAccess(source).owner_id
     (source / 'visual/kept.txt').write_text('original project attachment')
     host = CoreHost(CoreOptions('visual-workshop','Test product',core_source,identity_id='dsh-visual-workshop',origin='http://127.0.0.1:19366'))
     registration = host.provision_product()
-    atomic_json(source / 'identity.json', {**registration,'legacy_owner_id':legacy_owner})
+    expected_owner = legacy_owner if legacy_mapping else registration['account_id']
+    atomic_json(source / 'identity.json', {**registration, **({'legacy_owner_id':legacy_owner} if legacy_mapping else {})})
     source_app = create_app(source,port=19366,run_worker=False,embedded_core=host,
         launch_secret='source-isolated-launch-secret-123456')
     async with source_app.router.lifespan_context(source_app):
@@ -54,12 +56,19 @@ async def test_offline_copy_preserves_identity_resources_and_is_idempotent(tmp_p
     assert (source / 'identity.json').read_bytes() == original
     assert (target / 'visual/kept.txt').read_text() == 'original project attachment'
     assert json.loads((target/'identity.json').read_text())['mode'] == 'embedded'
+    assert json.loads((target/'identity.json').read_text())['legacy_owner_id'] == expected_owner
+    assert receipt['accounts'][registration['account_id']] == expected_owner
+    descriptor = json.loads((target/'identity.json').read_text())
+    descriptor['legacy_owner_id'] = 'wrong-owner-simulated-regression'
+    atomic_json(target/'identity.json', descriptor)
+    assert reconcile_owner(source, target) == {'reconciled':True, 'changed':True}
+    assert reconcile_owner(source, target) == {'reconciled':True, 'changed':False}
     embedded = prepare(target,19366)
     secret = 'fresh-isolated-launch-secret-123456'
     application = create_app(target,port=19366,run_worker=False,embedded_core=embedded,launch_secret=secret)
     with TestClient(application,base_url='http://127.0.0.1:19366',headers={'Origin':'http://127.0.0.1:19366'}) as client:
         assert client.post('/__desktop/session',headers={'x-fpl-launch':secret}).status_code == 200
-        assert client.get('/v1/auth/me').json()['user']['id'] == legacy_owner
+        assert client.get('/v1/auth/me').json()['user']['id'] == expected_owner
         assert client.get('/v1/core/resources').status_code == 200
         restored = client.get('/v1/visual-workshop/projects')
         assert restored.status_code == 200, restored.text

@@ -1,15 +1,9 @@
 import "./studio-global-header.css";
-import { useState } from "react";
-import { AccountActionMenu } from "@features/accounts/AccountMenu";
 import {
   BookOpen,
   Sparkles,
-  UserRound,
-  ChevronDown,
-  LogOut,
 } from "lucide-react";
 import { ThemeToggle } from "@shared/ui/ThemeToggle";
-import { useOptionalStudioSession } from "@app/StudioSession";
 import { openAmadeus } from "@platform/assistant";
 
 export function StudioGlobalHeader({
@@ -35,11 +29,9 @@ function StudioHeaderActions({
 }: {
   assistant: (() => void) | null;
 }) {
-  const session = useOptionalStudioSession();
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
   return (
     <div className="studio-header-actions">
+      <a className="studio-header-chip" href="/core/files" target="_blank" rel="noreferrer">文件库</a>
       <a
         className="studio-header-chip"
         href="/v1/app/core?target=models"
@@ -58,35 +50,7 @@ function StudioHeaderActions({
         <BookOpen size={18} />
         <span>使用说明</span>
       </a>
-      {session ? (
-        <AccountActionMenu
-          label="本机所有者菜单"
-          trigger={
-            <>
-              <UserRound size={18} />
-              <span>本机所有者</span>
-              <ChevronDown size={14} />
-            </>
-          }
-          items={[
-            {
-              label: "退出当前应用",
-              icon: <LogOut size={16} />,
-              danger: true,
-              disabled: busy,
-              action: () => {
-                setBusy(true);
-                setError("");
-                void session
-                  .logout()
-                  .catch(() => setError("退出失败，请重试。"))
-                  .finally(() => setBusy(false));
-              },
-            },
-          ]}
-        />
-      ) : null}
-      {error ? <span role="alert">{error}</span> : null}
+
     </div>
   );
 }

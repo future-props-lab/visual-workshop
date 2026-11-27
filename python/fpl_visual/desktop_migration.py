@@ -92,7 +92,6 @@ def migrate(source, core_source, target, *, port=9366):
             path.unlink(missing_ok=True)
         # Keep the product-owned key used to decrypt existing business fields.
         # Imported Core/browser sessions are removed; Core credentials are re-encrypted.
-        owner = json.loads((staging / 'owner.json').read_text())
         # Drop the product's imported browser session cache.
         with sqlite3.connect(staging / 'core-identities.db') as db:
             db.execute('DELETE FROM core_session')
@@ -102,10 +101,11 @@ def migrate(source, core_source, target, *, port=9366):
                     db.execute("UPDATE core_task SET started=1,uncertain=1,error='迁移任务未自动执行，请核对历史回执' WHERE core_id IS NULL AND cancelled=0")
         from .embedded import prepare
         host = prepare(staging, port)
+        _retain_owner(staging, identity)
         for account in manifest['authorized_accounts']:
             host.accounts.grant(account, 'dsh-visual-workshop')
         mapping = {account: account for account in manifest['accounts']}
-        mapping[primary] = identity.get('legacy_owner_id', owner['owner_id'])
+        mapping[primary] = identity.get('legacy_owner_id') or primary
         proof = {'binding':binding, 'status':'verified', 'accounts':mapping, 'scope':manifest['scope'],
             'source_app_snapshot':json.loads((control / 'app-copy.json').read_text())}
         atomic_json(staging / '.desktop-migration.json', binding)
@@ -118,7 +118,56 @@ def migrate(source, core_source, target, *, port=9366):
         return proof
 
 
+
+def _retain_owner(target, source_identity):
+    """Keep the business identity chosen by the source, including canonical IDs."""
+    path = target / 'identity.json'
+    current = json.loads(path.read_text())
+    if current['id'] != source_identity['id'] or current['account_id'] != source_identity['account_id']:
+        raise ValueError('Source and destination account identities differ')
+    expected = source_identity.get('legacy_owner_id') or source_identity['account_id']
+    changed = current.get('legacy_owner_id') != expected
+    if changed:
+        current['legacy_owner_id'] = expected
+        atomic_json(path, current)
+        # Cached browser assertions must be rebuilt with the retained identity.
+        with sqlite3.connect(target / 'core-identities.db') as db:
+            db.execute('DELETE FROM core_session')
+    return {'reconciled': True, 'changed': changed}
+
+
+def reconcile_owner(source, target):
+    source, target = Path(source).resolve(), Path(target).resolve()
+    if not (target / '.desktop-migration.json').is_file():
+        raise ValueError('A verified desktop migration is required')
+    identity = json.loads((source / 'identity.json').read_text())
+    with service_lock(target / 'application'):
+        return _retain_owner(target, identity)
+
+def activate(staging, target, backup):
+    from fpl_core.migration import activate_product
+    target, backup = Path(target), Path(backup)
+    current = target if target.exists() else backup
+    return activate_product(staging, target, backup, product_lock=service_lock(current / 'application'))
+
+
 def main():
+    import sys
+    if len(sys.argv) > 1 and sys.argv[1] == 'reconcile-owner':
+        parser = argparse.ArgumentParser(description='Retain the original business account identity')
+        parser.add_argument('--source-state', type=Path, required=True)
+        parser.add_argument('--target', type=Path, required=True)
+        args = parser.parse_args(sys.argv[2:])
+        print(json.dumps(reconcile_owner(args.source_state, args.target)))
+        return
+    if len(sys.argv) > 1 and sys.argv[1] == 'activate':
+        parser = argparse.ArgumentParser(description='Activate a verified desktop snapshot')
+        parser.add_argument('--staging', type=Path, required=True)
+        parser.add_argument('--target', type=Path, required=True)
+        parser.add_argument('--backup', type=Path, required=True)
+        args = parser.parse_args(sys.argv[2:])
+        print(json.dumps(activate(args.staging, args.target, args.backup)))
+        return
     parser = argparse.ArgumentParser(description='视觉工坊旧状态迁入独立桌面副本')
     parser.add_argument('--source-state', type=Path, required=True)
     parser.add_argument('--source-core', type=Path, required=True)

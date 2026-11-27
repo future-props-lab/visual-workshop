@@ -45,5 +45,11 @@ execFileSync(
   },
 );
 if (local) {
-  await cp(loading, root + ".runtime/web/brand/loading", { recursive: true });
+  await cp(root + ".runtime/assets/brand", root + ".runtime/web/brand", { recursive: true });
 }
+
+// Core assets remain separate from the product logo and are part of the built payload.
+await cp(root+'.runtime/core-source/web/public/providers', root+'.runtime/web/core-assets/providers', {recursive:true});
+if (local) await cp(root+'.runtime/core-source/.runtime/assets/brand', root+'.runtime/web/core-assets/brand', {recursive:true});
+
+await cp(root+'.runtime/core-source/web/public/providers', root+'.runtime/web/providers', {recursive:true});

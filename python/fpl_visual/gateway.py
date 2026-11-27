@@ -383,6 +383,9 @@ def create_app(root, *, port=PORT, run_worker=True, web_root=None, embedded_core
 
         return ComponentResponse()
 
+    if (web / "core-assets").is_dir():
+        app.mount("/core-assets", StaticFiles(directory=web / "core-assets"), name="core-assets")
+
     if (web / "assets").is_dir():
         app.mount("/assets", StaticFiles(directory=web / "assets"), name="assets")
     import os
@@ -391,20 +394,30 @@ def create_app(root, *, port=PORT, run_worker=True, web_root=None, embedded_core
 
     @app.get("/brand/{asset:path}")
     async def brand_asset(asset: str):
-        directory = (public / "brand").resolve()
+        directory = (web / "brand").resolve()
         target = (directory / asset).resolve()
         if directory not in target.parents:
             raise HTTPException(404)
-        return FileResponse(target if target.is_file() else (bundled_assets / "icon.svg" if bundled_assets is not None else PROJECT_ROOT / "src/icon.svg"))
+        if not target.is_file():
+            legacy_directory = (public / "brand").resolve()
+            legacy = (legacy_directory / asset).resolve()
+            if legacy_directory in legacy.parents and legacy.is_file():
+                target = legacy
+            else:
+                target = bundled_assets / "icon.svg" if bundled_assets is not None else PROJECT_ROOT / "src/icon.svg"
+        return FileResponse(target, headers={"Cache-Control":"no-cache"})
 
-    providers = PROJECT_ROOT / ".runtime/assets/providers"
+    providers = web / "providers"
+    if not providers.is_dir():
+        providers = public / "providers"
     if providers.is_dir():
         app.mount("/providers", StaticFiles(directory=providers), name="provider-icons")
 
     @app.get("/app-icon.svg")
     async def application_icon():
         if bundled_assets is not None:
-            return FileResponse(bundled_assets / "icon.svg")
+            mark = bundled_assets / "brand-icon.png"
+            return FileResponse(mark if mark.is_file() else bundled_assets / "icon.svg")
         personal = PROJECT_ROOT / ".runtime/assets/brand/visual-workshop-mark.png"
         return FileResponse(personal if personal.is_file() else PROJECT_ROOT / "src/icon.svg")
 
