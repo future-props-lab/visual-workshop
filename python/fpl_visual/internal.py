@@ -4,6 +4,7 @@ import secrets
 import time
 
 import httpx
+import jwt
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 
@@ -15,6 +16,7 @@ from fpl_visual.contracts.asset_library.retention_authority import (
 from fpl_visual.contracts.identity.delegation import RequestGrant, permitted
 from fpl_visual.contracts.identity.principal import StudioPrincipal
 from fpl_visual.contracts.identity.route_permissions import route_permission
+from fpl_visual.workshop.copy_permissions import copy_grant, copy_source
 
 
 class ComponentTransport(httpx.AsyncBaseTransport):
@@ -53,14 +55,21 @@ def create_identity(access, catalog):
             raise HTTPException(403, "component_credential_required")
 
     def verified(body, *, durable=False):
-        actor = access.verify(
-            body["assertion"],
-            body["service"],
-            body["method"],
-            body["path"],
-            durable=durable,
-        )
-        permission = route_permission(body["method"], body["path"])
+        try:
+            actor = access.verify(
+                body["assertion"],
+                body["service"],
+                body["method"],
+                body["path"],
+                durable=durable,
+            )
+        except jwt.InvalidTokenError:
+            raise HTTPException(401, "invalid_or_expired_context") from None
+        require_permission(actor, body["method"], body["path"])
+        return actor
+
+    def require_permission(actor, method, path):
+        permission = route_permission(method, path)
         principal = StudioPrincipal(
             actor.user_id,
             False,
@@ -71,7 +80,17 @@ def create_identity(access, catalog):
         )
         if permission is None or not principal.allows(permission):
             raise HTTPException(403, "insufficient_permission")
-        return actor
+
+    def current_copy_actor(actor, method, path):
+        current = access.actor_for(
+            access.profile(actor),
+            actor.session_id or actor.api_key_id,
+            actor.auth_kind,
+        )
+        if current.user_id != actor.user_id:
+            raise HTTPException(401, "account_changed")
+        require_permission(current, method, path)
+        return current
 
     @app.post("/_internal/v1/authorization/delegate")
     async def delegate(request: Request):
@@ -79,7 +98,8 @@ def create_identity(access, catalog):
         assertion = body.pop("assertion")
         grant = RequestGrant(**body)
         component(request, grant.caller)
-        if not permitted(grant, catalog):
+        copying = copy_grant(grant)
+        if not (permitted(grant, catalog) or copying):
             raise HTTPException(403, "delegation_denied")
         actor = verified(
             dict(
@@ -87,10 +107,16 @@ def create_identity(access, catalog):
                 service=grant.caller,
                 method=grant.source_method,
                 path=grant.source_path,
-            )
+            ),
+            # Only the authenticated copy component can continue its signed
+            # operation. Every step checks the live session and current role;
+            # public routes still reject expiry and target tokens remain 20s.
+            durable=copying,
         )
         if not await access.active_async(actor):
             raise HTTPException(401, "account_revoked")
+        if copying:
+            actor = current_copy_actor(actor, grant.source_method, grant.source_path)
         return {
             "assertion": access.assertion(
                 actor, grant.target_service, grant.target_method, grant.target_path
@@ -112,7 +138,10 @@ def create_identity(access, catalog):
                 )
             else:
                 actor = verified(body, durable=True)
-            return {"active": await access.active_async(actor)}
+            active = await access.active_async(actor)
+            if active and body["service"] == "visual" and copy_source(body["method"], body["path"]):
+                current_copy_actor(actor, body["method"], body["path"])
+            return {"active": active}
         except Exception:
             return {"active": False}
 

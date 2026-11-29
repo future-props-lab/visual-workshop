@@ -27,6 +27,7 @@ from fpl_visual.workshop.storage.generation_dispatch_records import (
 )
 from fpl_visual.workshop.storage.models import (
     VisualAssetCard,
+    VisualProjectSetting,
     VisualCanvasDocument,
     VisualGenerationBatch,
     VisualGenerationTask,
@@ -76,6 +77,16 @@ class VisualMigrationReceipt(ImportReceiptFields, CanvasRetentionBase):
     __tablename__ = "visual_migration_receipts"
 
 
+class VisualProjectCopy(CanvasRetentionBase):
+    __tablename__ = "visual_project_copies"
+
+    owner_user_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    request_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    source_project_id: Mapped[str] = mapped_column(String(36))
+    batch_id: Mapped[str] = mapped_column(String(32))
+    copy_scope: Mapped[str] = mapped_column(String(24), default="design-v1")
+
+
 class VisualSnapshotImportBatch(CanvasRetentionBase):
     __tablename__ = "visual_snapshot_import_batches"
 
@@ -104,6 +115,7 @@ class VisualCompositionDispatch(CanvasRetentionBase):
 
 
 MODELS = (
+    VisualProjectCopy,
     VisualReviewDispatch,
     VisualGenerationDecision,
     VisualGenerationDispatch,
@@ -124,6 +136,7 @@ MODELS = (
     VisualStoryboard,
     VisualCreationLinks,
     VisualAssetCard,
+    VisualProjectSetting,
     VisualGenerationTask,
     VisualGenerationBatch,
     VisualNodeOutput,

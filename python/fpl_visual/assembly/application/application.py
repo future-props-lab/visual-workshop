@@ -178,8 +178,10 @@ def create_app(
     app.state.snapshot_authorization = LiveAuthorization(
         service="visual", credential=credential, transport=transport
     )
+    from fpl_visual.workshop.copy_permissions import copy_grant
     app.state.capabilities = CapabilityClient(
-        service="visual", credential=credential, catalog=catalog, transport=transport
+        service="visual", credential=credential, catalog=catalog, transport=transport,
+        additional_grant=copy_grant,
     )
     if generation_key is not None and generation_key in {
         credential,

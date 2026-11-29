@@ -3,7 +3,7 @@
 import hashlib
 import hmac
 import json
-from contextlib import AsyncExitStack, asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager, nullcontext
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
@@ -14,14 +14,14 @@ from fpl_visual.runtime.lifecycle.locking import service_lock
 from fpl_visual.service import APP_ID, PORT, PROJECT_ROOT, SERVICE, create_components
 
 
-def create_app(root, *, port=PORT, run_worker=True, web_root=None, embedded_core=None, launch_secret=None):
+def create_app(root, *, port=PORT, run_worker=True, web_root=None, embedded_core=None, launch_secret=None, lock_held=False):
     root = root.resolve()
     access, catalog, transport = create_components(root, run_worker=run_worker, embedded_core=embedded_core)
     web = web_root or PROJECT_ROOT / ".runtime/web"
 
     @asynccontextmanager
     async def lifespan(app):
-        with service_lock(root / "application"):
+        with nullcontext() if lock_held else service_lock(root / "application"):
             async with AsyncExitStack() as stack:
                 if embedded_core is not None:
                     await stack.enter_async_context(embedded_core)
@@ -44,6 +44,7 @@ def create_app(root, *, port=PORT, run_worker=True, web_root=None, embedded_core
     app.state.catalog = catalog
     transport.peer.install(app)
     origin = f"http://127.0.0.1:{port}"
+    project_file_copies = None
 
     def csrf(actor):
         return hmac.new(
@@ -85,6 +86,7 @@ def create_app(root, *, port=PORT, run_worker=True, web_root=None, embedded_core
                 "/v1/app/session",
                 "/v1/app/login",
                 "/v1/app/password-session",
+                "/v1/app/local-session",
                 "/v1/app/appearance",
             }:
                 if request.headers.get("authorization"):
@@ -113,7 +115,7 @@ def create_app(root, *, port=PORT, run_worker=True, web_root=None, embedded_core
         ):
             if request.headers.get("origin") != origin:
                 return JSONResponse({"code": "origin_not_allowed"}, status_code=403)
-            if request.url.path not in {"/v1/app/session", "/v1/app/login", "/v1/app/password-session"}:
+            if request.url.path not in {"/v1/app/session", "/v1/app/login", "/v1/app/password-session", "/v1/app/local-session"}:
                 try:
                     current = actor(request)
                     if not hmac.compare_digest(
@@ -143,7 +145,7 @@ def create_app(root, *, port=PORT, run_worker=True, web_root=None, embedded_core
                        for name in ["visual", "assets", "rendering"])
 
         from fpl_core.project_files import install_project_files
-        install_project_files(app, embedded_core, access, catalog, transport, APP_ID)
+        project_file_copies = install_project_files(app, embedded_core, access, catalog, transport, APP_ID)
 
         install_routes(app, embedded_core, access, csrf, application_id=APP_ID,
             title="视觉创作工坊", path="/core/", port=port,
@@ -334,6 +336,29 @@ def create_app(root, *, port=PORT, run_worker=True, web_root=None, embedded_core
         if operation is None:
             raise HTTPException(404, {"code": "operation_not_found"})
         component = transport.components.get(operation.service)
+        if embedded_core is not None and request.method == "POST":
+            import re
+            copy_source = re.fullmatch(r"/v1/visual-workshop/projects/([^/]+)/copies", request.url.path)
+            if copy_source is not None:
+                import httpx
+                from fpl_visual.workshop.schemas.workshop import VisualProjectCopyIn
+                try:
+                    body = VisualProjectCopyIn.model_validate_json(await request.body())
+                except ValueError:
+                    raise HTTPException(422, "invalid_copy_request") from None
+                source, request_id = copy_source[1], str(body.request_id)
+                assertion = access.assertion(current, operation.service, "POST", request.url.path)
+                async with httpx.AsyncClient(transport=transport, timeout=None) as client:
+                    response = await client.post(
+                        "http://visual:8080" + request.url.path,
+                        headers={"X-Fpl-Context": assertion}, json=body.model_dump(mode="json"),
+                    )
+                if response.is_success and response.json().get("copy_scope") == "full":
+                    if project_file_copies is None:
+                        raise HTTPException(503, {"code": "copy_core_unavailable", "message": "请更新内嵌 Core 后恢复原复制请求。"})
+                    await project_file_copies.prepare(request, source, request_id)
+                    await project_file_copies.complete(request, source, response.json()["project"]["id"], request_id)
+                return JSONResponse(response.json(), status_code=response.status_code)
         if component is None:
             import httpx
 

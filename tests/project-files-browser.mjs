@@ -75,7 +75,7 @@ try {
   await expect(
     page.getByRole("checkbox", { name: "选择 历史文件.txt" }),
   ).toHaveCount(0);
-  await page.getByRole("link", { name: "查看目标项目文件" }).click();
+  await page.getByRole("link", { name: "在文件库查看项目附件" }).click();
   await expect(page.getByText("历史文件.txt", { exact: false })).toBeVisible();
   await expect(
     page.getByRole("button", { name: "文件管理", exact: true }),
@@ -90,13 +90,14 @@ try {
     path: output + "/project-files-narrow.png",
     fullPage: true,
   });
-  await page.getByRole("button", { name: "移除项目引用" }).click();
-  await expect(page.getByText("当前项目没有额外归档文件。")).toBeVisible();
+  await page.getByRole("button", { name: "移除项目关联" }).click();
+  await expect(page.getByText("没有匹配的文件。")).toBeVisible();
   await page.goto(
     base + "/apps/visual-workshop/projects/" + project.id + "/canvas",
   );
-  await page.getByRole("link", { name: "项目文件", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "项目文件" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "项目文件", exact: true })).toHaveCount(0);
+  await page.goto(base + "/core/files?project=" + project.id);
+  await expect(page.getByRole("heading", { name: "文件库", exact:true })).toBeVisible();
   await page.getByLabel("上传项目附件").setInputFiles({
     name: "新附件.txt",
     mimeType: "text/plain",
@@ -113,14 +114,14 @@ try {
     path: output + "/project-files-narrow.png",
     fullPage: true,
   });
-  await page.goto(base + "/core/files");
+  await page.goto(base + "/core/legacy-files");
   await expect(page.getByRole("heading", { name: "旧文件整理" })).toBeVisible();
   await expect(
     page.getByRole("checkbox", { name: "选择 历史文件.txt" }),
   ).toBeVisible();
   if (errors.length) throw new Error(errors.join("\n"));
   console.log(
-    "Browser passed: archive, project view, original preservation, editor shortcut, upload, reference removal, old URL, wide/narrow screenshots.",
+    "Browser passed: archive, project view, original preservation, removed editor shortcut, unified library upload, reference removal, old URL, wide/narrow screenshots.",
   );
 } finally {
   if (browser) await browser.close();

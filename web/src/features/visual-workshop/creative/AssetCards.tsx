@@ -1,5 +1,10 @@
+import { ProjectSettingCardBinding } from "./ProjectSettingCardBinding";
+import { cardSettingImpact } from "./projectSettingsApi";
+import { SettingConfirmation } from "./SettingConfirmation";
 import * as Tabs from "@radix-ui/react-tabs";
 import { CardEditorTabs } from "./CardEditorTabs";
+import { CardScriptBinding } from "./CardScriptBinding";
+import { useScriptCardBinding } from "./useScriptCardBinding";
 import { CardCandidateImages } from "./CardCandidateImages";
 import { SceneStageBinding } from "./SceneStageBinding";
 import { CardLibraryGroups } from "./CardLibraryGroups";
@@ -60,7 +65,7 @@ const emptyDescriptions: Record<CardKind, string> = {
 
 const format = {
   character:
-    "横版角色设定板，从左到右为头部特写、正面全身、严格侧面全身、背面全身。同一人、同一套服装，完整展示、简洁中性背景。",
+    "纯角色三视图，约 8:7 画幅，从左到右仅为正面全身 FRONT、朝画面左方的严格 90° 侧面全身 STRICT SIDE、背面全身 BACK。同一角色、同一套服装、同一画风，等比例、脚底同一基线，平视自然直立，完整展示头顶、头饰、双手、衣摆和鞋底，保持不对称配饰所在侧。浅色中性背景，不加头像、表情、细节图或色卡。",
   scene:
     "无人场景主视图，呈现固定陈设、空间布局、门窗通道、材质和主光，保留明确空间地标。",
   prop: "同一道具的 2×2 设定板，依次为正面、严格侧面、背面、关键细节，无人和手，清晰展示结构材质与状态。",
@@ -309,13 +314,16 @@ function CardEditor({
     candidate_asset_ids: cardCandidateIds(initial),
   }));
   const [editorTab, setEditorTab] = useState("design");
-  const [dirty, setDirty] = useState(false);
+  const [cardDirty, setDirty] = useState(false);
+  const scriptBinding = useScriptCardBinding(project, initial.kind, initial.id);
+  const dirty = cardDirty || scriptBinding.dirty;
   const [working, setBusy] = useState(false);
   const busy = working || creation.busy;
   const confirmation = useConfirmation({
     portalContainer: dialog.current,
     pending: busy,
   });
+  const syncConfirmation = useConfirmation({ portalContainer: dialog.current });
   const [notice, setNotice] = useState("");
   const [modelId, setModelId] = useState("");
   const [size, setSize] = useState("");
@@ -379,6 +387,16 @@ function CardEditor({
   }
 
   async function saveDraft(value: Card) {
+    let syncToken: string | undefined;
+    if (value.title !== initial.title || value.design !== initial.design) {
+      const impact = await cardSettingImpact(value.id);
+      if (impact.affected.length) {
+        if (!await syncConfirmation.confirm({ title: "保存并同步项目设定？", confirmLabel: "保存并同步", description:
+          <SettingConfirmation impact={impact} source={value} target={impact.card!} /> }))
+          throw new Error("已取消保存，当前草稿已保留。");
+        syncToken = impact.confirmation;
+      }
+    }
     if (candidateIds.length > 80)
       throw new Error("候选图最多保留 80 张，请先整理候选图");
     let {
@@ -422,7 +440,7 @@ function CardEditor({
       ),
       model_asset_key: modelKey,
       voice_asset_id: voice,
-    });
+    }, syncToken);
   }
 
   useEffect(() => {
@@ -469,6 +487,21 @@ function CardEditor({
     setDraft({ ...value, candidate_asset_ids: cardCandidateIds(value) });
     setDirty(false);
     onChanged(value);
+  }
+
+  async function saveChanges() {
+    // Card and script have separate revision checks. Retain a failed binding
+    // draft while adopting the successful card revision, so retries are safe.
+    const current = cardDirty ? await saveDraft(draft) : draft;
+    if (cardDirty) apply(current);
+    try {
+      await scriptBinding.save();
+    } catch (failure) {
+      throw new Error(`设定卡已保存，剧本绑定未保存：${apiErrorMessage(failure)}`);
+    }
+    if (cardDirty) await Promise.all(["visual-project-settings", "visual-script", "visual-project-cards"]
+      .map(key => client.invalidateQueries({ queryKey: [key] })));
+    return current;
   }
 
   async function run(action: () => Promise<void>) {
@@ -589,12 +622,10 @@ function CardEditor({
                 canGenerate={canUseModels && !draft.archived}
               />
               <Tabs.Content value="design" className="card-editor-panel">
-                <div className="card-editor-panel-heading">
-                  <h3>基本设定</h3>
-                  <p>记录外观与细节，让创作保持一致。</p>
-                </div>
                 {readOnly ? (
                   <dl className="card-editor-read-only">
+                    <dt>名称</dt>
+                    <dd>{draft.title}</dd>
                     <dt>描述</dt>
                     <dd>{draft.design || "暂无描述"}</dd>
                   </dl>
@@ -643,85 +674,47 @@ function CardEditor({
                   />
                 )}
               </Tabs.Content>
-              {!readOnly && (
-                <Tabs.Content
-                  value="materials"
-                  className="card-editor-panel"
-                  forceMount
-                >
-                  <div className="card-editor-panel-heading">
-                    <h3>关联资源</h3>
-                    <p>查看和管理此设定关联的图片与 3D 模型。</p>
+              <Tabs.Content value="materials" className="card-editor-panel card-editor-associations" forceMount>
+                <ProjectSettingCardBinding project={project} card={draft} disabled={busy || cardDirty || scriptBinding.dirty}
+                  readOnly={readOnly} onUpdated={apply} />
+                <section className="card-editor-resource" aria-label="采用图关联">
+                  <h4>采用图</h4>
+                  <div className="card-editor-resource-row">
+                    {draft.adopted_asset_id ? <>
+                      <ImagePreview size={320} alt={`${draft.title}已关联的采用图`}
+                        src={`/v1/files/${draft.adopted_asset_id}/content`} />
+                      <span className="card-editor-resource-name">{pickedAssets[draft.adopted_asset_id]?.label ?? `${draft.title} · 采用图`}<small>图片</small></span>
+                      <a href={`/v1/files/${draft.adopted_asset_id}/content`} target="_blank" rel="noreferrer">查看 <ArrowUpRight size={14} aria-hidden /></a>
+                    </> : <span className="card-editor-resource-name is-empty">未选择采用图</span>}
+                    {!readOnly && <button type="button" className="creative-quiet" aria-label="选择采用图" aria-haspopup="dialog"
+                      disabled={busy} onClick={() => setPicker("image")}>{draft.adopted_asset_id ? "更换" : "选择采用图"}</button>}
                   </div>
-                  <div className="card-editor-fields">
-                    <div className="card-editor-select-field">
-                      <span>采用图</span>
-                      {draft.adopted_asset_id && (
-                        <div className="card-editor-linked-image">
-                          <ImagePreview
-                            size={320}
-                            alt={`${draft.title}已关联的采用图`}
-                            src={`/v1/files/${draft.adopted_asset_id}/content`}
-                          />
-                          <a
-                            href={`/v1/files/${draft.adopted_asset_id}/content`}
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                            查看关联图片 <ArrowUpRight size={14} aria-hidden />
-                          </a>
-                        </div>
-                      )}
-                      <button
-                        type="button"
-                        className="searchable-picker-trigger"
-                        aria-label="选择采用图"
-                        aria-haspopup="dialog"
-                        disabled={busy}
-                        onClick={() => setPicker("image")}
-                      >
-                        <span>
-                          {draft.adopted_asset_id
-                            ? (pickedAssets[draft.adopted_asset_id]?.label ??
-                              "更换采用图")
-                            : "选择采用图"}
-                        </span>
-                        <Search size={15} aria-hidden />
-                      </button>
-                    </div>
-                    <div className="card-editor-select-field">
-                      <span>3D 模型</span>
-                      <button
-                        type="button"
-                        className="searchable-picker-trigger"
-                        aria-label="关联 3D 模型"
-                        aria-haspopup="dialog"
-                        disabled={busy}
-                        onClick={() => setPicker("model")}
-                      >
-                        <span>
-                          {draft.model_asset_key
-                            ? (pickedAssets[draft.model_asset_key]?.label ??
-                              "更换已关联模型")
-                            : "关联 3D 模型"}
-                        </span>
-                        <Search size={15} aria-hidden />
-                      </button>
-                    </div>
+                </section>
+                <section className="card-editor-resource" aria-label="3D 模型关联">
+                  <h4>3D 模型</h4>
+                  <div className="card-editor-resource-row">
+                    <span className={`card-editor-resource-name${draft.model_asset_key ? "" : " is-empty"}`}>
+                      {draft.model_asset_key ? (pickedAssets[draft.model_asset_key]?.label ?? "已关联 3D 模型") : "未关联"}
+                    </span>
+                    {!readOnly && <button type="button" className="creative-quiet" aria-label="关联 3D 模型" aria-haspopup="dialog"
+                      disabled={busy} onClick={() => setPicker("model")}>{draft.model_asset_key ? "更换模型" : "关联模型"}</button>}
                   </div>
-                  {project && draft.kind === "scene" && (
-                    <SceneStageBinding
-                      project={project}
-                      cardId={draft.id}
-                      title={draft.title}
-                      readOnly={readOnly}
-                      onOpen={async (id) => {
-                        if (await close()) onOpenPrevis?.(id);
-                      }}
-                    />
-                  )}
-                </Tabs.Content>
-              )}
+                </section>
+                {project && draft.kind === "scene" && <SceneStageBinding project={project} cardId={draft.id} title={draft.title}
+                  readOnly={readOnly} onOpen={async (id) => { if (await close()) onOpenPrevis?.(id); }} />}
+                <details className="card-editor-script-binding"><summary>剧本绑定</summary><CardScriptBinding
+                  project={project}
+                  card={draft}
+                  binding={scriptBinding}
+                  busy={busy}
+                  readOnly={readOnly}
+                  onSelected={(name) => {
+                    if (["新建人设卡", "新建角色卡", "新建场景卡", "新建道具卡"].includes(draft.title))
+                      edit({ title: name.slice(0, 120) });
+                  }}
+                />
+                </details>
+              </Tabs.Content>
               {!readOnly && canUseModels && !draft.archived && (
                 <Tabs.Content value="generation" className="card-editor-panel">
                   <div className="card-editor-panel-heading">
@@ -805,10 +798,7 @@ function CardEditor({
                       }
                       onClick={() =>
                         void run(async () => {
-                          const current = dirty
-                            ? await saveDraft(draft)
-                            : draft;
-                          if (dirty) apply(current);
+                          const current = await saveChanges();
                           if (current.parent_asset_id)
                             await placeCardImage(
                               generationProject,
@@ -879,7 +869,7 @@ function CardEditor({
               if (
                 !(await confirmation.confirm({
                   title: "载入已保存版本？",
-                  description: "当前未保存的设定草稿将被舍弃。",
+                  description: "当前未保存的设定和剧本绑定修改将被舍弃。",
                   confirmLabel: "载入已保存版本",
                   cancelLabel: "保留草稿",
                 }))
@@ -888,6 +878,7 @@ function CardEditor({
               await run(async () => {
                 const fresh = await listCards();
                 const item = fresh.find((entry) => entry.id === draft.id);
+                await scriptBinding.reload();
                 if (item) apply(item);
               });
             }}
@@ -965,7 +956,7 @@ function CardEditor({
               className="creative-primary"
               disabled={!dirty || busy || !draft.title.trim()}
               onClick={() =>
-                void run(async () => apply(await saveDraft(draft)))
+                void run(async () => { await saveChanges(); })
               }
             >
               保存设定卡
@@ -974,6 +965,7 @@ function CardEditor({
         </footer>
       )}
       {confirmation.dialog}
+      {syncConfirmation.dialog}
     </dialog>
   );
 }

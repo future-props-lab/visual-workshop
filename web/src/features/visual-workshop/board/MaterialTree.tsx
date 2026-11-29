@@ -1,5 +1,4 @@
 import { designKind } from "./designCategories";
-import { LoadingState } from "@shared/ui/LoadingState";
 import { ChevronRight, Folder } from "lucide-react";
 import type { VisualCanvasNode, VisualMaterialCategory } from "../api";
 import { BoardMenu } from "./BoardMenu";
@@ -10,7 +9,6 @@ import {
   type NodeManagementAction,
 } from "./NodeManagementMenu";
 import { setCanvasAssetDragData } from "../canvas/canvasAssetDrag";
-import { GenerationSpinner } from "../generation/GenerationActivity";
 import { NodeApproval } from "../NodeApproval";
 
 export type TreeAction = {
@@ -90,7 +88,7 @@ export function MaterialTree({
           <small>
             {nodeTypeNames[node.kind]} ·{" "}
             {runningNodeIds?.has(node.id) ? (
-              <LoadingState variant="inline" label="生成中" />
+              "生成中"
             ) : node.final_version ? (
               `最终 v${node.final_version}`
             ) : (
@@ -103,9 +101,7 @@ export function MaterialTree({
           <span
             className="board-material-running"
             aria-label={`${node.title}生成中`}
-          >
-            <GenerationSpinner />
-          </span>
+          />
         ) : (
           node.final_version && (
             <i className="board-material-ready" aria-label="已有最终输出" />

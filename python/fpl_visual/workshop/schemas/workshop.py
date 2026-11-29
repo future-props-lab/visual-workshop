@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections import deque
+from uuid import UUID
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, field_validator, model_validator
@@ -90,9 +91,23 @@ class VisualWorkshopProjectListOut(BaseModel):
     items: list[VisualWorkshopProjectOut]
 
 
+class VisualProjectDesignWarning(BaseModel):
+    code: Literal["design_bindings_follow_nodes"]
+    field: str
+    message: str
+
+
 class VisualProjectSnapshotImportOut(BaseModel):
     project: VisualWorkshopProjectOut
-    warnings: list[ProjectSnapshotImportWarning] = Field(default_factory=list)
+    warnings: list[ProjectSnapshotImportWarning | VisualProjectDesignWarning] = Field(default_factory=list)
+
+
+class VisualProjectCopyIn(BaseModel):
+    request_id: UUID
+
+
+class VisualProjectCopyOut(VisualProjectSnapshotImportOut):
+    copy_scope: Literal["full", "design-v1"]
 
 
 class VisualWorkshopProjectCreateIn(BaseModel):

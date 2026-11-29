@@ -57,6 +57,8 @@ class SqlCreativeRecords:
                 card = available.get(identity)
                 if (identity, kind) not in previous and (not card or card.kind != kind or card.archived):
                     raise ProjectResourceError('素材不存在、类型不符或未加入当前项目', 'visual_script_reference', 422)
+            from fpl_visual.workshop.project_settings import ProjectSettings
+            await ProjectSettings(self.session, self.owner).validate_script(project_id, body)
             episodes = stored_episodes(body.episodes)
             if row is None:
                 self.session.add(VisualScript(project_id=project_id, episodes=episodes, revision=1))
@@ -129,12 +131,23 @@ class SqlCreativeRecords:
                     )
                 row = VisualAssetCard(owner_user_id=self.owner)
                 self.session.add(row)
-            else:
+            from fpl_visual.workshop.project_settings import ProjectSettings
+            settings = ProjectSettings(self.session, self.owner)
+            text_changed = previous is not None and (
+                previous.title, previous.design
+            ) != (prepared.data.title, prepared.data.design)
+            if text_changed:
+                impact = await settings.impact(card_id=row.id)
+                if impact.affected:
+                    settings.confirm(impact, getattr(data, 'sync_confirmation', None))
+            if previous is not None:
                 row.revision += 1
             row.data = prepared.data.model_dump()
             row.project_id = prepared.source_project_id
             row.media_projects = prepared.media_projects
             await self.session.flush()
+            if text_changed:
+                await settings.synchronize(row)
             result = card_out(row)
             await self.session.commit()
             return result

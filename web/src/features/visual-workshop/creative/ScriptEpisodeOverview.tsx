@@ -1,187 +1,70 @@
-import { useRef } from "react";
-import { ArrowDown, ArrowUp, Clapperboard, GripVertical } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronRight } from "lucide-react";
 import type { ScriptScene } from "./api";
-import type { Shot } from "../storyboard/api";
-import type { VisualCanvasNode } from "../api";
-import { OutputPreview } from "../board/OutputPreview";
+import type { ProjectSetting } from "./projectSettingsApi";
+import { settingLabels } from "./projectSettingsApi";
+import { settingIcons } from "./settingIcons";
+import { textSettingIds } from "./SettingSummary";
+import { BoardMenu } from "../board/BoardMenu";
 import "./script-episode.css";
 
 type Episode = { id: string; title: string; scenes: ScriptScene[] };
 
-export function ScriptEpisodeOverview({
-  episode,
-  showHeading = true,
-  shots,
-  nodes,
-  busy,
-  readOnly,
-  onOrder,
-  onEdit,
-  onProduction,
-}: {
+export function ScriptEpisodeOverview({ episode, showHeading = true, settings, busy, readOnly, onOrder, onEdit }: {
   episode: Episode;
   showHeading?: boolean;
-  shots: Shot[];
-  nodes: VisualCanvasNode[];
+  settings: ProjectSetting[];
   busy: boolean;
   readOnly: boolean;
   onOrder: (scenes: Episode["scenes"]) => void;
   onEdit: (id: string) => void;
-  onProduction?: (id: string) => void;
 }) {
-  const dragging = useRef("");
-  const nodeById = new Map(nodes.map((node) => [node.id, node]));
-  const byScene = new Map<string, Shot[]>();
-  for (const shot of shots) {
-    if (!shot.source) continue;
-    const group = byScene.get(shot.source.scene_id) ?? [];
-    group.push(shot);
-    byScene.set(shot.source.scene_id, group);
-  }
-  function reorder(fromId: string, toId: string) {
+  function reorder(index: number, delta: number) {
     if (busy || readOnly) return;
-    const from = episode.scenes.findIndex((scene) => scene.id === fromId);
-    const to = episode.scenes.findIndex((scene) => scene.id === toId);
-    if (from < 0 || to < 0 || from === to) return;
+    const to = index + delta;
+    if (to < 0 || to >= episode.scenes.length) return;
     const scenes = [...episode.scenes];
-    scenes.splice(to, 0, scenes.splice(from, 1)[0]);
+    [scenes[index], scenes[to]] = [scenes[to], scenes[index]];
     onOrder(scenes);
   }
   return (
     <section className="script-episode-overview" aria-label="场景镜头">
-      {showHeading && (
-        <header className="script-episode-heading">
-          <h2>{episode.title}</h2>
-          <span>{episode.scenes.length} 个镜头 · 按顺序串联</span>
-          {!readOnly && <small>拖动或上下移动镜头，保存剧本后保留顺序。</small>}
-        </header>
-      )}
+      {showHeading && <h2 className="script-episode-heading">{episode.title}</h2>}
       <ol className="script-episode-sequence" aria-label="场景镜头顺序">
-        {episode.scenes.map((scene, index) => {
-          const linked = byScene.get(scene.id) ?? [];
-          const media = linked.flatMap((shot) => {
-            const video = nodeById.get(shot.video_node_id ?? "");
-            const image = nodeById.get(shot.image_node_id ?? "");
-            const node =
-              video?.kind === "video" && video.asset_id
-                ? video
-                : image?.kind === "image" && image.asset_id
-                  ? image
-                  : undefined;
-            return node ? [{ node, shot }] : [];
-          });
+        {episode.scenes.map((shot, index) => {
+          const ids = new Set(textSettingIds(shot));
+          const references = (["character", "scene", "prop"] as const).map(kind => ({
+            kind, items: settings.filter(item => item.kind === kind && ids.has(item.id)),
+          })).filter(group => group.items.length);
+          const excerpt = (shot.blocks.find(block => block.kind === "narrative" && block.text.trim())?.text
+            || shot.blocks.find(block => block.text.trim())?.text || shot.text).replace(/\s+/g, " ").trim();
+          const summary = excerpt.match(/^.*?[。！？!?]/u)?.[0] ?? excerpt;
           return (
-            <li
-              key={scene.id}
-              className="script-episode-block"
-              onDragOver={(event) => {
-                if (!busy && !readOnly && dragging.current)
-                  event.preventDefault();
-              }}
-              onDrop={(event) => {
-                if (!dragging.current) return;
-                event.preventDefault();
-                reorder(dragging.current, scene.id);
-                dragging.current = "";
-              }}
-            >
-              <div className="script-episode-block-toolbar">
-                <span className="script-episode-number">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                {!readOnly && (
-                  <div>
-                    <button
-                      type="button"
-                      aria-label={`拖动排序 ${scene.title}`}
-                      disabled={busy}
-                      draggable={!busy}
-                      onDragStart={(event) => {
-                        if (busy) {
-                          event.preventDefault();
-                          return;
-                        }
-                        dragging.current = scene.id;
-                        event.dataTransfer.effectAllowed = "move";
-                        event.dataTransfer.setData("text/plain", scene.id);
-                      }}
-                      onDragEnd={() => {
-                        dragging.current = "";
-                      }}
-                    >
-                      <GripVertical size={15} aria-hidden />
-                    </button>
-                    <button
-                      type="button"
-                      aria-label={`上移镜头 ${scene.title}`}
-                      disabled={busy || index === 0}
-                      onClick={() =>
-                        reorder(scene.id, episode.scenes[index - 1].id)
-                      }
-                    >
-                      <ArrowUp size={15} aria-hidden />
-                    </button>
-                    <button
-                      type="button"
-                      aria-label={`下移镜头 ${scene.title}`}
-                      disabled={busy || index === episode.scenes.length - 1}
-                      onClick={() =>
-                        reorder(scene.id, episode.scenes[index + 1].id)
-                      }
-                    >
-                      <ArrowDown size={15} aria-hidden />
-                    </button>
-                  </div>
-                )}
-              </div>
-              <div className="script-episode-thumbnail">
-                {media[0] ? (
-                  <OutputPreview
-                    kind={media[0].node.kind}
-                    assetId={media[0].node.asset_id}
-                    compact
-                  />
-                ) : (
-                  <Clapperboard size={32} aria-hidden />
-                )}
-              </div>
-              <div className="script-episode-block-copy">
-                <h3>{scene.title}</h3>
-                {scene.heading && <small>{scene.heading}</small>}
-                <p>{scene.text || "尚未填写镜头内容"}</p>
-              </div>
-              <footer>
-                <button
-                  className="creative-quiet"
-                  disabled={busy}
-                  onClick={() => onEdit(scene.id)}
-                >
-                  {readOnly ? "查看剧本" : "编辑镜头"}
-                </button>
-                <span>
-                  {media.length
-                    ? `${media.length} 项已有画面`
-                    : linked.length
-                      ? "等待制作输出"
-                      : "尚未关联制作"}
-                </span>
-              </footer>
-              {linked.length > 0 && (
-                <div className="script-episode-productions">
-                  {linked.map((shot) => (
-                    <button
-                      key={shot.id}
-                      className="creative-quiet"
-                      disabled={busy || !onProduction}
-                      onClick={() => onProduction?.(shot.id)}
-                      aria-label={`查看制作 ${shot.title}`}
-                    >
-                      <Clapperboard size={14} aria-hidden />
-                      <span>{shot.title}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
+            <li key={shot.id} className="script-episode-row">
+              <button type="button" className="script-shot-row-link" disabled={busy}
+                aria-label={`编辑镜头 ${shot.title}`} onClick={() => onEdit(shot.id)}>
+                <span className="script-episode-number">{String(index + 1).padStart(2, "0")}</span>
+                <strong className="script-shot-row-title">{shot.title}</strong>
+                <span className="script-shot-row-summary">{summary}</span>
+                <ChevronRight className="script-shot-row-arrow" size={16} aria-hidden />
+                {references.length > 0 && <span className="script-shot-row-references">
+                  {references.map(({ kind, items }) => {
+                    const Icon = settingIcons[kind];
+                    return <span key={kind} className="script-shot-row-settings" role="group" aria-label={settingLabels[kind]}>
+                      {items.map(item => <span key={item.id} className="script-shot-setting-tag">
+                        <Icon size={14} aria-hidden /><span>{item.title}</span>
+                      </span>)}
+                    </span>;
+                  })}
+                </span>}
+              </button>
+              {!readOnly && episode.scenes.length > 1 && <BoardMenu
+                label={`调整镜头顺序 ${shot.title}`} triggerClassName="script-shot-row-menu"
+                items={[-1, 1].map(delta => ({
+                  label: delta < 0 ? "上移镜头" : "下移镜头",
+                  icon: delta < 0 ? <ArrowUp size={14} /> : <ArrowDown size={14} />,
+                  disabled: busy || index + delta < 0 || index + delta >= episode.scenes.length,
+                  onSelect: () => reorder(index, delta),
+                }))} />}
             </li>
           );
         })}

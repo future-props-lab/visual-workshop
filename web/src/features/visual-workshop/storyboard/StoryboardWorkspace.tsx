@@ -1,3 +1,5 @@
+import { SettingSummary, shotSettingIds } from "../creative/SettingSummary";
+import { listSettings, settingsKey } from "../creative/projectSettingsApi";
 import { nodeParameters, configuredDurationLabel } from "./nodeParameters";
 import type { StoryboardWorkbench } from "./workbench";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -88,6 +90,7 @@ export default function StoryboardWorkspace({
   readOnly?: boolean;
 }) {
   const client = useQueryClient();
+  const projectSettings = useQuery({ queryKey: settingsKey(project), queryFn: ({ signal }) => listSettings(project, signal) });
   const key = keys.storyboard(project);
   const query = useQuery({
     queryKey: key,
@@ -353,6 +356,7 @@ export default function StoryboardWorkspace({
           />
         </label>
       </fieldset>
+      <SettingSummary items={(projectSettings.data ?? []).filter(item => shotSettingIds(sourceScene, selected.source ?? undefined).includes(item.id))} />
       {selected.source && (
         <>
           <small>

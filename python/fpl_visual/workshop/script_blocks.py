@@ -26,7 +26,8 @@ def split_script_text(text, shot_id):
             elif label in {'音乐', '背景音乐', '配乐', 'BGM'}:
                 kind = 'music'
             elif label not in {'画面', '叙述', '旁白', '动作', '结尾', '说明', '镜头'}:
-                kind, speaker = 'dialogue', re.sub(r'[（(].*$', '', label)
+                kind = 'monologue' if re.search(r'[（(](?:内心独白|内心|心声|OS)[）)]', label, re.I) else 'dialogue'
+                speaker = re.sub(r'[（(].*$', '', label)
         blocks.append(dict(id=str(uuid5(namespace, f'block:{index}')),
                            kind=kind, text=body, separator=separator, speaker_name=speaker))
     return blocks

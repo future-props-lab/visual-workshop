@@ -1,0 +1,3 @@
+export interface OutputPath {project_id:string;node_id:string;output_id:string}
+export interface OutputMedia {project_id:string;node_id:string;output_id:string;kind:'image'|'video';filename:string|null;mime_type:string|null;byte_size:number|null;duration_seconds:number|null;preview_path:string;content_path:string;open_path:string}
+export function outputMediaClient(request:(method:string,path:string,args:unknown,signal:AbortSignal,binary?:boolean)=>Promise<any>, readContent?:(path:OutputPath,signal:AbortSignal,range?:string)=>Promise<Response>): {content(path:OutputPath,signal:AbortSignal,range?:string):Promise<Response>;describe(path:OutputPath,signal:AbortSignal):Promise<OutputMedia>;preview(path:OutputPath,signal:AbortSignal):Promise<Uint8Array>};

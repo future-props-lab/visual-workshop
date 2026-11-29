@@ -27,16 +27,17 @@ import {
 } from "@shared/ui/WorkshopAppChrome";
 import {
   createVisualWorkshopProject,
+  copyVisualWorkshopProject,
   deleteVisualWorkshopProject,
   exportVisualWorkshopProjectSnapshot,
   getVisualWorkshopProjects,
   importVisualWorkshopProjectSnapshot,
-  openVisualWorkshopProjectFolder,
   patchVisualWorkshopProject,
   type VisualWorkshopProject,
 } from "@features/visual-workshop/api";
 import { visualWorkshopQueryKeys } from "@features/visual-workshop/queryKeys";
 import "@features/visual-workshop/visual-workshop.css";
+import { ProjectDeletionDialog } from "./ProjectDeletionDialog";
 
 function errorMessage(error: unknown) {
   if (error instanceof ApiError && error.problem.code === "revision_conflict")
@@ -68,7 +69,7 @@ export function VisualWorkshopProjectsPage({
     deleteMutation,
     importMutation,
     exportMutation,
-    openFolderMutation,
+    copyMutation,
     pending,
   } = useProjectLibraryController<VisualWorkshopProject>({
     queryKey: visualWorkshopQueryKeys.projects,
@@ -82,7 +83,8 @@ export function VisualWorkshopProjectsPage({
       runTransfer((onProgress) =>
         exportVisualWorkshopProjectSnapshot(project.id, { onProgress }),
       ),
-    openFolder: (project) => openVisualWorkshopProjectFolder(project.id),
+    copyProject: (project, requestId) => copyVisualWorkshopProject(project.id, requestId),
+    onCopied: () => setQuery(""),
     onOpenProject,
     errorMessage,
   });
@@ -184,12 +186,13 @@ export function VisualWorkshopProjectsPage({
                     exportMutation.isPending &&
                     exportMutation.variables?.id === project.id
                   }
-                  opening={
-                    openFolderMutation.isPending &&
-                    openFolderMutation.variables?.id === project.id
+                  copying={
+                    copyMutation.isPending &&
+                    copyMutation.variables?.id === project.id
                   }
+                  copyDisabled={copyMutation.isPending}
                   onExport={() => exportMutation.mutate(project)}
-                  onOpenFolder={() => openFolderMutation.mutate(project)}
+                  onCopy={() => copyMutation.mutate(project)}
                 />
                 <button
                   aria-label="重命名"
@@ -238,7 +241,10 @@ export function VisualWorkshopProjectsPage({
           <strong>没有找到匹配的项目</strong>
         </div>
       )}
-      {editor ? (
+      {editor?.mode === "delete" ? (
+        <ProjectDeletionDialog key={editor.project.id} project={editor.project}
+          onCancel={() => setEditor(null)} onDeleted={(message) => { setEditor(null); if (message) setNotice(message); }} />
+      ) : editor ? (
         <ProjectEditorDialog
           editor={editor}
           noun="项目"

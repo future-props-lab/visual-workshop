@@ -25,9 +25,11 @@ function normalizedScript(value: ScriptResponse): Script {
       ...episode,
       scenes: (episode.scenes ?? []).map((scene) => ({
         ...scene,
+        scene_card_id: scene.scene_card_id ?? null,
         shots: (scene.shots ?? []).map((shot) => ({
           ...shot,
-          blocks: shot.blocks ?? [],
+          setting_ids: shot.setting_ids ?? [],
+          blocks: (shot.blocks ?? []).map(block => ({ ...block, speaker_card_id: block.speaker_card_id ?? null })),
           text: shot.text,
         })),
       })),
@@ -35,7 +37,7 @@ function normalizedScript(value: ScriptResponse): Script {
   };
 }
 // Existing production source IDs refer to script shots, not narrative scenes.
-export type ScriptBlock = Required<components["schemas"]["ScriptBlock"]>;
+export type ScriptBlock = Omit<Required<components["schemas"]["ScriptBlock"]>, "mentions" | "speaker_setting_id"> & { speaker_setting_id?: string | null; mentions?: components["schemas"]["ScriptMention"][] };
 export type ScriptScene = Omit<
   components["schemas"]["ScriptShot"],
   "blocks"
@@ -135,7 +137,7 @@ export async function createCard(
   );
 }
 
-export async function saveCard(value: Card) {
+export async function saveCard(value: Card, sync_confirmation?: string) {
   return unwrap(
     await api.PUT(card, {
       params: { path: { card_id: value.id } },
@@ -153,6 +155,7 @@ export async function saveCard(value: Card) {
         model_asset_key: value.model_asset_key,
         archived: value.archived,
         expected_revision: value.revision,
+        sync_confirmation,
       },
     }),
   );

@@ -66,13 +66,14 @@ async def scoped_assets(session, project, identities, *, include_private, includ
     ).all()
 
 
-async def metadata(session, settings, project, query):
+async def metadata(session, settings, project, query, *, referenced_only=False):
     await session.execute(text("BEGIN"))
     await check_project_scope(session, "visual", project)
-    requested, excluded = set(query.asset_ids), set(query.excluded_generated)
+    requested = set(query.asset_ids)
+    excluded = set(getattr(query, "excluded_generated", ()))
     rows = [
         (row, placement)
-        for row, placement in await scoped_assets(session, project, requested, include_private=True)
+        for row, placement in await scoped_assets(session, project, requested, include_private=not referenced_only)
         if row.id in requested or row.id not in excluded
     ]
     if requested - {row.id for row, _ in rows}:

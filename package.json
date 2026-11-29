@@ -44,7 +44,7 @@
     "@deepseek-ai/schemastery": "~3.18.5"
   },
   "icon": "./src/icon.svg",
-  "description": "\u89c6\u89c9\u521b\u4f5c\u5de5\u574a\u72ec\u7acb\u5e94\u7528\u4e0e DSH \u8fde\u63a5\u63d2\u4ef6",
+  "description": "视觉创作工坊独立应用与 DSH 连接插件",
   "os": [
     "darwin"
   ],
@@ -64,6 +64,7 @@
   "exports": {
     ".": "./src/index.mjs",
     "./service-manifest.json": "./src/runtime/service.json",
-    "./native-tools.json": "./src/native-tools.json"
+    "./native-tools.json": "./src/native-tools.json",
+    "./output-media": "./src/output-media.mjs"
   }
 }

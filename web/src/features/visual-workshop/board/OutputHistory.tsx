@@ -7,7 +7,7 @@ import {
 } from "../generation/CancelQueuedTasks";
 import { useRef, useState, type ReactNode } from "react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { Check, Eye, Trash2, Upload } from "lucide-react";
+import { Check, Clock3, Eye, Trash2, Upload } from "lucide-react";
 import { ConfirmDialog } from "@shared/ui/ConfirmDialog";
 import {
   getNodeOutputs,
@@ -20,11 +20,12 @@ import {
   type GenerationTask,
   type GenerationBatch,
 } from "../api";
-import { nodeGenerationActivity } from "../generation/generationActivityModel";
 import {
-  GenerationActivity,
-  GenerationSpinner,
-} from "../generation/GenerationActivity";
+  latestNodeGenerationTask,
+  nodeGenerationActivity,
+} from "../generation/generationActivityModel";
+import { GenerationActivity } from "../generation/GenerationActivity";
+import { GenerationFailure } from "../generation/GenerationFailure";
 import { visualWorkshopQueryKeys } from "../queryKeys";
 import { VideoOutputPreview } from "./VideoOutputPreview";
 import { OutputPreview } from "./OutputPreview";
@@ -52,6 +53,7 @@ export function OutputHistory({
 
   const node = controller.nodes.find((node) => node.id === nodeId)!;
   const activity = nodeGenerationActivity(node, tasks, batches);
+  const latestTask = latestNodeGenerationTask(node, tasks);
   const uploadInput = useRef<HTMLInputElement>(null);
   const [previewBackground, setPreviewBackground] = useState("#000000");
   const [detailTab, setDetailTab] = useState("versions");
@@ -142,12 +144,6 @@ export function OutputHistory({
             </div>
           )}
         </div>
-        {activity && (
-          <span className="board-state-badge is-running">
-            <GenerationSpinner />
-            {activity.label}
-          </span>
-        )}
         {showing && showing.id !== node.final_output_id && (
           <button
             disabled={pending}
@@ -171,6 +167,9 @@ export function OutputHistory({
           已有结果使用了旧的输入版本；下次生成将使用当前绑定的输入。
         </p>
       )}
+      {!activity && (
+        <GenerationFailure task={latestTask} previewVersion={showing?.version} />
+      )}
       {node.kind === "video" && !(activity && !showing && !node.asset_id) ? (
         <VideoOutputPreview
           key={`${nodeId}:${showing?.id ?? node.asset_id ?? "empty"}`}
@@ -186,7 +185,7 @@ export function OutputHistory({
               className="board-generating-placeholder"
               aria-label="等待生成画面"
             >
-              <GenerationSpinner />
+              <Clock3 size={24} aria-hidden="true" />
               <span>等待生成画面</span>
             </div>
           ) : (

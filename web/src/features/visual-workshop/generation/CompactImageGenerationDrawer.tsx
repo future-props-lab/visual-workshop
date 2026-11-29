@@ -1,5 +1,4 @@
 import { InputReferenceDiff, InputPromptDiff } from "./InputDiff";
-import { LoadingState } from "@shared/ui/LoadingState";
 import { ProjectReferenceIssues } from "./ProjectReferenceIssues";
 import { useState } from "react";
 import { CustomSelect } from "@shared/ui/CustomSelect";
@@ -380,7 +379,7 @@ export function CompactImageGenerationDrawer({
             {controller.layout === "workbench" && (
               <span>
                 {generating ? (
-                  <LoadingState variant="inline" label="生成中" />
+                  "生成中"
                 ) : isSubmitting ? (
                   "提交中"
                 ) : (

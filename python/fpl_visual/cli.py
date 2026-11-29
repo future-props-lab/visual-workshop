@@ -60,10 +60,13 @@ def main():
         secret = os.environ.get("FPL_DESKTOP_LAUNCH_SECRET", "")
         if len(secret) < 32 or options.state_root is None:
             parser.error("桌面入口需要独立数据目录和启动凭据")
-        host = prepare(root, options.port)
-        uvicorn.run(create_app(root, port=options.port, web_root=options.web_root,
-            embedded_core=host, launch_secret=secret), host="127.0.0.1", port=options.port,
-            proxy_headers=False, access_log=False)
+        from .runtime.lifecycle.locking import service_lock
+
+        with service_lock(root / "application"):
+            host = prepare(root, options.port)
+            uvicorn.run(create_app(root, port=options.port, web_root=options.web_root,
+                embedded_core=host, launch_secret=secret, lock_held=True), host="127.0.0.1", port=options.port,
+                proxy_headers=False, access_log=False)
     elif options.command == "init":
         initialize(root)
         import hashlib
@@ -82,13 +85,16 @@ def main():
 
         from fpl_visual.gateway import create_app
 
-        uvicorn.run(
-            create_app(root, port=options.port, web_root=options.web_root),
-            host="127.0.0.1",
-            port=options.port,
-            proxy_headers=False,
-            access_log=False,
-        )
+        from .runtime.lifecycle.locking import service_lock
+
+        with service_lock(root / "application"):
+            uvicorn.run(
+                create_app(root, port=options.port, web_root=options.web_root, lock_held=True),
+                host="127.0.0.1",
+                port=options.port,
+                proxy_headers=False,
+                access_log=False,
+            )
     elif options.command == "open":
         url = f"http://127.0.0.1:{options.port}/apps/visual-workshop"
         if options.output:

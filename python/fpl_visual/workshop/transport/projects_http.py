@@ -10,6 +10,8 @@ from fpl_visual.media.clients.project_reveal_http import (
 from fpl_visual.workshop.canvas_documents import VisualCanvasError
 from fpl_visual.workshop.canvas_writes import PREFIX, CanvasWrites
 from fpl_visual.workshop.project_deletion import ProjectDeletion
+from fpl_visual.workshop.project_deletion_cards import ProjectDeletionCards, ProjectDeletionImpact, ProjectDeletionIn
+from fpl_visual.workshop.transport.creative_asset_scope import creative_asset_inspection
 from fpl_visual.workshop.projects import Projects
 from fpl_visual.workshop.schemas.operations import VisualOperationsIn
 from fpl_visual.workshop.schemas.workshop import (
@@ -71,9 +73,19 @@ async def delete_project(
     owner_user_id: OwnerDep,
     project_id: str,
     expected_revision: int = Query(ge=0),
+    body: ProjectDeletionIn | None = None,
 ) -> dict[str, bool]:
-    await ProjectDeletion(request, session, owner_user_id).delete(project_id, expected_revision)
+    await ProjectDeletion(request, session, owner_user_id).delete(project_id, expected_revision, body)
     return {"deleted": True}
+
+
+@router.get("/{project_id}/deletion-impact", response_model=ProjectDeletionImpact)
+async def project_deletion_impact(
+    request: Request, session: SessionDep, owner_user_id: OwnerDep, project_id: str,
+):
+    return await ProjectDeletionCards(session, owner_user_id).preview(
+        project_id, creative_asset_inspection(request, session, owner_user_id)
+    )
 
 
 @router.get("/{project_id}/canvas", response_model=VisualCanvasDocumentOut)

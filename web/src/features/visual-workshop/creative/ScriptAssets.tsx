@@ -48,10 +48,12 @@ export function AssetChips({
   ids,
   names,
   cards,
+  bindings = {},
 }: {
   ids: string[];
   names?: string;
   cards: Card[];
+  bindings?: Record<string, string>;
 }) {
   const bound = ids.map((id) => cards.find((c) => c.id === id));
   const unbound = [
@@ -61,7 +63,7 @@ export function AssetChips({
         .map((s) => s.trim())
         .filter(Boolean),
     ),
-  ].filter((name) => !bound.some((c) => c?.title === name));
+  ].filter((name) => !bindings[name] && !bound.some((c) => c?.title === name));
   return (
     <div className="script-asset-chips">
       {ids.map((id, i) => (

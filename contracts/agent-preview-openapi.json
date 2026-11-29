@@ -57,6 +57,116 @@
           }
         }
       }
+    },
+    "/v1/visual-workshop/projects/{project_id}/nodes/{node_id}/outputs/{output_id}/media": {
+      "get": {
+        "summary": "Describe",
+        "operationId": "describe_v1_visual_workshop_projects__project_id__nodes__node_id__outputs__output_id__media_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Node Id"
+            }
+          },
+          {
+            "name": "output_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Output Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutputMedia"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/visual-workshop/projects/{project_id}/nodes/{node_id}/outputs/{output_id}/content": {
+      "get": {
+        "summary": "Content",
+        "operationId": "content_v1_visual_workshop_projects__project_id__nodes__node_id__outputs__output_id__content_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Node Id"
+            }
+          },
+          {
+            "name": "output_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Output Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "206": {
+            "description": "Partial media content"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -73,6 +183,93 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "OutputMedia": {
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "title": "Project Id"
+          },
+          "node_id": {
+            "type": "string",
+            "title": "Node Id"
+          },
+          "output_id": {
+            "type": "string",
+            "title": "Output Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "filename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filename"
+          },
+          "mime_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mime Type"
+          },
+          "byte_size": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Byte Size"
+          },
+          "duration_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Seconds"
+          },
+          "preview_path": {
+            "type": "string",
+            "title": "Preview Path"
+          },
+          "content_path": {
+            "type": "string",
+            "title": "Content Path"
+          },
+          "open_path": {
+            "type": "string",
+            "title": "Open Path"
+          }
+        },
+        "type": "object",
+        "required": [
+          "project_id",
+          "node_id",
+          "output_id",
+          "kind",
+          "preview_path",
+          "content_path",
+          "open_path"
+        ],
+        "title": "OutputMedia"
       },
       "ValidationError": {
         "properties": {

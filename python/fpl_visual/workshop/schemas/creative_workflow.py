@@ -15,19 +15,29 @@ class WorkflowModel(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
+class ScriptMention(WorkflowModel):
+    setting_id: Identifier
+    start: int = Field(ge=0)
+    end: int = Field(gt=0)
+
+
 class ScriptBlock(WorkflowModel):
     id: Identifier
-    kind: Literal['narrative', 'dialogue', 'sound', 'music'] = 'narrative'
+    kind: Literal['narrative', 'dialogue', 'monologue', 'sound', 'music'] = 'narrative'
     text: LongText = ''
     separator: Annotated[str, StringConstraints(pattern=r'^[\t \r\n]*$', max_length=12000)] = '\n\n'
     speaker_name: Annotated[str, StringConstraints(max_length=120)] = ''
     speaker_card_id: Identifier | None = None
+    speaker_setting_id: Identifier | None = None
+    mentions: list[ScriptMention] = Field(default_factory=list, max_length=200)
 
 
 class ScriptShot(WorkflowModel):
     id: Identifier
     title: Title
     heading: Annotated[str, StringConstraints(max_length=240)] = ""
+    setting_ids: list[Identifier] = Field(default_factory=list, max_length=500,
+                                          description='手动补充的本项目设定；正文和角色引用另行汇总')
     blocks: list[ScriptBlock] = Field(default_factory=list, max_length=200)
 
     @model_validator(mode='before')
@@ -50,6 +60,7 @@ class ScriptShot(WorkflowModel):
 
     @model_validator(mode='after')
     def block_text_limit(self):
+        self.setting_ids = list(dict.fromkeys(self.setting_ids))
         if len(self.text) > 12000:
             raise ValueError('镜头正文不能超过 12000 字')
         return self
@@ -69,7 +80,19 @@ class ScriptScene(WorkflowModel):
     scene_card_id: Identifier | None = None
     character_card_ids: list[Identifier] = Field(default_factory=list, max_length=80)
     prop_card_ids: list[Identifier] = Field(default_factory=list, max_length=80)
+    character_bindings: dict[Title, Identifier] = Field(default_factory=dict, max_length=80)
+    prop_bindings: dict[Title, Identifier] = Field(default_factory=dict, max_length=80)
     shots: list[ScriptShot] = Field(default_factory=list, max_length=200)
+
+    @model_validator(mode="after")
+    def include_named_cards(self):
+        for kind in ('character', 'prop'):
+            field = f'{kind}_card_ids'
+            ids = list(dict.fromkeys([*getattr(self, field), *getattr(self, f'{kind}_bindings').values()]))
+            if len(ids) > 80:
+                raise ValueError('每个场景的同类素材关联最多 80 项')
+            setattr(self, field, ids)
+        return self
 
 
 class ScriptEpisode(WorkflowModel):
@@ -140,6 +163,7 @@ def current_card_data(value: dict) -> dict:
 
 class CardUpdate(CardData):
     expected_revision: int = Field(ge=0)
+    sync_confirmation: str | None = None
 
 
 class CardOut(CardData):

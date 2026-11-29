@@ -102,11 +102,14 @@ class PrepareReferenceChange(BaseModel):
     visual_review_project: str | None = Field(default=None, pattern=r"^[A-Za-z0-9_-]{1,128}$")
     # An empty list marks project deletion; old conversation IDs are no longer accepted.
     visual_project_removal: list[str] | None = Field(default=None, max_length=0)
+    visual_project_retained_asset_ids: list[str] | None = Field(default=None, max_length=10000)
     # Keep the null field in the signed payload for existing reference changes.
     visual_conversation_project: None = None
 
     @model_validator(mode="after")
     def check_project_file_change(self):
+        if self.visual_project_retained_asset_ids is not None and self.visual_project_removal is None:
+            raise ValueError("保留原件仅适用于 Visual 项目删除")
         valid = {
             "file-name": self.video_file_rename is not None and self.video_file_removal is None,
             "file-removal": self.video_file_removal is not None and self.video_file_rename is None,
@@ -169,7 +172,8 @@ class PrepareReferenceChange(BaseModel):
         return self
 
     @field_validator(
-        "asset_ids", "metadata_asset_ids", "carried_asset_ids", "visual_project_removal"
+        "asset_ids", "metadata_asset_ids", "carried_asset_ids", "visual_project_removal",
+        "visual_project_retained_asset_ids",
     )
     @classmethod
     def canonical_assets(cls, values):

@@ -106,7 +106,7 @@ def prepare_card(
     if not data.source:
         source_project = None
     return CardWrite(
-        CardData.model_validate(data.model_dump(exclude={"expected_revision"})),
+        CardData.model_validate(data.model_dump(exclude={"expected_revision", "sync_confirmation"})),
         source_project,
         media,
     )

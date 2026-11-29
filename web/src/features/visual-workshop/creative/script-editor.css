@@ -11,8 +11,7 @@
   min-width: 0;
   gap: 6px;
   margin: 0 0 24px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--border);
+  padding-bottom: 0;
   font-size: 12px;
 }
 .script-page .script-breadcrumb > svg {

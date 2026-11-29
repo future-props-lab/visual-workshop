@@ -240,6 +240,9 @@ OPERATIONS: dict[str, tuple[tuple[str, str], ...]] = {
         ("PATCH", "/v1/visual-workshop/projects/{project_id}/asset-references/{reference_id}"),
         ("PUT", "/v1/visual-workshop/projects/{project_id}/canvas"),
         ("PUT", "/v1/visual-workshop/projects/{project_id}/script"),
+        ("POST", "/v1/visual-workshop/projects/{project_id}/settings"),
+        ("PUT", "/v1/visual-workshop/projects/{project_id}/settings/{setting_id}"),
+        ("POST", "/v1/visual-workshop/projects/{project_id}/settings/{setting_id}/association"),
         ("PUT", "/v1/visual-workshop/projects/{project_id}/storyboard"),
         ("PUT", "/v1/visual-workshop/projects/{project_id}/creation-links"),
         ("POST", "/v1/visual-workshop/projects/{project_id}/asset-cards"),
@@ -478,7 +481,11 @@ OPERATIONS: dict[str, tuple[tuple[str, str], ...]] = {
         ("GET", "/v1/visual-workshop/projects"),
         ("GET", "/v1/visual-workshop/projects/{project_id}"),
         ("GET", "/v1/visual-workshop/projects/{project_id}/canvas"),
+        ("GET", "/v1/visual-workshop/projects/{project_id}/deletion-impact"),
         ("GET", "/v1/visual-workshop/projects/{project_id}/script"),
+        ("GET", "/v1/visual-workshop/projects/{project_id}/settings"),
+        ("GET", "/v1/visual-workshop/projects/{project_id}/settings/{setting_id}/impact"),
+        ("GET", "/v1/visual-workshop/asset-cards/{card_id}/setting-impact"),
         ("GET", "/v1/visual-workshop/projects/{project_id}/storyboard"),
         ("GET", "/v1/visual-workshop/projects/{project_id}/creation-links"),
         ("GET", "/v1/visual-workshop/projects/{project_id}/asset-cards"),
@@ -693,6 +700,10 @@ OPERATIONS["configuration.manage"] += (
 
 OPERATIONS["projects.certify"] = (
     ("PATCH", "/v1/account/project-certification/{kind}/{project_id}"),
+)
+
+OPERATIONS["content.write"] += (
+    ("POST", "/v1/visual-workshop/projects/{project_id}/copies"),
 )
 
 ROUTE_PERMISSIONS = {

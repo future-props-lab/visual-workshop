@@ -3472,12 +3472,6 @@
     },
     {
       "service": "visual",
-      "method": "DELETE",
-      "path": "/v1/visual-workshop/projects/{project_id}",
-      "operation_id": "delete_project_v1_visual_workshop_projects__project_id__delete"
-    },
-    {
-      "service": "visual",
       "method": "GET",
       "path": "/v1/visual-workshop/projects/{project_id}",
       "operation_id": "get_project_v1_visual_workshop_projects__project_id__get"
@@ -3703,6 +3697,60 @@
       "method": "PUT",
       "path": "/v1/visual-workshop/projects/{project_id}/storyboard",
       "operation_id": "put_visual_storyboard_v1_visual_workshop_projects__project_id__storyboard_put"
+    },
+    {
+      "service": "visual",
+      "method": "GET",
+      "path": "/v1/visual-workshop/projects/{project_id}/settings",
+      "operation_id": "list_project_settings_v1_visual_workshop_projects__project_id__settings_get"
+    },
+    {
+      "service": "visual",
+      "method": "POST",
+      "path": "/v1/visual-workshop/projects/{project_id}/settings",
+      "operation_id": "create_project_setting_v1_visual_workshop_projects__project_id__settings_post"
+    },
+    {
+      "service": "visual",
+      "method": "PUT",
+      "path": "/v1/visual-workshop/projects/{project_id}/settings/{setting_id}",
+      "operation_id": "update_project_setting_v1_visual_workshop_projects__project_id__settings__setting_id__put"
+    },
+    {
+      "service": "visual",
+      "method": "GET",
+      "path": "/v1/visual-workshop/projects/{project_id}/settings/{setting_id}/impact",
+      "operation_id": "project_setting_impact_v1_visual_workshop_projects__project_id__settings__setting_id__impact_get"
+    },
+    {
+      "service": "visual",
+      "method": "POST",
+      "path": "/v1/visual-workshop/projects/{project_id}/settings/{setting_id}/association",
+      "operation_id": "associate_project_setting_v1_visual_workshop_projects__project_id__settings__setting_id__association_post"
+    },
+    {
+      "service": "visual",
+      "method": "GET",
+      "path": "/v1/visual-workshop/asset-cards/{card_id}/setting-impact",
+      "operation_id": "card_setting_impact_v1_visual_workshop_asset_cards__card_id__setting_impact_get"
+    },
+    {
+      "service": "visual",
+      "method": "POST",
+      "path": "/v1/visual-workshop/projects/{project_id}/copies",
+      "operation_id": "duplicate_project_v1_visual_workshop_projects__project_id__copies_post"
+    },
+    {
+      "service": "visual",
+      "method": "DELETE",
+      "path": "/v1/visual-workshop/projects/{project_id}",
+      "operation_id": "delete_project_v1_visual_workshop_projects__project_id__delete"
+    },
+    {
+      "service": "visual",
+      "method": "GET",
+      "path": "/v1/visual-workshop/projects/{project_id}/deletion-impact",
+      "operation_id": "project_deletion_impact_v1_visual_workshop_projects__project_id__deletion_impact_get"
     }
   ],
   "websockets": [

@@ -4,7 +4,7 @@
   align-items: center;
   gap: 10px;
   min-height: 36px;
-  margin: 0 0 12px;
+  margin: 0 0 24px;
 }
 .script-overview-title > div {
   display: flex;
@@ -23,6 +23,9 @@
   overflow-wrap: anywhere;
 }
 .script-header-meta {
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: var(--surface-soft);
   color: var(--muted);
   font-size: 12px;
   white-space: nowrap;
@@ -62,23 +65,22 @@
   display: grid;
   place-items: center;
   background: transparent;
-  border: 1px solid var(--border);
+  border: 0;
   border-radius: 6px;
   color: var(--muted);
 }
 .script-episode-page .script-scene-section {
-  margin: 12px 0 24px;
+  margin: 0 0 16px;
   border: 0;
-  padding: 0;
-}
-.script-episode-page .script-scene-section + .script-scene-section {
-  border-top: 1px solid var(--border);
-  padding-top: 22px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface-soft) 65%, var(--surface));
 }
 .script-episode-page .script-scene-section-heading {
-  margin: 0 0 12px;
+  margin: 0 0 6px;
   gap: 8px 14px;
   align-items: center;
+  flex-wrap: nowrap;
 }
 .script-scene-section-heading > span {
   font-size: 12px;
@@ -90,9 +92,10 @@
 .script-scene-title-link {
   display: inline-flex;
   align-items: center;
+  flex: 1;
   gap: 6px;
   min-width: 0;
-  padding: 4px 0;
+  padding: 4px 10px;
   border: 0;
   background: transparent;
   color: var(--text);
@@ -100,37 +103,16 @@
   font: inherit;
   font-size: 16px;
   font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
   cursor: pointer;
 }
+.script-scene-title-link > svg { flex: none; color: var(--faint); }
 .script-scene-title-link:hover {
   color: var(--accent-hover);
 }
 .script-scene-section .script-episode-overview {
   margin-top: 0;
-}
-.script-episode-block-toolbar > div {
-  opacity: 0;
-  transition: opacity 0.15s;
-}
-.script-episode-block:is(:hover, :focus-within)
-  .script-episode-block-toolbar
-  > div {
-  opacity: 1;
-}
-.script-scene-reading {
-  display: grid;
-  gap: 12px;
-  margin: 0 0 22px;
-}
-.script-scene-reading:empty {
-  display: none;
-}
-.script-scene-reading p {
-  margin: 0;
-  color: var(--text);
-  line-height: 1.8;
-  white-space: pre-wrap;
-  font-size: 14px;
 }
 .script-scene-edit-panel {
   padding: 18px;
@@ -188,19 +170,17 @@
     font-size: 12px;
     white-space: nowrap;
   }
-  .script-episode-block-toolbar > div {
-    opacity: 1;
-  }
   .script-scene-edit-panel {
     padding: 12px;
   }
+  .script-episode-page .script-scene-section {
+    padding: 12px 8px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+  }
+  .script-scene-title-link { padding-inline: 4px; font-size: 15px; }
   .script-scene-edit-panel .script-scene-details {
     grid-template-columns: minmax(0, 1fr);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .script-episode-block-toolbar > div {
-    transition: none;
   }
 }
 .visual-project-workspace
@@ -271,17 +251,6 @@
   color: var(--muted);
   font-size: 12px;
 }
-.script-scene-reading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-  margin: 0 0 12px;
-}
-.script-scene-reading > p,
-.script-scene-reading > details {
-  flex-basis: 100%;
-}
 @media (max-width: 700px) {
   .visual-project-workspace .visual-script .script-page,
   .visual-project-workspace .visual-script .script-page.is-block-workspace {
@@ -318,3 +287,15 @@
     font-size: 19px;
   }
 }
+
+.script-overview-breadcrumb { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; color: var(--muted); font-size: 12px; }
+.visual-script .script-overview-breadcrumb button { padding: 0; min-height: 24px; background: transparent; border: 0; color: inherit; font: inherit; }
+.script-overview-breadcrumb button:hover:not(:disabled) { color: var(--text); }
+.script-overview-title.is-scene { align-items: flex-start; margin-bottom: 28px; }
+.script-overview-title.is-scene > div { display: grid; gap: 6px; }
+.script-overview-title.is-scene .script-header-context { max-width: none; white-space: normal; overflow-wrap: anywhere; }
+.visual-script .script-overview-add { display: inline-flex; align-items: center; gap: 8px; padding: 8px 0; margin-top: 12px; background: transparent; border: 0; color: var(--muted); font-size: 13px; }
+.script-overview-add:hover:not(:disabled) { color: var(--text); }
+.script-scene-section-heading > .script-overview-menu { opacity: 0; }
+.script-scene-section-heading:is(:hover, :focus-within) > .script-overview-menu { opacity: 1; }
+@media (hover: none) { .script-scene-section-heading > .script-overview-menu { opacity: 1; } }

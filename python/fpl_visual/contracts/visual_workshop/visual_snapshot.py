@@ -106,6 +106,10 @@ def model_target(method, path):
 def snapshot_grant(grant):
     if grant.caller != "visual":
         return False
+    if (grant.source_method == "GET"
+            and re.fullmatch(rf"{SOURCE}/({ID})/deletion-impact", grant.source_path)
+            and card_media_target(grant.target_method, grant.target_path)):
+        return (grant.purpose, grant.target_service) == (ASSET_PURPOSE, "assets")
     if grant.source_method in ("POST", "PUT"):
         registration = re.fullmatch(rf"{SOURCE}/({ID})/reference-images", grant.source_path)
         target = asset_target(grant.target_method, grant.target_path)

@@ -20,10 +20,12 @@ class CapabilityDenied(RuntimeError):
 
 class CapabilityClient:
     def __init__(
-        self, *, service, credential, catalog, transport=None, identity_url="http://identity:8080"
+        self, *, service, credential, catalog, transport=None, identity_url="http://identity:8080",
+        additional_grant=None,
     ):
         self.service, self.catalog = service, catalog
         self.credential, self.identity_url = credential, identity_url
+        self.additional_grant = additional_grant
         self.client = httpx.AsyncClient(
             trust_env=False,
             follow_redirects=False,
@@ -170,7 +172,9 @@ class CapabilityClient:
             raise CapabilityUnavailable("模型结果保存未确认") from exc
 
     async def authorize_request(self, assertion, grant):
-        if grant.caller != self.service or not permitted(grant, self.catalog):
+        if grant.caller != self.service or not (
+            permitted(grant, self.catalog) or (self.additional_grant and self.additional_grant(grant))
+        ):
             raise CapabilityDenied(403)
         payload = asdict(grant)
         if grant.target_sha256 is None:

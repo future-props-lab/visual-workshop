@@ -57,13 +57,3 @@
   background: var(--board-panel);
   color: var(--board-text);
 }
-.board-video-preview:fullscreen {
-  display: flex;
-  flex-direction: column;
-  padding: 12px;
-}
-.board-video-preview:fullscreen .board-large-preview {
-  flex: 1;
-  min-height: 0;
-  height: auto;
-}

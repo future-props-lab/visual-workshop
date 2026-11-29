@@ -1,5 +1,60 @@
 version: 1
 features:
+  - id: project-deletion
+    title: 项目删除时保留关联设定卡与主卡接任
+    description: 真实业务与素材服务、隔离数据库及文件；API 夹具模拟账号服务，浏览器验收使用隔离桌面账号，不调用付费生成。
+    criteria:
+      - id: project-deletion.persistence
+        title: 卡片选择、引用保护、原件保留及中断恢复
+        expected: 仅删除选定卡；保留原件转存且 ID、字节稳定；其他项目引用强制保留；主卡接任无悬空关系；越权、范围变化、转存失败均不破坏数据；提交后断线可按同一回执恢复。
+        tests: [{executor: projectDeletionApi, id: project-deletion.persistence}]
+        reviewRequired: false
+      - id: project-deletion.interaction
+        title: 默认保留、批量选择、接任校验及失败处理
+        expected: 默认全部保留，批量跳过受保护卡；主卡有保留变体时必须选择有效接任卡；读取失败、并发冲突、取消和提交中状态正确。
+        tests:
+          - {executor: projectDeletionWeb, file: web/tests/project-deletion.test.tsx, title: defaults to keeping all and batch deletion skips cards used in another project}
+          - {executor: projectDeletionWeb, file: web/tests/project-deletion.test.tsx, title: requires an eligible kept successor and clears it when that variant is deleted}
+          - {executor: projectDeletionWeb, file: web/tests/project-deletion.test.tsx, title: 'blocks failed previews, retries loading and cancels without a write'}
+          - {executor: projectDeletionWeb, file: web/tests/project-deletion.test.tsx, title: refreshes changed impact and resets choices after a concurrent-reference conflict}
+          - {executor: projectDeletionWeb, file: web/tests/project-deletion.test.tsx, title: prevents double submission and Escape while pending}
+          - {executor: projectDeletionWeb, file: web/tests/project-deletion.test.tsx, title: handles an empty preview with the existing concise confirmation}
+        reviewRequired: false
+      - id: project-deletion.browser
+        title: 实际界面、明暗主题、窄屏与真实删除
+        expected: 显示关联原件预览及引用保护，明暗主题和窄屏操作可达；用户选择新主卡后真实删除项目，刷新与 API 核对关系、保留文件字节正确。
+        tests: [{executor: projectDeletionBrowser, id: project-deletion.browser}]
+        evidence: [steps, screenshot, trace, file]
+        reviewRequired: false
+  - id: shot-settings
+    title: 镜头项目设定关联
+    description: 组件交互及隔离数据库 API 测试；上游账号服务由测试夹具模拟，页面截图另行人工核对。
+    criteria:
+      - id: shot-settings.interaction
+        title: 正文引用自动汇总与类型图标
+        expected: 右侧只展示正文和说话角色引用，按 ID 去重；对白、内心独白切换和删除最后一处引用后自动更新。角色、场景、道具有图标，不提供手动添加、移除或管理入口；忽略历史手动关联。
+        tests:
+          - {executor: shotSettingsWeb, file: web/tests/shot-project-settings.test.tsx, title: 'derives shot and excerpt summaries only from text and speakers, ignoring historical manual links'}
+          - {executor: shotSettingsWeb, file: web/tests/shot-project-settings.test.tsx, title: 'updates the sidebar from the dialogue speaker picker and removes the last reference automatically'}
+          - {executor: shotSettingsWeb, file: web/tests/shot-project-settings.test.tsx, title: 'updates the sidebar from the monologue speaker picker and removes the last reference automatically'}
+          - {executor: shotSettingsWeb, file: web/tests/shot-project-settings.test.tsx, title: 'deduplicates repeated references, shows scenes and props, and retains only referenced same-name IDs'}
+          - {executor: shotSettingsWeb, file: web/tests/shot-project-settings.test.tsx, title: 'handles loading without association editing controls'}
+          - {executor: shotSettingsWeb, file: web/tests/shot-project-settings.test.tsx, title: 'handles failed without association editing controls'}
+          - {executor: shotSettingsWeb, file: web/tests/shot-project-settings.test.tsx, title: 'handles busy without association editing controls'}
+          - {executor: shotSettingsWeb, file: web/tests/shot-project-settings.test.tsx, title: 'shows missing reference and empty summary without exposing manual actions'}
+          - {executor: shotSettingsWeb, file: web/tests/shot-project-settings.test.tsx, title: 'skips disabled options by keyboard and never chooses when all are selected'}
+        reviewRequired: false
+      - id: shot-settings.persistence
+        title: 历史关联字段兼容、版本冲突和快照移植
+        expected: 历史关联字段保存回读，兼容旧文档；跨项目或无效引用拒绝且不写入；快照导入重映射 ID，正文编辑和重命名不清空历史数据。字段不再参与右侧汇总。
+        tests:
+          - {executor: shotSettingsApi, file: tests/test_shot_project_settings.py, title: test_manual_links_save_deduplicate_rename_and_roundtrip_snapshot}
+          - {executor: shotSettingsApi, file: tests/test_shot_project_settings.py, title: test_old_document_and_conflict_preserve_stored_links}
+          - {executor: shotSettingsApi, file: tests/test_shot_project_settings.py, title: 'test_reject_invalid_manual_links_atomically[missing]'}
+          - {executor: shotSettingsApi, file: tests/test_shot_project_settings.py, title: 'test_reject_invalid_manual_links_atomically[other_project]'}
+          - {executor: shotSettingsApi, file: tests/test_shot_project_settings.py, title: 'test_reject_invalid_manual_links_atomically[malformed]'}
+          - {executor: shotSettingsApi, file: tests/test_shot_project_settings.py, title: 'test_reject_invalid_manual_links_atomically[over_limit]'}
+        reviewRequired: false
   - id: script-xml
     title: 精简 XML 剪贴板往返
     description: 真实 Chrome、系统剪贴板 API 与粘贴快捷键、隔离后端及数据库；不模拟保存接口。
@@ -10,3 +65,40 @@ features:
         tests: [{executor: scriptXml, id: script-xml.clipboard}]
         evidence: [steps, screenshot, trace, file]
         reviewRequired: false
+
+  - id: character-ui
+    title: 设定卡与项目角色 UI
+    description: 真实组件交互测试、隔离数据库 API 回归及本机隔离账号浏览器核对。媒体选择器回调在组件测试中模拟，真实选择器通过浏览器补验；不调用付费生成。
+    criteria:
+      - id: character-ui.interaction
+        title: 分区、素材操作与草稿保护
+        expected: 设定包含名称、描述、角色语音；关联包含项目设定、图片、模型及原剧本绑定；语音操作、素材更换清除、归档恢复、变体创建、只读查看、引用定位和侧栏状态保留均可用，冲突不丢草稿。
+        tests:
+          - {executor: characterUiWeb, file: web/tests/character-ui.test.tsx, title: 'places name description and all voice actions in settings and keeps drafts across tabs'}
+          - {executor: characterUiWeb, file: web/tests/character-ui.test.tsx, title: 'replaces and clears images and models through the existing pickers'}
+          - {executor: characterUiWeb, file: web/tests/character-ui.test.tsx, title: 'selects uploads and unbinds role voice without losing other card data'}
+          - {executor: characterUiWeb, file: web/tests/character-ui.test.tsx, title: 'retains candidate adoption generation archive restore and variant creation'}
+          - {executor: characterUiWeb, file: web/tests/character-ui.test.tsx, title: 'keeps unsaved card edits when closing is cancelled or saving conflicts'}
+          - {executor: characterUiWeb, file: web/tests/character-ui.test.tsx, title: 'keeps association information and audio readable in read-only mode'}
+          - {executor: characterUiWeb, file: web/tests/character-ui.test.tsx, title: 'shows a compact project-context message when opened from the global library'}
+          - {executor: characterUiWeb, file: web/tests/character-ui.test.tsx, title: 'edits description and locates shots from the project role context rail'}
+          - {executor: characterUiWeb, file: web/tests/character-ui.test.tsx, title: 'keeps changing and unlinking cards available in the association menu'}
+          - {executor: characterUiWeb, file: web/tests/character-ui.test.tsx, title: 'preserves directory search and expansion across resource-tab switches'}
+          - {executor: characterUiWeb, file: web/tests/character-ui.test.tsx, title: 'keeps voice loading and retry states available'}
+          - {executor: characterUiWeb, file: web/tests/character-ui.test.tsx, title: 'does not add character-only voice to scene cards'}
+          - {executor: characterUiWeb, file: web/tests/character-ui.test.tsx, title: 'does not add character-only voice to prop cards'}
+        reviewRequired: false
+      - id: character-ui.persistence
+        title: 同步、原剧本绑定及语音保存兼容
+        expected: 名称描述双向同步、影响确认、绑定保存及冲突、角色语音类型校验与变体继承保持通过。
+        tests:
+          - {executor: characterUiApi, file: tests/test_project_settings.py, title: 'test_both_directions_and_bidirectional_fanout[character]'}
+          - {executor: characterUiApi, file: tests/test_project_settings.py, title: test_create_reference_rename_snapshot_and_conflict}
+          - {executor: characterUiApi, file: tests/test_script_card_bindings.py, title: test_named_bindings_roundtrip_validation_conflict_and_snapshot}
+          - {executor: characterUiApi, file: tests/upstream/test_card_voice.py, title: test_voice_is_scoped_typed_copied_once_and_revision_checked}
+        reviewRequired: false
+      - id: character-ui.visual
+        title: 宽窄屏与明暗主题人工视觉复核
+        expected: 设定、关联及项目角色三屏与确认稿布局对应；语音控件完整，窄屏保存关闭可达，浅色主题可读，无相关浏览器控制台错误。由人工审阅截图和报告，组件测试不替代视觉证据。
+        tests: []
+        reviewRequired: true

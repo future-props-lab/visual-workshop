@@ -1,7 +1,6 @@
 import { LoadingState } from "@shared/ui/LoadingState";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Maximize } from "lucide-react";
 import { useApiBlobUrl } from "@platform/api/useApiBlobUrl";
 import { CustomColorPicker } from "@shared/ui/CustomColorPicker";
 import { getVideoMediaInfo, visualAssetDownloadPath } from "../api";
@@ -71,10 +70,8 @@ export function VideoOutputPreview({
   background: string;
   onBackgroundChange: (color: string) => void;
 }) {
-  const root = useRef<HTMLDivElement>(null);
   const [original, setOriginal] = useState(false);
   const [playbackError, setPlaybackError] = useState(false);
-  const [fullscreenError, setFullscreenError] = useState(false);
   const activeId = original ? assetId : (inspectionAssetId ?? assetId);
   const blob = useApiBlobUrl(
     activeId ? visualAssetDownloadPath(activeId) : undefined,
@@ -83,7 +80,6 @@ export function VideoOutputPreview({
   const inspection = !!inspectionAssetId && !original;
   return (
     <div
-      ref={root}
       className="board-video-preview"
       style={{ backgroundColor: background }}
     >
@@ -108,20 +104,6 @@ export function VideoOutputPreview({
           compact
           colors={COLORS.map(([, color]) => color)}
         />
-        <button
-          type="button"
-          aria-label="全屏预览"
-          disabled={!blob.url || failed}
-          onClick={() => {
-            setFullscreenError(false);
-            const request = document.fullscreenElement
-              ? document.exitFullscreen()
-              : root.current?.requestFullscreen();
-            void request?.catch(() => setFullscreenError(true));
-          }}
-        >
-          <Maximize size={15} />
-        </button>
       </div>
       <div className="board-video-description">
         <MediaInfo
@@ -154,7 +136,6 @@ export function VideoOutputPreview({
           <video
             src={blob.url}
             controls
-            controlsList="nofullscreen"
             preload="metadata"
             style={{ backgroundColor: background }}
             aria-label="输出视频预览"
@@ -166,7 +147,6 @@ export function VideoOutputPreview({
           </div>
         )}
       </div>
-      {fullscreenError && <p role="alert">暂时无法进入全屏，请重试。</p>}
     </div>
   );
 }

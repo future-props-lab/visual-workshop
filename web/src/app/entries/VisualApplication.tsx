@@ -31,12 +31,7 @@ function VisualWorkspace() {
   const openProjects = () => navigate("visual-workshop-projects");
   const page = route?.page ?? "visual-workshop-projects";
   const projectId = route?.projectId;
-  const utilities = (
-    <WorkshopUtilities
-      application={visual.definition.name}
-      projectId={projectId}
-    />
-  );
+  const utilities = <WorkshopUtilities />;
 
   if (writable && page === "visual-workshop-canvas" && projectId) {
     return (

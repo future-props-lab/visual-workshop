@@ -146,7 +146,7 @@ export function useReferenceUploads({
         cardAnswer.current = resolve;
         setChoices(matches);
       });
-      if (!chosen) throw new Error("已取消卡片关联，图片保留在项目文件中");
+      if (!chosen) throw new Error("已取消卡片关联，图片保留在项目素材库中");
       result = await invoke(chosen.id);
     }
     client.setQueryData<Card[]>(cardsKey, (cards) => [
@@ -248,7 +248,7 @@ export function useReferenceUploads({
           <Dialog.Content className="reference-dialog reference-upload-form">
             <Dialog.Title>上传并加入项目设定</Dialog.Title>
             <Dialog.Description>
-              为新图片选择分类；视频和音频将保存到项目文件。
+              为新图片选择分类；视频和音频将保存到项目素材库。
             </Dialog.Description>
             {form.map(
               (job, index) =>

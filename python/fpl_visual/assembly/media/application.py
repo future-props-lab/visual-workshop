@@ -296,7 +296,7 @@ def create_app(
         app.state.video_archive_auth = ArchiveAuthenticator(
             video_archive_key, domain=ARCHIVE_DOMAIN
         )
-    app.state.reference_changes = ReferenceChanges(database)
+    app.state.reference_changes = ReferenceChanges(database, settings)
     app.state.layouts = StorageLayouts(database, settings)
     app.state.file_cleanup = cleaner
     app.state.video_segment_handoffs = SegmentHandoffFiles(database, settings)

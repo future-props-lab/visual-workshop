@@ -6,13 +6,37 @@ from fastapi import APIRouter, File, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse
 from starlette.background import BackgroundTask
 
-from fpl_visual.workshop.schemas.workshop import VisualProjectSnapshotImportOut
-from fpl_visual.workshop.snapshots.snapshot_exports import SnapshotExports
 from fpl_visual.contracts.visual_workshop.visual_paths import SOURCE
-from fpl_visual.runtime.files.project_archives import ProjectSnapshotError
 from fpl_visual.http_dependencies import OwnerDep, SessionDep
+from fpl_visual.runtime.files.project_archives import ProjectSnapshotError
+from fpl_visual.runtime.http.capability_client import CapabilityDenied, CapabilityUnavailable
+from fpl_visual.workshop.project_copies import copy_project
+from fpl_visual.workshop.schemas.workshop import (
+    VisualProjectCopyIn,
+    VisualProjectCopyOut,
+    VisualProjectSnapshotImportOut,
+)
+from fpl_visual.workshop.snapshots.snapshot_exports import SnapshotExports
 
 router = APIRouter(prefix=SOURCE, tags=["visual-workshop"])
+
+
+@router.post("/{project_id}/copies", response_model=VisualProjectCopyOut)
+async def duplicate_project(
+    request: Request, session: SessionDep, owner_user_id: OwnerDep,
+    project_id: str, body: VisualProjectCopyIn,
+) -> VisualProjectCopyOut:
+    try:
+        return await copy_project(request, session, owner_user_id, project_id, str(body.request_id))
+    except ProjectSnapshotError as exc:
+        raise HTTPException(exc.status, {"code": exc.code, "message": str(exc)}) from None
+    except (CapabilityDenied, CapabilityUnavailable):
+        raise HTTPException(503, {"code": "copy_pending", "message": "项目复制正在恢复，请重试。"}) from None
+    except OSError as exc:
+        import errno
+        if exc.errno == errno.ENOSPC:
+            raise HTTPException(507, {"code": "copy_disk_full", "message": "磁盘空间不足，无法复制项目。"}) from None
+        raise HTTPException(503, {"code": "copy_storage_unavailable", "message": "项目复制存储暂不可用，请重试。"}) from None
 
 
 @router.get(

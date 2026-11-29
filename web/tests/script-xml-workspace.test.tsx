@@ -99,3 +99,17 @@ it("retains short ID mappings across shot switches and a failed save", async () 
   expect(blocks[0].text).toBe("雨停");
   expect(blocks[0].separator).toBe("\t\n");
 });
+
+it("creates a shot from the scene overview and preserves it through save", async () => {
+  mount();
+  act(() => container.querySelector<HTMLButtonElement>('[aria-label="返回场景"]')!.click());
+  const add = container.querySelector<HTMLButtonElement>(".script-overview-add")!;
+  expect(add).toBeTruthy();
+  act(() => add.click());
+  expect(container.querySelector<HTMLInputElement>('[aria-label="镜头名称"]')?.value).toBe("镜头 03");
+  vi.mocked(saveScript).mockImplementationOnce(async (_project, value) => ({ ...value, revision: 3 }));
+  await act(async () => button("保存剧本").click());
+  const saved = vi.mocked(saveScript).mock.calls.at(-1)![1];
+  expect(saved.revision).toBe(2);
+  expect(saved.episodes[0].scenes[0].shots.map(shot => shot.title)).toEqual(["镜头一", "镜头二", "镜头 03"]);
+});

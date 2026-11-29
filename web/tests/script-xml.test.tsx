@@ -4,7 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ScriptContentEditor, type ScriptXmlDraft } from "../src/features/visual-workshop/creative/ScriptContentEditor";
 import { newBlock, blockPrefix, blocksText } from "../src/features/visual-workshop/creative/scriptBlocks";
-import { parseScriptBlocksXml, scriptBlocksXml } from "../src/features/visual-workshop/creative/scriptXml";
+import { formatScriptXml, highlightScriptXml, parseScriptBlocksXml, scriptBlocksXml } from "../src/features/visual-workshop/creative/scriptXml";
 
 const originals = [
   { ...newBlock("narrative", "  草原 <远景> & 😀\r\n下一行\t"), separator: "\r\n\r\n" },
@@ -13,6 +13,25 @@ const originals = [
   { ...newBlock("music", "BGM：木琴"), separator: "" },
 ];
 describe("script XML projection", () => {
+  it("formats structural indentation without changing dialogue whitespace or reordered identities", () => {
+    const source = '<shot><dialogue id="b2" speaker="冈部">  前后空格\n\t与 &amp; 转义  </dialogue><!-- 注释 --><narrative id="b1"><![CDATA[<保留正文>]]></narrative></shot>';
+    const formatted = formatScriptXml(source);
+    expect(formatted).toContain('\n  <dialogue id="b2"');
+    expect(formatted).toContain('>  前后空格\n\t与 &amp; 转义  </dialogue>');
+    expect(formatted).toContain('<!-- 注释 -->');
+    expect(formatted).toContain('<![CDATA[<保留正文>]]>');
+    expect(parseScriptBlocksXml(formatted, originals)).toEqual(parseScriptBlocksXml(source, originals));
+    expect(formatScriptXml(formatted)).toBe(formatted);
+  });
+  it("highlights attributes, escaped entities and comments while retaining every source character", () => {
+    const source = '<shot>\n\n<dialogue id="b2" speaker="长\n名称">文字 &amp; &lt;\t</dialogue><!-- 注\n释 -->\n<unfinished';
+    const lines = highlightScriptXml(source);
+    expect(lines.map(line => line.map(token => token.text).join("")).join("\n")).toBe(source);
+    const tokens = lines.flat();
+    expect(tokens).toContainEqual({ text: "speaker", kind: "attribute" });
+    expect(tokens).toContainEqual({ text: "&amp;", kind: "entity" });
+    expect(tokens.some(token => token.kind === "comment")).toBe(true);
+  });
   it("roundtrips exact text, whitespace, identities and hidden metadata without exposing asset bindings", () => {
     const xml = scriptBlocksXml(originals);
     expect(xml).not.toContain("old-hidden-binding");
@@ -178,7 +197,21 @@ it("supports a read-only XML view without an editing or restoration action", () 
   const { container, change } = mount(true);
   act(() => [...container.querySelectorAll<HTMLButtonElement>('[role="tab"]')][1].click());
   expect(container.querySelector('textarea')?.readOnly).toBe(true);
+  expect([...container.querySelectorAll('button')].some(button => button.textContent === "格式化")).toBe(false);
   expect(change).not.toHaveBeenCalled();
+});
+it("formats the current source while retaining its draft mapping and blocks", () => {
+  const { container, change } = mount();
+  act(() => [...container.querySelectorAll<HTMLButtonElement>('[role="tab"]')][1].click());
+  setSource(container, '<shot><dialogue id="b2" speaker="冈部">  台词  </dialogue><narrative id="b1">叙述</narrative></shot>');
+  const before = change.mock.calls.at(-1)![0];
+  const format = [...container.querySelectorAll<HTMLButtonElement>('button')].find(button => button.textContent === "格式化")!;
+  act(() => format.click());
+  expect(container.querySelector('textarea')?.value).toContain('\n  <dialogue id="b2"');
+  expect(change.mock.calls.at(-1)![0]).toEqual(before);
+  setSource(container, '<shot><dialogue');
+  expect(format.disabled).toBe(true);
+  expect(container.querySelector('textarea')?.value).toBe('<shot><dialogue');
 });
 it("keeps short ID mappings while editing reordered source and recovering from invalid XML", () => {
   const { container, change } = mount();
@@ -190,4 +223,15 @@ it("keeps short ID mappings while editing reordered source and recovering from i
   const blocks = change.mock.calls.at(-1)![0];
   expect(blocks.map((block: { id: string }) => block.id)).toEqual([originals[1].id, originals[0].id]);
   expect(blocks[0].speaker_card_id).toBe("old-hidden-binding");
+});
+
+it("roundtrips inner monologue and its stable speaker reference, detaching when XML changes the speaker", () => {
+  const block = { ...newBlock("monologue", "林舟：也许雨快停了。"), speaker_name: "林舟", speaker_setting_id: "role-1", speaker_card_id: "card-1" };
+  const xml = scriptBlocksXml([block]);
+  expect(xml).toContain('<monologue id="b1" speaker="林舟">也许雨快停了。</monologue>');
+  expect(xml).not.toContain("role-1");
+  expect(parseScriptBlocksXml(xml, [block])[0]).toMatchObject(block);
+  expect(parseScriptBlocksXml(xml.replace('speaker="林舟"', 'speaker="陈默"'), [block])[0]).toMatchObject({
+    kind: "monologue", speaker_name: "陈默", speaker_setting_id: null, speaker_card_id: null,
+  });
 });

@@ -264,6 +264,30 @@
   color: var(--muted);
   cursor: default;
 }
+/* Script navigation uses indentation and space rather than nested rule lines. */
+.visual-script .visual-previs-scenes .script-tree-scenes {
+  border-left: 0;
+}
+.visual-script .script-directory-footer {
+  border-top: 0;
+  padding-top: 8px;
+  font-size: 12px;
+}
+.visual-script .project-settings-directory {
+  margin-top: 20px;
+  border-top: 0;
+  padding-top: 12px;
+}
+.visual-script .project-settings-directory ul { border-left: 0; }
+.visual-script .visual-previs-scenes-heading > .creative-quiet,
+.visual-script .project-settings-directory header > button {
+  border: 0;
+  background: var(--surface-soft);
+}
+@media (hover: hover) {
+  .visual-script .script-tree-delete { opacity: 0; }
+  .visual-script :is(.script-tree-episode-heading, .script-tree-scene-row):is(:hover, :focus-within) > .script-tree-delete { opacity: 1; }
+}
 .visual-project-workspace .script-page {
   box-sizing: border-box;
   display: grid;
@@ -520,6 +544,8 @@
   gap: 8px;
   min-height: 48px;
   padding: 8px 12px;
+  flex-shrink: 0;
+  border-bottom: 0;
 }
 .script-document-toolbar > button,
 .script-document-actions > button {

@@ -28,6 +28,7 @@ from fpl_visual.contracts.visual_workshop.visual_snapshot import (
     card_media_target,
 )
 from fpl_visual.runtime.http.framed_media import content_length, stream_files
+from fpl_visual.workshop.copy_permissions import design_asset_target
 
 router = APIRouter(include_in_schema=False)
 
@@ -35,7 +36,7 @@ router = APIRouter(include_in_schema=False)
 async def authorize(request, digest, expected):
     path = request.url.path
     if (
-        not (asset_target("POST", path) or card_media_target("POST", path))
+        not (asset_target("POST", path) or card_media_target("POST", path) or design_asset_target("POST", path))
         or "cookie" in request.headers
         or "origin" in request.headers
         or digest != expected
@@ -74,6 +75,14 @@ async def visual_metadata(request: Request, project_id: str, digest: str, body: 
     state = request.app.state
     async with state.database.sessions(info={"owner_user_id": owner}) as session:
         return await metadata(session, state.settings, project_id, body)
+
+
+@router.post(ASSETS + "/{project_id}/design-metadata/{digest}", response_model=SnapshotFiles)
+async def visual_design_metadata(request: Request, project_id: str, digest: str, body: LibraryAssetQuery):
+    owner = await authorize(request, digest, body.digest)
+    state = request.app.state
+    async with state.database.sessions(info={"owner_user_id": owner}) as session:
+        return await metadata(session, state.settings, project_id, body, referenced_only=True)
 
 
 @router.post(ASSETS + "/{project_id}/identities/{digest}", response_model=ContentIdentities)

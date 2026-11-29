@@ -54,8 +54,8 @@ async def owned_intent(session, service, intent_id):
 
 
 class ReferenceChanges:
-    def __init__(self, database):
-        self.database = database
+    def __init__(self, database, settings=None):
+        self.database, self.settings = database, settings
 
     async def replay(self, *, authority):
         """A lost acknowledgement may be retrieved without accepting another mutation."""
@@ -163,7 +163,9 @@ class ReferenceChanges:
                     # Canvas without changing the set of retained originals.
                     if active:
                         raise failure("project_references_pending", "项目引用尚未结算")
-                    await visual_project_removal.prepare(session, row)
+                    await visual_project_removal.prepare(
+                        session, row, change.visual_project_retained_asset_ids or []
+                    )
             if active >= 128:
                 raise failure("reference_mutations_pending", "请先恢复未完成的引用变更")
             if service in {"motion", "video", "galgame"} and change.resource_kind == "project":
@@ -264,6 +266,11 @@ class ReferenceChanges:
                 result["galgame_project_removal"] = True
             if change.visual_project_removal is not None:
                 result["visual_project_removal"] = change.visual_project_removal
+                if change.visual_project_retained_asset_ids:
+                    result["visual_retained_files"] = await visual_project_removal.prepare_kept(
+                        session, row, change.visual_project_retained_asset_ids,
+                        self.settings, change.request_id,
+                    )
             if describe_canvas:
                 result["unavailable_asset_ids"] = sorted(unavailable)
             if community is not None or describe_story or describe_canvas:
@@ -415,7 +422,7 @@ class ReferenceChanges:
                 if (scoped_project or galgame_removal) and deleted:
                     await remove_files(session, service, row.resource_id)
                 if visual_removal is not None:
-                    await visual_project_removal.commit(session, row)
+                    await visual_project_removal.commit(session, row, intent, self.settings)
                 row.resource_revision = resource_revision
                 row.deleted = deleted
                 state = "committed"
@@ -469,6 +476,7 @@ class ReferenceChanges:
             if intent.committed_result is not None:
                 raise failure("reference_intent_committed", "已提交的引用不能按未提交恢复")
             row = await session.get(AssetReferenceSet, intent.reference_set_id)
+            await visual_project_removal.abort_kept(session, intent)
             await session.execute(
                 delete(PreparedAssetPin).where(PreparedAssetPin.intent_id == intent.id)
             )

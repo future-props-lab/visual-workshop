@@ -25,6 +25,7 @@ from fpl_visual.runtime.project_errors import ProjectResourceError
 
 from .canvas_writes import conflict
 from .projects import Projects
+from .project_deletion_cards import ProjectDeletionCards, changed
 from .reference_backlog import pending_outcomes
 
 
@@ -43,8 +44,9 @@ class ProjectDeletion:
                 "项目素材结果正在确认", "project_deletion_unconfirmed", 503
             ) from exc
 
-    async def _require_idle(self, project_id):
-        await require_project_card_media_clear(self.session, self.owner, project_id)
+    async def _require_idle(self, project_id, *, deciding_cards=False):
+        if not deciding_cards:
+            await require_project_card_media_clear(self.session, self.owner, project_id)
         await require_canvas_unreserved(self.session, self.owner, project_id)
         for model, statuses in (
             (VisualGenerationTask, ACTIVE_TASK_STATUSES),
@@ -72,7 +74,7 @@ class ProjectDeletion:
         if unconfirmed is not None:
             raise ProjectResourceError("生成结果正在结算", "project_tasks_pending", 409)
 
-    async def _prepare(self, project_id, revision):
+    async def _prepare(self, project_id, revision, retained=None):
         change = PrepareReferenceChange(
             request_id=uuid4().hex,
             resource_kind="canvas",
@@ -80,6 +82,7 @@ class ProjectDeletion:
             expected_resource_revision=revision,
             asset_ids=[],
             visual_project_removal=[],
+            visual_project_retained_asset_ids=retained,
         )
         try:
             return await self.references.prepare(
@@ -99,23 +102,30 @@ class ProjectDeletion:
                 "项目删除结果尚未确认", "project_deletion_unconfirmed", 503
             ) from exc
 
-    async def delete(self, project_id, expected_revision):
+    async def delete(self, project_id, expected_revision, body=None):
         project = await self.projects.get(project_id)
         if project.revision != expected_revision:
             raise conflict(expected_revision, project)
-        await self._require_idle(project_id)
+        cards = ProjectDeletionCards(self.session, self.owner)
+        retained = (await cards.decision(project_id, body))[3] if body is not None else None
+        await self._require_idle(project_id, deciding_cards=body is not None)
         revision = (await self.projects.canvas_row(project_id)).revision
         for identity in await pending_outcomes(self.session, project_id):
             await self._deliver(identity)
-        prepared = await self._prepare(project_id, revision)
+        prepared = await self._prepare(project_id, revision, retained)
         try:
+            await self.session.rollback()
             await self.session.execute(text("BEGIN IMMEDIATE"))
             canvas = await self.projects.canvas_row(project_id)
-            await self._require_idle(project_id)
+            await self._require_idle(project_id, deciding_cards=body is not None)
             if canvas.revision != revision:
                 raise ProjectResourceError(
                     "项目内容已更新，请重试删除", "project_contents_changed", 409
                 )
+            if body is not None:
+                if await cards.apply(project_id, body) != retained:
+                    raise changed()
+                await require_project_card_media_clear(self.session, self.owner, project_id)
             await delete_acceptance(self.session, project_id)
             await delete_revisioned_project(
                 self.session,
@@ -148,4 +158,7 @@ class ProjectDeletion:
             await self.references.abort_after_rollback(self.session, prepared)
             raise
         await self.session.commit()
-        await self._deliver(prepared.request_id)
+        try:
+            await self._deliver(prepared.request_id)
+        except ProjectResourceError as exc:
+            raise ProjectResourceError("项目已删除，原件转存正在确认", "project_deletion_committed_pending", 503) from exc

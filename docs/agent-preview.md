@@ -1,9 +1,13 @@
-# DSH Agent 输出图片预览
+# Agent 图片与视频结果
 
-新增公开接口 `GET /v1/visual-workshop/projects/{project_id}/nodes/{node_id}/outputs/{output_id}/preview`，使用现有工坊插件凭据或浏览器账号。Gateway 先通过公开节点输出读取接口核验所有者及输出归属，再通过认证的素材内容接口读取图片；不读取其他组件私有数据库或文件路径。
+所有接口先使用插件或浏览器身份核验项目、节点及输出归属，再通过提供方公开素材接口读取，不访问私有存储。
 
-返回保留纵横比、最大边长 1024 的 JPEG，去除元数据；源文件最多 32 MiB、最多 4000 万像素，解码失败或非图片输出返回 422，超限返回 413。继承 Gateway 的 no-store 策略，不提供匿名或带长期 token 的图片地址。
+- `GET /v1/visual-workshop/projects/{project_id}/nodes/{node_id}/outputs/{output_id}/media` 返回媒体描述、原文件名、MIME、大小及预览、内容、工坊打开路径；缺失元数据为 null。
+- 同一输出的 `/preview` 返回最长边 1024 的 JPEG。图片按原有 32 MiB／4000 万像素限制处理，视频通过公开 rendering 缩略图接口取得封面。
+- `/content` 流式代理原始内容，支持 Range、206、416；读取结束或取消后释放上游响应与客户端。
 
-公开 OpenAPI 由 `scripts/generate-agent-preview-contract.py` 从真实路由生成到 `contracts/agent-preview-openapi.json`。接口由独立连接器 dsh-fpl-visual-workshop 0.1 使用，旧连接器仍兼容。插件只连接时不得停止用户启动的服务。
+身份无效返回 401、输出不存在或不属于账号返回 404，不支持的输出返回 422，图片超限返回 413。响应 private/no-store，不提供匿名或长期凭据 URL。
 
-验证：`tests/test_agent_preview.py` 覆盖上传后的真实输出读取、插件认证、缩略尺寸、跨账号隔离、缺失输出及无效凭据；`tests/test_editor.py` 覆盖编辑冲突。
+`src/output-media.mjs` 和声明文件是公开 SDK（包导出 `./output-media`），接收调用方认证传输，提供 describe、preview、content；content 的传输返回 Fetch Response 并保留 Range 与取消信号。连接器同步脚本复制公开 SDK 和媒体契约，运行时不依赖源码目录。
+
+运行 `scripts/generate-agent-preview-contract.py` 从实际路由生成 OpenAPI。`tests/test_agent_preview.py` 验证图片、视频封面、原始内容和 Range、跨账号隔离及无效凭据。DSH 内联卡片由连接器拥有，视频播放不等于模型已分析画面。

@@ -88,7 +88,7 @@ export function CardVoice({
           {assetId && (
             <button
               type="button"
-              className="creative-quiet"
+              className="creative-quiet card-editor-voice-remove"
               disabled={busy}
               onClick={onRemove}
             >

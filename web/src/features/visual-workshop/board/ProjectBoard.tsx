@@ -54,7 +54,6 @@ import type { NodeManagementAction } from "./NodeManagementMenu";
 import { StatusBoard } from "./StatusBoard";
 import { downloadNodeOutput } from "./downloadNodeOutput";
 import { statusIcons, statusKeys, typeIcons } from "./boardPresentation";
-import { GenerationSpinner } from "../generation/GenerationActivity";
 import type { VisualCanvasNode } from "../api";
 import "./project-board.css";
 import "./board-design-cards.css";
@@ -720,11 +719,7 @@ export function ProjectBoard({
                     <span
                       className={`board-state-badge is-${statusKeys[selectedStatus]}`}
                     >
-                      {selectedStatus === "生成中" ? (
-                        <GenerationSpinner />
-                      ) : (
-                        <SelectedStatusIcon size={12} />
-                      )}
+                      <SelectedStatusIcon size={12} />
                       {selectedStatus}
                     </span>
                     <NodeApproval

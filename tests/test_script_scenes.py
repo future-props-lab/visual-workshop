@@ -10,7 +10,7 @@ from fpl_visual.workshop.storage.migrations.registry import MIGRATIONS
 
 def test_one_time_script_migration_retains_all_shots_and_revision(tmp_path):
     path = tmp_path / "service.db"
-    apply(path, "visual", MIGRATIONS[:-1])
+    apply(path, "visual", MIGRATIONS[:18])
     shots = [{"id": str(uuid4()), "title": f"镜头{i}", "heading": "外景", "text": f"正文{i}"} for i in range(8)]
     episode = {"id": str(uuid4()), "title": "第1集", "scenes": shots}
     with sqlite3.connect(path) as db:

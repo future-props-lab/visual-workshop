@@ -693,6 +693,9 @@ export function useGenerationDrawerController({
   }, []);
 
   useEffect(() => {
+    // An unloaded catalog cannot establish that a saved model is unavailable.
+    // Keep it until choices arrive, rather than saving an empty/first model.
+    if (!options.isSuccess || !models.length) return;
     const preferred = models.find((model) =>
       kind === "image"
         ? model.slug === "doubao-seedream-4-5-251128"
@@ -713,7 +716,7 @@ export function useGenerationDrawerController({
         true,
       );
     }
-  }, [kind, modelId, models, persistDraft]);
+  }, [kind, modelId, models, options.isSuccess, persistDraft]);
   useEffect(() => {
     if (
       kind === "image" &&

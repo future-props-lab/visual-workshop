@@ -92,15 +92,26 @@ export async function patchVisualWorkshopProject(
 
 export async function deleteVisualWorkshopProject(
   project: VisualWorkshopProject,
+  body?: components["schemas"]["ProjectDeletionIn"],
 ) {
   return unwrap(
     await api.DELETE("/v1/visual-workshop/projects/{project_id}", {
+      body,
       params: {
         path: { project_id: project.id },
         query: { expected_revision: project.revision },
       },
     }),
   );
+}
+
+export type ProjectDeletionImpact = components["schemas"]["ProjectDeletionImpact"];
+export type ProjectDeletionChoice = components["schemas"]["ProjectDeletionIn"];
+
+export async function getProjectDeletionImpact(project_id: string, signal?: AbortSignal) {
+  return unwrap(await api.GET("/v1/visual-workshop/projects/{project_id}/deletion-impact", {
+    params: { path: { project_id } }, signal,
+  }));
 }
 
 export function exportVisualWorkshopProjectSnapshot(
@@ -130,6 +141,13 @@ export function openVisualWorkshopProjectFolder(projectId: string) {
     `/v1/visual-workshop/projects/${encodeURIComponent(projectId)}/open-folder`,
     { method: "POST" },
   );
+}
+
+export async function copyVisualWorkshopProject(projectId: string, requestId: string) {
+  return unwrap(await api.POST("/v1/visual-workshop/projects/{project_id}/copies", {
+    params: { path: { project_id: projectId } },
+    body: { request_id: requestId },
+  }));
 }
 
 export async function getVisualCanvas(

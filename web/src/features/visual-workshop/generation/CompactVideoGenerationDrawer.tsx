@@ -2,7 +2,6 @@ import { referenceCardIdsForInputs } from "./referenceCardLinks";
 import { VideoReferenceStrip } from "./VideoReferenceStrip";
 import { VideoContextReferences } from "./VideoContextReferences";
 import { VideoDesignReferences } from "./VideoDesignReferences";
-import { LoadingState } from "@shared/ui/LoadingState";
 import { ProjectReferenceIssues } from "./ProjectReferenceIssues";
 import { useId, useState, type CSSProperties } from "react";
 import {
@@ -763,7 +762,7 @@ export function CompactVideoGenerationDrawer({
             {controller.layout === "workbench" && (
               <span>
                 {generating ? (
-                  <LoadingState variant="inline" label="生成中" />
+                  "生成中"
                 ) : createMutation.isPending ? (
                   "提交中"
                 ) : (

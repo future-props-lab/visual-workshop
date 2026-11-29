@@ -1,7 +1,8 @@
-import { useEffect, useId, useRef, useState, type ComponentProps } from "react";
-import { CodeXml, Copy, LayoutList } from "lucide-react";
+import { useEffect, useId, useState, type ComponentProps } from "react";
+import { CodeXml, Copy, LayoutList, ListFilter } from "lucide-react";
 import { ScriptBlockEditor } from "./ScriptBlockEditor";
-import { parseScriptBlocksXml, scriptBlocksXml } from "./scriptXml";
+import { formatScriptXml, parseScriptBlocksXml, scriptBlocksXml } from "./scriptXml";
+import { ScriptXmlEditor } from "./ScriptXmlEditor";
 import "./script-xml.css";
 
 export type ScriptXmlDraft = { source: string; error: string; blockIds?: string[] };
@@ -13,7 +14,6 @@ type Props = ComponentProps<typeof ScriptBlockEditor> & {
 export function ScriptContentEditor({ xmlDraft, onXmlDraftChange, ...props }: Props) {
   const [mode, setMode] = useState(xmlDraft ? "xml" : "visual");
   const [copyMessage, setCopyMessage] = useState("");
-  const gutter = useRef<HTMLPreElement>(null);
   const id = useId();
   const source = xmlDraft?.source ?? scriptBlocksXml(props.blocks);
   const error = xmlDraft?.error;
@@ -52,22 +52,20 @@ export function ScriptContentEditor({ xmlDraft, onXmlDraftChange, ...props }: Pr
           {value === "xml" && error ? <span className="script-xml-error-dot" aria-label="源码有错误" /> : null}
         </button>)}
       </div>
-      {mode === "xml" && <button type="button" className="creative-quiet script-xml-copy" onClick={async () => {
+      {mode === "visual" && props.settings && !props.readOnly && <small className="script-mention-hint">输入 @ 插入设定 · 点击标签切换</small>}
+      {mode === "xml" && <div className="script-xml-actions">
+        {!props.readOnly && <button type="button" className="creative-quiet script-xml-format" disabled={props.busy || !!error}
+          onClick={() => edit(formatScriptXml(source))}><ListFilter size={14} />格式化</button>}
+        <button type="button" className="creative-quiet script-xml-copy" onClick={async () => {
         try { await navigator.clipboard.writeText(source); setCopyMessage("已复制 XML"); }
         catch { setCopyMessage("复制失败，请选择源码后复制。"); }
-      }}><Copy size={14} />复制 XML</button>}
+      }}><Copy size={14} />复制 XML</button></div>}
     </div>
     <div role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-${mode}`}>
       {mode === "visual" ? <ScriptBlockEditor {...props} /> : <>
-        <p className="script-xml-hint">当前镜头内容 · narrative 叙述 / dialogue 对白（speaker 为角色名）/ sound 音效 / music 音乐。id 为段落短编号，修改或排序时保留，新增段落可省略。{!props.readOnly && "有效修改自动同步，点击“保存剧本”保存。"}</p>
-        <div className="script-xml-code">
-          <pre ref={gutter} className="script-xml-lines" aria-hidden="true">{source.split("\n").map((_, i) => i + 1).join("\n")}</pre>
-          <textarea className="script-xml-input" aria-label="当前镜头 XML 源码" aria-invalid={!!error}
-            aria-describedby={error ? `${id}-error` : undefined} spellCheck={false} wrap="off"
-            value={source} readOnly={props.readOnly} disabled={props.busy}
-            onChange={event => edit(event.target.value)}
-            onScroll={event => { if (gutter.current) gutter.current.scrollTop = event.currentTarget.scrollTop; }} />
-        </div>
+        <p className="script-xml-hint">当前镜头内容 · narrative 叙述 / dialogue 对白 / monologue 内心独白（speaker 为角色名）/ sound 音效 / music 音乐。id 为段落短编号，修改或排序时保留，新增段落可省略。{!props.readOnly && "有效修改自动同步，点击“保存剧本”保存。"}</p>
+        <ScriptXmlEditor source={source} error={error} describedBy={error ? `${id}-error` : undefined}
+          readOnly={props.readOnly} busy={props.busy} onChange={edit} />
       </>}
     </div>
     {error && <div className="script-xml-error" role="alert" id={`${id}-error`}>

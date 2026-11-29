@@ -1,5 +1,6 @@
 import { LoadingScene } from "@shared/ui/LoadingScene";
 import { ProgressBar } from "@shared/ui/LoadingState";
+import { LoaderCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import {
@@ -10,7 +11,13 @@ import type { GenerationActivity as Activity } from "./generationActivityModel";
 import "./generation-activity.css";
 
 export function GenerationSpinner() {
-  return <LoadingScene />;
+  return (
+    <LoaderCircle
+      className="visual-generation-spinner"
+      size={14}
+      aria-hidden="true"
+    />
+  );
 }
 
 export function GenerationActivity({
@@ -41,7 +48,7 @@ export function GenerationActivity({
   return (
     <div className="visual-generation-activity" aria-label="当前生成状态">
       <div className="visual-generation-activity-line">
-        <GenerationSpinner />
+        <LoadingScene variant="inline" />
         <strong role="status">{activity.label}</strong>
         {clock && (
           <time dateTime={`PT${elapsed}S`} aria-label={`已用时 ${clock}`}>

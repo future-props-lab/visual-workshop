@@ -10,7 +10,7 @@ async def export_storyboard(session, project_id):
     return {"shots": row.shots, "revision": row.revision} if row else None
 
 
-def import_storyboard(payload, project_id, node_ids, scene_ids=None):
+def import_storyboard(payload, project_id, node_ids, scene_ids=None, *, preserve_bindings=False):
     if payload.get("storyboard") is None:
         return None, False
     try:
@@ -23,8 +23,9 @@ def import_storyboard(payload, project_id, node_ids, scene_ids=None):
                 data[field] = node_ids.get(data[field])
             # Account-wide design cards are deliberately not part of portable project
             # archives. Re-select from the destination account rather than leaking IDs.
-            detached |= bool(data["card_ids"])
-            data["card_ids"] = []
+            if not preserve_bindings:
+                detached |= bool(data["card_ids"])
+                data["card_ids"] = []
             if data.get("previs"):
                 target = (scene_ids or {}).get(data["previs"]["scene_id"])
                 if target:

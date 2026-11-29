@@ -1,8 +1,48 @@
 .visual-generation-spinner {
-  flex-shrink: 0;
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  animation: visual-generation-spin 1s linear infinite;
+}
+@keyframes visual-generation-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 .visual-generation-activity {
   padding: 0 0 3px;
+}
+.visual-generation-failure {
+  padding: 12px 14px;
+  border: 1px solid var(--danger, #d96161);
+  border-radius: 8px;
+  background: var(--surface-elevated, var(--surface));
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.visual-generation-failure > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.visual-generation-failure svg {
+  color: var(--danger, #d96161);
+}
+.visual-generation-failure a {
+  margin-left: auto;
+  color: var(--board-accent, var(--accent));
+}
+.visual-generation-failure a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.visual-generation-failure p {
+  margin: 6px 0 0;
+}
+.visual-generation-failure p:last-child {
+  color: var(--board-muted, var(--text-muted));
 }
 .visual-generation-details {
   margin: 0 0 7px;
@@ -21,6 +61,10 @@
 }
 .visual-generation-activity-line > svg {
   color: var(--board-accent, var(--accent));
+}
+.visual-generation-activity-line > .fpl-loading-scene {
+  width: 24px;
+  height: 24px;
 }
 .visual-generation-activity-line > strong {
   font-size: 12px;
@@ -47,13 +91,13 @@
   overflow: hidden;
   background: var(--board-accent-soft, var(--surface-hover));
 }
-.visual-generation-track > i {
+.visual-generation-track > span {
   display: block;
   height: 100%;
   border-radius: inherit;
   background: var(--board-accent, var(--accent));
 }
-.visual-generation-track.is-indeterminate > i {
+.visual-generation-track.is-indeterminate > span {
   width: 30%;
   animation: visual-generation-travel 1600ms ease-in-out infinite;
 }
@@ -82,8 +126,12 @@
   color: var(--board-accent);
 }
 .board-material > .board-material-running {
-  display: inline-flex;
+  display: block;
   flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--board-accent);
 }
 .board-output-heading > .board-state-badge {
   margin-left: auto;
@@ -93,7 +141,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .visual-generation-spinner,
-  .visual-generation-track.is-indeterminate > i {
+  .visual-generation-track.is-indeterminate > span {
     animation: none;
   }
 }

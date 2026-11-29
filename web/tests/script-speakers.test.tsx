@@ -41,3 +41,30 @@ it("displays the original text prefix when a legacy block has no separate speake
   const { container } = mount({ ...dialogue, speaker_name: "", speaker_card_id: null });
   expect(container.querySelector<HTMLInputElement>('.block-speaker input')?.value).toBe("冈部");
 });
+
+const role = { id: "role-1", project_id: "project", kind: "character" as const, title: "林舟与很长的角色称呼", design: "角色说明", revision: 0, card_id: null };
+it.each(["dialogue", "monologue"] as const)("binds the speaker of %s only to a project character", kind => {
+  const container = document.createElement("div"); document.body.append(container);
+  const onChange = vi.fn(); root = createRoot(container);
+  act(() => root!.render(<ScriptBlockEditor blocks={[{ ...newBlock(kind, "林舟：这杯给你。"), speaker_name: "林舟" }]}
+    settings={[role, { ...role, id: "prop-1", kind: "prop", title: "蓝杯" }]} busy={false} readOnly={false}
+    onChange={onChange} onSelection={vi.fn()} />));
+  act(() => container.querySelector<HTMLButtonElement>(".script-speaker-trigger")!.click());
+  const picker = document.querySelector('[aria-label="选择说话角色"]')!;
+  expect(picker.querySelectorAll('[role="option"]')).toHaveLength(1);
+  expect(picker.textContent).not.toContain("蓝杯");
+  act(() => (picker.querySelector('[role="option"]') as HTMLButtonElement).click());
+  expect(onChange.mock.calls[0][0][0]).toMatchObject({ kind, speaker_name: role.title, speaker_setting_id: role.id,
+    text: role.title + "：这杯给你。", speaker_card_id: null });
+  container.remove();
+});
+
+it("renders an entire long bound role name and keeps read-only speaker selection disabled", () => {
+  const container = document.createElement("div"); document.body.append(container); root = createRoot(container);
+  act(() => root!.render(<ScriptBlockEditor blocks={[{ ...newBlock("monologue", role.title + "：心里的一句话。"), speaker_name: role.title, speaker_setting_id: role.id }]}
+    settings={[role]} busy={false} readOnly onChange={vi.fn()} onSelection={vi.fn()} />));
+  const button = container.querySelector<HTMLButtonElement>(".script-speaker-trigger")!;
+  expect(button.textContent).toBe(role.title); expect(button.disabled).toBe(true);
+  expect(container.querySelector(".script-mention-editable")?.textContent).toBe("心里的一句话。");
+  container.remove();
+});

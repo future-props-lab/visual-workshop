@@ -113,6 +113,8 @@ def remap_canvas(
     asset_ids: dict[str, str],
     model_ids: dict[str, str],
     references: object,
+    *,
+    preserve_bindings: bool = False,
 ) -> tuple[list[dict], list[dict], list[ProjectSnapshotImportWarning]]:
     nodes = [node.model_dump(mode="json") for node in canvas.nodes]
     warnings: list[ProjectSnapshotImportWarning] = []
@@ -132,8 +134,9 @@ def remap_canvas(
         node["generation_task_id"] = None
         if node["kind"] == "image":
             node["generation_batch_id"] = None
-            node["design_card_id"] = None
-            node["design_card_revision"] = None
+            if not preserve_bindings:
+                node["design_card_id"] = None
+                node["design_card_revision"] = None
         draft = node.get("generation_draft")
         if not isinstance(draft, dict):
             continue
@@ -145,8 +148,11 @@ def remap_canvas(
                 refs[key] = [
                     mapped_asset(value, f"canvas.nodes[{index}].{key}") for value in refs.get(key, [])
                 ]
-            if "design_references" in refs:
+            if "design_references" in refs and not preserve_bindings:
                 refs["design_references"] = []
+            elif preserve_bindings:
+                for design in refs.get("design_references", []):
+                    design["asset_id"] = mapped_asset(design["asset_id"], f"canvas.nodes[{index}].design_references")
             if refs.get("reference_subjects") is not None:
                 refs["reference_subjects"] = {
                     (f"asset:{asset_ids[key[6:]]}" if key.startswith("asset:") else key): value

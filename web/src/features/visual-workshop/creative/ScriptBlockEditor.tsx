@@ -1,3 +1,7 @@
+import { EntityPicker } from "./EntityPicker";
+import { ScriptMentionEditor, selectMentionRange } from "./ScriptMentionEditor";
+import { remapMentions } from "./scriptMentions";
+import type { ProjectSetting } from "./projectSettingsApi";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowDown,
@@ -5,6 +9,8 @@ import {
   FileText,
   GripVertical,
   MessageSquare,
+  Brain,
+  UserRound,
   Music2,
   Plus,
   Trash2,
@@ -15,6 +21,8 @@ import { ConfirmDialog } from "@shared/ui/ConfirmDialog";
 import type { ScriptBlock } from "./api";
 import {
   blockKinds,
+  isSpeech,
+  setSpeaker,
   blockPrefix,
   newBlock,
   withBlockBoundaries,
@@ -27,8 +35,10 @@ export function ScriptBlockEditor({
   onChange,
   onSelection,
   locate,
+  settings,
 }: {
   blocks: ScriptBlock[];
+  settings?: ProjectSetting[];
   busy: boolean;
   readOnly: boolean;
   onChange: (blocks: ScriptBlock[]) => void;
@@ -37,6 +47,7 @@ export function ScriptBlockEditor({
 }) {
   const [active, setActive] = useState("");
   const [deleting, setDeleting] = useState("");
+  const [speakerPicker, setSpeakerPicker] = useState<{ blockId: string; anchor: DOMRect }>();
   const dragging = useRef("");
   const lastLocated = useRef("");
   const root = useRef<HTMLDivElement>(null);
@@ -46,7 +57,7 @@ export function ScriptBlockEditor({
       .reduce((n, b) => n + b.text.length + b.separator.length, 0),
   );
   useEffect(() => {
-    if (!locate) return;
+    if (!locate) { lastLocated.current = ""; return; }
     const position = `${locate.start}:${locate.end}`;
     if (lastLocated.current === position) return;
     lastLocated.current = position;
@@ -68,10 +79,21 @@ export function ScriptBlockEditor({
         Math.max(0, locate.end - shift),
       );
       field.scrollIntoView({ block: "nearest" });
+    } else {
+      const editable = root.current?.querySelector<HTMLElement>(`[contenteditable][data-block-id="${block.id}"]`);
+      if (editable) {
+        setActive(block.id);
+        const shift = offsets[index] + blockPrefix(block).length;
+        selectMentionRange(editable, Math.max(0, locate.start - shift), Math.max(0, locate.end - shift));
+        editable.scrollIntoView({ block: "nearest" });
+      }
     }
   }, [locate]);
   function patch(id: string, changes: Partial<ScriptBlock>) {
-    onChange(blocks.map((b) => (b.id === id ? { ...b, ...changes } : b)));
+    onChange(blocks.map((b) => b.id === id ? { ...b, ...changes,
+      ...(changes.text !== undefined && changes.mentions === undefined
+        ? { mentions: remapMentions(b.text, changes.text, b.mentions) } : {}),
+    } : b));
   }
   function insert(index: number) {
     const b = newBlock();
@@ -79,13 +101,9 @@ export function ScriptBlockEditor({
     next.splice(index, 0, b);
     onChange(withBlockBoundaries(next));
     setActive(b.id);
-    requestAnimationFrame(() =>
-      root.current
-        ?.querySelector<HTMLTextAreaElement>(
-          `textarea[data-block-id="${b.id}"]`,
-        )
-        ?.focus(),
-    );
+    requestAnimationFrame(() => root.current?.querySelector<HTMLElement>(
+      `[data-block-id="${b.id}"]`,
+    )?.focus());
   }
   function move(id: string, to: number) {
     if (to < 0 || to >= blocks.length) return;
@@ -98,6 +116,7 @@ export function ScriptBlockEditor({
   const icons = {
     narrative: FileText,
     dialogue: MessageSquare,
+    monologue: Brain,
     sound: Volume2,
     music: Music2,
   };
@@ -106,7 +125,7 @@ export function ScriptBlockEditor({
       {blocks.map((block, i) => {
         const Icon = icons[block.kind];
         const prefix = blockPrefix(block);
-        const speakerName = block.speaker_name || prefix.replace(/[：:]\s*$/, "").trim();
+        const speakerName = settings?.find(item => item.id === block.speaker_setting_id)?.title || block.speaker_name || prefix.replace(/[：:]\s*$/, "").trim();
         return (
           <div className="script-block-row" key={block.id}>
             <div className="script-block-rail">
@@ -150,7 +169,9 @@ export function ScriptBlockEditor({
                       options={[...blockKinds]}
                       disabled={busy}
                       onChange={(kind) =>
-                        patch(block.id, { kind: kind as ScriptBlock["kind"] })
+                        patch(block.id, { kind: kind as ScriptBlock["kind"],
+                          ...(!isSpeech(kind as ScriptBlock["kind"]) && block.speaker_setting_id ? { speaker_setting_id: null, speaker_card_id: null } : {}),
+                        })
                       }
                     />
                   )}
@@ -181,15 +202,20 @@ export function ScriptBlockEditor({
                   </div>
                 )}
               </header>
-              {block.kind === "dialogue" && (
+              {isSpeech(block.kind) && (
                 <div className="block-speaker">
                   <span className="script-speaker-label" title={speakerName}>
-                    {readOnly ? <span>{speakerName || "未指定角色"}</span> : (
+                    {settings ? <button type="button" className={`script-speaker-trigger${block.speaker_setting_id ? " is-bound" : ""}`}
+                      aria-label={`Block ${i + 1} 说话角色：${speakerName || "未选择"}`} aria-haspopup="dialog" disabled={busy || readOnly}
+                      title={block.speaker_setting_id ? "点击切换项目角色" : "选择项目角色建立关联"}
+                      onClick={event => setSpeakerPicker({ blockId: block.id, anchor: event.currentTarget.getBoundingClientRect() })}>
+                        <UserRound size={12} aria-hidden /><span>{speakerName || "选择角色"}</span>
+                    </button> : readOnly ? <span>{speakerName || "未指定角色"}</span> : (
                       <input
                         aria-label={`Block ${i + 1} 角色名`}
                         placeholder="角色名"
                         value={speakerName}
-                        maxLength={24}
+                        maxLength={120}
                         disabled={busy}
                         onChange={event => {
                           const name = event.target.value;
@@ -204,7 +230,14 @@ export function ScriptBlockEditor({
                   </span>
                 </div>
               )}
-              {readOnly ? (
+              {settings ? <ScriptMentionEditor blockId={block.id} label={`Block ${i + 1} 内容`}
+                settings={settings} disabled={busy} readOnly={readOnly}
+                value={{ text: block.text.slice(prefix.length), mentions: (block.mentions ?? []).filter(m => m.start >= prefix.length)
+                  .map(m => ({ ...m, start: m.start - prefix.length, end: m.end - prefix.length })) }}
+                onChange={value => patch(block.id, { text: prefix + value.text, mentions: value.mentions.map(m => ({ ...m,
+                  start: m.start + prefix.length, end: m.end + prefix.length })) })}
+                onSelection={(start, end) => onSelection(offsets[i] + prefix.length + start, offsets[i] + prefix.length + end)}
+              /> : readOnly ? (
                 <p>{block.text.slice(prefix.length)}</p>
               ) : (
                 <textarea
@@ -256,6 +289,13 @@ export function ScriptBlockEditor({
       {!blocks.length && readOnly && (
         <p className="creative-feedback">此镜头暂无内容。</p>
       )}
+      {speakerPicker && settings && <EntityPicker charactersOnly items={settings} anchor={speakerPicker.anchor}
+        current={blocks.find(block => block.id === speakerPicker.blockId)?.speaker_setting_id ?? undefined} replacing
+        onClose={() => setSpeakerPicker(undefined)} onChoose={setting => {
+          const block = blocks.find(item => item.id === speakerPicker.blockId);
+          if (block && setting.kind === "character") onChange(blocks.map(item => item.id === block.id ? setSpeaker(item, setting) : item));
+          setSpeakerPicker(undefined);
+        }} />}
       <ConfirmDialog
         open={!!deleting}
         title="删除这张 Block？"

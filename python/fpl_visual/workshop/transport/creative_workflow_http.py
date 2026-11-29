@@ -143,3 +143,44 @@ async def put_account_asset_card(
             SqlCreativeRecords(session, owner), creative_asset_inspection(request, session, owner)
         ).save_card(None, body, card_id)
     )
+
+
+# Project story definitions are text-only. Card media remains owned by the library.
+from fpl_visual.workshop.project_settings import ProjectSettings
+from fpl_visual.workshop.schemas.project_settings import (
+    ProjectSettingCreate, ProjectSettingUpdate, ProjectSettingOut,
+    SettingAssociation, SettingAssociationResult, SettingImpact,
+)
+
+
+@router.get("/projects/{project_id}/settings", response_model=list[ProjectSettingOut])
+async def list_project_settings(session: SessionDep, owner: OwnerDep, project_id: str):
+    return await resolve(ProjectSettings(session, owner).list(project_id))
+
+
+@router.post("/projects/{project_id}/settings", response_model=ProjectSettingOut, status_code=201)
+async def create_project_setting(session: SessionDep, owner: OwnerDep, project_id: str, body: ProjectSettingCreate):
+    return await resolve(ProjectSettings(session, owner).create(project_id, body))
+
+
+@router.put("/projects/{project_id}/settings/{setting_id}", response_model=ProjectSettingOut)
+async def update_project_setting(session: SessionDep, owner: OwnerDep, project_id: str,
+                                 setting_id: str, body: ProjectSettingUpdate):
+    return await resolve(ProjectSettings(session, owner).update(project_id, setting_id, body))
+
+
+@router.get("/projects/{project_id}/settings/{setting_id}/impact", response_model=SettingImpact)
+async def project_setting_impact(session: SessionDep, owner: OwnerDep, project_id: str,
+                                setting_id: str, card_id: str | None = None):
+    return await resolve(ProjectSettings(session, owner).impact(project_id, setting_id, card_id))
+
+
+@router.post("/projects/{project_id}/settings/{setting_id}/association", response_model=SettingAssociationResult)
+async def associate_project_setting(session: SessionDep, owner: OwnerDep, project_id: str,
+                                    setting_id: str, body: SettingAssociation):
+    return await resolve(ProjectSettings(session, owner).associate(project_id, setting_id, body))
+
+
+@router.get("/asset-cards/{card_id}/setting-impact", response_model=SettingImpact)
+async def card_setting_impact(session: SessionDep, owner: OwnerDep, card_id: str):
+    return await resolve(ProjectSettings(session, owner).impact(card_id=card_id))

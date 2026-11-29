@@ -1,10 +1,12 @@
+import { shotSettingIds } from "./SettingSummary";
+import { ProjectSettingsDirectory, ProjectSettingEditor, useProjectSettings, type SettingEditorHandle } from "./ProjectSettings";
 import { ScriptContentEditor, type ScriptXmlDraft } from "./ScriptContentEditor";
 import { ScriptShotInspector } from "./ScriptShotInspector";
-import { AssetChips } from "./ScriptAssets";
 import { TextInputDialog } from "@shared/ui/TextInputDialog";
 import { blocksText, newBlock } from "./scriptBlocks";
 import "./script-blocks.css";
 import { BoardMenu } from "../board/BoardMenu";
+import { ScriptResourceTabs, type ScriptResourceTab } from "./ScriptResourceTabs";
 import { ScriptDirectory } from "./ScriptDirectory";
 import { ScriptSceneOverview } from "./ScriptSceneOverview";
 import { ScriptEpisodeOverview } from "./ScriptEpisodeOverview";
@@ -26,6 +28,7 @@ import {
   Save,
   Shapes,
   Pencil,
+  Plus,
   X,
 } from "lucide-react";
 import { apiErrorMessage } from "@platform/api/errors";
@@ -112,6 +115,20 @@ export default function ScriptWorkspace({
   onOpenNode?: (id: string) => void;
 }) {
   const client = useQueryClient();
+  const projectSettings = useProjectSettings(project);
+  const [settingId, setSettingId] = useState("");
+  const [resourceTab, setResourceTab] = useState<ScriptResourceTab>("script");
+  const settingEditor = useRef<SettingEditorHandle>(null);
+  async function leaveSetting(action: () => void) {
+    if (settingId && !await settingEditor.current?.beforeLeave()) return;
+    setSettingId(""); setResourceTab("script"); action();
+  }
+  function openSetting(id: string) {
+    const open = () => { setSettingId(id); setResourceTab("settings"); };
+    if (settingId) void leaveSetting(open);
+    else commit(open);
+  }
+
   const key = scriptKey(project);
   const script = useQuery({
     queryKey: key,
@@ -131,6 +148,7 @@ export default function ScriptWorkspace({
     start: number;
     end: number;
   }>();
+  const [settingLocate, setSettingLocate] = useState<{ scene: string; start: number; end: number }>();
   const [linksOpen, setLinksOpen] = useState(false);
   const [target, setTarget] = useState("");
   const pendingShot = useRef<Shot | undefined>(undefined);
@@ -181,6 +199,12 @@ export default function ScriptWorkspace({
     ? undefined
     : group?.shots.find((item) => item.id === sceneId);
   function selectEntry(owner: string, group?: string, shot?: string) {
+    if (settingId) { void leaveSetting(() => selectEntryNow(owner, group, shot)); return; }
+    selectEntryNow(owner, group, shot);
+  }
+  function selectEntryNow(owner: string, group?: string, shot?: string) {
+    setResourceTab("script");
+    setSettingLocate(undefined);
     setEpisodeId(owner);
     setGroupId(group ?? "");
     setSceneId(shot ?? "");
@@ -244,7 +268,7 @@ export default function ScriptWorkspace({
         setXmlDrafts({});
         leaving.current = true;
         try {
-          await action?.(saved);
+          if (!settingId || await settingEditor.current?.beforeLeave()) await action?.(saved);
         } finally {
           leaving.current = false;
         }
@@ -259,7 +283,7 @@ export default function ScriptWorkspace({
 
   useNavigationGuard((resume) => {
     if (!activeWorkspace) return false;
-    if (leaving.current || (!hasDraft && !flight.current)) return false;
+    if (leaving.current || (!hasDraft && !flight.current && !settingId)) return false;
     commit(() => resume());
     return true;
   });
@@ -353,25 +377,38 @@ export default function ScriptWorkspace({
         ),
       });
   }
-  function moveShot(destination: string) {
-    if (
-      !episode ||
-      !group ||
-      !scene ||
-      !episode.scenes.some((g) => g.id === destination)
-    )
+  function locateSetting(id: string) {
+    if (!scene) return;
+    if (xmlDrafts[scene.id]?.error) {
+      setError("请先修正 XML 源码或还原为当前内容，再定位正文引用。");
       return;
-    changeEpisode({
-      scenes: episode.scenes.map((g) =>
-        g.id === group.id
-          ? { ...g, shots: g.shots.filter((s) => s.id !== scene.id) }
-          : g.id === destination
-            ? { ...g, shots: [...g.shots, scene] }
-            : g,
-      ),
-    });
-    setGroupId(destination);
-    setSelection(undefined);
+    }
+    let offset = 0;
+    for (const block of scene.blocks) {
+      const mention = block.mentions?.find(item => item.setting_id === id);
+      if (mention || block.speaker_setting_id === id) {
+        setSettingLocate({ scene: scene.id, start: offset + (mention?.start ?? 0), end: offset + (mention?.end ?? block.text.length) });
+        return;
+      }
+      offset += block.text.length + block.separator.length;
+    }
+  }
+  function createShot(ownerId: string, groupId: string) {
+    if (!current || readOnly || busy) return;
+    const id = crypto.randomUUID();
+    updateEpisodes(current.episodes.map(item => item.id === ownerId ? {
+      ...item,
+      scenes: item.scenes.map(g => g.id === groupId ? {
+        ...g,
+        shots: [...g.shots, {
+          id,
+          title: `镜头 ${String(g.shots.length + 1).padStart(2, "0")}`,
+          ...exampleScene,
+          blocks: [newBlock("narrative", exampleScene.text)],
+        }],
+      } : g),
+    } : item));
+    selectEntry(ownerId, groupId, id);
   }
 
   function handoff(action: (seed: ScriptSeed) => void) {
@@ -408,6 +445,8 @@ export default function ScriptWorkspace({
       let shot: Shot = {
         ...(previous ?? emptyShot(excerpt.slice(0, 32))),
         ...(!previous ? { description: excerpt } : {}),
+        card_ids: [...new Set([...(previous?.card_ids ?? []), ...(projectSettings.data ?? [])
+          .filter(item => shotSettingIds(scene, range).includes(item.id) && item.card_id).map(item => item.card_id!)])],
         source: {
           scene_id: scene.id,
           revision: saved.revision,
@@ -447,9 +486,9 @@ export default function ScriptWorkspace({
     >
       {renderHeader?.(busy, (action) => commit(action), hasDraft)}
       <div className="visual-previs-layout script-linked-layout">
-        <WorkspaceSidebar label="剧本" icon={FileText}>
-          <aside className="visual-previs-scenes" aria-label="集、场景与镜头">
-            <ScriptDirectory
+        <WorkspaceSidebar label="项目资源" icon={FileText}>
+          <aside className="visual-previs-scenes script-resource-sidebar" aria-label="项目资源目录">
+            <ScriptResourceTabs value={resourceTab} onChange={setResourceTab} directory={<ScriptDirectory
               episodes={current?.episodes ?? []}
               selectedEpisode={episode?.id}
               selectedScene={scene?.id}
@@ -510,45 +549,14 @@ export default function ScriptWorkspace({
                 selectEntry(ownerId, id);
                 return id;
               }}
-              onNewScene={(ownerId, groupId) => {
-                if (!current) return;
-                const id = crypto.randomUUID();
-                updateEpisodes(
-                  current.episodes.map((item) =>
-                    item.id === ownerId
-                      ? {
-                          ...item,
-                          scenes: item.scenes.map((g) =>
-                            g.id === groupId
-                              ? {
-                                  ...g,
-                                  shots: [
-                                    ...g.shots,
-                                    {
-                                      id,
-                                      title: `镜头 ${String(g.shots.length + 1).padStart(2, "0")}`,
-                                      ...exampleScene,
-                                      blocks: [
-                                        newBlock(
-                                          "narrative",
-                                          exampleScene.text,
-                                        ),
-                                      ],
-                                    },
-                                  ],
-                                }
-                              : g,
-                          ),
-                        }
-                      : item,
-                  ),
-                );
-                selectEntry(ownerId, groupId, id);
-              }}
-            />
+              onNewScene={createShot}
+            />} settings={<ProjectSettingsDirectory project={project} selected={settingId} onOpen={openSetting} disabled={busy} readOnly={readOnly} />} />
           </aside>
         </WorkspaceSidebar>
-        <div className="creative-window">
+        <div className={`creative-window${settingId ? " script-definition-open" : ""}`}>
+          {settingId && <ProjectSettingEditor key={settingId} project={project} id={settingId} readOnly={readOnly}
+            onLocate={(episode, group, shot) => selectEntry(episode, group, shot)} editorRef={settingEditor} onClose={() => void leaveSetting(() => {})} onCreated={setSettingId} />}
+
           <header className="creative-toolbar script-document-toolbar">
             <button
               className="creative-quiet"
@@ -625,19 +633,14 @@ export default function ScriptWorkspace({
             <div
               className={`script-page${overview ? " script-episode-page" : " is-block-workspace"}`}
             >
+              {overview && group && (
+                <nav className="script-overview-breadcrumb" aria-label="当前位置">
+                  <button disabled={busy} onClick={() => selectEntry(episode.id)}>{episode.title}</button>
+                  <span aria-hidden>/</span><span>场景 {episode.scenes.indexOf(group) + 1}</span>
+                </nav>
+              )}
               {overview && (
-                <header className="script-overview-title">
-                  {group && (
-                    <button
-                      className="script-parent-back"
-                      disabled={busy}
-                      aria-label="返回分集"
-                      title="返回分集"
-                      onClick={() => selectEntry(episode.id)}
-                    >
-                      <ArrowLeft size={16} />
-                    </button>
-                  )}
+                <header className={`script-overview-title${group ? " is-scene" : ""}`}>
                   <div>
                     {group && editingGroup === group.id && !readOnly ? (
                       <input
@@ -653,11 +656,9 @@ export default function ScriptWorkspace({
                     ) : (
                       <h1>{group?.title ?? episode.title}</h1>
                     )}
-                    <span className="script-header-meta">
-                      {group
-                        ? `${group.shots.length} 镜`
-                        : `${episode.scenes.length} 场 · ${episode.scenes.reduce((n, g) => n + g.shots.length, 0)} 镜`}
-                    </span>
+                    {!group && <span className="script-header-meta">
+                      {episode.scenes.length} 场 · {episode.scenes.reduce((n, g) => n + g.shots.length, 0)} 镜
+                    </span>}
                     {group &&
                       [group.interior, group.location, group.time].some(
                         Boolean,
@@ -729,6 +730,9 @@ export default function ScriptWorkspace({
               )}
               {overview ? (
                 <>
+                  {projectSettings.isError && <p className="script-empty" role="alert">
+                    关联设定读取失败 <button onClick={() => void projectSettings.refetch()}>重试</button>
+                  </p>}
                   {group && editingGroup === group.id && (
                     <section
                       className="script-scene-edit-panel"
@@ -743,34 +747,6 @@ export default function ScriptWorkspace({
                       />
                     </section>
                   )}
-                  {group && editingGroup !== group.id && (
-                    <div className="script-scene-reading">
-                      {group.synopsis && <p>{group.synopsis}</p>}
-                      {group.character_card_ids?.length || group.characters ? (
-                        <AssetChips
-                          ids={group.character_card_ids ?? []}
-                          names={group.characters}
-                          cards={cards.data ?? []}
-                        />
-                      ) : null}
-                      {group.prop_card_ids?.length || group.props ? (
-                        <AssetChips
-                          ids={group.prop_card_ids ?? []}
-                          names={group.props}
-                          cards={cards.data ?? []}
-                        />
-                      ) : null}
-                      {(group.atmosphere || group.cinematography) && (
-                        <details className="script-extra-settings">
-                          <summary>场景说明</summary>
-                          {group.atmosphere && <p>{group.atmosphere}</p>}
-                          {group.cinematography && (
-                            <p>{group.cinematography}</p>
-                          )}
-                        </details>
-                      )}
-                    </div>
-                  )}
                   {(group ? [group] : episode.scenes).map((g) => (
                     <section className="script-scene-section" key={g.id}>
                       {!group && (
@@ -783,12 +759,6 @@ export default function ScriptWorkspace({
                             {g.title}
                             <ChevronRight size={16} />
                           </button>
-                          <span>
-                            {g.shots.length} 镜
-                            {[g.interior, g.location, g.time].some(Boolean)
-                              ? ` · ${[g.interior, g.location, g.time].filter(Boolean).join(" · ")}`
-                              : ""}
-                          </span>
                           {!readOnly && episode.scenes.length > 1 && (
                             <BoardMenu
                               label={`调整场景顺序 ${g.title}`}
@@ -823,8 +793,7 @@ export default function ScriptWorkspace({
                       <ScriptEpisodeOverview
                         showHeading={false}
                         episode={{ id: g.id, title: g.title, scenes: g.shots }}
-                        shots={board.data?.shots ?? []}
-                        nodes={nodes}
+                        settings={projectSettings.data ?? []}
                         busy={busy}
                         readOnly={readOnly}
                         onOrder={(shots) =>
@@ -835,15 +804,9 @@ export default function ScriptWorkspace({
                           })
                         }
                         onEdit={(id) => selectEntry(episode.id, g.id, id)}
-                        onProduction={
-                          onStoryboard
-                            ? (id) => commit(() => onStoryboard(id))
-                            : undefined
-                        }
                       />
-                      {!g.shots.length && (
-                        <p>此场景还没有镜头，可从左侧新建镜头。</p>
-                      )}
+                      {group && !readOnly && <button className="script-overview-add" disabled={busy}
+                        onClick={() => createShot(episode.id, g.id)}><Plus size={16} aria-hidden />新建镜头</button>}
                     </section>
                   ))}
                   {!episode.scenes.length && (
@@ -929,6 +892,7 @@ export default function ScriptWorkspace({
                     <ScriptContentEditor
                       key={scene.id}
                       blocks={scene.blocks}
+                      settings={projectSettings.data ?? []}
                       xmlDraft={xmlDrafts[scene.id]}
                       onXmlDraftChange={value => setXmlDrafts(values => {
                         const next = { ...values };
@@ -938,7 +902,7 @@ export default function ScriptWorkspace({
                       })}
                       busy={busy}
                       readOnly={readOnly}
-                      locate={
+                      locate={settingLocate?.scene === scene.id ? settingLocate :
                         scene.id === initialSceneId
                           ? initialSource
                             ? locateExcerpt(scene.text, initialSource)
@@ -946,6 +910,7 @@ export default function ScriptWorkspace({
                           : undefined
                       }
                       onChange={(blocks) => {
+                        setSettingLocate(undefined);
                         changeScene({ blocks, text: blocksText(blocks) });
                         setXmlDrafts(values => {
                           const next = { ...values };
@@ -976,21 +941,15 @@ export default function ScriptWorkspace({
                   {group && activeWorkspace && (
                     <ScriptShotInspector
                       key={scene.id}
-                      project={project}
-                      scene={group}
-                      groups={episode.scenes}
-                      cards={cards.data ?? []}
+                      shot={scene}
+                      settings={projectSettings.data ?? []}
+                      settingsLoading={projectSettings.isPending}
+                      settingsFailed={projectSettings.isError}
+                      onRetrySettings={() => void projectSettings.refetch()}
+                      onLocateSetting={locateSetting}
                       nodes={nodes}
                       productions={related}
                       busy={busy}
-                      readOnly={readOnly}
-                      onMove={moveShot}
-                      onEditScene={() => selectEntry(episode.id, group.id)}
-                      onOpenStage={
-                        onOpenStage
-                          ? (id) => commit(() => onOpenStage(id))
-                          : undefined
-                      }
                       onOpenNode={
                         onOpenNode
                           ? (id) => commit(() => onOpenNode(id))
