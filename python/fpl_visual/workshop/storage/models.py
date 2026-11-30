@@ -140,6 +140,7 @@ class VisualGenerationTask(Base):
     provider_name: Mapped[str] = mapped_column(String(120))
     model_slug: Mapped[str] = mapped_column(String(160))
     request_payload: Mapped[dict] = mapped_column(JSON, default=dict)
+    input_revision: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     canvas_node_id: Mapped[str | None] = mapped_column(String(64), index=False)
     provider_task_id: Mapped[str | None] = mapped_column(String(255))
     submitted_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)

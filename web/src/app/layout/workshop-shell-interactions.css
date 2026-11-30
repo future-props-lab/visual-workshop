@@ -1,3 +1,5 @@
+@import "../../shared/ui/dialog-actions.css";
+
 .workshop-state {
   min-height: 330px;
   padding: 30px;
@@ -190,18 +192,17 @@
   width: 20px;
 }
 
-.workshop-dialog-actions,
-.workshop-delete-copy > div {
+.workshop-dialog-actions {
   margin-top: 22px;
   display: flex;
   justify-content: flex-end;
-  gap: 9px;
+  gap: 10px;
 }
 
 .workshop-header-actions {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
 }
 
 .workshop-header-actions > button:not(.workshop-primary) {

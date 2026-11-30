@@ -63,6 +63,7 @@ class OutputRecord(HistoryRecord):
     source_key: str = Field(min_length=1, max_length=160)
     generation_task_id: Identifier | None
     input_snapshot: list[dict]
+    input_revision: dict | None = None
     is_final: bool
     created_at: datetime
 

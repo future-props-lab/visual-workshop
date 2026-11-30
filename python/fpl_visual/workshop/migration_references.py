@@ -6,6 +6,7 @@ from sqlalchemy import select
 
 from fpl_visual.workshop.canvas_asset_values import existing_assets
 from fpl_visual.workshop.outputs.models import VisualNodeOutput
+from fpl_visual.workshop.outputs.input_revision import input_asset_ids
 from fpl_visual.workshop.storage.migration_records import DATASETS
 from fpl_visual.workshop.storage.models import (
     VisualCanvasDocument,
@@ -73,6 +74,7 @@ async def canvas_pins(session, row):
                 output.asset_id,
                 output.inspection_asset_id,
                 *(item.get("asset_id") for item in output.input_snapshot or ()),
+                *input_asset_ids(output.input_revision),
             )
             if asset_id
         }

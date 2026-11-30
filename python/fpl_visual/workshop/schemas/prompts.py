@@ -12,6 +12,8 @@ class VisualPromptVersion(BaseModel):
     name: str = Field(min_length=1, max_length=120)
     prompt: str = Field(default="", max_length=6000)
     references: VisualInputReferenceSnapshot | None = None
+    derived_from_output_id: str | None = Field(default=None, max_length=64)
+    derived_from_output_version: int | None = Field(default=None, ge=1)
 
     @field_validator("id", "name")
     @classmethod

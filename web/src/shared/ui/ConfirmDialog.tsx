@@ -1,6 +1,6 @@
 import { LoadingState } from "@shared/ui/LoadingState";
 import { useEffect, useId, useRef, type ReactNode } from "react";
-import { RefreshCw, TriangleAlert, X } from "lucide-react";
+import { RefreshCw, Trash2, TriangleAlert, X } from "lucide-react";
 import { createPortal } from "react-dom";
 import "@shared/ui/confirm-dialog.css";
 
@@ -149,6 +149,11 @@ export function ConfirmDialog({
             disabled={pending || confirmDisabled}
             onClick={() => void onConfirm()}
           >
+            {!pending &&
+            tone === "danger" &&
+            /删除|移除|清空|清除/.test(confirmLabel) ? (
+              <Trash2 aria-hidden />
+            ) : null}
             {pending ? (
               <LoadingState variant="inline" label="处理中…" />
             ) : (

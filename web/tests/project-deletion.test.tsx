@@ -65,13 +65,16 @@ it("requires an eligible kept successor and clears it when that variant is delet
   await mount();
   await act(async () => checkboxes()[0].click());
   expect(button("确认删除").disabled).toBe(true);
-  const select = host.querySelector("select")!;
-  expect([...select.options].map(item => item.value)).toEqual(["", "变体甲", "上下文变体"]);
-  await act(async () => { select.value = "变体甲"; select.dispatchEvent(new Event("change", { bubbles: true })); });
+  const select = host.querySelector<HTMLButtonElement>('[role="combobox"]')!;
+  await act(async () => select.click());
+  const options = () => [...host.querySelectorAll<HTMLButtonElement>('[role="option"]')];
+  expect(options().map(item => item.textContent)).toEqual(["请选择保留变体", "变体甲", "上下文变体"]);
+  await act(async () => options().find(item => item.textContent === "变体甲")!.click());
   expect(button("确认删除").disabled).toBe(false);
   await act(async () => checkboxes()[1].click());
-  expect(select.value).toBe(""); expect(button("确认删除").disabled).toBe(true);
-  await act(async () => { select.value = "上下文变体"; select.dispatchEvent(new Event("change", { bubbles: true })); });
+  expect(select.textContent).toContain("请选择保留变体"); expect(button("确认删除").disabled).toBe(true);
+  await act(async () => select.click());
+  await act(async () => options().find(item => item.textContent === "上下文变体")!.click());
   await act(async () => button("确认删除").click()); await flush();
   expect(api.remove.mock.calls[0][1].main_card_replacements).toEqual({ 主卡: "上下文变体" });
 });
@@ -83,6 +86,23 @@ it("blocks failed previews, retries loading and cancels without a write", async 
   expect(button("确认删除").disabled).toBe(false);
   await act(async () => button("取消").click());
   expect(onCancel).toHaveBeenCalledOnce(); expect(api.remove).not.toHaveBeenCalled();
+});
+
+it("Escape closes the successor menu before the deletion dialog", async () => {
+  data.cards = [definition("主卡"), definition("变体", { parent_id: "主卡" })];
+  await mount();
+  await act(async () => checkboxes()[0].click());
+  const select = host.querySelector<HTMLButtonElement>('[role="combobox"]')!;
+  await act(async () => select.click());
+  await act(async () => {
+    document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", {
+      key: "Escape", bubbles: true, cancelable: true,
+    }));
+  });
+  expect(host.querySelector('[role="listbox"]')).toBeNull();
+  expect(onCancel).not.toHaveBeenCalled();
+  await act(async () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })));
+  expect(onCancel).toHaveBeenCalledOnce();
 });
 
 it("refreshes changed impact and resets choices after a concurrent-reference conflict", async () => {

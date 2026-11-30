@@ -3751,6 +3751,18 @@
       "method": "GET",
       "path": "/v1/visual-workshop/projects/{project_id}/deletion-impact",
       "operation_id": "project_deletion_impact_v1_visual_workshop_projects__project_id__deletion_impact_get"
+    },
+    {
+      "service": "visual",
+      "method": "GET",
+      "path": "/v1/visual-workshop/projects/{project_id}/nodes/{node_id}/outputs/{output_id}/input-candidates",
+      "operation_id": "output_input_candidates_v1_visual_workshop_projects__project_id__nodes__node_id__outputs__output_id__input_candidates_get"
+    },
+    {
+      "service": "visual",
+      "method": "PUT",
+      "path": "/v1/visual-workshop/projects/{project_id}/nodes/{node_id}/outputs/{output_id}/input-binding",
+      "operation_id": "bind_output_input_v1_visual_workshop_projects__project_id__nodes__node_id__outputs__output_id__input_binding_put"
     }
   ],
   "websockets": [

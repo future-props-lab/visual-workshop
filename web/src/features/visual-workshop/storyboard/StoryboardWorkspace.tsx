@@ -603,6 +603,8 @@ export default function StoryboardWorkspace({
         {controller && previewNode && !readOnly ? (
           <BoardNodeEditor
             key={previewNode.id}
+            preview={previews[previewNode.id]}
+            onReturnToDraft={() => setPreviews(old => ({ ...old, [previewNode.id]: undefined }))}
             controller={controller}
             node={previewNode}
             pending={busy}

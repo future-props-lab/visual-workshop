@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, type FormEvent } from "react";
-import { X } from "lucide-react";
+import { Trash2, X } from "lucide-react";
 
 export type ProjectEditorState<T> =
   | { mode: "rename"; project: T; title: string }
@@ -109,7 +109,7 @@ export function ProjectEditorDialog<T extends { title: string }>({
         ) : (
           <div className="workshop-delete-copy">
             <p id={descriptionId}>{deleteDescription}</p>
-            <div>
+            <div className="workshop-dialog-actions">
               <button type="button" disabled={pending} onClick={onCancel}>
                 取消
               </button>
@@ -119,7 +119,8 @@ export function ProjectEditorDialog<T extends { title: string }>({
                 disabled={pending}
                 onClick={onDelete}
               >
-                确认删除
+                <Trash2 aria-hidden />
+                {pending ? "删除中…" : "确认删除"}
               </button>
             </div>
           </div>

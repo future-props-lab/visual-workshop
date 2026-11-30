@@ -1,4 +1,8 @@
-import type { VisualCanvasGenerationDraft, VisualCanvasEdge } from "../api";
+import type { VisualCanvasGenerationDraft, VisualCanvasEdge, VisualNodeOutput } from "../api";
+
+export function hasReplayableInput(input: VisualNodeOutput["input_revision"]) {
+  return input?.status === "complete" || input?.status === "recovered";
+}
 
 export type InputReferences = NonNullable<NonNullable<VisualCanvasGenerationDraft["prompt_versions"]>[number]["references"]>;
 export const referenceFields = ["mode", "reference_asset_id", "reference_asset_ids", "first_frame_asset_id", "last_frame_asset_id", "audio_asset_ids", "video_asset_ids", "design_references", "reference_subjects", "reference_order", "prompt_reference_names"] as const;

@@ -15,7 +15,7 @@ from fpl_visual.contracts.asset_library.retention_authority import (
 )
 from fpl_visual.contracts.identity.delegation import RequestGrant, permitted
 from fpl_visual.contracts.identity.principal import StudioPrincipal
-from fpl_visual.contracts.identity.route_permissions import route_permission
+from fpl_visual.route_permissions import route_permission
 from fpl_visual.workshop.copy_permissions import copy_grant, copy_source
 
 

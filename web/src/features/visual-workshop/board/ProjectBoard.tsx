@@ -47,6 +47,7 @@ import {
   type ProjectBoardProps,
 } from "./boardTypes";
 import { OutputHistory } from "./OutputHistory";
+import { CanvasSaveError } from "../canvas/CanvasSaveError";
 import { BoardMenu } from "./BoardMenu";
 import { MaterialTree, type TreeAction } from "./MaterialTree";
 import { MaterialUpload } from "./MaterialUpload";
@@ -676,9 +677,7 @@ export function ProjectBoard({
             </div>
           )}
           {view === "board" && c.saveMessage && (
-            <p className="board-notice" role="alert">
-              {c.saveMessage}
-            </p>
+            <CanvasSaveError controller={c} />
           )}
           {view === "canvas" ? (
             canvasContent
@@ -740,6 +739,8 @@ export function ProjectBoard({
                 </div>
                 <BoardNodeEditor
                   key={selected.id}
+                  preview={previews[selected.id]}
+                  onReturnToDraft={() => onPreview(selected.id, undefined)}
                   controller={c}
                   node={selected}
                   legacyKind={legacyKind}

@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from fpl_visual.contracts.identity.claims import Actor
 from fpl_visual.contracts.identity.principal import StudioPrincipal
-from fpl_visual.contracts.identity.route_permissions import route_permission
+from fpl_visual.route_permissions import route_permission
 
 
 async def db_session(request: Request):

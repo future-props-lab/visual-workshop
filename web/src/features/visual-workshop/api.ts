@@ -411,6 +411,18 @@ export async function getNodeOutput(
     ),
   );
 }
+export async function getOutputInputCandidates(projectId: string, nodeId: string, outputId: string) {
+  return unwrap(await api.GET("/v1/visual-workshop/projects/{project_id}/nodes/{node_id}/outputs/{output_id}/input-candidates", {
+    params: { path: { project_id: projectId, node_id: nodeId, output_id: outputId } },
+  }));
+}
+
+export async function bindOutputInput(projectId: string, nodeId: string, outputId: string, taskId: string, revision: number) {
+  return unwrap(await api.PUT("/v1/visual-workshop/projects/{project_id}/nodes/{node_id}/outputs/{output_id}/input-binding", {
+    params: { path: { project_id: projectId, node_id: nodeId, output_id: outputId } },
+    body: { generation_task_id: taskId, expected_revision: revision },
+  }));
+}
 export async function deleteNodeOutput(
   projectId: string,
   nodeId: string,

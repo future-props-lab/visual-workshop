@@ -5,11 +5,11 @@
 .project-deletion-body > p { margin: 0 0 16px; color: var(--muted); line-height: 1.65; }
 .project-deletion-toolbar, .project-deletion-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .project-deletion-toolbar { margin-bottom: 12px; flex-wrap: wrap; }
-.project-deletion-toolbar > div, .project-deletion-footer > div { display: flex; gap: 8px; }
+.project-deletion-toolbar > div { display: flex; gap: 8px; }
 .project-deletion-dialog button { cursor: pointer; }
 .project-deletion-dialog button:disabled { cursor: default; opacity: .55; }
-.project-deletion-toolbar button, .project-deletion-footer button, .project-deletion-body [role="alert"] button { padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); }
-.project-deletion-footer .danger { background: #b94b43; color: white; border-color: #b94b43; }
+.project-deletion-toolbar button, .project-deletion-body [role="alert"] button { padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); }
+.project-deletion-footer .workshop-dialog-actions { margin-top: 0; }
 .project-deletion-cards { display: grid; gap: 10px; }
 .project-deletion-card { border: 1px solid var(--border); border-radius: 10px; padding: 12px; background: var(--surface-soft); }
 .project-deletion-choice { display: flex; align-items: center; gap: 10px; }
@@ -24,7 +24,8 @@
 .project-deletion-original img, .project-deletion-original video { width: 112px; height: 84px; object-fit: contain; border-radius: 6px; background: var(--surface); }
 .project-deletion-original audio { width: 240px; max-width: 100%; }
 .project-deletion-successor { display: grid; gap: 8px; margin-top: 16px; }
-.project-deletion-successor select { width: 100%; padding: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; color: var(--text); }
+.project-deletion-successor .custom-select { width: 100%; min-width: 0; }
+.project-deletion-successor .custom-select-trigger { min-height: 40px; }
 .project-deletion-footer { padding: 16px 20px; border-top: 1px solid var(--border); flex-shrink: 0; }
 .project-deletion-footer > span { color: var(--muted); font-size: 12px; }
 .project-deletion-dialog :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }

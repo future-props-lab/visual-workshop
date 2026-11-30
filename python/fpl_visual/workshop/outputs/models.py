@@ -33,5 +33,6 @@ class VisualNodeOutput(Base):
     source_key: Mapped[str] = mapped_column(String(160))
     generation_task_id: Mapped[str | None] = mapped_column(String(36))
     input_snapshot: Mapped[list[dict]] = mapped_column(JSON, default=list)
+    input_revision: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     is_final: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now)

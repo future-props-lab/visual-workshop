@@ -22,7 +22,8 @@ export function PromptVersionControls({
   const active = versions.prompt_versions.find(
     (version) => version.id === versions.active_prompt_version_id,
   )!;
-  const atLimit = versions.prompt_versions.length >= 20;
+  const snapshot = active.id.startsWith("snapshot:");
+  const atLimit = versions.prompt_versions.filter(item => !item.id.startsWith("snapshot:")).length >= 20;
   return (
     <div
       className={`prompt-version-controls${inline ? " is-inline" : ""}${versions.comparing ? " is-comparing" : ""}`}
@@ -84,7 +85,7 @@ export function PromptVersionControls({
         <button
           type="button"
           aria-label="重命名输入版本"
-          disabled={versions.busy || versions.comparing}
+          disabled={snapshot || versions.busy || versions.comparing}
           title="重命名当前版本"
           onClick={() => setDialog({ action: "rename", version: active })}
         >
@@ -93,7 +94,7 @@ export function PromptVersionControls({
         <button
           type="button"
           aria-label="删除输入版本"
-          disabled={versions.prompt_versions.length <= 1 || versions.busy || versions.comparing}
+          disabled={snapshot || versions.prompt_versions.length <= 1 || versions.busy || versions.comparing}
           title={
             versions.prompt_versions.length <= 1
               ? "至少保留一个版本"

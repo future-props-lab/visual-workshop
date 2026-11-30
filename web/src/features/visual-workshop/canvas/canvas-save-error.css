@@ -1,0 +1,11 @@
+.canvas-reference-recovery { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; max-width: 740px; max-height: 60vh; overflow: auto; }
+.visual-project-board .canvas-reference-recovery { position: static; max-width: none; margin: 0; border-radius: 0; padding: 10px 18px; color: var(--board-accent); background: var(--board-accent-soft); font-size: 12px; }
+.canvas-reference-recovery button { padding: 6px 10px; min-height: 32px; border: 1px solid currentColor; border-radius: 6px; background: transparent; color: inherit; cursor: pointer; }
+.canvas-reference-recovery button:disabled { opacity: .5; cursor: default; }
+.canvas-reference-recovery-content { flex-basis: 100%; color: var(--text-primary, inherit); }
+.canvas-reference-recovery-content p { margin: 8px 0; }
+.canvas-reference-recovery-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border, #8885); }
+.canvas-reference-recovery-row span { flex: 1 1 260px; }
+.canvas-reference-recovery-row img { object-fit: contain; border-radius: 6px; }
+.canvas-reference-recovery-row small { flex-basis: 100%; }
+.canvas-reference-recovery-content > button { margin-top: 12px; }

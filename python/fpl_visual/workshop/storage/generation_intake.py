@@ -1,6 +1,7 @@
 """Atomic intake storage; network calls never run inside its write transactions."""
 
 from sqlalchemy import text, update
+from copy import deepcopy
 
 from fpl_visual.workshop.batch_nodes import attach_grid_nodes
 from fpl_visual.workshop.generation_common import generation_batch_out, generation_task_out
@@ -8,6 +9,7 @@ from fpl_visual.workshop.generation_errors import GenerationError
 from fpl_visual.workshop.handoffs.segment_handoffs import require_canvas_unreserved
 from fpl_visual.workshop.outputs.queries import OutputError
 from fpl_visual.workshop.outputs.references import resolve_references
+from fpl_visual.workshop.outputs.input_revision import freeze_input
 from fpl_visual.workshop.project_reference_rules import require_project_design_references
 from fpl_visual.workshop.projects import Projects
 from fpl_visual.workshop.reference_backlog import pending_outcomes
@@ -17,6 +19,7 @@ from fpl_visual.workshop.storage.generation_dispatch_records import (
 )
 from fpl_visual.workshop.storage.models import VisualGenerationBatch, VisualGenerationTask
 from fpl_visual.runtime.time import utc_now
+from fpl_visual.runtime.ids import new_id
 
 
 class SqlGenerationIntake:
@@ -35,7 +38,13 @@ class SqlGenerationIntake:
     async def resolve(self, project, arguments, rules):
         await self.session.execute(text("BEGIN"))
         try:
-            return await resolve_references(self.session, project, arguments, **rules.model_dump())
+            result = await resolve_references(self.session, project, arguments, **rules.model_dump())
+            canvas = await self.projects.canvas_row(project)
+            node = next((node for node in canvas.nodes if node["id"] == arguments.canvas_node_id), None)
+            node = node or dict(id=arguments.canvas_node_id or "unbound", kind=arguments.kind)
+            self.input_revision = freeze_input(node, canvas.edges or [], arguments=arguments, resolved_inputs=result[2])
+            self.input_revision["submitted_prompt"] = result[0].prompt
+            return result
         except OutputError as exc:
             raise GenerationError(str(exc), code=exc.code, status=exc.status) from None
         finally:
@@ -97,6 +106,11 @@ class SqlGenerationIntake:
                 )
             if batch is not None:
                 payload.update(generation_batch_id=identity, generation_batch_index=index)
+            input_revision = deepcopy(self.input_revision)
+            input_revision["id"] = new_id()
+            input_revision["submitted_prompt"] = payload.get("prompt", input_revision["submitted_prompt"])
+            if hasattr(task.arguments, "seed"):
+                input_revision["draft"]["seed"] = task.arguments.seed
             rows.append(
                 VisualGenerationTask(
                     id=task_id,
@@ -109,6 +123,7 @@ class SqlGenerationIntake:
                     model_slug=plan.model.model_slug,
                     generation_kind=task.arguments.kind,
                     request_payload=payload,
+                    input_revision=input_revision,
                     canvas_node_id=arguments.canvas_node_id if batch is None else None,
                     status="queued",
                 )

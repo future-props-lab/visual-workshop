@@ -104,11 +104,22 @@ async def test_core_generation_publishes_bytes_and_explicitly_reconciles_lost_re
     options = await client.get("/v1/visual-workshop/generation-options")
     assert options.status_code == 200, options.text
     identity = model_id("provider-1", "test-image")
+    initial = await client.put(project + "/canvas", json={"expected_revision": 0, "edges": [], "nodes": [
+        {"id": "generated-node", "kind": "image", "title": "生成镜头", "position": {"x": 0, "y": 0},
+         "generation_draft": {"prompt": "一张红色图片", "active_prompt_version_id": "take-a", "prompt_versions": [
+             {"id": "take-a", "name": "原输入", "prompt": "一张红色图片"}]}}]})
+    assert initial.status_code == 200, initial.text
     submitted = await client.post(
         project + "/generation-tasks",
-        json={"kind": "image", "model_id": identity, "prompt": "一张红色图片", "size": "1024x1024"},
+        json={"kind": "image", "model_id": identity, "prompt": "一张红色图片", "size": "1024x1024",
+              "canvas_node_id": "generated-node", "expected_canvas_revision": initial.json()["revision"]},
     )
     assert submitted.status_code == 200, submitted.text
+    changed = (await client.get(project + "/canvas")).json()
+    changed["nodes"][0]["generation_draft"]["prompt"] = "later edit"
+    changed["nodes"][0]["generation_draft"]["prompt_versions"][0]["prompt"] = "later edit"
+    saved = await client.put(project + "/canvas", json={"expected_revision": changed["revision"], "nodes": changed["nodes"], "edges": changed["edges"]})
+    assert saved.status_code == 200, saved.text
     if cancel_before_send:
         await state.reference_delivery.process_once()
         await state.generation_runner.process_once()
@@ -144,4 +155,10 @@ async def test_core_generation_publishes_bytes_and_explicitly_reconciles_lost_re
     nodes = canvas.json()["nodes"]
     assert len(nodes) == 1, nodes
     assert nodes[0]["kind"] == "image"
+    assert nodes[0]["generation_draft"]["prompt"] == "later edit"
+    history = (await client.get(project + "/nodes/generated-node/outputs")).json()["items"]
+    assert len(history) == 1
+    assert history[0]["input_revision"]["status"] == "complete"
+    assert history[0]["input_revision"]["draft"]["prompt"] == "一张红色图片"
+    assert history[0]["input_revision"]["prompt_version_id"] == "take-a"
     assert len([m for m, _ in calls if m == "task.submit"]) == 1, calls

@@ -36,6 +36,7 @@ from fpl_visual.workshop.creative_assets import scene_model_assets
 from fpl_visual.workshop.creative_snapshots import export_creative_workflow
 from fpl_visual.workshop.design_copies import design_snapshot
 from fpl_visual.workshop.outputs.snapshots import export_outputs
+from fpl_visual.workshop.outputs.input_revision import input_asset_ids
 from fpl_visual.workshop.previs_scenes import export_scenes
 from fpl_visual.workshop.project_values import project_out
 from fpl_visual.workshop.projects import Projects
@@ -124,6 +125,7 @@ class SnapshotExports:
                 output.get("asset_id"),
                 output.get("inspection_asset_id"),
                 *(item.get("asset_id") for item in output["input_snapshot"]),
+                *input_asset_ids(output.get("input_revision")),
             )
             if asset_id
         )

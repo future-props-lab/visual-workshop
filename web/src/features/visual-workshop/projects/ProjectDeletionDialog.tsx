@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { X } from "lucide-react";
+import { Trash2, X } from "lucide-react";
 import { ApiError } from "@platform/api/client";
+import { CustomSelect } from "@shared/ui/CustomSelect";
 import {
   deleteVisualWorkshopProject, getProjectDeletionImpact,
   type ProjectDeletionImpact, type VisualWorkshopProject,
@@ -82,6 +83,7 @@ export function ProjectDeletionDialog({ project, onCancel, onDeleted }: {
     const element = dialog.current;
     element?.querySelector<HTMLButtonElement>("button")?.focus();
     const keyboard = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) return;
       if (event.key === "Escape" && !pending.current) cancel.current();
       if (event.key !== "Tab" || !element) return;
       const controls = Array.from(element.querySelectorAll<HTMLElement>(
@@ -141,10 +143,9 @@ export function ProjectDeletionDialog({ project, onCancel, onDeleted }: {
             {successors.map(item => {
               const candidates = items.filter(child => child.card.parent_id === item.card.id && !deleting.has(child.card.id) && !child.card.archived && child.card.adopted_asset_id);
               return <label key={item.card.id} className="project-deletion-successor">为“{item.card.title}”选择新主卡
-                <select aria-label={`为“${item.card.title}”选择新主卡`} disabled={mutation.isPending || !candidates.length}
-                  value={replacements[item.card.id] ?? ""} onChange={event => setReplacements(current => ({ ...current, [item.card.id]: event.target.value }))}>
-                  <option value="">请选择保留变体</option>{candidates.map(child => <option key={child.card.id} value={child.card.id}>{child.card.title}</option>)}
-                </select>
+                <CustomSelect ariaLabel={`为“${item.card.title}”选择新主卡`} disabled={mutation.isPending || !candidates.length}
+                  value={replacements[item.card.id] ?? ""} onChange={value => setReplacements(current => ({ ...current, [item.card.id]: value }))}
+                  options={[{ value: "", label: "请选择保留变体" }, ...candidates.map(child => ({ value: child.card.id, label: child.card.title }))]} />
                 <small>{candidates.length ? "其余保留变体将转挂到新主卡，各卡自身内容保留。" : "没有已有采用图、未归档的保留变体，请保留原主卡。"}</small>
               </label>;
             })}
@@ -153,9 +154,9 @@ export function ProjectDeletionDialog({ project, onCancel, onDeleted }: {
       </div>
       <footer className="project-deletion-footer">
         <span aria-live="polite">{scoped.length > 0 ? `保留 ${scoped.length - deleting.size} 张 · 删除 ${deleting.size} 张` : ""}</span>
-        <div><button type="button" disabled={mutation.isPending} onClick={onCancel}>取消</button>
+        <div className="workshop-dialog-actions"><button type="button" disabled={mutation.isPending} onClick={onCancel}>取消</button>
           <button type="button" className="danger" disabled={mutation.isPending || impact.isFetching || impact.isError || !impact.data || !valid}
-            onClick={() => { setError(""); mutation.mutate(); }}>{mutation.isPending ? "正在删除…" : "确认删除"}</button></div>
+            onClick={() => { setError(""); mutation.mutate(); }}><Trash2 aria-hidden />{mutation.isPending ? "正在删除…" : "确认删除"}</button></div>
       </footer>
     </div>
   </div>;

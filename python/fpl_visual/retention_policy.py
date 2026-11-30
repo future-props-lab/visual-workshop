@@ -40,11 +40,13 @@ def _visual_canvas_source(body):
     output = re.fullmatch(
         re.escape(project) + "/nodes/[^/]{1,64}/outputs/[^/]{1,128}", body.source_path
     )
+    binding = re.fullmatch(re.escape(project) + "/nodes/[^/]{1,64}/outputs/[^/]{1,128}/input-binding", body.source_path)
     return canvas_metadata(body.caller, change) and (
         (body.source_method, body.source_path)
         in {("PUT", canvas), ("POST", canvas + "/operations")}
         or (body.source_method == "POST" and outputs is not None)
         or (body.source_method == "DELETE" and output is not None)
+        or (body.source_method == "PUT" and binding is not None)
     )
 
 

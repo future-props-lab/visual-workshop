@@ -127,6 +127,7 @@ export function useVisualCanvasController({
     saveState,
     setSaveState,
     saveMessage,
+    saveErrorCode,
     setSaveMessage,
     conflict,
     setConflict,
@@ -142,6 +143,15 @@ export function useVisualCanvasController({
     replaceNodeInput,
     replaceEdges,
   } = useCanvasPersistence(projectId, canvasQuery.data);
+  const nodeInputPreparations = useRef(new Map<string, () => Promise<number>>());
+  const registerNodeInputPreparation = useCallback((nodeId: string, prepare: () => Promise<number>) => {
+    nodeInputPreparations.current.set(nodeId, prepare);
+    return () => { if (nodeInputPreparations.current.get(nodeId) === prepare) nodeInputPreparations.current.delete(nodeId); };
+  }, []);
+  const prepareNodeInput = useCallback(async (nodeId: string) => {
+    const prepare = nodeInputPreparations.current.get(nodeId);
+    return prepare ? prepare() : prepareCanvasForAgent();
+  }, [prepareCanvasForAgent]);
 
   useEffect(() => {
     if (projectQuery.data && !editingTitle) setTitle(projectQuery.data.title);
@@ -835,6 +845,7 @@ export function useVisualCanvasController({
     saveState,
     setSaveState,
     saveMessage,
+    saveErrorCode,
     setSaveMessage,
     conflict,
     setConflict,
@@ -851,6 +862,8 @@ export function useVisualCanvasController({
     replaceNodes,
     replaceEdges,
     addEdge,
+    registerNodeInputPreparation,
+    prepareNodeInput,
     removeEdge,
     canConnect,
     startConnection,

@@ -1,6 +1,7 @@
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
+from .input_revision import VisualOutputInputRevision
 
 
 class VisualNodeOutputOut(BaseModel):
@@ -14,8 +15,15 @@ class VisualNodeOutputOut(BaseModel):
     source: Literal["generated", "uploaded", "text", "legacy"]
     generation_task_id: str | None
     input_snapshot: list[dict]
+    input_revision: VisualOutputInputRevision | None = None
     is_final: bool
     created_at: str
+
+    @model_validator(mode="after")
+    def input_kind_matches_output(self):
+        if self.input_revision and self.input_revision.kind != self.kind:
+            raise ValueError("输出与输入版本类型不一致")
+        return self
 
 
 class VisualNodeOutputListOut(BaseModel):
@@ -32,3 +40,18 @@ class VisualNodeOutputCreateIn(BaseModel):
 class VisualNodeFinalOutputIn(BaseModel):
     expected_revision: int = Field(ge=0)
     output_id: str
+
+
+class VisualOutputInputBindingIn(BaseModel):
+    expected_revision: int = Field(ge=0)
+    generation_task_id: str = Field(min_length=1, max_length=64)
+
+
+class VisualOutputInputCandidate(BaseModel):
+    generation_task_id: str
+    created_at: str
+    input_revision: VisualOutputInputRevision
+
+
+class VisualOutputInputCandidatesOut(BaseModel):
+    items: list[VisualOutputInputCandidate]

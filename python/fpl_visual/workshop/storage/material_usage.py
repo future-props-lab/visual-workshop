@@ -48,10 +48,12 @@ async def material_usage(session, owner):
     ):
         frozen |= {item for item in (row.asset_id, row.inspection_asset_id) if item}
         frozen |= strings(row.input_snapshot)
+        frozen |= strings(row.input_revision)
     for row in await session.scalars(
         select(VisualGenerationTask).where(VisualGenerationTask.owner_user_id == owner)
     ):
         frozen |= strings(row.request_payload)
+        frozen |= strings(row.input_revision)
         if row.result_asset_id:
             frozen.add(row.result_asset_id)
         if row.status in {"queued", "submitting", "pending", "processing", "cancelling"}:

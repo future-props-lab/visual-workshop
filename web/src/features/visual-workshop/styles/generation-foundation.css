@@ -378,23 +378,8 @@
   width: 15px;
 }
 
-.workshop-dialog-actions > button:not(.workshop-primary),
-.workshop-delete-copy button {
-  min-height: 38px;
-  padding: 0 14px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface);
-}
-
 .workshop-delete-copy p {
   margin: 0;
   color: var(--muted);
   line-height: 1.6;
-}
-
-.workshop-delete-copy button.danger {
-  border-color: var(--danger);
-  background: var(--danger);
-  color: white;
 }

@@ -28,6 +28,7 @@ from fpl_visual.workshop.storage.migrations.versions.v0019 import SQL as SCRIPT_
 from fpl_visual.workshop.storage.migrations.versions.v0020 import SQL as PROJECT_SETTINGS
 from fpl_visual.workshop.storage.migrations.versions.v0021 import SQL as PROJECT_COPIES
 from fpl_visual.workshop.storage.migrations.versions.v0022 import SQL as DESIGN_COPIES
+from fpl_visual.workshop.storage.migrations.versions.v0023 import SQL as OUTPUT_INPUTS
 from fpl_visual.runtime.database.migrations import Migration
 
 MIGRATIONS = (
@@ -53,4 +54,5 @@ MIGRATIONS = (
     Migration("0020_visual_project_settings", PROJECT_SETTINGS),
     Migration("0021_visual_project_copies", PROJECT_COPIES),
     Migration("0022_visual_design_copies", DESIGN_COPIES),
+    Migration("0023_visual_output_inputs", OUTPUT_INPUTS),
 )

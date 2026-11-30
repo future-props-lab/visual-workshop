@@ -1,3 +1,5 @@
+@import "./dialog-actions.css";
+
 .modal-backdrop.text-input-dialog-backdrop {
   position: fixed;
   inset: 0;

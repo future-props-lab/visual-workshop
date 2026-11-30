@@ -27,6 +27,7 @@ class GenerationTaskRecord(HistoryRecord):
     provider_name: str = Field(max_length=120)
     model_slug: str = Field(max_length=160)
     request_payload: dict
+    input_revision: dict | None = None
     canvas_node_id: str | None = Field(max_length=64)
     provider_task_id: str | None = Field(max_length=255)
     submitted_at: datetime | None

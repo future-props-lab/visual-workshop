@@ -23,6 +23,7 @@ from fpl_visual.workshop.creative_assets import (
 from fpl_visual.workshop.creative_snapshots import import_creative_workflow
 from fpl_visual.workshop.creation_links.models import VisualCreationLinks
 from fpl_visual.workshop.outputs.models import VisualNodeOutput
+from fpl_visual.workshop.outputs.input_revision import input_asset_ids
 from fpl_visual.workshop.outputs.snapshots import import_outputs
 from fpl_visual.workshop.previs_scenes import import_scenes
 from fpl_visual.workshop.project_values import project_out
@@ -175,7 +176,8 @@ class SnapshotValues:
             warnings.extend(VisualProjectDesignWarning.model_validate(item)
                             for item in self.creative.get("copy_warnings", []))
         original_nodes = [node["id"] for node in nodes]
-        outputs = import_outputs(self.outputs, nodes, edges, asset_ids, project_id)
+        outputs = import_outputs(self.outputs, nodes, edges, asset_ids, project_id,
+            model_ids=model_ids, preserve_bindings=self.preserve_bindings)
         if self.preserve_bindings:
             for output in outputs:
                 output.generation_task_id = None
@@ -316,6 +318,7 @@ def output_references(outputs):
             row.asset_id,
             row.inspection_asset_id,
             *(item.get("asset_id") for item in row.input_snapshot),
+            *input_asset_ids(row.input_revision),
         )
         if identity
     }

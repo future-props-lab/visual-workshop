@@ -8487,6 +8487,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/visual-workshop/projects/{project_id}/nodes/{node_id}/outputs/{output_id}/input-candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Output Input Candidates */
+        get: operations["output_input_candidates_v1_visual_workshop_projects__project_id__nodes__node_id__outputs__output_id__input_candidates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/visual-workshop/projects/{project_id}/nodes/{node_id}/outputs/{output_id}/input-binding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Bind Output Input */
+        put: operations["bind_output_input_v1_visual_workshop_projects__project_id__nodes__node_id__outputs__output_id__input_binding_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -9780,16 +9814,10 @@ export interface components {
         };
         /** Body_upload_material_node_v1_visual_workshop_projects__project_id__node_uploads_post */
         Body_upload_material_node_v1_visual_workshop_projects__project_id__node_uploads_post: {
-            /** Category Id */
-            category_id?: string | null;
-            /** Expected Revision */
-            expected_revision: number;
             /** File */
             file: string;
-            /** Group */
-            group?: string | null;
-            /** Previs */
-            previs?: string | null;
+            /** Expected Revision */
+            expected_revision: number;
             /**
              * X
              * @default 0
@@ -9800,13 +9828,19 @@ export interface components {
              * @default 0
              */
             y: number;
+            /** Category Id */
+            category_id?: string | null;
+            /** Group */
+            group?: string | null;
+            /** Previs */
+            previs?: string | null;
         };
         /** Body_upload_node_output_v1_visual_workshop_projects__project_id__nodes__node_id__output_uploads_post */
         Body_upload_node_output_v1_visual_workshop_projects__project_id__nodes__node_id__output_uploads_post: {
-            /** Expected Revision */
-            expected_revision: number;
             /** File */
             file: string;
+            /** Expected Revision */
+            expected_revision: number;
         };
         /** Body_upload_project_asset_v1_galgame_workshop_projects__project_id__assets_post */
         Body_upload_project_asset_v1_galgame_workshop_projects__project_id__assets_post: {
@@ -24372,10 +24406,10 @@ export interface components {
         };
         /** VisualNodeOutputCreateIn */
         VisualNodeOutputCreateIn: {
-            /** Asset Id */
-            asset_id?: string | null;
             /** Expected Revision */
             expected_revision: number;
+            /** Asset Id */
+            asset_id?: string | null;
             /** Text */
             text?: string | null;
         };
@@ -24388,38 +24422,39 @@ export interface components {
         };
         /** VisualNodeOutputOut */
         VisualNodeOutputOut: {
-            /** Asset Id */
-            asset_id: string | null;
-            /** Created At */
-            created_at: string;
-            /** Generation Task Id */
-            generation_task_id: string | null;
             /** Id */
             id: string;
-            /** Input Snapshot */
-            input_snapshot: {
-                [key: string]: unknown;
-            }[];
-            /** Inspection Asset Id */
-            inspection_asset_id?: string | null;
-            /** Is Final */
-            is_final: boolean;
+            /** Node Id */
+            node_id: string;
+            /** Version */
+            version: number;
             /**
              * Kind
              * @enum {string}
              */
             kind: "text" | "image" | "video" | "audio";
-            /** Node Id */
-            node_id: string;
+            /** Asset Id */
+            asset_id: string | null;
+            /** Inspection Asset Id */
+            inspection_asset_id?: string | null;
+            /** Text */
+            text: string | null;
             /**
              * Source
              * @enum {string}
              */
             source: "generated" | "uploaded" | "text" | "legacy";
-            /** Text */
-            text: string | null;
-            /** Version */
-            version: number;
+            /** Generation Task Id */
+            generation_task_id: string | null;
+            /** Input Snapshot */
+            input_snapshot: {
+                [key: string]: unknown;
+            }[];
+            input_revision?: components["schemas"]["VisualOutputInputRevision"] | null;
+            /** Is Final */
+            is_final: boolean;
+            /** Created At */
+            created_at: string;
         };
         /** VisualOperationsIn */
         VisualOperationsIn: {
@@ -24448,6 +24483,10 @@ export interface components {
              */
             prompt: string;
             references?: components["schemas"]["VisualInputReferenceSnapshot"] | null;
+            /** Derived From Output Id */
+            derived_from_output_id?: string | null;
+            /** Derived From Output Version */
+            derived_from_output_version?: number | null;
         };
         /** VisualVideoPromptVersion */
         VisualVideoPromptVersion: {
@@ -24461,6 +24500,10 @@ export interface components {
              */
             prompt: string;
             references?: components["schemas"]["VisualInputReferenceSnapshot"] | null;
+            /** Derived From Output Id */
+            derived_from_output_id?: string | null;
+            /** Derived From Output Version */
+            derived_from_output_version?: number | null;
         };
         /** VisualWorkshopProjectCreateIn */
         VisualWorkshopProjectCreateIn: {
@@ -25212,6 +25255,60 @@ export interface components {
             main_card_replacements?: {
                 [key: string]: string;
             };
+        };
+        /** VisualOutputInputRevision */
+        VisualOutputInputRevision: {
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "image" | "video" | "audio";
+            /**
+             * Status
+             * @default complete
+             * @enum {string}
+             */
+            status: "complete" | "recovered" | "partial";
+            /** Prompt Version Id */
+            prompt_version_id?: string | null;
+            /** Prompt Version Name */
+            prompt_version_name?: string | null;
+            /** Draft */
+            draft?: {
+                [key: string]: unknown;
+            };
+            references: components["schemas"]["VisualInputReferenceSnapshot"];
+            /**
+             * Submitted Prompt
+             * @default
+             */
+            submitted_prompt: string;
+            /** Resolved Inputs */
+            resolved_inputs?: {
+                [key: string]: unknown;
+            }[];
+        };
+        /** VisualOutputInputBindingIn */
+        VisualOutputInputBindingIn: {
+            /** Expected Revision */
+            expected_revision: number;
+            /** Generation Task Id */
+            generation_task_id: string;
+        };
+        /** VisualOutputInputCandidate */
+        VisualOutputInputCandidate: {
+            /** Generation Task Id */
+            generation_task_id: string;
+            /** Created At */
+            created_at: string;
+            input_revision: components["schemas"]["VisualOutputInputRevision"];
+        };
+        /** VisualOutputInputCandidatesOut */
+        VisualOutputInputCandidatesOut: {
+            /** Items */
+            items: components["schemas"]["VisualOutputInputCandidate"][];
         };
     };
     responses: never;
@@ -45417,6 +45514,76 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProjectDeletionImpact"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    output_input_candidates_v1_visual_workshop_projects__project_id__nodes__node_id__outputs__output_id__input_candidates_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                node_id: string;
+                output_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisualOutputInputCandidatesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    bind_output_input_v1_visual_workshop_projects__project_id__nodes__node_id__outputs__output_id__input_binding_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                node_id: string;
+                output_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisualOutputInputBindingIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisualCanvasDocumentOut"];
                 };
             };
             /** @description Validation Error */

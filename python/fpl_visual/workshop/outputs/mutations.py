@@ -14,12 +14,43 @@ from fpl_visual.workshop.schemas.workshop import (
     default_material_categories,
 )
 from fpl_visual.workshop.storage.models import VisualCanvasDocument
+from fpl_visual.workshop.input_versions import reference_versions
+from fpl_visual.workshop.generation_records import ACTIVE_TASK_STATUSES
+from fpl_visual.workshop.storage.models import VisualGenerationTask
 from fpl_visual.runtime.ids import new_id
 from fpl_visual.runtime.revisions import RevisionConflictError
 from fpl_visual.runtime.time import iso_utc, utc_now
+from fpl_visual.workshop.outputs.input_revision import legacy_input, bind_input_to_node
 
 
 class OutputMutations(OutputQueries):
+    async def binding_source(self, project_id, node_id, output_id, task_id):
+        canvas, node = await self.document(project_id, node_id)
+        row = await self.session.scalar(select(VisualNodeOutput).where(
+            VisualNodeOutput.project_id == project_id, VisualNodeOutput.node_id == node_id,
+            VisualNodeOutput.id == output_id))
+        task = await self.session.scalar(self.input_tasks(project_id, node, row.asset_id if row else None).where(
+            VisualGenerationTask.id == task_id))
+        if row is None or task is None:
+            raise OutputError("原任务不属于当前镜头或不可用", code="not_found", status=404)
+        if row.source not in {"uploaded", "legacy"} and row.generation_task_id != task_id:
+            raise OutputError("生成输出只能关联其原任务", code="input_binding_mismatch", status=409)
+        if row.input_revision and row.input_revision.get("status") in {"complete", "recovered"} and row.generation_task_id != task_id:
+            raise OutputError("输出已有输入绑定，不能改写历史", code="input_already_bound", status=409)
+        source_node = next((item for item in canvas.nodes if item["id"] == task.canvas_node_id), None)
+        revision = legacy_input(task, source_node)
+        if not revision or revision["status"] not in {"complete", "recovered"}:
+            raise OutputError("原任务的输入记录不足，无法恢复", code="input_history_incomplete", status=422)
+        return canvas, row, bind_input_to_node(revision, node_id)
+
+    async def bind_input(self, project_id, node_id, output_id, body):
+        canvas, row, revision = await self.binding_source(project_id, node_id, output_id, body.generation_task_id)
+        await self.claim(canvas, body.expected_revision)
+        if not row.input_revision or row.input_revision.get("status") == "partial":
+            row.input_revision = revision
+            row.generation_task_id = body.generation_task_id
+        return canvas_out(canvas)
+
     async def claim(self, canvas: VisualCanvasDocument, expected_revision: int):
         result = await self.session.execute(
             update(VisualCanvasDocument)
@@ -108,6 +139,24 @@ class OutputMutations(OutputQueries):
         output = await self.get(project_id, node_id, output_id)
         if any(edge.get("output_id") == output_id for edge in canvas.edges or []):
             raise OutputError("请先解除固定引用，再删除版本", code="output_in_use", status=409)
+        if any(edge.get("output_id") == output_id
+               for node in canvas.nodes for refs in reference_versions(node.get("generation_draft") or {})
+               for edge in refs.get("incoming_edges", [])):
+            raise OutputError("请先解除各输入版本的固定引用，再删除版本", code="output_in_use", status=409)
+        tasks = await self.session.scalars(select(VisualGenerationTask).where(
+            VisualGenerationTask.project_id == project_id, VisualGenerationTask.status.in_(ACTIVE_TASK_STATUSES)))
+        if any(item.get("output_id") == output_id for task in tasks
+               for item in (task.input_revision or {}).get("resolved_inputs", [])):
+            raise OutputError("版本被正在执行的任务引用，不能删除", code="output_in_use", status=409)
+        histories = await self.session.scalars(select(VisualNodeOutput).where(
+            VisualNodeOutput.project_id == project_id, VisualNodeOutput.id != output_id))
+        for history in histories:
+            revision = history.input_revision or {}
+            references = [*(history.input_snapshot or []),
+                          *revision.get("resolved_inputs", []),
+                          *(revision.get("references") or {}).get("incoming_edges", [])]
+            if any(item.get("output_id") == output_id for item in references):
+                raise OutputError("版本被历史输出的输入引用，不能删除", code="output_in_use", status=409)
 
         if await self.session.scalar(
             select(AcceptanceRun.id).where(AcceptanceRun.output_id == output_id)

@@ -28,6 +28,11 @@ import { GenerationActivity } from "../generation/GenerationActivity";
 import { GenerationFailure } from "../generation/GenerationFailure";
 import { visualWorkshopQueryKeys } from "../queryKeys";
 import { VideoOutputPreview } from "./VideoOutputPreview";
+import { getFilePreview } from "@features/files/api";
+import { canConnectCanvasNodes } from "../canvas/canvasGraph";
+import { outputInputDraft } from "./useOutputInputEditor";
+import { hasReplayableInput } from "../generation/inputVersions";
+import { OutputInputRecoveryDialog } from "./OutputInputRecoveryDialog";
 import { OutputPreview } from "./OutputPreview";
 import type { BoardController } from "./boardTypes";
 
@@ -60,6 +65,8 @@ export function OutputHistory({
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [deleteTarget, setDeleteTarget] = useState<VisualNodeOutput>();
+  const [recoveryTarget, setRecoveryTarget] = useState<VisualNodeOutput>();
+  const switching = useRef(false);
   const history = useInfiniteQuery({
     queryKey: visualWorkshopQueryKeys.nodeOutputs(controller.projectId, nodeId),
     initialPageParam: 1,
@@ -93,13 +100,61 @@ export function OutputHistory({
     final.data ??
     items.find((item) => item.id === node.final_output_id) ??
     items[0];
+  const switchPreview = async (version?: VisualNodeOutput) => {
+    if (switching.current) return;
+    switching.current = true;
+    setPending(true);
+    setError("");
+    try {
+      await controller.prepareCanvasForAgent();
+      if (version && !hasReplayableInput(version.input_revision)) {
+        // Hot updates preserve React Query state. Re-read old cards so newly
+        // recovered/bound inputs are available without refreshing the editor.
+        version = await getNodeOutput(controller.projectId, nodeId, version.id);
+        controller.client.setQueryData(visualWorkshopQueryKeys.nodeOutput(controller.projectId, nodeId, version.id), version);
+        void history.refetch();
+      }
+      const input = version?.input_revision;
+      if (input && hasReplayableInput(input)) {
+        const canvas = controller.readCanvas();
+        const nodes = canvas.nodes.map(node => node.id === nodeId ? { ...node, generation_draft: outputInputDraft(node, version) } as typeof node : node);
+        if ((input.references.incoming_edges ?? []).some(edge => edge.target_node_id !== nodeId || !nodes.some(node => node.id === edge.source_node_id)))
+          throw new Error("历史输入引用的上游节点已不存在，请先修复引用。");
+        const graph = (canvas.edges ?? controller.edges).filter(edge => edge.target_node_id !== nodeId);
+        for (const edge of input.references.incoming_edges ?? []) {
+          if (graph.some(item => item.id === edge.id) || !canConnectCanvasNodes(nodes, graph, edge.source_node_id, nodeId))
+            throw new Error("历史引用与当前画布冲突或形成依赖环，请先修复引用。");
+          graph.push(edge);
+        }
+        if (graph.length > 2000) throw new Error("恢复历史引用将超过画布连线数量限制。");
+        const refs = input.references;
+        const ids = new Set([
+          refs.reference_asset_id, refs.first_frame_asset_id, refs.last_frame_asset_id,
+          ...(refs.reference_asset_ids ?? []), ...(refs.audio_asset_ids ?? []), ...(refs.video_asset_ids ?? []),
+          ...(refs.design_references ?? []).map(item => item.asset_id),
+          ...(input.resolved_inputs ?? []).map(item => typeof item.asset_id === "string" ? item.asset_id : null),
+        ].filter((id): id is string => Boolean(id)));
+        const checks = await Promise.allSettled([
+          ...[...ids].map(id => getFilePreview(id)),
+          ...(refs.incoming_edges ?? []).filter(edge => edge.output_id).map(edge => getNodeOutput(controller.projectId, edge.source_node_id, edge.output_id!)),
+        ]);
+        if (checks.some(check => check.status === "rejected"))
+          throw new Error("历史输入中的素材或输出版本不可用，请先修复引用。");
+      }
+      // Fresh identity also restores the snapshot after editing the same output.
+      onPreview(version ? structuredClone(version) : undefined);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "输出版本切换失败");
+    } finally { switching.current = false; setPending(false); }
+  };
   const mutate = async (
     action: (revision: number) => Promise<VisualCanvasDocument>,
+    prepareInputs = false,
   ) => {
     setPending(true);
     setError("");
     try {
-      const revision = await controller.prepareCanvasForAgent();
+      const revision = prepareInputs ? await controller.prepareNodeInput(nodeId) : await controller.prepareCanvasForAgent();
       const updated = await action(revision);
       controller.client.setQueryData(
         visualWorkshopQueryKeys.canvas(controller.projectId),
@@ -164,7 +219,12 @@ export function OutputHistory({
       </div>
       {staleInputs && (
         <p className="board-muted" role="status">
-          已有结果使用了旧的输入版本；下次生成将使用当前绑定的输入。
+          当前工作草稿的引用与最终输出使用的版本不同。
+        </p>
+      )}
+      {preview && preview.kind !== "text" && !hasReplayableInput(preview.input_revision) && (
+        <p className="board-muted" role="status">历史输入未完整记录；已切换输出预览，左侧输入未还原。
+          {["uploaded", "legacy"].includes(preview.source) && <button type="button" disabled={pending} onClick={() => setRecoveryTarget(preview)}>关联原任务恢复输入</button>}
         </p>
       )}
       {!activity && (
@@ -307,7 +367,7 @@ export function OutputHistory({
                           revision,
                           { onProgress },
                         ),
-                      ),
+                      ), true,
                     );
                 }}
               />
@@ -332,7 +392,8 @@ export function OutputHistory({
               <button
                 aria-pressed={showing?.id === item.id}
                 className={`board-version-select${showing?.id === item.id ? " is-preview" : ""}`}
-                onClick={() => onPreview(item)}
+                disabled={pending}
+                onClick={() => void switchPreview(item)}
               >
                 <div className="board-version-thumb">
                   <OutputPreview
@@ -347,7 +408,7 @@ export function OutputHistory({
                     v{item.version}{" "}
                     {item.id === node.final_output_id && <em>最终输出</em>}
                   </strong>
-                  <small>{outputSource(item.source)}</small>
+                  <small>{outputSource(item.source)}{item.kind !== "text" && (item.input_revision?.status === "recovered" ? " · 原任务恢复" : item.input_revision?.status === "complete" ? ` · ${item.source === "uploaded" ? "上传时绑定" : "已绑定输入"}` : " · 输入记录不完整")}</small>
                 </span>
               </button>
               {item.source === "uploaded" && (
@@ -382,7 +443,7 @@ export function OutputHistory({
             </span>
             {showing.id !== node.final_output_id && (
               <>
-                <button onClick={() => onPreview(undefined)}>
+                <button disabled={pending} onClick={() => void switchPreview(final.data ?? items.find(item => item.id === node.final_output_id))}>
                   返回最终版本
                 </button>
                 <button
@@ -402,6 +463,12 @@ export function OutputHistory({
           <p className="board-muted">生成或上传素材后，版本将在这里保留。</p>
         )}
       </div>
+      {recoveryTarget && <OutputInputRecoveryDialog controller={controller} output={recoveryTarget} onClose={() => setRecoveryTarget(undefined)}
+        onBound={async (updated, output) => {
+          controller.client.setQueryData(visualWorkshopQueryKeys.canvas(controller.projectId), updated);
+          await history.refetch();
+          await switchPreview(output);
+        }} />}
       <ConfirmDialog
         open={!!deleteTarget}
         title={`删除输出版本 v${deleteTarget?.version ?? ""}`}

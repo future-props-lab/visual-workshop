@@ -159,6 +159,7 @@ export function AssetBrowserEditorDialog({
                 disabled={pending}
                 onClick={() => onSubmit()}
               >
+                {!pending && <Trash2 aria-hidden />}
                 {pending ? (
                   <LoadingState variant="inline" label="处理中…" />
                 ) : (

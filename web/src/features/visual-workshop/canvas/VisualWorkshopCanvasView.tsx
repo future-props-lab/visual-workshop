@@ -1,4 +1,5 @@
 import { CanvasProjectDesigns } from "./CanvasProjectDesigns";
+import { CanvasSaveError } from "./CanvasSaveError";
 import type { Card, CardKind } from "../creative/api";
 import { canvasBounds } from "./canvasPlacement";
 import { ToonflowCanvas } from "./ToonflowCanvas";
@@ -876,7 +877,7 @@ export function VisualWorkshopCanvasView({
         </div>
       ) : null}
       {saveMessage ? (
-        <div className="canvas-save-error">{saveMessage}</div>
+        <CanvasSaveError controller={controller} />
       ) : null}
       {clipboardNotice ? (
         <div

@@ -116,7 +116,7 @@ export function usePromptVersions(
   };
   const add = (copy = false) => {
     const current = latest.current;
-    if (current.prompt_versions.length >= 20 || pending.current) return;
+    if (current.prompt_versions.filter(item => !item.id.startsWith("snapshot:")).length >= 20 || pending.current) return;
     const number = Math.max(0, ...current.prompt_versions.map(version => Number(/^v(\d+)$/.exec(version.name)?.[1] ?? 0))) + 1;
     const captured = optionsRef.current.references?.();
     const version: PromptVersion = { id: crypto.randomUUID(), name: `v${number}`, prompt: copy ? current.prompt : "",
