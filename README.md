@@ -2,7 +2,7 @@
 
 # 视觉创作工坊
 
-**把角色、场景与故事，连成可创作的世界。**
+**从剧情、资产到分镜与视频，把一条制作流程连起来。**
 
 <sub>Visual Workshop · Future Props Lab</sub>
 
@@ -13,55 +13,95 @@
   <a href="#ecosystem">更多工坊</a>
 </p>
 
-<img src="docs/images/readme/cover.webp" alt="视觉创作工坊产品封面" width="100%" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/cover-dark.webp" />
+  <img src="docs/images/readme/cover.webp" alt="视觉创作工坊首页：标题、操作入口与演示项目（已脱敏）" width="100%" />
+</picture>
 
 </div>
 
-从角色与场景设定，到剧本分镜、图像视频和三维预演，在同一张画布里组织素材、建立参考关系，继续完成下一个镜头。
+把一个故事拆成可以制作的镜头：先写剧情，建立人物与世界的资产，再组织分镜、引用参考、生成和选用视频。视觉创作工坊把这些环节放在同一个项目里，让文字、设定、镜头与输出能够彼此对应。
 
 ## 创作亮点
 
-| 能力 | 你可以做什么 |
+| 制作环节 | 你可以做什么 |
 | --- | --- |
-| **自由画布** | 文字、图像、视频、音频节点与参考连线。 |
-| **设定与分镜** | 角色、场景、道具、剧本和镜头信息集中维护。 |
-| **公共生成能力** | 通过内嵌 Core 接入已配置的模型与生成任务。 |
-| **三维预演** | 搭建场景、安排机位，预先检查镜头画面。 |
+| **剧情制作** | 按集、场景和镜头编写剧本，组织叙述、对白与声音，引用项目角色和场景。 |
+| **资产构建** | 维护角色、场景与道具设定卡，整理参考图、候选图和采用图，供不同镜头复用。 |
+| **分镜制作** | 从剧本选段建立分镜，记录景别、运镜、时长、对白与声音，关联参考图和视频节点。 |
+| **视频生成** | 组织角色、场景、分镜图等参考，选择模型与参数，在制作面板中预览和选用输出。 |
+| **画布与版本** | 在画布上整理上下文与参考关系，回看提示词、输入和输出版本。 |
+| **三维预演** | 在正式出片前搭建空间、检查机位与构图。 |
 
-**使用流程**：整理设定 → 编写剧本 → 组织画布与分镜 → 三维预演 → 生成与整理镜头素材。
+**制作流程**：剧情制作 → 资产构建 → 分镜制作 → 视频生成 → 选用与交接。
 
 <a id="showcase"></a>
 
-## 看看实际工作界面
+## 跟着一套案例，走完制作流程
 
-### 让灵感在画布上接得起来
+以下使用脱敏案例「像素世界 · 冒险序章」，展示同一项目里的剧本、角色、场景、分镜和视频。所有界面均由当前应用实际运行后截图，使用工坊原有 Logo。
 
-把文字、图像、视频与音频放在一起。用连线组织上下文和参考关系，让一次探索成为下一次创作的起点。
+### 01 · 剧情制作｜把故事写成可以执行的镜头
 
-<a href="docs/images/readme/canvas.webp"><img src="docs/images/readme/canvas.webp" alt="视觉创作工坊：让灵感在画布上接得起来" width="100%" /></a>
+按集、场景和镜头组织剧情，在正文里区分叙述、对白与声音。角色和场景直接引用项目设定，镜头右栏随正文汇总关联对象；从剧本选段建立分镜，继续推进制作。
+
+<a href="docs/images/readme/story.webp"><img src="docs/images/readme/story.webp" alt="剧情制作：分集目录、结构化剧本、对白角色与场景引用" width="100%" /></a>
+
+<details>
+<summary>查看分集、场景与镜头概览</summary>
+
+<a href="docs/images/readme/script.webp"><img src="docs/images/readme/script.webp" alt="剧情概览：同一场景中的四个镜头与关联角色" width="100%" /></a>
+
+</details>
+
+### 02 · 资产构建｜让人物和世界，有一套共同依据
+
+把角色三视图、场景主视图与设计说明沉淀成设定卡，维护候选图和采用图。外形、服装、空间与光线都有明确参考，镜头制作时继续引用同一套资产。
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <strong>先把人物和世界设定清楚</strong><br /><br />
-      <a href="docs/images/readme/settings.webp"><img src="docs/images/readme/settings.webp" alt="先把人物和世界设定清楚" width="100%" /></a>
-      <p>在项目里维护角色、场景与道具设定，把故事里的对象变成可以反复引用的创作资料。</p>
+      <strong>角色资产：三视图与人物设定</strong><br /><br />
+      <a href="docs/images/readme/characters.webp"><img src="docs/images/readme/characters.webp" alt="角色资产构建：三视图、人物描述与采用图" width="100%" /></a>
+      <p>把外形、服装、性格与参考图放在一起，供剧本和镜头引用。</p>
     </td>
     <td width="50%" valign="top">
-      <strong>从一段故事，拆到每一个镜头</strong><br /><br />
-      <a href="docs/images/readme/script.webp"><img src="docs/images/readme/script.webp" alt="从一段故事，拆到每一个镜头" width="100%" /></a>
-      <p>按集、场景和镜头组织剧本，记录画面、对白与声音；分镜与素材一起管理。</p>
+      <strong>场景资产：空间与视觉基准</strong><br /><br />
+      <a href="docs/images/readme/settings.webp"><img src="docs/images/readme/settings.webp" alt="场景资产构建：草原场景、设计说明与采用图" width="100%" /></a>
+      <p>保存场景布局、光线和固定地标，为不同镜头提供一致的空间参考。</p>
     </td>
   </tr>
 </table>
 
-### 先搭空间，再决定镜头
+### 03 · 分镜制作｜每一个镜头，都能找到上下文
 
-在三维场景里摆放物体、人物与机位，检查空间和构图，再把预演接回镜头创作。
+从剧本选段拆出分镜，记录景别、运镜、时长、对白与声音。把分镜关联到参考图和视频制作节点，选中一个镜头，就能核对来源、查看关联设定，并继续调整制作参数。
 
-<a href="docs/images/readme/previs.webp"><img src="docs/images/readme/previs.webp" alt="视觉创作工坊：先搭空间，再决定镜头" width="100%" /></a>
+<a href="docs/images/readme/storyboard.webp"><img src="docs/images/readme/storyboard.webp" alt="分镜制作：镜头列表、制作参数、关联设定与镜头属性" width="100%" /></a>
 
-配图来自公开演示项目「海风书屋」。封面为产品插画，功能图为实际界面；模型能力需配置对应服务。
+### 04 · 视频生成｜把设定与分镜，带进出片过程
+
+在制作面板里组织角色、场景和分镜图等参考，编辑提示词，选择模型、画幅、分辨率、时长与音频参数。输出回到同一位置预览、回看和选用，继续完成后续镜头。
+
+<a href="docs/images/readme/generation.webp"><img src="docs/images/readme/generation.webp" alt="视频制作：多参考素材、提示词、模型参数与实际视频预览" width="100%" /></a>
+
+**同一案例的已有视频镜头（抽帧）**
+
+<table>
+  <tr>
+    <td width="33%" align="center"><a href="docs/images/readme/shot-01.webp"><img src="docs/images/readme/shot-01.webp" alt="相遇：建立人物与环境" width="100%" /></a><br /><sub>相遇：建立人物与环境</sub></td>
+    <td width="33%" align="center"><a href="docs/images/readme/shot-02.webp"><img src="docs/images/readme/shot-02.webp" alt="计划：从全景进入近景" width="100%" /></a><br /><sub>计划：从全景进入近景</sub></td>
+    <td width="33%" align="center"><a href="docs/images/readme/shot-03.webp"><img src="docs/images/readme/shot-03.webp" alt="搭建：让故事产生变化" width="100%" /></a><br /><sub>搭建：让故事产生变化</sub></td>
+  </tr>
+</table>
+
+### 在画布里，看清素材如何走向镜头
+
+剧本简报、角色、场景、分镜参考与视频输出可以放在同一张画布里。用连线组织参考与上下文，让下一轮修改有清楚的来处。
+
+<a href="docs/images/readme/canvas.webp"><img src="docs/images/readme/canvas.webp" alt="制作画布：角色、场景、分镜参考与视频输出的组织关系" width="100%" /></a>
+
+<sub>配图为实际界面与脱敏演示数据。视频预览和抽帧来自已有真实生成输出，本次未重新提交生成任务；模型选择与参数展示不代表已验证某个外部供应商。</sub>
 
 <a id="quick-start"></a>
 
