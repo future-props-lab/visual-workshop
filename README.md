@@ -29,7 +29,7 @@
 
 **【石头门-铃羽/红莉栖】新宿决战**
 
-先看一段创作者的生成作品，再了解下面的制作流程。点击封面，前往 Bilibili 观看完整视频。
+先看一段我的生成作品，再了解下面的制作流程。点击封面，前往 Bilibili 观看完整视频。
 
 <a href="https://www.bilibili.com/video/BV1FAbp6rEdd"><img src="docs/images/readme/generation-example.jpg" alt="生成示例《【石头门-铃羽/红莉栖】新宿决战》视频封面，点击前往 Bilibili 观看" width="100%" /></a>
 
