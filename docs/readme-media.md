@@ -8,6 +8,12 @@
 
 截图服务返回的 Logo 已与本机现有 `visual-workshop-mark.png` 做 SHA-256 一致性检查。品牌源文件不单独随文档分发，只出现在实际界面截图里。
 
+## 生成作品示例
+
+README 的“生成示例”展示创作者提供的作品[《【石头门-铃羽/红莉栖】新宿决战》](https://www.bilibili.com/video/BV1FAbp6rEdd)，点击封面或文字链接前往 Bilibili 观看。
+
+[generation-example.jpg](images/readme/generation-example.jpg) 来自该视频的[公开封面](https://i2.hdslb.com/bfs/archive/138b7d153377dfa11cc2d0592fffbea3db31d76a.jpg)，保存为仓库内的 JPEG 并去除元数据，不依赖 B 站图片外链加载；仅包含作品画面，不含账号资料和播放统计。此作品与下面的“像素世界 · 冒险序章”界面演示案例分别展示。
+
 ## 四个制作环节
 
 案例「像素世界 · 冒险序章」在隔离环境中建立。通过提供方公开接口只读获取少量已有角色、场景和视频输出，采用中性项目名、角色别名与重新整理的剧本；不修改原项目，不复制供应商凭据，也不重新发起付费生成。

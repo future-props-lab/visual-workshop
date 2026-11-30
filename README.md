@@ -8,6 +8,7 @@
 
 <p>
   <a href="#quick-start">快速开始</a> ·
+  <a href="#generation-example">生成示例</a> ·
   <a href="#showcase">功能展示</a> ·
   <a href="#documentation">使用文档</a> ·
   <a href="#ecosystem">更多工坊</a>
@@ -21,6 +22,18 @@
 </div>
 
 把一个故事拆成可以制作的镜头：先写剧情，建立人物与世界的资产，再组织分镜、引用参考、生成和选用视频。视觉创作工坊把这些环节放在同一个项目里，让文字、设定、镜头与输出能够彼此对应。
+
+<a id="generation-example"></a>
+
+## 生成示例
+
+**【石头门-铃羽/红莉栖】新宿决战**
+
+先看一段创作者的生成作品，再了解下面的制作流程。点击封面，前往 Bilibili 观看完整视频。
+
+<a href="https://www.bilibili.com/video/BV1FAbp6rEdd"><img src="docs/images/readme/generation-example.jpg" alt="生成示例《【石头门-铃羽/红莉栖】新宿决战》视频封面，点击前往 Bilibili 观看" width="100%" /></a>
+
+[▶ 前往 Bilibili 观看完整视频](https://www.bilibili.com/video/BV1FAbp6rEdd)
 
 ## 创作亮点
 
