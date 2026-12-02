@@ -112,6 +112,7 @@ def create_app(root, *, port=PORT, run_worker=True, web_root=None, embedded_core
             and plugin_actor(request) is None
             and not peer_request
             and not (embedded_core is not None and request.url.path == "/__desktop/session")
+            and request.url.path != "/__desktop/interaction"
         ):
             if request.headers.get("origin") != origin:
                 return JSONResponse({"code": "origin_not_allowed"}, status_code=403)
@@ -150,6 +151,9 @@ def create_app(root, *, port=PORT, run_worker=True, web_root=None, embedded_core
         install_routes(app, embedded_core, access, csrf, application_id=APP_ID,
             title="视觉创作工坊", path="/core/", port=port,
             launch_secret=launch_secret, active_tasks=active_tasks)
+
+    from .interaction import install_interactions
+    install_interactions(app, actor, launch_secret)
 
     @app.post("/v1/app/core-reconcile")
     async def reconcile(request: Request):

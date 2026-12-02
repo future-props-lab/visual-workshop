@@ -685,7 +685,7 @@ export function ProjectBoard({
               }}
             />
           ) : selected ? (
-            <div className="board-workbench" key={selected.id}>
+            <div className="board-workbench" key={selected.id} data-amadeus-id={selected.id} data-amadeus-kind="node">
               <section className="board-editor">
                 <div className="board-node-heading">
                   <div className="board-node-topline">

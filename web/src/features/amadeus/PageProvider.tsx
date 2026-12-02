@@ -16,6 +16,7 @@ import {
 import type { AccountSessionContext } from "@features/accounts";
 import { AmadeusPageContext } from "./PageContext";
 import { createPageBridge } from "./pageBridge";
+import { DshSourceBridge } from './DshSourceBridge';
 import { AmadeusSourceHost } from "./SourceHost";
 import { SplitResizeHandle } from "./SplitResizeHandle";
 import "./sidebar.css";
@@ -192,6 +193,7 @@ export function AmadeusPageProvider({
           </AssistantSplitMinimum>
         </div>
         <AmadeusSourceHost />
+        <DshSourceBridge />
         {showSplit && (
           <SplitResizeHandle
             panelId={panelId}

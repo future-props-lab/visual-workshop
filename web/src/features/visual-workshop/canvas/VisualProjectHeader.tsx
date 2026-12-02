@@ -5,7 +5,6 @@ import {
   type ProjectWorkspace,
 } from "../ProjectCreativeTools";
 import { ResponsiveImage } from "@shared/ui/ResponsiveImage";
-import { AmadeusButton } from "@platform/AmadeusButton";
 import { AppWindow, ArrowLeft, Pencil, Sun, Moon } from "lucide-react";
 import { useTheme } from "@shared/ui/theme";
 import { BoardMenu } from "../board/BoardMenu";
@@ -144,7 +143,6 @@ export function VisualProjectHeader({
         </div>
       )}
       <div className="project-header-actions">
-        <AmadeusButton className="project-header-assistant" />
         <button
           type="button"
           aria-label={theme === "dark" ? "切换浅色" : "切换深色"}

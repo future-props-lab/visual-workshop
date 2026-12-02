@@ -27,6 +27,25 @@ class OutputMedia(BaseModel):
 MAX_BYTES = 32 * 1024 * 1024
 
 
+def node_preview_source(node):
+    """Match the canvas: current media, then generation reference media."""
+    kind = node.get('kind')
+    if kind not in {'image', 'video'}:
+        return None
+    if node.get('asset_id'):
+        return node['asset_id'], kind
+    draft = node.get('generation_draft') or {}
+    if kind == 'image':
+        asset = draft.get('reference_asset_id')
+        return (asset, 'image') if asset else None
+    asset = (draft.get('first_frame_asset_id') or (draft.get('reference_asset_ids') or [None])[0]
+             or draft.get('last_frame_asset_id'))
+    if asset:
+        return asset, 'image'
+    asset = (draft.get('video_asset_ids') or [None])[0]
+    return (asset, 'video') if asset else None
+
+
 def raster_preview(data):
     try:
         with warnings.catch_warnings():
@@ -45,6 +64,41 @@ def raster_preview(data):
 
 
 def install_agent_preview(app, actor, access, transport):
+    @app.get('/v1/visual-workshop/projects/{project_id}/nodes/{node_id}/preview',
+             response_class=Response, responses={200: {'content': {'image/jpeg': {}}},
+                                                204: {'description': 'No preview media'}})
+    async def node_preview(request: Request, project_id: str, node_id: str):
+        current = actor(request)
+        canvas_path = '/v1/visual-workshop/projects/' + quote(project_id, safe='') + '/canvas'
+        async with httpx.AsyncClient(transport=transport, timeout=30) as client:
+            canvas = await client.get('http://visual:8080' + canvas_path, headers={
+                'X-Fpl-Context': access.assertion(current, 'visual', 'GET', canvas_path)})
+            if canvas.status_code != 200:
+                raise HTTPException(canvas.status_code, {'code': 'preview_project_unavailable'})
+            node = next((item for item in canvas.json()['nodes'] if item['id'] == node_id), None)
+            if node is None:
+                raise HTTPException(404, {'code': 'preview_node_unavailable'})
+            source = node_preview_source(node)
+            if not source:
+                return Response(status_code=204, headers={'Cache-Control': 'private, no-store'})
+            asset, kind = source
+            service = 'rendering' if kind == 'video' else 'assets'
+            path = '/v1/files/' + quote(asset, safe='') + ('/thumbnail' if kind == 'video' else '/content')
+            async with client.stream('GET', 'http://' + service + ':8080' + path, headers={
+                    'X-Fpl-Context': access.assertion(current, service, 'GET', path)}) as response:
+                if response.status_code != 200:
+                    raise HTTPException(response.status_code, {'code': 'preview_asset_unavailable'})
+                if not response.headers.get('content-type', '').startswith('image/'):
+                    raise HTTPException(422, {'code': 'preview_requires_image'})
+                data = bytearray()
+                async for chunk in response.aiter_bytes():
+                    data.extend(chunk)
+                    if len(data) > MAX_BYTES:
+                        raise HTTPException(413, {'code': 'preview_too_large'})
+        rendered = await asyncio.to_thread(raster_preview, bytes(data))
+        return Response(rendered, media_type='image/jpeg', headers={
+            'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff'})
+
     @app.get("/v1/visual-workshop/projects/{project_id}/nodes/{node_id}/outputs/{output_id}/preview",
              response_class=Response, responses={200: {"content": {"image/jpeg": {}}}})
     async def preview(request: Request, project_id: str, node_id: str, output_id: str):

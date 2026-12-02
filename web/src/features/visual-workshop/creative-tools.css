@@ -151,7 +151,7 @@
 .project-header-view + .project-header-actions {
   margin-left: 0;
 }
-.project-header-actions > button:not(.project-header-assistant) {
+.project-header-actions > button {
   width: 36px;
   padding: 0;
 }
@@ -203,16 +203,6 @@
   }
   .project-save-text {
     display: none;
-  }
-  .visual-project-header .project-header-assistant {
-    width: 36px;
-    padding: 0;
-    font-size: 0;
-    gap: 0;
-  }
-  .project-header-assistant svg {
-    width: 16px;
-    height: 16px;
   }
 }
 @media (max-width: 700px) {

@@ -33,6 +33,29 @@ async def test_output_preview_is_bounded_and_owned(paired_application):
     assert (await other.get(path)).status_code == 404
     assert (await client.get(path.replace(outputs[0]["id"], "missing"))).status_code == 404
     assert (await client.get(path, headers={"Authorization": "Bearer invalid"})).status_code == 401
+    node_path = base + f'/nodes/{node}/preview'
+    node_response = await client.get(node_path, headers={'Authorization': 'Bearer ' + token})
+    assert node_response.status_code == 200, node_response.text
+    assert node_response.headers['content-type'] == 'image/jpeg'
+    assert (await other.get(node_path)).status_code == 404
+    assert (await client.get(base + '/nodes/missing/preview')).status_code == 404
+    assert (await client.get(node_path, headers={'Authorization': 'Bearer invalid'})).status_code == 401
+
+
+def test_node_preview_uses_canvas_reference_fallback():
+    from fpl_visual.agent_preview import node_preview_source
+    assert node_preview_source({'kind': 'text', 'asset_id': 'ignored'}) is None
+    assert node_preview_source({'kind': 'video'}) is None
+    assert node_preview_source({'kind': 'image', 'generation_draft': {'reference_asset_id': 'image-ref'}}) == ('image-ref', 'image')
+    draft = {'first_frame_asset_id': 'first', 'reference_asset_ids': ['reference'], 'last_frame_asset_id': 'last', 'video_asset_ids': ['video']}
+    assert node_preview_source({'kind': 'video', 'asset_id': 'output', 'generation_draft': draft}) == ('output', 'video')
+    assert node_preview_source({'kind': 'video', 'generation_draft': draft}) == ('first', 'image')
+    del draft['first_frame_asset_id']
+    assert node_preview_source({'kind': 'video', 'generation_draft': draft}) == ('reference', 'image')
+    del draft['reference_asset_ids']
+    assert node_preview_source({'kind': 'video', 'generation_draft': draft}) == ('last', 'image')
+    del draft['last_frame_asset_id']
+    assert node_preview_source({'kind': 'video', 'generation_draft': draft}) == ('video', 'video')
 
 async def test_output_media_description_and_range(paired_application):
     app, clients, _, _ = paired_application

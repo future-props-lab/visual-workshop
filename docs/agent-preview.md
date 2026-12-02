@@ -11,3 +11,5 @@
 `src/output-media.mjs` 和声明文件是公开 SDK（包导出 `./output-media`），接收调用方认证传输，提供 describe、preview、content；content 的传输返回 Fetch Response 并保留 Range 与取消信号。连接器同步脚本复制公开 SDK 和媒体契约，运行时不依赖源码目录。
 
 运行 `scripts/generate-agent-preview-contract.py` 从实际路由生成 OpenAPI。`tests/test_agent_preview.py` 验证图片、视频封面、原始内容和 Range、跨账号隔离及无效凭据。DSH 内联卡片由连接器拥有，视频播放不等于模型已分析画面。
+
+节点引用预览：`GET /v1/visual-workshop/projects/{project_id}/nodes/{node_id}/preview` 先验证当前账号的项目和节点，再按画布规则读取当前素材或生成参考素材，返回受限 JPEG；文本或无素材返回 204。支持已配对插件凭据，不开放任意素材路径。此预览反映已保存状态，未保存的本地编辑仍以应用为准。
