@@ -1,3 +1,4 @@
+import { CardManagementActions, type CardManagementControls } from "./CardManagementActions";
 import { useState } from "react";
 import * as Tooltip from "@radix-ui/react-tooltip";
 import { Images, Plus } from "lucide-react";
@@ -32,6 +33,7 @@ function Picture({ card }: { card: Card }) {
 function Family({
   family: { root, items },
   galleryItems,
+  controls,
   onOpen,
   onVariant,
   readOnly,
@@ -39,6 +41,7 @@ function Family({
 }: {
   family: CardFamily;
   galleryItems: Card[];
+  controls?: CardManagementControls;
   onOpen: (id: string) => void;
   onVariant: (card: Card) => void;
   readOnly: boolean;
@@ -65,6 +68,7 @@ function Family({
           {root.archived ? " · 主卡已归档" : ""}
         </p>
       )}
+      <CardManagementActions card={preview} controls={controls} />
       <button
         className="card-family-main"
         type="button"
@@ -151,6 +155,7 @@ function Family({
                 : card.title;
               return (
                 <div className="card-variant-tile" key={card.id}>
+                  <CardManagementActions card={card} controls={controls} />
                   <Tooltip.Root>
                     <Tooltip.Trigger asChild>
                       <button
@@ -217,6 +222,7 @@ export function CardLibraryGroups({
 }: {
   families: CardFamily[];
   galleryFamilies?: CardFamily[];
+  controls?: CardManagementControls;
   onOpen: (id: string) => void;
   onVariant: (card: Card) => void;
   readOnly: boolean;

@@ -41,7 +41,7 @@ export function MaterialViews({
   search: string;
   onSearch: (search: string) => void;
   children: ReactNode;
-  footer: ReactNode;
+  footer?: ReactNode;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   pinned?: boolean;

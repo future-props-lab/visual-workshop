@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { apiErrorMessage } from "@platform/api/errors";
-import { cardsKey, createCard, type Card, type CardKind } from "./api";
+import { cardsKey, createCard, type Card, type LibraryCardKind } from "./api";
 
 export function useCardCreation(
-  kind: CardKind,
+  kind: LibraryCardKind,
   label: string,
   onOpen: (id: string) => void,
   onCreated?: (card: Card) => Promise<void>,

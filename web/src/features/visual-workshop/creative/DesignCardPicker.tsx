@@ -11,9 +11,9 @@ import {
   projectCardsKey,
   listProjectCards,
   type Card,
-  type CardKind,
+  type LibraryCardKind,
 } from "./api";
-import { cardKindInfo, cardKinds } from "./cardKinds";
+import { cardKindInfo, libraryCardKinds } from "./cardKinds";
 import { cardRoot, groupCards } from "./cardFamilies";
 
 export function DesignCardPicker({
@@ -36,10 +36,10 @@ export function DesignCardPicker({
   needsImage?: boolean;
   exclude?: string[];
   excludedLabel?: string;
-  kind?: CardKind;
+  kind?: LibraryCardKind;
   projectId?: string;
 }) {
-  const [category, setCategory] = useState<CardKind | undefined>(kind);
+  const [category, setCategory] = useState<LibraryCardKind | undefined>(kind);
   const query = useQuery({
     queryKey: projectId ? projectCardsKey(projectId) : cardsKey,
     queryFn: ({ signal }) =>
@@ -90,7 +90,7 @@ export function DesignCardPicker({
       gallery
       title={title}
       items={items}
-      searchLabel="搜索角色、场景、道具"
+      searchLabel="搜索角色、场景、道具、分镜"
       loading={query.isPending}
       error={query.isError ? apiErrorMessage(query.error) : undefined}
       toolbar={
@@ -107,7 +107,7 @@ export function DesignCardPicker({
             >
               全部
             </button>
-            {cardKinds.map((key) => (
+            {libraryCardKinds.map((key) => (
               <button
                 type="button"
                 key={key}

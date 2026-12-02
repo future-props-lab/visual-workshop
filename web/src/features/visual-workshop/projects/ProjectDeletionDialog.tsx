@@ -11,7 +11,7 @@ import { visualWorkshopQueryKeys } from "@features/visual-workshop/queryKeys";
 import "./project-deletion.css";
 
 type CardItem = ProjectDeletionImpact["cards"][number];
-const kinds = { character: "角色", scene: "场景", prop: "道具" };
+const kinds = { character: "角色", scene: "场景", prop: "道具", storyboard: "分镜" };
 
 function Original({ original }: { original: NonNullable<CardItem["originals"]>[number] }) {
   const [failed, setFailed] = useState(false);

@@ -268,16 +268,6 @@
   background: var(--board-soft);
   font-size: 12px;
 }
-.board-material-upload {
-  display: grid;
-  gap: 8px;
-  min-width: 0;
-}
-.board-material-upload > span,
-.board-material-upload > p {
-  font-size: 12px;
-  color: var(--board-muted);
-}
 .board-material-tree {
   flex: 1;
   overflow: auto;
@@ -430,17 +420,6 @@
   height: 100%;
   object-fit: cover;
 }
-.board-material-footer {
-  padding-top: 9px;
-  border-top: 1px solid var(--board-border);
-}
-.board-material-footer button {
-  width: 100%;
-  border: 0;
-  background: transparent;
-  font-size: 12px;
-  color: var(--board-muted);
-}
 .board-main {
   flex: 1;
   min-width: 0;
@@ -489,13 +468,6 @@
 }
 .board-sidebar-toggle {
   display: none !important;
-}
-.visual-project-board > .canvas-assets-drawer {
-  position: absolute;
-  z-index: 50;
-  top: 72px;
-  left: 12px;
-  bottom: 12px;
 }
 .board-action-menu {
   position: fixed;

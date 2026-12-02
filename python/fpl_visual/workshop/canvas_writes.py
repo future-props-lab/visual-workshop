@@ -290,6 +290,8 @@ class CanvasWrites:
     async def _save(self, project_id, row, body, *, method, path, record_operation=None):
         try:
             normalize_input_versions(body, row.nodes or [], row.edges or [])
+            from fpl_visual.workshop.card_unlink import remove_deleted_canvas_bindings
+            await remove_deleted_canvas_bindings(self.session, self.owner, body)
         except (ValueError, ValidationError) as exc:
             raise ProjectResourceError(str(exc), "invalid_input_version", 422) from exc
         existing = existing_assets(row.nodes or [])

@@ -20,7 +20,6 @@ import {
 import { resolveDesignImage } from "../creative/cardMedia";
 import { useBoardGenerationTasks } from "./useBoardGenerationTasks";
 import {
-  FolderOpen,
   Plus,
   ChevronDown,
   PanelsTopLeft,
@@ -30,7 +29,6 @@ import {
 import { MaterialViews, type MaterialView } from "./MaterialViews";
 import { TextInputDialog } from "@shared/ui/TextInputDialog";
 import { ConfirmDialog } from "@shared/ui/ConfirmDialog";
-import { CanvasAssetsDrawer } from "../canvas/CanvasAssetsDrawer";
 import { isCanvasMediaKind } from "../canvas/canvasAssetDrag";
 import { batchInsertionAnchor, placeNode } from "../canvas/canvasPlacement";
 import { nextNodeId } from "../canvas/geometry";
@@ -124,6 +122,11 @@ export function ProjectBoard({
     files: ManagedFile[];
     nodes: VisualCanvasNode[];
   }>(undefined);
+  const uploadTrigger = useRef<HTMLButtonElement>(null);
+  const closeUpload = () => {
+    setUploadDestination(undefined);
+    requestAnimationFrame(() => uploadTrigger.current?.focus());
+  };
   const savingTitle = useRef(false);
   const [newKind, setNewKind] = useState("image");
   const {
@@ -403,13 +406,6 @@ export function ProjectBoard({
                     [materialView]: value,
                   }))
             }
-            footer={
-              <div className="board-material-footer">
-                <button onClick={() => c.setAssetsOpen(true)}>
-                  <FolderOpen size={15} /> 导入 / 管理素材
-                </button>
-              </div>
-            }
           >
             {activeSection === "storyboard" ? (
               storyboard?.sidebar
@@ -531,43 +527,25 @@ export function ProjectBoard({
                     />
                   </div>
                   <button
+                    ref={uploadTrigger}
                     className="board-upload"
-                    disabled={c.upload.isPending || !c.canvasReady}
+                    disabled={c.upload.isPending || !c.canvasReady || Boolean(c.conflict)}
+                    aria-haspopup="dialog"
                     aria-expanded={!!uploadDestination}
                     onClick={() => {
-                      setUploadDestination(
-                        uploadDestination
-                          ? undefined
-                          : {
-                              category_id: selectedDesignKind
-                                ? null
-                                : (selected?.category_id ?? null),
-                              group: selectedDesignKind
-                                ? null
-                                : (selected?.group ?? null),
-                            },
-                      );
+                      setUploadDestination({
+                        category_id: selectedDesignKind
+                          ? null
+                          : (selected?.category_id ?? null),
+                        group: selectedDesignKind
+                          ? null
+                          : (selected?.group ?? null),
+                      });
                     }}
                   >
                     <Upload size={14} /> 上传素材
                   </button>
                 </div>
-                {uploadDestination && (
-                  <MaterialUpload
-                    projectId={c.projectId}
-                    categories={categories.filter(
-                      (category) => !designKind(category),
-                    )}
-                    destination={uploadDestination}
-                    disabled={c.upload.isPending || !c.canvasReady}
-                    onChange={setUploadDestination}
-                    onUpload={(files, destination) => {
-                      c.uploadPosition.current = undefined;
-                      c.upload.mutate({ files, destination });
-                    }}
-                    onAddFiles={addExistingMaterials}
-                  />
-                )}
                 <MaterialTree
                   projectId={c.projectId}
                   categories={categories}
@@ -602,7 +580,7 @@ export function ProjectBoard({
                       group: null,
                     })
                   }
-                  uploadDisabled={c.upload.isPending || !c.canvasReady}
+                  uploadDisabled={c.upload.isPending || !c.canvasReady || Boolean(c.conflict)}
                 />
               </>
             )}
@@ -780,16 +758,19 @@ export function ProjectBoard({
           )}
         </main>
       </div>
-      {c.assetsOpen && (
-        <CanvasAssetsDrawer
-          onChooseAttachment={file => c.upload.mutateAsync([file])}
-          attachmentDisabled={c.upload.isPending || !c.canvasReady || Boolean(c.conflict)}
+      {uploadDestination && (
+        <MaterialUpload
           projectId={c.projectId}
-          assetTab={c.assetTab}
-          assetView={c.assetView}
-          onAssetTabChange={c.setAssetTab}
-          onAssetViewChange={c.setAssetView}
-          onClose={() => c.setAssetsOpen(false)}
+          categories={categories.filter((category) => !designKind(category))}
+          destination={uploadDestination}
+          disabled={c.upload.isPending || !c.canvasReady || Boolean(c.conflict)}
+          onChange={setUploadDestination}
+          onClose={closeUpload}
+          onUpload={async (files, destination) => {
+            c.uploadPosition.current = undefined;
+            await c.upload.mutateAsync({ files, destination });
+          }}
+          onAddFiles={addExistingMaterials}
         />
       )}
       <TextInputDialog

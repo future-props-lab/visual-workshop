@@ -209,11 +209,6 @@
   background: transparent;
   border-color: transparent;
 }
-.board-material-pane .board-material-footer button {
-  min-height: 36px;
-  padding-inline: 8px;
-  font-size: 14px;
-}
 .board-material-pane .board-design-cards section {
   padding: 0;
   border: 0;

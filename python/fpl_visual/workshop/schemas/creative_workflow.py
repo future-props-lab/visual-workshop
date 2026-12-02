@@ -134,7 +134,7 @@ class ScriptSource(WorkflowModel):
 
 
 class CardData(WorkflowModel):
-    kind: Literal["character", "scene", "prop"]
+    kind: Literal["character", "scene", "prop", "storyboard"]
     title: Title
     design: LongText = ""
     voice_asset_id: Identifier | None = None

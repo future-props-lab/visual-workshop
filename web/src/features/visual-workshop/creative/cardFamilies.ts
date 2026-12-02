@@ -1,4 +1,4 @@
-import type { Card, CardKind } from "./api";
+import type { Card, LibraryCardKind } from "./api";
 
 const names = new Intl.Collator("zh-CN", {
   numeric: true,
@@ -67,15 +67,15 @@ export function groupCards(
 
 export function libraryFamilies(
   all: readonly Card[],
-  kind: CardKind,
-  includeArchived: boolean,
+  kind: LibraryCardKind,
+  includeArchived: boolean | "active" | "archived" | "all",
   search: string,
   sorted: boolean,
 ) {
   return groupCards(
     all,
     all.filter(
-      (card) => card.kind === kind && (includeArchived || !card.archived),
+      (card) => card.kind === kind && (includeArchived === "archived" ? card.archived : includeArchived === true || includeArchived === "all" || !card.archived),
     ),
     sorted,
   )

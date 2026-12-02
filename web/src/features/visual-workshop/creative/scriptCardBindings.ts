@@ -1,8 +1,8 @@
-import type { CardKind, Script, ScriptBlock, ScriptGroup } from "./api";
+import type { LibraryCardKind, Script, ScriptBlock, ScriptGroup } from "./api";
 import { blockPrefix, isSpeech } from "./scriptBlocks";
 
-export const scriptBindingLabels: Record<CardKind, string> = {
-  character: "人物", scene: "场景", prop: "道具",
+export const scriptBindingLabels: Record<LibraryCardKind, string> = {
+  character: "人物", scene: "场景", prop: "道具", storyboard: "分镜",
 };
 
 export type ScriptBindingTarget = {
@@ -27,7 +27,8 @@ function sceneNames(scene: ScriptGroup, kind: "character" | "prop") {
 }
 
 /** Names are explicit script entries; prose is never guessed or sent to a model. */
-export function scriptBindingTargets(script: Script, kind: CardKind): ScriptBindingTarget[] {
+export function scriptBindingTargets(script: Script, kind: LibraryCardKind): ScriptBindingTarget[] {
+  if (kind === "storyboard") return [];
   const targets = new Map<string, ScriptBindingTarget>();
   for (const episode of script.episodes) for (const scene of episode.scenes) {
     for (const name of kind === "scene" ? [scene.location || scene.title] : sceneNames(scene, kind)) {
@@ -49,8 +50,9 @@ export function scriptBindingTargets(script: Script, kind: CardKind): ScriptBind
 
 /** Only update this card's selected subjects; preserve text, IDs and other cards. */
 export function setScriptCardBinding(
-  script: Script, kind: CardKind, cardId: string, target: ScriptBindingTarget, bind: boolean,
+  script: Script, kind: LibraryCardKind, cardId: string, target: ScriptBindingTarget, bind: boolean,
 ): Script {
+  if (kind === "storyboard") return script;
   if (bind && target.cardIds.some(id => id !== cardId))
     throw new Error("此剧本对象已绑定其他设定卡，请先解除原绑定。");
   return {

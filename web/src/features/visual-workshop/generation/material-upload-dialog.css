@@ -1,0 +1,123 @@
+.generation-upload-dialog {
+  display: flex;
+  flex-direction: column;
+  height: min(640px, calc(100dvh - 48px));
+}
+
+.generation-upload-dialog > header,
+.generation-upload-dialog > footer,
+.generation-upload-dialog > .generation-source-cross-controls,
+.generation-upload-dialog > .generation-source-search {
+  flex-shrink: 0;
+}
+
+.generation-upload-destination {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 16px 20px 0;
+}
+
+.generation-upload-destination > label {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.generation-upload-destination > p {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--danger, #c34236);
+  font-size: 12px;
+}
+
+.generation-upload-dialog .generation-source-cross-controls > [role="tablist"] {
+  flex-wrap: wrap;
+}
+
+.generation-upload-dialog > .generation-source-results {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+}
+
+.generation-upload-local {
+  display: grid;
+  gap: 12px;
+  padding-top: 12px;
+}
+
+.generation-upload-choose {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 150px;
+  padding: 20px;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  background: var(--surface-soft);
+  color: var(--text);
+}
+
+.generation-upload-choose:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.generation-upload-choose > span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.generation-upload-files {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.generation-upload-files > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.generation-upload-files > li > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.generation-upload-files button {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+}
+
+@media (max-width: 700px) {
+  .generation-upload-dialog {
+    height: min(640px, calc(100dvh - 20px));
+  }
+  .generation-upload-destination {
+    gap: 8px;
+    padding-inline: 14px;
+  }
+  .generation-upload-dialog .generation-source-cross-controls {
+    padding-inline: 14px;
+  }
+}

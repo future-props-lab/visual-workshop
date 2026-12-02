@@ -6,6 +6,10 @@ from contextlib import asynccontextmanager
 
 import httpx
 from fastapi import Depends, HTTPException
+from fastapi.responses import JSONResponse
+from sqlalchemy.exc import IntegrityError
+
+from fpl_visual.card_cleanup_protocol import cleanup_grant
 from sqlalchemy import text
 
 from fpl_visual.media.clients.archive_transfer import (
@@ -161,7 +165,16 @@ def create_app(
     )
 
     app.include_router(material_router, prefix="/v1")
+    from fpl_visual.workshop.transport.card_management_http import router as card_management_router
+    app.state.card_cleanup_lock = asyncio.Lock()
+    app.include_router(card_management_router, prefix="/v1")
     app.include_router(workflow_router, prefix="/v1")
+    @app.exception_handler(IntegrityError)
+    async def cleanup_conflict(request, exc):
+        if "visual_card_media_cleanup" not in str(exc.orig):
+            raise exc
+        return JSONResponse({"code": "visual_card_media_cleanup", "detail": "关联文件正在清理或已删除，请保留草稿并重新选择文件"}, status_code=409)
+
     app.include_router(storyboard_router, prefix="/v1")
     app.include_router(creation_links_router, prefix="/v1")
     app.include_router(retired_visual_reviews, prefix="/v1")
@@ -181,7 +194,7 @@ def create_app(
     from fpl_visual.workshop.copy_permissions import copy_grant
     app.state.capabilities = CapabilityClient(
         service="visual", credential=credential, catalog=catalog, transport=transport,
-        additional_grant=copy_grant,
+        additional_grant=lambda grant: copy_grant(grant) or cleanup_grant(grant),
     )
     if generation_key is not None and generation_key in {
         credential,

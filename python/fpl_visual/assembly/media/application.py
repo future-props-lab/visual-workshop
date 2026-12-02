@@ -318,6 +318,8 @@ def create_app(
     app.add_middleware(RequestLimit, prefix=SOURCES, maximum=MAX_JOB_BYTES)
     app.add_middleware(RequestLimit, prefix=VISUAL_SAMPLE_ASSETS, maximum=MAX_VISUAL_SAMPLE_REQUEST)
     app.include_router(visual_snapshot_router)
+    from fpl_visual.media.transport.service.card_cleanup import router as card_cleanup_router
+    app.include_router(card_cleanup_router)
     app.add_middleware(
         RequestLimit, prefix=VISUAL_SNAPSHOT_FILES, maximum=MAX_VISUAL_SNAPSHOT_QUERY_BYTES
     )

@@ -2,7 +2,7 @@ import { LoadingScene } from "@shared/ui/LoadingScene";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQueries, useQuery } from "@tanstack/react-query";
-import { Check, ChevronRight, Folder, Search, X } from "lucide-react";
+import { Check, ChevronRight, Folder, Search, Upload, X } from "lucide-react";
 import { LoadingState } from "@shared/ui/LoadingState";
 import {
   fileQueryKeys,
@@ -13,16 +13,26 @@ import {
   type ManagedFile,
   type MediaKind,
 } from "@features/files";
-import { getVisualWorkshopProjects } from "@features/visual-workshop/api";
+import { getVisualWorkshopProjects, type MaterialUploadDestination, type VisualMaterialCategory } from "@features/visual-workshop/api";
+import { CustomSelect } from "@shared/ui/CustomSelect";
 import { visualWorkshopQueryKeys } from "@features/visual-workshop/queryKeys";
 import { GenerationMediaPreview } from "@features/visual-workshop/generation/GenerationMediaPreview";
 import { apiErrorMessage } from "@platform/api/errors";
 import { SearchablePickerField } from "@shared/ui/SearchablePickerDialog";
 import { keepPickerEscapeLocal } from "@shared/ui/pickerKeyboard";
 import { isCanvasMediaKind } from "../canvas/canvasAssetDrag";
+import "./material-upload-dialog.css";
 
 type PickerMode = "project" | "cross" | "board";
-type SourceScope = "current" | "project" | "library";
+type SourceScope = "local" | "current" | "project" | "library";
+
+type MaterialUploadOptions = {
+  categories: VisualMaterialCategory[];
+  destination: MaterialUploadDestination;
+  disabled: boolean;
+  onChange: (destination: MaterialUploadDestination) => void;
+  onUpload: (files: File[], destination: MaterialUploadDestination) => Promise<unknown>;
+};
 
 function errorMessage(error: unknown) {
   return apiErrorMessage(error, "素材导入失败，请稍后重试。");
@@ -48,6 +58,7 @@ export function ProjectMediaSourceDialog({
   excludedAssetIds = [],
   onClose,
   onConfirm,
+  upload,
 }: {
   mode: PickerMode;
   projectId: string;
@@ -58,14 +69,18 @@ export function ProjectMediaSourceDialog({
   excludedAssetIds?: string[];
   onClose: () => void;
   onConfirm: (ids: string[], files: ManagedFile[]) => void | Promise<void>;
+  upload?: MaterialUploadOptions;
 }) {
+  const localInput = useRef<HTMLInputElement>(null);
+  const localButton = useRef<HTMLButtonElement>(null);
+  const [localFiles, setLocalFiles] = useState<File[]>([]);
   const searchInput = useRef<HTMLInputElement>(null);
   const results = useRef<HTMLDivElement>(null);
   const location = useRef<HTMLElement>(null);
   const [query, setQuery] = useState("");
   const [libraryFolderId, setLibraryFolderId] = useState<string>();
   const [source, setSource] = useState<SourceScope>(
-    mode === "project" ? "current" : mode === "board" ? "library" : "project",
+    upload ? "local" : mode === "project" ? "current" : mode === "board" ? "library" : "project",
   );
   const resolved = useRef<ManagedFile[] | undefined>(undefined);
   const [sourceProjectId, setSourceProjectId] = useState("");
@@ -79,7 +94,7 @@ export function ProjectMediaSourceDialog({
   const projects = useQuery({
     queryKey: visualWorkshopQueryKeys.projectsForMediaSource,
     queryFn: getVisualWorkshopProjects,
-    enabled: mode !== "project",
+    enabled: mode !== "project" && source !== "local",
   });
   const sourceProjects = useMemo(
     () =>
@@ -96,7 +111,13 @@ export function ProjectMediaSourceDialog({
     setSelected([]);
   }, [source, sourceProjectId, sourceProjects]);
 
-  const sourceReady = source !== "project" || Boolean(sourceProjectId);
+  const sourceReady = source !== "local" && (source !== "project" || Boolean(sourceProjectId));
+  const category = upload?.categories.find((item) => item.id === upload.destination.category_id);
+  const invalidDestination = Boolean(upload && (
+    (upload.destination.category_id && !category) ||
+    (upload.destination.group && !category?.groups?.includes(upload.destination.group))
+  ));
+  const unavailable = Boolean(upload?.disabled || invalidDestination);
   const effectiveProjectId =
     source === "current"
       ? projectId
@@ -115,12 +136,12 @@ export function ProjectMediaSourceDialog({
   const normalized = query.trim().toLocaleLowerCase("zh-CN");
   const folderIds = useMemo(
     () =>
-      folders.isSuccess
+      sourceReady && folders.isSuccess
         ? source === "library" && !normalized
           ? [activeFolderId]
           : [undefined, ...folders.data.items.map((folder) => folder.id)]
         : [],
-    [activeFolderId, folders.data, folders.isSuccess, source, normalized],
+    [activeFolderId, folders.data, folders.isSuccess, source, normalized, sourceReady],
   );
   const fileQueries = useQueries({
     queries: folderIds.map((folderId) => ({
@@ -185,6 +206,14 @@ export function ProjectMediaSourceDialog({
     folders.isError || fileQueries.some((fileQuery) => fileQuery.isError);
   const importMutation = useMutation({
     mutationFn: async () => {
+      if (unavailable)
+        throw new Error("当前无法添加素材，请检查上传位置和项目状态。");
+      if (source === "local") {
+        if (!upload || localFiles.length === 0) return;
+        await upload.onUpload(localFiles, upload.destination);
+        onClose();
+        return;
+      }
       const items =
         resolved.current ??
         (source === "current"
@@ -212,7 +241,7 @@ export function ProjectMediaSourceDialog({
       );
     },
   });
-  const title =
+  const title = upload ? "上传素材" :
     mode === "board"
       ? "从应用选择素材"
       : mode === "project"
@@ -258,12 +287,12 @@ export function ProjectMediaSourceDialog({
     >
       <Dialog.Overlay className="generation-source-backdrop">
         <Dialog.Content
-          className="generation-source-dialog"
+          className={`generation-source-dialog${upload ? " generation-upload-dialog" : ""}`}
           aria-describedby={undefined}
           onEscapeKeyDown={keepPickerEscapeLocal}
           onOpenAutoFocus={(event) => {
             event.preventDefault();
-            searchInput.current?.focus();
+            (source === "local" ? localButton.current : searchInput.current)?.focus();
           }}
         >
           <header>
@@ -283,6 +312,34 @@ export function ProjectMediaSourceDialog({
             </button>
           </header>
 
+          {upload && (
+            <div className="generation-upload-destination" role="group" aria-label="上传位置">
+              <label>
+                <span>上传分类</span>
+                <CustomSelect
+                  ariaLabel="上传分类"
+                  value={upload.destination.category_id ?? ""}
+                  disabled={upload.disabled || importMutation.isPending}
+                  escapeClipping={false}
+                  onChange={(value) => upload.onChange({ category_id: value || null, group: null })}
+                  options={[{ value: "", label: "未分类" }, ...upload.categories.map((item) => ({ value: item.id, label: item.name }))]}
+                />
+              </label>
+              <label>
+                <span>上传分组</span>
+                <CustomSelect
+                  ariaLabel="上传分组"
+                  value={upload.destination.group ?? ""}
+                  disabled={upload.disabled || importMutation.isPending || !category}
+                  escapeClipping={false}
+                  onChange={(value) => upload.onChange({ ...upload.destination, group: value || null })}
+                  options={[{ value: "", label: "未分组" }, ...(category?.groups ?? []).map((group) => ({ value: group, label: group }))]}
+                />
+              </label>
+              {invalidDestination && <p role="alert">目标分类或分组已变更，请重新选择。</p>}
+            </div>
+          )}
+
           {mode !== "project" ? (
             <div className="generation-source-cross-controls">
               <div
@@ -291,6 +348,7 @@ export function ProjectMediaSourceDialog({
               >
                 {(
                   [
+                    ...(upload ? [["local", "本地文件"]] : []),
                     ...(mode === "board" ? [["current", "本项目"]] : []),
                     ["project", "其他项目"],
                     ["library", mode === "board" ? "总文件" : "公共库"],
@@ -344,7 +402,7 @@ export function ProjectMediaSourceDialog({
             </div>
           ) : null}
 
-          <label className="generation-source-search">
+          {source !== "local" && <label className="generation-source-search">
             <Search aria-hidden />
             <input
               ref={searchInput}
@@ -354,9 +412,54 @@ export function ProjectMediaSourceDialog({
               aria-label="搜索素材"
               onChange={(event) => setQuery(event.target.value)}
             />
-          </label>
+          </label>}
 
           <div className="generation-source-results" ref={results}>
+            {source === "local" ? (
+              <div className="generation-upload-local">
+                <button
+                  ref={localButton}
+                  type="button"
+                  className="generation-upload-choose"
+                  disabled={unavailable || importMutation.isPending}
+                  onClick={() => localInput.current?.click()}
+                >
+                  <Upload size={24} aria-hidden />
+                  <strong>{localFiles.length ? "重新选择文件" : "选择文件"}</strong>
+                  <span>支持图片、视频和音频，可一次选择多个文件</span>
+                </button>
+                <input
+                  ref={localInput}
+                  hidden
+                  type="file"
+                  multiple
+                  accept="image/*,video/*,audio/*"
+                  aria-label="上传项目素材文件"
+                  disabled={unavailable || importMutation.isPending}
+                  onChange={(event) => {
+                    const files = Array.from(event.currentTarget.files ?? []);
+                    event.currentTarget.value = "";
+                    if (files.length) {
+                      setLocalFiles(files);
+                      importMutation.reset();
+                    }
+                  }}
+                />
+                {localFiles.length > 0 && (
+                  <ul className="generation-upload-files" aria-label="待上传文件">
+                    {localFiles.map((file, index) => (
+                      <li key={`${file.name}-${index}`}>
+                        <span title={file.name}>{file.name}</span>
+                        <button type="button" aria-label={`移除 ${file.name}`} disabled={importMutation.isPending} onClick={() => {
+                          setLocalFiles((files) => files.filter((_, position) => position !== index));
+                          importMutation.reset();
+                        }}><X size={16} aria-hidden /></button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ) : <>
             {source === "library" && (
               <nav
                 ref={location}
@@ -466,6 +569,7 @@ export function ProjectMediaSourceDialog({
                 })}
               </div>
             ) : null}
+            </>}
           </div>
 
           {importMutation.isError ? (
@@ -475,7 +579,7 @@ export function ProjectMediaSourceDialog({
           ) : null}
           <footer>
             <span>
-              {multiple
+              {source === "local" ? `已选 ${localFiles.length} 个文件` : multiple
                 ? `已选 ${selected.length}/${limit}`
                 : selected.length
                   ? "已选择"
@@ -494,12 +598,13 @@ export function ProjectMediaSourceDialog({
                 className="primary"
                 disabled={
                   importMutation.isPending ||
-                  (mode !== "project" && selected.length === 0)
+                  unavailable ||
+                  (source === "local" ? localFiles.length === 0 : mode !== "project" && selected.length === 0)
                 }
                 onClick={confirm}
               >
                 {importMutation.isPending ? <LoadingScene /> : null}
-                {mode === "board"
+                {source === "local" ? "上传到项目" : mode === "board"
                   ? "添加到看板"
                   : mode === "cross"
                     ? "导入并选择"

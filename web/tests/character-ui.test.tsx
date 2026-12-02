@@ -1,3 +1,4 @@
+import { archiveCards } from "../src/features/visual-workshop/creative/cardManagementApi";
 // @vitest-environment jsdom
 import { act, createRef, useState, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -13,6 +14,7 @@ import { cardsKey, getScript, listCards, saveCard, createCard, type Card, type S
 import { listSettings, settingsKey, updateSetting, associateSetting, cardSettingImpact, type ProjectSetting } from "../src/features/visual-workshop/creative/projectSettingsApi";
 import { uploadManagedFile } from "../src/features/files";
 
+vi.mock("../src/features/visual-workshop/creative/cardManagementApi", async original => ({ ...await original<object>(), archiveCards: vi.fn(), pendingCleanups: vi.fn(async () => []) }));
 vi.mock("../src/features/visual-workshop/creative/api", async original => ({ ...await original<object>(), listCards: vi.fn(), getScript: vi.fn(), saveCard: vi.fn(), createCard: vi.fn() }));
 vi.mock("../src/features/visual-workshop/creative/projectSettingsApi", async original => ({ ...await original<object>(), listSettings: vi.fn(), updateSetting: vi.fn(), associateSetting: vi.fn(), cardSettingImpact: vi.fn() }));
 vi.mock("../src/features/visual-workshop/api", async original => ({ ...await original<object>(), getVisualWorkshopProjects: vi.fn(async () => ({ items: [] })), getGenerationOptions: vi.fn(async () => ({ models: [] })) }));
@@ -71,6 +73,7 @@ beforeEach(() => {
   vi.mocked(listSettings).mockImplementation(async () => definitions);
   vi.mocked(getScript).mockResolvedValue(script);
   vi.mocked(saveCard).mockImplementation(async value => { const saved = { ...value, revision: value.revision + 1 }; library = [saved]; return saved; });
+  vi.mocked(archiveCards).mockImplementation(async (cards, archived) => { const saved = cards.map(card => ({ ...card, archived, revision: card.revision + 1 })); library = saved; return saved; });
   vi.mocked(createCard).mockImplementation(async (_project, value) => ({ ...card, ...value, id: "variant" } as Card));
   vi.mocked(cardSettingImpact).mockResolvedValue({ affected: [] } as never);
   vi.mocked(updateSetting).mockImplementation(async value => { const saved = { ...value, revision: value.revision + 1 }; definitions = [saved]; return saved; });
@@ -118,7 +121,7 @@ it("retains candidate adoption generation archive restore and variant creation",
   await mountCard(); await press("采用候选图 2"); await press("保存设定卡");
   expect(vi.mocked(saveCard).mock.calls.at(-1)?.[0].adopted_asset_id).toBe("candidate");
   await tab("生成"); expect(activePanel().textContent).toContain("生成候选图");
-  await press("归档"); expect(vi.mocked(saveCard).mock.calls.at(-1)?.[0].archived).toBe(true);
+  await press("归档"); expect(archiveCards).toHaveBeenCalledWith([expect.objectContaining({ adopted_asset_id: "candidate" })], true);
   expect([...document.querySelectorAll('[role="tab"]')].map(node => node.textContent)).not.toContain("生成");
   await press("恢复卡片"); await press("创建变体");
   expect(createCard).toHaveBeenCalledWith(undefined, expect.objectContaining({ parent_id: "card", parent_asset_id: "candidate" }));

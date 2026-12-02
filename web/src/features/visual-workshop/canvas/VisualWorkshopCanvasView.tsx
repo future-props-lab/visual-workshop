@@ -28,7 +28,6 @@ import {
   Video,
 } from "lucide-react";
 import { uploadManagedFile } from "@features/files";
-import { CanvasAssetsDrawer } from "@features/visual-workshop/canvas/CanvasAssetsDrawer";
 import { CanvasNodeInspector } from "@features/visual-workshop/canvas/CanvasNodeInspector";
 import { CanvasEdgeLayer } from "@features/visual-workshop/canvas/CanvasEdgeLayer";
 import {
@@ -121,12 +120,6 @@ export function VisualWorkshopCanvasView({
     setInspectedNodeId,
     contextMenu,
     setContextMenu,
-    assetsOpen,
-    setAssetsOpen,
-    assetTab,
-    setAssetTab,
-    assetView,
-    setAssetView,
     editingTitle,
     setEditingTitle,
     title,
@@ -201,7 +194,6 @@ export function VisualWorkshopCanvasView({
       client,
       setSelectedNodeIds,
       setInspectedNodeId,
-      setAssetsOpen,
     });
   useEffect(() => {
     if (interactiveVideoId && interactiveVideoId !== selectedId)
@@ -375,7 +367,6 @@ export function VisualWorkshopCanvasView({
               if (consumeSuppressedNodeClick(node.id)) return;
               setSelectedId(node.id);
               setSelectedEdgeId(undefined);
-              setAssetsOpen(false);
             }}
             onDoubleClick={(event) => {
               if (node.kind === "text") return;
@@ -464,7 +455,6 @@ export function VisualWorkshopCanvasView({
                     setSelectedId(node.id);
                     setInspectedNodeId(node.id);
                     setMediaEditorTab("content");
-                    setAssetsOpen(false);
                   }}
                   onPreview={
                     node.kind === "video"
@@ -518,7 +508,6 @@ export function VisualWorkshopCanvasView({
                     setSelectedId(node.id);
                     setInspectedNodeId(node.id);
                     setMediaEditorTab("content");
-                    setAssetsOpen(false);
                   }}
                 >
                   <RefreshCw aria-hidden />
@@ -673,10 +662,8 @@ export function VisualWorkshopCanvasView({
           title={title}
           editingTitle={editingTitle}
           saveState={saveState}
-          assetsOpen={assetsOpen}
           designKind={designKind}
           onDesign={(kind) => {
-            setAssetsOpen(false);
             setDesignKind((current) => (current === kind ? undefined : kind));
           }}
           createMenuOpen={!!contextMenu}
@@ -723,13 +710,7 @@ export function VisualWorkshopCanvasView({
               viewportAnchor: true,
             });
           }}
-          onToggleAssets={() => {
-            setDesignKind(undefined);
-            setSelectedId(undefined);
-            setAssetsOpen((value) => !value);
-          }}
           controls={{
-            assetsOpen,
             toolMode,
             setToolMode,
             viewport,
@@ -809,18 +790,6 @@ export function VisualWorkshopCanvasView({
           }}
         />
       )}
-      {!embedded && assetsOpen ? (
-        <CanvasAssetsDrawer
-          onChooseAttachment={file => upload.mutateAsync([file])}
-          attachmentDisabled={upload.isPending}
-          projectId={projectId}
-          assetTab={assetTab}
-          onAssetTabChange={setAssetTab}
-          assetView={assetView}
-          onAssetViewChange={setAssetView}
-          onClose={() => setAssetsOpen(false)}
-        />
-      ) : null}
       {previewNode ? (
         <CanvasMediaPreviewDialog
           key={previewNode.id}

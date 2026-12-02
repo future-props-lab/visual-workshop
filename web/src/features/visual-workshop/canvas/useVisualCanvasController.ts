@@ -9,7 +9,6 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   invalidateFileScope,
-  type AssetViewMode,
   type ManagedFile,
 } from "@features/files";
 import { visualWorkshopQueryKeys } from "@features/visual-workshop/queryKeys";
@@ -86,11 +85,6 @@ export function useVisualCanvasController({
   );
   const [inspectedNodeId, setInspectedNodeId] = useState<string>();
   const [contextMenu, setContextMenu] = useState<ContextMenuState>();
-  const [assetsOpen, setAssetsOpen] = useState(false);
-  const [assetTab, setAssetTab] = useState<"project" | "cross" | "library">(
-    "project",
-  );
-  const [assetView, setAssetView] = useState<AssetViewMode>("list");
   const [editingTitle, setEditingTitle] = useState(false);
   const [title, setTitle] = useState("");
   const projectQuery = useQuery({
@@ -353,7 +347,6 @@ export function useVisualCanvasController({
     lastPointer,
     closeContextMenu: () => setContextMenu(undefined),
     clearEdgeSelection: () => setSelectedEdgeId(undefined),
-    closeAssets: () => setAssetsOpen(false),
     enqueueSave,
     recordHistory,
     clearAutoSave: () => {
@@ -439,7 +432,6 @@ export function useVisualCanvasController({
       revealNodes([node]);
       setSelectedId(node.id);
       if (kind !== "text") setInspectedNodeId(node.id);
-      setAssetsOpen(false);
       setContextMenu(undefined);
       return node;
     },
@@ -567,7 +559,6 @@ export function useVisualCanvasController({
       setNodes(next);
       setSelectedId(node.id);
       setSelectedEdgeId(undefined);
-      setAssetsOpen(false);
       enqueueSave(next);
       revealNodes([node]);
       void invalidateFileScope(client, projectId);
@@ -832,12 +823,6 @@ export function useVisualCanvasController({
     setInspectedNodeId,
     contextMenu,
     setContextMenu,
-    assetsOpen,
-    setAssetsOpen,
-    assetTab,
-    setAssetTab,
-    assetView,
-    setAssetView,
     editingTitle,
     setEditingTitle,
     title,

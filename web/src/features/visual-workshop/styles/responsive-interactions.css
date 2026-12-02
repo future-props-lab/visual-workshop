@@ -10,12 +10,6 @@
   }
 }
 
-@media (min-width: 1000px) and (max-width: 1500px) {
-  .canvas-controls.with-assets {
-    left: calc(50% + 230px);
-  }
-}
-
 @media (max-width: 800px) {
   .workshop-page {
     padding: 24px 18px 40px;
@@ -150,12 +144,6 @@
     left: 10px;
     align-items: stretch;
     flex-wrap: wrap;
-  }
-  .canvas-assets-drawer .file-browser-filters {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  .canvas-assets-drawer .file-filter-select {
-    display: none;
   }
   .canvas-controls {
     bottom: 14px;

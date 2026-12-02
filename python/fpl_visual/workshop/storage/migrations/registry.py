@@ -29,6 +29,8 @@ from fpl_visual.workshop.storage.migrations.versions.v0020 import SQL as PROJECT
 from fpl_visual.workshop.storage.migrations.versions.v0021 import SQL as PROJECT_COPIES
 from fpl_visual.workshop.storage.migrations.versions.v0022 import SQL as DESIGN_COPIES
 from fpl_visual.workshop.storage.migrations.versions.v0023 import SQL as OUTPUT_INPUTS
+from fpl_visual.workshop.storage.migrations.versions.v0024 import SQL as CARD_CLEANUP
+from fpl_visual.workshop.storage.migrations.versions.v0025 import SQL as CARD_FORCE_UNLINK
 from fpl_visual.runtime.database.migrations import Migration
 
 MIGRATIONS = (
@@ -55,4 +57,6 @@ MIGRATIONS = (
     Migration("0021_visual_project_copies", PROJECT_COPIES),
     Migration("0022_visual_design_copies", DESIGN_COPIES),
     Migration("0023_visual_output_inputs", OUTPUT_INPUTS),
+    Migration("0024_visual_card_cleanup", CARD_CLEANUP),
+    Migration("0025_visual_card_force_unlink", CARD_FORCE_UNLINK),
 )

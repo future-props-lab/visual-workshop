@@ -1,0 +1,3843 @@
+<?xml version='1.0' encoding='utf-8'?>
+<architecture>
+  <title>视觉工坊 · 源码架构与调用序列</title>
+  <description>依据当前项目 React/TypeScript、FastAPI、SQLAlchemy AsyncSession、后台 PollingTaskRunner 与公开 fpl_core 适配器整理。三张序列图使用真实模块/类/函数/API 和关键参数；虚线回传可折叠透明调用层，说明中标明。内部逻辑 host 通过 ComponentTransport/ASGITransport 转发，不表示独立微服务。生成图将工坊编排、模型适配和 Core 公开接口分为不同生命线。源码追踪不替代真实模型生成验收。</description>
+  <rootGraphId>overview</rootGraphId>
+  <graphs>
+    <graph>
+      <id>overview</id>
+      <title>视觉工坊 · 组件架构</title>
+      <kind>component</kind>
+      <direction>DOWN</direction>
+      <nodes>
+        <node>
+          <id>desktop</id>
+          <title>desktop/main.mjs</title>
+          <description>Electron · @fpl/desktop-runtime.runDesktop</description>
+          <document>## 职责
+通过 `@fpl/desktop-runtime` 启动 `fpl_visual.cli desktop`，桌面使用 9366 端口，入口为 `/core/`。
+
+公共 Core 随产品内嵌；桌面不是再启动一台独立 Core HTTP 服务。</document>
+          <snippets>
+            <snippet>
+              <title>Electron 通过公共运行库启动 Python 桌面入口</title>
+              <file>desktop/main.mjs</file>
+              <start>1</start>
+              <end>13</end>
+            </snippet>
+            <snippet>
+              <title>本产品绑定公共 Core 嵌入适配器</title>
+              <file>python/fpl_visual/embedded.py</file>
+              <start>18</start>
+              <end>22</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <participantType />
+          <files />
+        </node>
+        <node>
+          <id>web</id>
+          <title>web/src · React</title>
+          <description>TypeScript · API client · TanStack Query</description>
+          <document>## 职责
+React 页面按项目进入画布、素材、设定卡与任务列表；通过生成客户端和本机公开 API 读写状态。界面草稿与服务端持久状态分开，保存和提交携带预期版本。</document>
+          <snippets>
+            <snippet>
+              <title>项目、素材、画布与任务页面</title>
+              <file>web/src/app/entries/VisualApplication.tsx</file>
+              <start>14</start>
+              <end>108</end>
+            </snippet>
+            <snippet>
+              <title>export const saveStoryboard</title>
+              <file>web/src/features/visual-workshop/storyboard/api.ts</file>
+              <start>16</start>
+              <end>35</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <participantType />
+          <files />
+        </node>
+        <node>
+          <id>dsh</id>
+          <title>src/index.mjs</title>
+          <description>DSH 可选连接器入口</description>
+          <document>## 运行边界
+连接器通过 `ctx.dshCore` 登记工具和应用，配置本机兼容服务地址，默认 9360。此入口与 9366 的桌面运行方式分别说明；不将兼容端点等同于已验证的桌面 DSH 接入。
+
+业务处理和数据仍由视觉工坊拥有。</document>
+          <snippets>
+            <snippet>
+              <title>可选 Harness 连接器使用本机应用 API</title>
+              <file>src/index.mjs</file>
+              <start>25</start>
+              <end>80</end>
+            </snippet>
+            <snippet>
+              <title>连接器请求适配</title>
+              <file>src/client.mjs</file>
+              <start>1</start>
+              <end>65</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <participantType />
+          <files />
+        </node>
+        <node>
+          <id>gateway</id>
+          <title>gateway.create_app</title>
+          <description>FastAPI · RouteCatalog · ComponentTransport</description>
+          <document>## 职责
+网关只监听本机，对浏览器会话、请求来源和公开路由执行检查；按契约路由所有权转发到组件。
+
+`visual`、`assets`、`models` 等逻辑主机名由 `ComponentTransport` 转成进程内 ASGI 调用，不表示独立容器或公开监听端口。</document>
+          <snippets>
+            <snippet>
+              <title>本机网关与组件生命周期</title>
+              <file>python/fpl_visual/gateway.py</file>
+              <start>17</start>
+              <end>46</end>
+            </snippet>
+            <snippet>
+              <title>公开路由按所有权转发</title>
+              <file>python/fpl_visual/gateway.py</file>
+              <start>338</start>
+              <end>392</end>
+            </snippet>
+            <snippet>
+              <title>逻辑主机名映射到进程内 ASGI 应用</title>
+              <file>python/fpl_visual/internal.py</file>
+              <start>22</start>
+              <end>46</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <participantType />
+          <files />
+        </node>
+        <node>
+          <id>visual</id>
+          <title>workshop.application</title>
+          <description>FastAPI 用例 · SQLAlchemy · 后台 runner</description>
+          <document>## 数据所有权
+持有项目、剧本、设定关联、分镜、画布、生成决议、任务投影和输出历史。通过明确的端口组织素材与模型能力。
+
+进入子图阅读从剧情到输出选用的业务代码序列；卡片和分镜不会自动推导成生成请求，制作参数由用户编辑确认。</document>
+          <snippets>
+            <snippet>
+              <title>app.include_router(project_router)</title>
+              <file>python/fpl_visual/assembly/application/application.py</file>
+              <start>161</start>
+              <end>194</end>
+            </snippet>
+            <snippet>
+              <title>冻结输入、准备计划并提交工坊任务</title>
+              <file>python/fpl_visual/workshop/generation/generation_intake.py</file>
+              <start>47</start>
+              <end>76</end>
+            </snippet>
+          </snippets>
+          <childGraphId>creation-flow</childGraphId>
+          <participantType />
+          <files />
+        </node>
+        <node>
+          <id>assets</id>
+          <title>media ASGI</title>
+          <description>受控原件 · 文件元数据 · 引用协议</description>
+          <document>## 数据所有权
+素材组件保存上传原件、媒体身份、暂存记录和引用投影；业务组件通过素材 ID、受控请求与回执访问。
+
+文件原件和项目业务记录属于不同账本。共享引用、版本和账号范围由素材端再次核验。</document>
+          <snippets>
+            <snippet>
+              <title>async def upload_intent</title>
+              <file>python/fpl_visual/media/transport/service/visual_upload.py</file>
+              <start>27</start>
+              <end>71</end>
+            </snippet>
+            <snippet>
+              <title>async def publish</title>
+              <file>python/fpl_visual/media/visual/visual_upload_stages.py</file>
+              <start>67</start>
+              <end>80</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <participantType />
+          <files />
+        </node>
+        <node>
+          <id>models</id>
+          <title>account_models / core_models</title>
+          <description>Models ASGI · ModelLedger · CoreDispatch</description>
+          <document>## 职责
+按账号装配模型适配器，保留视觉工坊的模型协议，同时使用 Core 的公开任务与资源 API。
+
+`core-adapter.db` 记录计划、本地任务与 Core 任务 ID 的映射。先记录派发意图，再调用 `task.submit`；结果不明不自动重复提交。进入子图阅读执行与回写全过程。</document>
+          <snippets>
+            <snippet>
+              <title>async def child</title>
+              <file>python/fpl_visual/account_models.py</file>
+              <start>42</start>
+              <end>58</end>
+            </snippet>
+            <snippet>
+              <title>Core 提交前持久化意图，结果不明不自动重放</title>
+              <file>python/fpl_visual/core_models.py</file>
+              <start>42</start>
+              <end>77</end>
+            </snippet>
+          </snippets>
+          <childGraphId>generation-flow</childGraphId>
+          <participantType />
+          <files />
+        </node>
+        <node>
+          <id>rendering</id>
+          <title>rendering ASGI</title>
+          <description>本机媒体处理和合成任务</description>
+          <document>## 职责
+应用显式装配渲染组件，持有自己的渲染任务数据库。它承担本地媒体处理和导出，与经 Core 调用模型的付费生成任务分开。
+
+此图只概括边界，具体操作以公开渲染路由及装配为准。</document>
+          <snippets>
+            <snippet>
+              <title>transport.components["rendering"]</title>
+              <file>python/fpl_visual/service.py</file>
+              <start>111</start>
+              <end>126</end>
+            </snippet>
+            <snippet>
+              <title>def create_app</title>
+              <file>python/fpl_visual/assembly/rendering/application.py</file>
+              <start>69</start>
+              <end>133</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <participantType />
+          <files />
+        </node>
+        <node>
+          <id>core</id>
+          <title>fpl_core.adapters</title>
+          <description>桌面 EmbeddedPool · 公开 task/resource API</description>
+          <document>## 边界
+桌面通过公共 `fpl_core.adapters` 绑定内嵌 Core；兼容服务保留 CorePool 接口。模型适配器调用公开的 `capabilities`、`task.submit`、`task.get`、`resource.chunk` 等能力。
+
+供应商与模型执行属于 Core 能力范围；本版本仅引用视觉工坊调用端，不复制 Core 私有实现，也不宣称外部供应商已运行验证。</document>
+          <snippets>
+            <snippet>
+              <title>本产品绑定公共 Core 嵌入适配器</title>
+              <file>python/fpl_visual/embedded.py</file>
+              <start>18</start>
+              <end>22</end>
+            </snippet>
+            <snippet>
+              <title>Core 提交前持久化意图，结果不明不自动重放</title>
+              <file>python/fpl_visual/core_models.py</file>
+              <start>42</start>
+              <end>77</end>
+            </snippet>
+            <snippet>
+              <title>async def catalog</title>
+              <file>python/fpl_visual/core_models.py</file>
+              <start>93</start>
+              <end>110</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <participantType />
+          <files />
+        </node>
+        <node>
+          <id>persistence</id>
+          <title>AsyncSession / SQLite</title>
+          <description>组件存储 · 媒体原件 · 公开项目快照</description>
+          <document>## 持久化边界
+工坊账本位于应用状态根目录的 `visual/service.db`，素材与渲染各有 `assets/service.db` 和 `rendering/service.db`；另有 `core-adapter.db` 和 `peers.db`。具体根目录由运行配置决定。
+
+跨组件传资源身份与受控字节流；跨工坊交接通过公开快照或签名分段协议，不能读取其他工坊数据库。进入子图查看写入、引用保护与清理顺序。</document>
+          <snippets>
+            <snippet>
+              <title>组件账本与数据库初始化路径</title>
+              <file>python/fpl_visual/service.py</file>
+              <start>22</start>
+              <end>46</end>
+            </snippet>
+            <snippet>
+              <title>项目结构与原件组成公开快照包</title>
+              <file>python/fpl_visual/workshop/snapshots/snapshot_exports.py</file>
+              <start>167</start>
+              <end>239</end>
+            </snippet>
+            <snippet>
+              <title>来自剪辑工坊的签名分段交接入口</title>
+              <file>python/fpl_visual/workshop/transport/segment_handoff_routes.py</file>
+              <start>13</start>
+              <end>40</end>
+            </snippet>
+          </snippets>
+          <childGraphId>resource-flow</childGraphId>
+          <participantType />
+          <files />
+        </node>
+      </nodes>
+      <edges>
+        <edge>
+          <id>desktop-web</id>
+          <title>加载创作界面</title>
+          <description />
+          <document>桌面运行库启动本机后端并打开 `/core/`，React 应用提供视觉工坊页面。</document>
+          <snippets>
+            <snippet>
+              <title>Electron 通过公共运行库启动 Python 桌面入口</title>
+              <file>desktop/main.mjs</file>
+              <start>1</start>
+              <end>13</end>
+            </snippet>
+            <snippet>
+              <title>项目、素材、画布与任务页面</title>
+              <file>web/src/app/entries/VisualApplication.tsx</file>
+              <start>14</start>
+              <end>108</end>
+            </snippet>
+          </snippets>
+          <from>desktop</from>
+          <to>web</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+        <edge>
+          <id>web-gateway</id>
+          <title>公开 HTTP 请求</title>
+          <description />
+          <document>前端使用生成客户端调用公开 API，例如分镜 PUT 请求携带 `expected_revision`。</document>
+          <snippets>
+            <snippet>
+              <title>export const saveStoryboard</title>
+              <file>web/src/features/visual-workshop/storyboard/api.ts</file>
+              <start>16</start>
+              <end>35</end>
+            </snippet>
+            <snippet>
+              <title>公开路由按所有权转发</title>
+              <file>python/fpl_visual/gateway.py</file>
+              <start>338</start>
+              <end>392</end>
+            </snippet>
+          </snippets>
+          <from>web</from>
+          <to>gateway</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+        <edge>
+          <id>dsh-gateway</id>
+          <title>可选工具请求</title>
+          <description />
+          <document>DSH 连接器将已登记操作转为本机应用请求；不接触业务数据库。</document>
+          <snippets>
+            <snippet>
+              <title>name: "request"</title>
+              <file>src/index.mjs</file>
+              <start>108</start>
+              <end>152</end>
+            </snippet>
+            <snippet>
+              <title>本机请求适配</title>
+              <file>src/client.mjs</file>
+              <start>1</start>
+              <end>65</end>
+            </snippet>
+          </snippets>
+          <from>dsh</from>
+          <to>gateway</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+        <edge>
+          <id>gateway-visual</id>
+          <title>按公开路由所有权分发</title>
+          <description />
+          <document>网关从路由契约确定目标组件，业务项目、分镜和生成路由装配在 visual。</document>
+          <snippets>
+            <snippet>
+              <title>公开路由按所有权转发</title>
+              <file>python/fpl_visual/gateway.py</file>
+              <start>338</start>
+              <end>392</end>
+            </snippet>
+            <snippet>
+              <title>app.include_router(project_router)</title>
+              <file>python/fpl_visual/assembly/application/application.py</file>
+              <start>161</start>
+              <end>194</end>
+            </snippet>
+          </snippets>
+          <from>gateway</from>
+          <to>visual</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+        <edge>
+          <id>gateway-assets</id>
+          <title>素材公开操作</title>
+          <description />
+          <document>素材相关公开操作按契约发往 assets；私有素材上传与授权路由不直接暴露为浏览器接口。</document>
+          <snippets>
+            <snippet>
+              <title>公开路由按所有权转发</title>
+              <file>python/fpl_visual/gateway.py</file>
+              <start>338</start>
+              <end>392</end>
+            </snippet>
+            <snippet>
+              <title>逻辑主机名映射到进程内 ASGI 应用</title>
+              <file>python/fpl_visual/internal.py</file>
+              <start>22</start>
+              <end>46</end>
+            </snippet>
+          </snippets>
+          <from>gateway</from>
+          <to>assets</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+        <edge>
+          <id>gateway-rendering</id>
+          <title>渲染公开操作</title>
+          <description />
+          <document>渲染公开路由按契约映射到已装配的 rendering 应用，不单独部署一个端口。</document>
+          <snippets>
+            <snippet>
+              <title>公开路由按所有权转发</title>
+              <file>python/fpl_visual/gateway.py</file>
+              <start>338</start>
+              <end>392</end>
+            </snippet>
+            <snippet>
+              <title>transport.components["rendering"]</title>
+              <file>python/fpl_visual/service.py</file>
+              <start>111</start>
+              <end>126</end>
+            </snippet>
+          </snippets>
+          <from>gateway</from>
+          <to>rendering</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+        <edge>
+          <id>visual-models</id>
+          <title>准备计划／查任务</title>
+          <description />
+          <document>业务先冻结输入和任务计划，再通过 GenerationPeer 准备模型任务、结算决议并读取执行状态。</document>
+          <snippets>
+            <snippet>
+              <title>冻结输入、准备计划并提交工坊任务</title>
+              <file>python/fpl_visual/workshop/generation/generation_intake.py</file>
+              <start>47</start>
+              <end>76</end>
+            </snippet>
+            <snippet>
+              <title>async def prepare</title>
+              <file>python/fpl_visual/workshop/generation/generation_peer.py</file>
+              <start>125</start>
+              <end>144</end>
+            </snippet>
+          </snippets>
+          <from>visual</from>
+          <to>models</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+        <edge>
+          <id>visual-assets</id>
+          <title>素材 ID／引用回执</title>
+          <description />
+          <document>业务通过素材准备、受控上传与引用提交操作关联原件；不直写素材私有表。</document>
+          <snippets>
+            <snippet>
+              <title>上传暂存、源事务和引用结算</title>
+              <file>python/fpl_visual/workshop/uploads.py</file>
+              <start>172</start>
+              <end>251</end>
+            </snippet>
+            <snippet>
+              <title>业务事务与引用回执同事务提交</title>
+              <file>python/fpl_visual/media/clients/reference_mutations.py</file>
+              <start>170</start>
+              <end>209</end>
+            </snippet>
+          </snippets>
+          <from>visual</from>
+          <to>assets</to>
+          <evidence>traced</evidence>
+          <annotations>
+            <annotation>
+              <id>visual-assets-note</id>
+              <title>进程内调用</title>
+              <description />
+              <document>这些带逻辑主机名的请求通过 ComponentTransport 进入同进程 ASGI 组件；图上的箭头不是独立服务部署证据。</document>
+              <snippets>
+                <snippet>
+                  <title>上传暂存、源事务和引用结算</title>
+                  <file>python/fpl_visual/workshop/uploads.py</file>
+                  <start>172</start>
+                  <end>251</end>
+                </snippet>
+                <snippet>
+                  <title>业务事务与引用回执同事务提交</title>
+                  <file>python/fpl_visual/media/clients/reference_mutations.py</file>
+                  <start>170</start>
+                  <end>209</end>
+                </snippet>
+              </snippets>
+            </annotation>
+          </annotations>
+        </edge>
+        <edge>
+          <id>models-core</id>
+          <title>Core 任务／资源 API</title>
+          <description />
+          <document>模型适配器将执行参数提交 Core，持久保存任务映射，并通过资源分块接口取回结果。</document>
+          <snippets>
+            <snippet>
+              <title>Core 提交前持久化意图，结果不明不自动重放</title>
+              <file>python/fpl_visual/core_models.py</file>
+              <start>42</start>
+              <end>77</end>
+            </snippet>
+            <snippet>
+              <title>async def download</title>
+              <file>python/fpl_visual/core_models.py</file>
+              <start>451</start>
+              <end>516</end>
+            </snippet>
+          </snippets>
+          <from>models</from>
+          <to>core</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+        <edge>
+          <id>visual-store</id>
+          <title>业务版本与任务回执</title>
+          <description />
+          <document>项目与任务写入 visual 自有账本；先保存本地决议，再结算跨组件效果。</document>
+          <snippets>
+            <snippet>
+              <title>组件账本与数据库初始化路径</title>
+              <file>python/fpl_visual/service.py</file>
+              <start>22</start>
+              <end>46</end>
+            </snippet>
+            <snippet>
+              <title>版本校验、工坊任务与派发决议持久化</title>
+              <file>python/fpl_visual/workshop/storage/generation_intake.py</file>
+              <start>81</start>
+              <end>185</end>
+            </snippet>
+          </snippets>
+          <from>visual</from>
+          <to>persistence</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+        <edge>
+          <id>assets-store</id>
+          <title>素材记录与原件</title>
+          <description />
+          <document>素材组件持有素材记录、上传状态与原件存储路径；原件只有在源事务确认后发布。</document>
+          <snippets>
+            <snippet>
+              <title>async def publish</title>
+              <file>python/fpl_visual/media/visual/visual_upload_stages.py</file>
+              <start>67</start>
+              <end>80</end>
+            </snippet>
+            <snippet>
+              <title>class AssetStorage</title>
+              <file>python/fpl_visual/media/storage/file_paths.py</file>
+              <start>29</start>
+              <end>78</end>
+            </snippet>
+          </snippets>
+          <from>assets</from>
+          <to>persistence</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+        <edge>
+          <id>rendering-store</id>
+          <title>渲染独立账本</title>
+          <description />
+          <document>应用以 rendering/service.db 装配渲染组件；路径相对于配置后的应用状态根目录。</document>
+          <snippets>
+            <snippet>
+              <title>transport.components["rendering"]</title>
+              <file>python/fpl_visual/service.py</file>
+              <start>111</start>
+              <end>126</end>
+            </snippet>
+          </snippets>
+          <from>rendering</from>
+          <to>persistence</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+      </edges>
+      <fragments />
+    </graph>
+    <graph>
+      <id>creation-flow</id>
+      <title>创作与交付 · 代码序列图</title>
+      <kind>sequence</kind>
+      <direction>DOWN</direction>
+      <nodes>
+        <node>
+          <id>ui</id>
+          <title>React API</title>
+          <description />
+          <document>前端真实函数分布在 creative/api.ts、storyboard/api.ts、api.ts。以下 opt 是独立用户操作，不表示保存剧本会自动触发生成和导出。</document>
+          <snippets>
+            <snippet>
+              <title>export async function saveScript</title>
+              <file>web/src/features/visual-workshop/creative/api.ts</file>
+              <start>100</start>
+              <end>120</end>
+            </snippet>
+            <snippet>
+              <title>export async function submitGenerationTasks</title>
+              <file>web/src/features/visual-workshop/generation/generationSubmission.ts</file>
+              <start>11</start>
+              <end>46</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <participantType>service</participantType>
+          <files>
+            <file>python/fpl_visual/workshop/canvas_writes.py</file>
+            <file>python/fpl_visual/workshop/generation/generation_intake.py</file>
+            <file>python/fpl_visual/workshop/snapshots/snapshot_exports.py</file>
+            <file>python/fpl_visual/workshop/storage/creative_records.py</file>
+            <file>python/fpl_visual/workshop/transport/generation_http.py</file>
+            <file>python/fpl_visual/workshop/transport/snapshot_http.py</file>
+            <file>python/fpl_visual/workshop/transport/storyboard_http.py</file>
+            <file>web/src/features/visual-workshop/api.ts</file>
+            <file>web/src/features/visual-workshop/creative/api.ts</file>
+            <file>web/src/features/visual-workshop/generation/generationSubmission.ts</file>
+            <file>web/src/features/visual-workshop/storyboard/api.ts</file>
+          </files>
+        </node>
+        <node>
+          <id>http</id>
+          <title>FastAPI routers</title>
+          <description />
+          <document>creative_workflow_http.py、storyboard_http.py、generation_http.py、canvas_http.py 和 snapshot_http.py 公开路由。API 统一省略 /v1/visual-workshop 前缀，p=project_id、n=node_id。</document>
+          <snippets>
+            <snippet>
+              <title>python/fpl_visual/workshop/transport/creative_workflow_http.py</title>
+              <file>python/fpl_visual/workshop/transport/creative_workflow_http.py</file>
+              <start>1</start>
+              <end>145</end>
+            </snippet>
+            <snippet>
+              <title>python/fpl_visual/workshop/transport/storyboard_http.py</title>
+              <file>python/fpl_visual/workshop/transport/storyboard_http.py</file>
+              <start>1</start>
+              <end>23</end>
+            </snippet>
+            <snippet>
+              <title>async def create_generation_task</title>
+              <file>python/fpl_visual/workshop/transport/generation_http.py</file>
+              <start>25</start>
+              <end>37</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <participantType>service</participantType>
+          <files>
+            <file>python/fpl_visual/workshop/canvas_writes.py</file>
+            <file>python/fpl_visual/workshop/generation/generation_intake.py</file>
+            <file>python/fpl_visual/workshop/snapshots/snapshot_exports.py</file>
+            <file>python/fpl_visual/workshop/transport/creative_workflow_http.py</file>
+            <file>python/fpl_visual/workshop/transport/generation_http.py</file>
+            <file>python/fpl_visual/workshop/transport/snapshot_http.py</file>
+            <file>python/fpl_visual/workshop/transport/storyboard_http.py</file>
+            <file>web/src/features/visual-workshop/api.ts</file>
+            <file>web/src/features/visual-workshop/creative/api.ts</file>
+            <file>web/src/features/visual-workshop/generation/generationSubmission.ts</file>
+            <file>web/src/features/visual-workshop/storyboard/api.ts</file>
+          </files>
+        </node>
+        <node>
+          <id>visual</id>
+          <title>CreativeWorkflow</title>
+          <description />
+          <document>workshop/creative_workflow.py：用例通过 CreativeRecords 与 CreativeAssets 端口访问数据和素材。</document>
+          <snippets>
+            <snippet>
+              <title>class CreativeWorkflow</title>
+              <file>python/fpl_visual/workshop/creative_workflow.py</file>
+              <start>11</start>
+              <end>73</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <participantType>service</participantType>
+          <files>
+            <file>python/fpl_visual/workshop/creative_workflow.py</file>
+            <file>python/fpl_visual/workshop/storage/creative_records.py</file>
+            <file>python/fpl_visual/workshop/transport/creative_workflow_http.py</file>
+          </files>
+        </node>
+        <node>
+          <id>sql</id>
+          <title>SqlCreativeRecords</title>
+          <description />
+          <document>workshop/storage/creative_records.py：SQLAlchemy AsyncSession 保存脚本和卡片，检查 expected_revision。</document>
+          <snippets>
+            <snippet>
+              <title>class SqlCreativeRecords</title>
+              <file>python/fpl_visual/workshop/storage/creative_records.py</file>
+              <start>17</start>
+              <end>136</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <participantType>service</participantType>
+          <files>
+            <file>python/fpl_visual/workshop/creative_workflow.py</file>
+            <file>python/fpl_visual/workshop/storage/creative_records.py</file>
+            <file>web/src/features/visual-workshop/creative/api.ts</file>
+          </files>
+        </node>
+        <node>
+          <id>storyboard</id>
+          <title>Storyboards</title>
+          <description />
+          <document>workshop/storyboard/workflow.py；存储实现为 SqlStoryboardRecords。</document>
+          <snippets>
+            <snippet>
+              <title>class Storyboards</title>
+              <file>python/fpl_visual/workshop/storyboard/workflow.py</file>
+              <start>13</start>
+              <end>21</end>
+            </snippet>
+            <snippet>
+              <title>async def save</title>
+              <file>python/fpl_visual/workshop/storyboard/records.py</file>
+              <start>29</start>
+              <end>133</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <participantType>service</participantType>
+          <files>
+            <file>python/fpl_visual/workshop/storyboard/records.py</file>
+            <file>python/fpl_visual/workshop/storyboard/workflow.py</file>
+            <file>python/fpl_visual/workshop/transport/storyboard_http.py</file>
+            <file>web/src/features/visual-workshop/storyboard/api.ts</file>
+          </files>
+        </node>
+        <node>
+          <id>canvas</id>
+          <title>CanvasWrites</title>
+          <description />
+          <document>workshop/canvas_writes.py：选用输出委托 OutputMutations.set_final。</document>
+          <snippets>
+            <snippet>
+              <title>async def select_final_output</title>
+              <file>python/fpl_visual/workshop/canvas_writes.py</file>
+              <start>225</start>
+              <end>234</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <participantType>service</participantType>
+          <files>
+            <file>python/fpl_visual/workshop/canvas_writes.py</file>
+            <file>python/fpl_visual/workshop/outputs/mutations.py</file>
+          </files>
+        </node>
+        <node>
+          <id>exports</id>
+          <title>SnapshotExports</title>
+          <description />
+          <document>workshop/snapshots/snapshot_exports.py：导出聚合项目快照、受控素材和模型元数据。</document>
+          <snippets>
+            <snippet>
+              <title>async def export</title>
+              <file>python/fpl_visual/workshop/snapshots/snapshot_exports.py</file>
+              <start>167</start>
+              <end>239</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <participantType>service</participantType>
+          <files>
+            <file>python/fpl_visual/workshop/snapshots/snapshot_exports.py</file>
+            <file>python/fpl_visual/workshop/transport/snapshot_http.py</file>
+          </files>
+        </node>
+        <node>
+          <id>assets</id>
+          <title>Assets ASGI</title>
+          <description />
+          <document>本应用 media ASGI 组件。http://assets:8080 是 ComponentTransport 解析的逻辑地址，经 httpx.ASGITransport 在进程内转发；并非另一个部署服务。</document>
+          <snippets>
+            <snippet>
+              <title>class ComponentTransport</title>
+              <file>python/fpl_visual/internal.py</file>
+              <start>22</start>
+              <end>47</end>
+            </snippet>
+            <snippet>
+              <title>async def cleanup_assets</title>
+              <file>python/fpl_visual/media/transport/service/card_cleanup.py</file>
+              <start>19</start>
+              <end>84</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <participantType>service</participantType>
+          <files>
+            <file>python/fpl_visual/workshop/creative_workflow.py</file>
+            <file>python/fpl_visual/workshop/snapshots/snapshot_exports.py</file>
+          </files>
+        </node>
+        <node>
+          <id>models</id>
+          <title>Models ASGI</title>
+          <description />
+          <document>account_models.py 按账户绑定 core_models.create_models；导出仅读模型元数据。</document>
+          <snippets>
+            <snippet>
+              <title>python/fpl_visual/account_models.py</title>
+              <file>python/fpl_visual/account_models.py</file>
+              <start>1</start>
+              <end>70</end>
+            </snippet>
+            <snippet>
+              <title>async def snapshot_models</title>
+              <file>python/fpl_visual/core_models.py</file>
+              <start>134</start>
+              <end>148</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <participantType>service</participantType>
+          <files>
+            <file>python/fpl_visual/workshop/snapshots/snapshot_exports.py</file>
+          </files>
+        </node>
+      </nodes>
+      <edges>
+        <edge>
+          <id>save</id>
+          <title>saveScript(p,value) → PUT /projects/{p}/script</title>
+          <description />
+          <document>请求体 episodes、expected_revision=value.revision。</document>
+          <snippets>
+            <snippet>
+              <title>export async function saveScript</title>
+              <file>web/src/features/visual-workshop/creative/api.ts</file>
+              <start>100</start>
+              <end>120</end>
+            </snippet>
+          </snippets>
+          <from>ui</from>
+          <to>http</to>
+          <evidence>traced</evidence>
+          <order>1</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>save-usecase</id>
+          <title>update_script(project_id,body)</title>
+          <description />
+          <document>路由以 SessionDep、OwnerDep 构造 SqlCreativeRecords，再注入 CreativeWorkflow。</document>
+          <snippets>
+            <snippet>
+              <title>async def put_visual_script</title>
+              <file>python/fpl_visual/workshop/transport/creative_workflow_http.py</file>
+              <start>62</start>
+              <end>75</end>
+            </snippet>
+          </snippets>
+          <from>http</from>
+          <to>visual</to>
+          <evidence>traced</evidence>
+          <order>2</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>save-sql</id>
+          <title>store.update_script(project_id,body)</title>
+          <description />
+          <document>用例直接委托存储端口。</document>
+          <snippets>
+            <snippet>
+              <title>async def update_script</title>
+              <file>python/fpl_visual/workshop/creative_workflow.py</file>
+              <start>18</start>
+              <end>20</end>
+            </snippet>
+            <snippet>
+              <title>async def update_script</title>
+              <file>python/fpl_visual/workshop/storage/creative_records.py</file>
+              <start>34</start>
+              <end>62</end>
+            </snippet>
+          </snippets>
+          <from>visual</from>
+          <to>sql</to>
+          <evidence>traced</evidence>
+          <order>3</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>saved</id>
+          <title>ScriptOut → normalizedScript(value)</title>
+          <description />
+          <document>沿原 await 调用栈返回；检查 revision 后保存，前端规范化 episodes/scenes/shots。此虚线省略路由和用例的逐层透传。</document>
+          <snippets>
+            <snippet>
+              <title>async def update_script</title>
+              <file>python/fpl_visual/workshop/storage/creative_records.py</file>
+              <start>34</start>
+              <end>62</end>
+            </snippet>
+            <snippet>
+              <title>export async function saveScript</title>
+              <file>web/src/features/visual-workshop/creative/api.ts</file>
+              <start>100</start>
+              <end>120</end>
+            </snippet>
+          </snippets>
+          <from>sql</from>
+          <to>ui</to>
+          <evidence>traced</evidence>
+          <order>4</order>
+          <messageKind>return</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>card</id>
+          <title>saveCard(value,sync_confirmation?) → PUT /asset-cards/{id}</title>
+          <description />
+          <document>卡片编辑 API；新建走 createCard POST，而非此更新请求。</document>
+          <snippets>
+            <snippet>
+              <title>export async function saveCard</title>
+              <file>web/src/features/visual-workshop/creative/api.ts</file>
+              <start>140</start>
+              <end>177</end>
+            </snippet>
+          </snippets>
+          <from>ui</from>
+          <to>http</to>
+          <evidence>traced</evidence>
+          <order>5</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>card-usecase</id>
+          <title>save_card(None,body,card_id)</title>
+          <description />
+          <document>路由注入 creative_asset_inspection；卡片所属账号通过 owner 隔离。</document>
+          <snippets>
+            <snippet>
+              <title>async def put_account_asset_card</title>
+              <file>python/fpl_visual/workshop/transport/creative_workflow_http.py</file>
+              <start>138</start>
+              <end>154</end>
+            </snippet>
+          </snippets>
+          <from>http</from>
+          <to>visual</to>
+          <evidence>traced</evidence>
+          <order>6</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>inspect</id>
+          <title>inspect_assets(None,identities)</title>
+          <description />
+          <document>仅 identities 非空时调用；identities 来自 adopted_asset_id、parent_asset_id、candidate_asset_ids、voice_asset_id 和 model_asset_key。端口在 HTTP 绑定层注入。</document>
+          <snippets>
+            <snippet>
+              <title>async def save_card</title>
+              <file>python/fpl_visual/workshop/creative_workflow.py</file>
+              <start>31</start>
+              <end>73</end>
+            </snippet>
+          </snippets>
+          <from>visual</from>
+          <to>assets</to>
+          <evidence>traced</evidence>
+          <order>7</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>inspected</id>
+          <title>found: 素材检查映射</title>
+          <description />
+          <document>已核验的素材信息进入 prepare_card；无引用时 found={}，没有素材请求。</document>
+          <snippets>
+            <snippet>
+              <title>found = await self.inspect_assets</title>
+              <file>python/fpl_visual/workshop/creative_workflow.py</file>
+              <start>57</start>
+              <end>73</end>
+            </snippet>
+          </snippets>
+          <from>assets</from>
+          <to>visual</to>
+          <evidence>traced</evidence>
+          <order>8</order>
+          <messageKind>return</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>edit-card</id>
+          <title>store.edit_card(...,partial(prepare_card,...))</title>
+          <description />
+          <document>卡片规则回调交给存储事务执行。</document>
+          <snippets>
+            <snippet>
+              <title>return await self.store.edit_card</title>
+              <file>python/fpl_visual/workshop/creative_workflow.py</file>
+              <start>58</start>
+              <end>73</end>
+            </snippet>
+            <snippet>
+              <title>async def edit_card</title>
+              <file>python/fpl_visual/workshop/storage/creative_records.py</file>
+              <start>95</start>
+              <end>154</end>
+            </snippet>
+          </snippets>
+          <from>visual</from>
+          <to>sql</to>
+          <evidence>traced</evidence>
+          <order>9</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>card-saved</id>
+          <title>CardOut（含 revision）</title>
+          <description />
+          <document>沿用例与路由返回保存后的卡片。</document>
+          <snippets>
+            <snippet>
+              <title>async def edit_card</title>
+              <file>python/fpl_visual/workshop/storage/creative_records.py</file>
+              <start>95</start>
+              <end>154</end>
+            </snippet>
+            <snippet>
+              <title>export async function saveCard</title>
+              <file>web/src/features/visual-workshop/creative/api.ts</file>
+              <start>140</start>
+              <end>177</end>
+            </snippet>
+          </snippets>
+          <from>sql</from>
+          <to>ui</to>
+          <evidence>traced</evidence>
+          <order>10</order>
+          <messageKind>return</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>save-shots</id>
+          <title>saveStoryboard(p,document) → PUT /projects/{p}/storyboard</title>
+          <description />
+          <document>body={expected_revision:document.revision,shots:document.shots}。</document>
+          <snippets>
+            <snippet>
+              <title>export const saveStoryboard</title>
+              <file>web/src/features/visual-workshop/storyboard/api.ts</file>
+              <start>16</start>
+              <end>35</end>
+            </snippet>
+          </snippets>
+          <from>ui</from>
+          <to>http</to>
+          <evidence>traced</evidence>
+          <order>11</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>storyboards</id>
+          <title>Storyboards(SqlStoryboardRecords(...)).save(p,body)</title>
+          <description />
+          <document>公开路由构造 SQL 存储端口。</document>
+          <snippets>
+            <snippet>
+              <title>python/fpl_visual/workshop/transport/storyboard_http.py</title>
+              <file>python/fpl_visual/workshop/transport/storyboard_http.py</file>
+              <start>1</start>
+              <end>23</end>
+            </snippet>
+          </snippets>
+          <from>http</from>
+          <to>storyboard</to>
+          <evidence>traced</evidence>
+          <order>12</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>storyboard-store</id>
+          <title>store.save(p,body) → SqlStoryboardRecords.save</title>
+          <description />
+          <document>检查 expected_revision、script 来源、卡片与画布节点后提交。此自调用为存储端口的折叠展示。</document>
+          <snippets>
+            <snippet>
+              <title>async def save</title>
+              <file>python/fpl_visual/workshop/storyboard/workflow.py</file>
+              <start>10</start>
+              <end>12</end>
+            </snippet>
+            <snippet>
+              <title>async def save</title>
+              <file>python/fpl_visual/workshop/storyboard/records.py</file>
+              <start>29</start>
+              <end>133</end>
+            </snippet>
+          </snippets>
+          <from>storyboard</from>
+          <to>storyboard</to>
+          <evidence>traced</evidence>
+          <order>13</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>shots-saved</id>
+          <title>StoryboardOut → normalized(value)</title>
+          <description />
+          <document>响应沿路由返回；不自动创建生成任务。</document>
+          <snippets>
+            <snippet>
+              <title>python/fpl_visual/workshop/transport/storyboard_http.py</title>
+              <file>python/fpl_visual/workshop/transport/storyboard_http.py</file>
+              <start>1</start>
+              <end>23</end>
+            </snippet>
+            <snippet>
+              <title>function normalized</title>
+              <file>web/src/features/visual-workshop/storyboard/api.ts</file>
+              <start>32</start>
+              <end>46</end>
+            </snippet>
+          </snippets>
+          <from>storyboard</from>
+          <to>ui</to>
+          <evidence>traced</evidence>
+          <order>14</order>
+          <messageKind>return</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>submit</id>
+          <title>submitGenerationTasks → createGenerationTask(p,next)</title>
+          <description />
+          <document>POST /projects/{p}/generation-tasks；next 含模型、提示词、canvas_node_id、expected_canvas_revision。</document>
+          <snippets>
+            <snippet>
+              <title>export async function submitGenerationTasks</title>
+              <file>web/src/features/visual-workshop/generation/generationSubmission.ts</file>
+              <start>11</start>
+              <end>46</end>
+            </snippet>
+            <snippet>
+              <title>export async function createGenerationTask</title>
+              <file>web/src/features/visual-workshop/api.ts</file>
+              <start>275</start>
+              <end>290</end>
+            </snippet>
+          </snippets>
+          <from>ui</from>
+          <to>http</to>
+          <evidence>traced</evidence>
+          <order>15</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>accepted</id>
+          <title>GenerationTaskOut：id/status</title>
+          <description />
+          <document>generation_http.create_generation_task → GenerationIntake.create_task。内部模型、Core 和输出回写详见生成子图。</document>
+          <snippets>
+            <snippet>
+              <title>async def create_generation_task</title>
+              <file>python/fpl_visual/workshop/transport/generation_http.py</file>
+              <start>25</start>
+              <end>37</end>
+            </snippet>
+            <snippet>
+              <title>async def create(self</title>
+              <file>python/fpl_visual/workshop/generation/generation_intake.py</file>
+              <start>47</start>
+              <end>76</end>
+            </snippet>
+          </snippets>
+          <from>http</from>
+          <to>ui</to>
+          <evidence>traced</evidence>
+          <order>16</order>
+          <messageKind>return</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>choose-request</id>
+          <title>selectNodeFinalOutput → PUT /projects/{p}/nodes/{n}/final-output</title>
+          <description />
+          <document>body={output_id,expected_revision}；由用户明确选用。</document>
+          <snippets>
+            <snippet>
+              <title>export async function selectNodeFinalOutput</title>
+              <file>web/src/features/visual-workshop/api.ts</file>
+              <start>238</start>
+              <end>258</end>
+            </snippet>
+          </snippets>
+          <from>ui</from>
+          <to>http</to>
+          <evidence>traced</evidence>
+          <order>17</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>choose-usecase</id>
+          <title>select_final_output(p,n,body)</title>
+          <description />
+          <document>CanvasWrites 调用 OutputMutations.set_final。</document>
+          <snippets>
+            <snippet>
+              <title>async def select_final_output</title>
+              <file>python/fpl_visual/workshop/canvas_writes.py</file>
+              <start>225</start>
+              <end>234</end>
+            </snippet>
+          </snippets>
+          <from>http</from>
+          <to>canvas</to>
+          <evidence>traced</evidence>
+          <order>18</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>choose-sql</id>
+          <title>outputs.set_final(...)；session.commit()</title>
+          <description />
+          <document>set_final 检查 output_id、claim(canvas,expected_revision)，更新 VisualNodeOutput 与画布。</document>
+          <snippets>
+            <snippet>
+              <title>async def set_final</title>
+              <file>python/fpl_visual/workshop/outputs/mutations.py</file>
+              <start>103</start>
+              <end>136</end>
+            </snippet>
+            <snippet>
+              <title>async def select_final_output</title>
+              <file>python/fpl_visual/workshop/canvas_writes.py</file>
+              <start>225</start>
+              <end>234</end>
+            </snippet>
+          </snippets>
+          <from>canvas</from>
+          <to>canvas</to>
+          <evidence>traced</evidence>
+          <order>19</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>chosen</id>
+          <title>VisualCanvasDocument</title>
+          <description />
+          <document>沿公开路由返回更新后的画布。</document>
+          <snippets>
+            <snippet>
+              <title>async def select_final_output</title>
+              <file>python/fpl_visual/workshop/canvas_writes.py</file>
+              <start>225</start>
+              <end>234</end>
+            </snippet>
+          </snippets>
+          <from>canvas</from>
+          <to>ui</to>
+          <evidence>traced</evidence>
+          <order>20</order>
+          <messageKind>return</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>export-request</id>
+          <title>exportVisualWorkshopProjectSnapshot(p)</title>
+          <description />
+          <document>快照导出 API；由用户另行触发。具体路径见关联 api.ts。</document>
+          <snippets>
+            <snippet>
+              <title>export function exportVisualWorkshopProjectSnapshot</title>
+              <file>web/src/features/visual-workshop/api.ts</file>
+              <start>117</start>
+              <end>126</end>
+            </snippet>
+          </snippets>
+          <from>ui</from>
+          <to>http</to>
+          <evidence>traced</evidence>
+          <order>21</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>export-usecase</id>
+          <title>SnapshotExports(request,session,owner).export(p)</title>
+          <description />
+          <document>读取项目快照，随后获取严格范围内的素材与模型元数据。</document>
+          <snippets>
+            <snippet>
+              <title>async def export_</title>
+              <file>python/fpl_visual/workshop/transport/snapshot_http.py</file>
+              <start>47</start>
+              <end>76</end>
+            </snippet>
+            <snippet>
+              <title>async def export</title>
+              <file>python/fpl_visual/workshop/snapshots/snapshot_exports.py</file>
+              <start>167</start>
+              <end>239</end>
+            </snippet>
+          </snippets>
+          <from>http</from>
+          <to>exports</to>
+          <evidence>traced</evidence>
+          <order>22</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>export-metadata</id>
+          <title>query(ASSET_PURPOSE,"assets",metadata_path,query)</title>
+          <description />
+          <document>SnapshotAssetQuery(asset_ids,excluded_generated)，验证返回清单完整性。</document>
+          <snippets>
+            <snippet>
+              <title>async def export</title>
+              <file>python/fpl_visual/workshop/snapshots/snapshot_exports.py</file>
+              <start>167</start>
+              <end>239</end>
+            </snippet>
+          </snippets>
+          <from>exports</from>
+          <to>assets</to>
+          <evidence>traced</evidence>
+          <order>23</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>export-meta-result</id>
+          <title>SnapshotFiles</title>
+          <description />
+          <document>返回 assets、folders 和文件上限；不直接读取素材数据库。</document>
+          <snippets>
+            <snippet>
+              <title>async def export</title>
+              <file>python/fpl_visual/workshop/snapshots/snapshot_exports.py</file>
+              <start>167</start>
+              <end>239</end>
+            </snippet>
+          </snippets>
+          <from>assets</from>
+          <to>exports</to>
+          <evidence>traced</evidence>
+          <order>24</order>
+          <messageKind>return</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>export-models</id>
+          <title>query(MODEL_PURPOSE,"models",models.path,models)</title>
+          <description />
+          <document>仅 model_ids 非空且非 copying 时执行；SnapshotModels 获取快照模型引用。</document>
+          <snippets>
+            <snippet>
+              <title>async def export</title>
+              <file>python/fpl_visual/workshop/snapshots/snapshot_exports.py</file>
+              <start>167</start>
+              <end>239</end>
+            </snippet>
+          </snippets>
+          <from>exports</from>
+          <to>models</to>
+          <evidence>traced</evidence>
+          <order>25</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>export-model-result</id>
+          <title>MODEL_IDENTITIES 映射</title>
+          <description />
+          <document>校验响应 model_id 范围。</document>
+          <snippets>
+            <snippet>
+              <title>async def export</title>
+              <file>python/fpl_visual/workshop/snapshots/snapshot_exports.py</file>
+              <start>167</start>
+              <end>239</end>
+            </snippet>
+          </snippets>
+          <from>models</from>
+          <to>exports</to>
+          <evidence>traced</evidence>
+          <order>26</order>
+          <messageKind>return</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>export-bytes</id>
+          <title>originals(p,files.assets,directory)</title>
+          <description />
+          <document>POST assets 受控 originals/{scope.digest}；校验 Content-Type、字节长度和摘要。</document>
+          <snippets>
+            <snippet>
+              <title>async def originals</title>
+              <file>python/fpl_visual/workshop/snapshots/snapshot_exports.py</file>
+              <start>240</start>
+              <end>279</end>
+            </snippet>
+          </snippets>
+          <from>exports</from>
+          <to>assets</to>
+          <evidence>traced</evidence>
+          <order>27</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>export-bytes-return</id>
+          <title>受控原件流 → originals</title>
+          <description />
+          <document>仅 files.assets 非空时读取原件。</document>
+          <snippets>
+            <snippet>
+              <title>async def originals</title>
+              <file>python/fpl_visual/workshop/snapshots/snapshot_exports.py</file>
+              <start>240</start>
+              <end>279</end>
+            </snippet>
+          </snippets>
+          <from>assets</from>
+          <to>exports</to>
+          <evidence>traced</evidence>
+          <order>28</order>
+          <messageKind>return</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>export-package</id>
+          <title>export_project_snapshot(...)；authorization.status(...)</title>
+          <description />
+          <document>构建包后再次核对授权；失败删除刚生成的包。</document>
+          <snippets>
+            <snippet>
+              <title>async def export</title>
+              <file>python/fpl_visual/workshop/snapshots/snapshot_exports.py</file>
+              <start>167</start>
+              <end>239</end>
+            </snippet>
+          </snippets>
+          <from>exports</from>
+          <to>exports</to>
+          <evidence>traced</evidence>
+          <order>29</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>export-result</id>
+          <title>快照文件响应</title>
+          <description />
+          <document>响应经 snapshot_http 返回，非自动发布到其他工坊。</document>
+          <snippets>
+            <snippet>
+              <title>async def export</title>
+              <file>python/fpl_visual/workshop/snapshots/snapshot_exports.py</file>
+              <start>167</start>
+              <end>239</end>
+            </snippet>
+            <snippet>
+              <title>async def export_</title>
+              <file>python/fpl_visual/workshop/transport/snapshot_http.py</file>
+              <start>47</start>
+              <end>77</end>
+            </snippet>
+          </snippets>
+          <from>exports</from>
+          <to>ui</to>
+          <evidence>traced</evidence>
+          <order>30</order>
+          <messageKind>return</messageKind>
+          <annotations />
+        </edge>
+      </edges>
+      <fragments>
+        <fragment>
+          <id>script</id>
+          <kind>opt</kind>
+          <title>用户调用 saveScript</title>
+          <start>1</start>
+          <end>4</end>
+          <branches />
+        </fragment>
+        <fragment>
+          <id>card-edit</id>
+          <kind>opt</kind>
+          <title>用户编辑卡片；inspect 仅有媒体引用时执行</title>
+          <start>5</start>
+          <end>10</end>
+          <branches />
+        </fragment>
+        <fragment>
+          <id>storyboard-edit</id>
+          <kind>opt</kind>
+          <title>用户保存分镜</title>
+          <start>11</start>
+          <end>14</end>
+          <branches />
+        </fragment>
+        <fragment>
+          <id>generation-ref</id>
+          <kind>ref</kind>
+          <title>generation-flow：受理、Core 执行与输出回写</title>
+          <start>15</start>
+          <end>16</end>
+          <branches />
+        </fragment>
+        <fragment>
+          <id>selection</id>
+          <kind>opt</kind>
+          <title>用户选用已有输出</title>
+          <start>17</start>
+          <end>20</end>
+          <branches />
+        </fragment>
+        <fragment>
+          <id>model-meta</id>
+          <kind>opt</kind>
+          <title>models.model_ids 非空且非 copying</title>
+          <start>25</start>
+          <end>26</end>
+          <branches />
+        </fragment>
+        <fragment>
+          <id>originals-if</id>
+          <kind>opt</kind>
+          <title>files.assets 非空</title>
+          <start>27</start>
+          <end>28</end>
+          <branches />
+        </fragment>
+        <fragment>
+          <id>export</id>
+          <kind>opt</kind>
+          <title>用户请求导出快照</title>
+          <start>21</start>
+          <end>30</end>
+          <branches />
+        </fragment>
+      </fragments>
+    </graph>
+    <graph>
+      <id>generation-flow</id>
+      <title>生成执行与恢复 · 代码序列图</title>
+      <kind>sequence</kind>
+      <direction>DOWN</direction>
+      <nodes>
+        <node>
+          <id>ui</id>
+          <title>React API</title>
+          <description />
+          <document>generationSubmission.ts 与 api.ts；提交 API 与后续 GET 是独立请求。图中 p=project_id、i=plan_id、d=plan_sha256、t=task_id。</document>
+          <snippets>
+            <snippet>
+              <title>export async function submitGenerationTasks</title>
+              <file>web/src/features/visual-workshop/generation/generationSubmission.ts</file>
+              <start>11</start>
+              <end>46</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <participantType>service</participantType>
+          <files>
+            <file>python/fpl_visual/gateway.py</file>
+            <file>python/fpl_visual/workshop/storage/generation_intake.py</file>
+            <file>python/fpl_visual/workshop/transport/generation_http.py</file>
+            <file>web/src/features/visual-workshop/generation/generationSubmission.ts</file>
+          </files>
+        </node>
+        <node>
+          <id>intake</id>
+          <title>GenerationIntake</title>
+          <description />
+          <document>generation_http.create_generation_task 通过 generation_bindings.generation_intake 注入 store/peer/deliver_reference。</document>
+          <snippets>
+            <snippet>
+              <title>async def create_generation_task</title>
+              <file>python/fpl_visual/workshop/transport/generation_http.py</file>
+              <start>25</start>
+              <end>37</end>
+            </snippet>
+            <snippet>
+              <title>python/fpl_visual/workshop/transport/generation_bindings.py</title>
+              <file>python/fpl_visual/workshop/transport/generation_bindings.py</file>
+              <start>1</start>
+              <end>39</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <participantType>service</participantType>
+          <files>
+            <file>python/fpl_visual/workshop/generation/generation_intake.py</file>
+            <file>python/fpl_visual/workshop/generation/generation_peer.py</file>
+            <file>python/fpl_visual/workshop/storage/generation_intake.py</file>
+            <file>python/fpl_visual/workshop/transport/generation_bindings.py</file>
+            <file>python/fpl_visual/workshop/transport/generation_http.py</file>
+            <file>web/src/features/visual-workshop/generation/generationSubmission.ts</file>
+          </files>
+        </node>
+        <node>
+          <id>sql</id>
+          <title>SqlGenerationIntake</title>
+          <description />
+          <document>workshop/storage/generation_intake.py：AsyncSession 负责冻结输入与源事务；不持有 Core 凭据。</document>
+          <snippets>
+            <snippet>
+              <title>async def resolve</title>
+              <file>python/fpl_visual/workshop/storage/generation_intake.py</file>
+              <start>38</start>
+              <end>56</end>
+            </snippet>
+            <snippet>
+              <title>async def commit</title>
+              <file>python/fpl_visual/workshop/storage/generation_intake.py</file>
+              <start>67</start>
+              <end>86</end>
+            </snippet>
+            <snippet>
+              <title>async def persist</title>
+              <file>python/fpl_visual/workshop/storage/generation_intake.py</file>
+              <start>81</start>
+              <end>179</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <participantType>service</participantType>
+          <files>
+            <file>python/fpl_visual/workshop/generation/generation_intake.py</file>
+            <file>python/fpl_visual/workshop/storage/generation_intake.py</file>
+            <file>python/fpl_visual/workshop/transport/generation_bindings.py</file>
+          </files>
+        </node>
+        <node>
+          <id>visual</id>
+          <title>GenerationRunner</title>
+          <description />
+          <document>后台 PollingTaskRunner；process_once 先调用 GenerationDecisions.process_once，再选 active 任务。</document>
+          <snippets>
+            <snippet>
+              <title>class GenerationRunner</title>
+              <file>python/fpl_visual/workshop/generation/generation_runner.py</file>
+              <start>25</start>
+              <end>113</end>
+            </snippet>
+            <snippet>
+              <title>async def deliver</title>
+              <file>python/fpl_visual/workshop/generation/generation_decisions.py</file>
+              <start>34</start>
+              <end>52</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <participantType>service</participantType>
+          <files>
+            <file>python/fpl_visual/core_models.py</file>
+            <file>python/fpl_visual/media/clients/reference_mutations.py</file>
+            <file>python/fpl_visual/workshop/generation/generation_decisions.py</file>
+            <file>python/fpl_visual/workshop/generation/generation_output.py</file>
+            <file>python/fpl_visual/workshop/generation/generation_runner.py</file>
+            <file>python/fpl_visual/workshop/uploads.py</file>
+          </files>
+        </node>
+        <node>
+          <id>peer</id>
+          <title>GenerationPeer</title>
+          <description />
+          <document>有授权的模型/素材准备和签名的状态/决议客户端。</document>
+          <snippets>
+            <snippet>
+              <title>class GenerationPeer</title>
+              <file>python/fpl_visual/workshop/generation/generation_peer.py</file>
+              <start>69</start>
+              <end>168</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <participantType>service</participantType>
+          <files>
+            <file>python/fpl_visual/contracts/visual_workshop/visual_generation.py</file>
+            <file>python/fpl_visual/core_models.py</file>
+            <file>python/fpl_visual/internal.py</file>
+            <file>python/fpl_visual/workshop/generation/generation_decisions.py</file>
+            <file>python/fpl_visual/workshop/generation/generation_intake.py</file>
+            <file>python/fpl_visual/workshop/generation/generation_peer.py</file>
+            <file>python/fpl_visual/workshop/generation/generation_runner.py</file>
+          </files>
+        </node>
+        <node>
+          <id>core</id>
+          <title>core_models.py</title>
+          <description />
+          <document>create_models 创建模型适配 ASGI；含 prepare/read_task/download 与 CoreDispatch(PollingTaskRunner)。ModelLedger 记录准备与派发。</document>
+          <snippets>
+            <snippet>
+              <title>def create_models</title>
+              <file>python/fpl_visual/core_models.py</file>
+              <start>39</start>
+              <end>101</end>
+            </snippet>
+            <snippet>
+              <title>class ModelLedger</title>
+              <file>python/fpl_visual/model_ledger.py</file>
+              <start>36</start>
+              <end>70</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <participantType>service</participantType>
+          <files>
+            <file>python/fpl_visual/core_models.py</file>
+            <file>python/fpl_visual/gateway.py</file>
+            <file>python/fpl_visual/internal.py</file>
+            <file>python/fpl_visual/model_ledger.py</file>
+            <file>python/fpl_visual/workshop/generation/generation_decisions.py</file>
+            <file>python/fpl_visual/workshop/generation/generation_output.py</file>
+            <file>python/fpl_visual/workshop/generation/generation_peer.py</file>
+            <file>python/fpl_visual/workshop/generation/generation_runner.py</file>
+          </files>
+        </node>
+        <node>
+          <id>public</id>
+          <title>core.call（公开端口）</title>
+          <description />
+          <document>桌面 prepare_product 注入 fpl_core.adapters.EmbeddedPool。account_models.child 以 pool.port(owner) 获取 port 并注入 create_owned_models(...,port,...)；本生命线是该 port 的公开 call 接口。兼容服务模式另有 CorePool/CorePort，此图按桌面嵌入模式说明。</document>
+          <snippets>
+            <snippet>
+              <title>python/fpl_visual/embedded.py</title>
+              <file>python/fpl_visual/embedded.py</file>
+              <start>1</start>
+              <end>22</end>
+            </snippet>
+            <snippet>
+              <title>python/fpl_visual/account_models.py</title>
+              <file>python/fpl_visual/account_models.py</file>
+              <start>1</start>
+              <end>95</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <participantType>service</participantType>
+          <files>
+            <file>python/fpl_visual/core_models.py</file>
+            <file>python/fpl_visual/gateway.py</file>
+          </files>
+        </node>
+        <node>
+          <id>output</id>
+          <title>GenerationOutput</title>
+          <description />
+          <document>generation_output.py：download 精确校验模型输出，publish 登记工坊输出及画布。</document>
+          <snippets>
+            <snippet>
+              <title>async def download</title>
+              <file>python/fpl_visual/workshop/generation/generation_output.py</file>
+              <start>40</start>
+              <end>73</end>
+            </snippet>
+            <snippet>
+              <title>async def publish</title>
+              <file>python/fpl_visual/workshop/generation/generation_output.py</file>
+              <start>79</start>
+              <end>174</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <participantType>service</participantType>
+          <files>
+            <file>python/fpl_visual/core_models.py</file>
+            <file>python/fpl_visual/workshop/generation/generation_output.py</file>
+            <file>python/fpl_visual/workshop/generation/generation_runner.py</file>
+            <file>python/fpl_visual/workshop/uploads.py</file>
+          </files>
+        </node>
+        <node>
+          <id>uploads</id>
+          <title>Uploads</title>
+          <description />
+          <document>workshop/uploads.py：stage_and_commit，使用 ReferenceMutations 的源事务协议。</document>
+          <snippets>
+            <snippet>
+              <title>async def stage_and_commit</title>
+              <file>python/fpl_visual/workshop/uploads.py</file>
+              <start>172</start>
+              <end>241</end>
+            </snippet>
+            <snippet>
+              <title>async def commit_source</title>
+              <file>python/fpl_visual/media/clients/reference_mutations.py</file>
+              <start>170</start>
+              <end>184</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <participantType>service</participantType>
+          <files>
+            <file>python/fpl_visual/media/clients/reference_mutations.py</file>
+            <file>python/fpl_visual/media/transport/service/visual_upload.py</file>
+            <file>python/fpl_visual/workshop/generation/generation_output.py</file>
+            <file>python/fpl_visual/workshop/uploads.py</file>
+          </files>
+        </node>
+        <node>
+          <id>refs</id>
+          <title>ReferenceDelivery</title>
+          <description />
+          <document>media/clients/reference_mutations.py：基于持久源结果交付引用决议。</document>
+          <snippets>
+            <snippet>
+              <title>async def deliver(self</title>
+              <file>python/fpl_visual/media/clients/reference_mutations.py</file>
+              <start>255</start>
+              <end>322</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <participantType>service</participantType>
+          <files>
+            <file>python/fpl_visual/media/clients/reference_mutations.py</file>
+            <file>python/fpl_visual/workshop/generation/generation_runner.py</file>
+            <file>python/fpl_visual/workshop/uploads.py</file>
+          </files>
+        </node>
+        <node>
+          <id>assets</id>
+          <title>Assets ASGI</title>
+          <description />
+          <document>本应用 media ASGI 组件。http://assets:8080 是 ComponentTransport 解析的逻辑地址，经 httpx.ASGITransport 在进程内转发；并非另一个部署服务。</document>
+          <snippets>
+            <snippet>
+              <title>class ComponentTransport</title>
+              <file>python/fpl_visual/internal.py</file>
+              <start>22</start>
+              <end>47</end>
+            </snippet>
+            <snippet>
+              <title>async def upload_intent</title>
+              <file>python/fpl_visual/media/transport/service/visual_upload.py</file>
+              <start>27</start>
+              <end>71</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <participantType>service</participantType>
+          <files>
+            <file>python/fpl_visual/contracts/visual_workshop/visual_generation.py</file>
+            <file>python/fpl_visual/core_models.py</file>
+            <file>python/fpl_visual/media/clients/reference_mutations.py</file>
+            <file>python/fpl_visual/media/transport/service/visual_upload.py</file>
+            <file>python/fpl_visual/workshop/generation/generation_intake.py</file>
+            <file>python/fpl_visual/workshop/generation/generation_peer.py</file>
+            <file>python/fpl_visual/workshop/uploads.py</file>
+          </files>
+        </node>
+      </nodes>
+      <edges>
+        <edge>
+          <id>submit</id>
+          <title>POST /projects/{p}/generation-tasks → create_task(p,body)</title>
+          <description />
+          <document>公开前缀 /v1/visual-workshop。generation_http 路由绑定 owner、session、request；省略透明 gateway/route 调用层。</document>
+          <snippets>
+            <snippet>
+              <title>export async function submitGenerationTasks</title>
+              <file>web/src/features/visual-workshop/generation/generationSubmission.ts</file>
+              <start>11</start>
+              <end>46</end>
+            </snippet>
+            <snippet>
+              <title>async def create_generation_task</title>
+              <file>python/fpl_visual/workshop/transport/generation_http.py</file>
+              <start>25</start>
+              <end>37</end>
+            </snippet>
+          </snippets>
+          <from>ui</from>
+          <to>intake</to>
+          <evidence>traced</evidence>
+          <order>1</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>pending</id>
+          <title>store.pending(p)</title>
+          <description />
+          <document>存在待结算输入时先 deliver_reference(identity)，由绑定闭包调用 ReferenceDelivery.deliver；该可选前置步骤在此消息说明中折叠。</document>
+          <snippets>
+            <snippet>
+              <title>async def create(self</title>
+              <file>python/fpl_visual/workshop/generation/generation_intake.py</file>
+              <start>47</start>
+              <end>76</end>
+            </snippet>
+            <snippet>
+              <title>async def deliver_reference</title>
+              <file>python/fpl_visual/workshop/transport/generation_bindings.py</file>
+              <start>31</start>
+              <end>39</end>
+            </snippet>
+          </snippets>
+          <from>intake</from>
+          <to>sql</to>
+          <evidence>traced</evidence>
+          <order>2</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>select</id>
+          <title>peer.model(arguments)</title>
+          <description />
+          <document>ModelSelection(model_id,kind,audio_mode)。</document>
+          <snippets>
+            <snippet>
+              <title>async def create(self</title>
+              <file>python/fpl_visual/workshop/generation/generation_intake.py</file>
+              <start>47</start>
+              <end>76</end>
+            </snippet>
+            <snippet>
+              <title>async def model</title>
+              <file>python/fpl_visual/workshop/generation/generation_peer.py</file>
+              <start>102</start>
+              <end>118</end>
+            </snippet>
+          </snippets>
+          <from>intake</from>
+          <to>peer</to>
+          <evidence>traced</evidence>
+          <order>3</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>select-http</id>
+          <title>POST /_internal/v1/visual-generation/models/{digest}</title>
+          <description />
+          <document>CapabilityClient.authorize_request + RequestGrant；经 ComponentTransport/ASGITransport 转发 models。</document>
+          <snippets>
+            <snippet>
+              <title>async def request</title>
+              <file>python/fpl_visual/workshop/generation/generation_peer.py</file>
+              <start>86</start>
+              <end>120</end>
+            </snippet>
+            <snippet>
+              <title>async def selection</title>
+              <file>python/fpl_visual/core_models.py</file>
+              <start>167</start>
+              <end>189</end>
+            </snippet>
+            <snippet>
+              <title>class ComponentTransport</title>
+              <file>python/fpl_visual/internal.py</file>
+              <start>22</start>
+              <end>47</end>
+            </snippet>
+          </snippets>
+          <from>peer</from>
+          <to>core</to>
+          <evidence>traced</evidence>
+          <order>4</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>selected</id>
+          <title>VisualModelSelection（含 reference_rules）</title>
+          <description />
+          <document>经 GenerationPeer 校验 model_id 后返回。</document>
+          <snippets>
+            <snippet>
+              <title>async def model</title>
+              <file>python/fpl_visual/workshop/generation/generation_peer.py</file>
+              <start>102</start>
+              <end>118</end>
+            </snippet>
+          </snippets>
+          <from>core</from>
+          <to>intake</to>
+          <evidence>traced</evidence>
+          <order>5</order>
+          <messageKind>return</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>resolve</id>
+          <title>store.resolve(p,arguments,selection.reference_rules)</title>
+          <description />
+          <document>解析当前画布引用并 freeze_input；结束只读事务。</document>
+          <snippets>
+            <snippet>
+              <title>async def plan</title>
+              <file>python/fpl_visual/workshop/generation/generation_intake.py</file>
+              <start>65</start>
+              <end>97</end>
+            </snippet>
+            <snippet>
+              <title>async def resolve</title>
+              <file>python/fpl_visual/workshop/storage/generation_intake.py</file>
+              <start>38</start>
+              <end>56</end>
+            </snippet>
+          </snippets>
+          <from>intake</from>
+          <to>sql</to>
+          <evidence>traced</evidence>
+          <order>6</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>resolved</id>
+          <title>args,titles,provenance</title>
+          <description />
+          <document>输入来源进入 TaskPlan.input_snapshot，canvas 参数从远端任务 arguments 剥离。</document>
+          <snippets>
+            <snippet>
+              <title>async def resolve</title>
+              <file>python/fpl_visual/workshop/storage/generation_intake.py</file>
+              <start>38</start>
+              <end>56</end>
+            </snippet>
+            <snippet>
+              <title>async def plan</title>
+              <file>python/fpl_visual/workshop/generation/generation_intake.py</file>
+              <start>65</start>
+              <end>97</end>
+            </snippet>
+          </snippets>
+          <from>sql</from>
+          <to>intake</to>
+          <evidence>traced</evidence>
+          <order>7</order>
+          <messageKind>return</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>resolve-assets</id>
+          <title>peer.assets(p,str(plan_id),reference_ids(args))</title>
+          <description />
+          <document>无引用时直接 GenerationAssets(items=[],max_video_bytes=1)，不发送素材请求。</document>
+          <snippets>
+            <snippet>
+              <title>async def plan</title>
+              <file>python/fpl_visual/workshop/generation/generation_intake.py</file>
+              <start>65</start>
+              <end>97</end>
+            </snippet>
+            <snippet>
+              <title>async def assets</title>
+              <file>python/fpl_visual/workshop/generation/generation_peer.py</file>
+              <start>116</start>
+              <end>125</end>
+            </snippet>
+          </snippets>
+          <from>intake</from>
+          <to>peer</to>
+          <evidence>traced</evidence>
+          <order>8</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>assets-http</id>
+          <title>POST /_internal/v1/visual-generation/assets/{p}/{i}/metadata/{digest}</title>
+          <description />
+          <document>GenerationAssetQuery(asset_ids=sorted(references))；附精确授权。</document>
+          <snippets>
+            <snippet>
+              <title>async def assets</title>
+              <file>python/fpl_visual/workshop/generation/generation_peer.py</file>
+              <start>116</start>
+              <end>125</end>
+            </snippet>
+            <snippet>
+              <title>class GenerationAssetQuery</title>
+              <file>python/fpl_visual/contracts/visual_workshop/visual_generation.py</file>
+              <start>94</start>
+              <end>101</end>
+            </snippet>
+          </snippets>
+          <from>peer</from>
+          <to>assets</to>
+          <evidence>traced</evidence>
+          <order>9</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>refs-ready</id>
+          <title>GenerationAssets → GenerationPlan</title>
+          <description />
+          <document>经 peer 返回，组装包含 TaskPlan/task_id/input_snapshot 的冻结计划。</document>
+          <snippets>
+            <snippet>
+              <title>async def plan</title>
+              <file>python/fpl_visual/workshop/generation/generation_intake.py</file>
+              <start>65</start>
+              <end>97</end>
+            </snippet>
+          </snippets>
+          <from>assets</from>
+          <to>intake</to>
+          <evidence>traced</evidence>
+          <order>10</order>
+          <messageKind>return</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>start</id>
+          <title>store.start(plan)</title>
+          <description />
+          <document>写入 still-preparing 的 VisualGenerationDecision。</document>
+          <snippets>
+            <snippet>
+              <title>async def create(self</title>
+              <file>python/fpl_visual/workshop/generation/generation_intake.py</file>
+              <start>47</start>
+              <end>76</end>
+            </snippet>
+            <snippet>
+              <title>async def start</title>
+              <file>python/fpl_visual/workshop/storage/generation_intake.py</file>
+              <start>53</start>
+              <end>77</end>
+            </snippet>
+          </snippets>
+          <from>intake</from>
+          <to>sql</to>
+          <evidence>traced</evidence>
+          <order>11</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>prepare</id>
+          <title>peer.prepare(plan)</title>
+          <description />
+          <document>有 plan.scope 时另为受控 originals 请求令牌，放入 ORIGINALS_HEADER。</document>
+          <snippets>
+            <snippet>
+              <title>async def prepare</title>
+              <file>python/fpl_visual/workshop/generation/generation_peer.py</file>
+              <start>125</start>
+              <end>148</end>
+            </snippet>
+          </snippets>
+          <from>intake</from>
+          <to>peer</to>
+          <evidence>traced</evidence>
+          <order>12</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>prepare-http</id>
+          <title>POST /_internal/v1/visual-generation/plans/{p}/{i}/{d}</title>
+          <description />
+          <document>request.url.path 必须与 body.path 一致，准备有幂等计划校验和 prepare_lock。</document>
+          <snippets>
+            <snippet>
+              <title>async def prepare(</title>
+              <file>python/fpl_visual/core_models.py</file>
+              <start>258</start>
+              <end>321</end>
+            </snippet>
+          </snippets>
+          <from>peer</from>
+          <to>core</to>
+          <evidence>traced</evidence>
+          <order>13</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>resources</id>
+          <title>originals(body,ORIGINALS_HEADER)</title>
+          <description />
+          <document>仅有引用时读取精确授权原件；方法内部按原件流校验，再调用公开 Core resource.upload.* 上传。</document>
+          <snippets>
+            <snippet>
+              <title>async def originals</title>
+              <file>python/fpl_visual/core_models.py</file>
+              <start>190</start>
+              <end>257</end>
+            </snippet>
+          </snippets>
+          <from>core</from>
+          <to>assets</to>
+          <evidence>traced</evidence>
+          <order>14</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>upload-core</id>
+          <title>core.call("resource.upload.*",...)</title>
+          <description />
+          <document>prepare 阶段的参考输入传输：begin/status/append/finish；只作用于引用原件，不是 task.submit。</document>
+          <snippets>
+            <snippet>
+              <title>async def originals</title>
+              <file>python/fpl_visual/core_models.py</file>
+              <start>190</start>
+              <end>257</end>
+            </snippet>
+          </snippets>
+          <from>core</from>
+          <to>public</to>
+          <evidence>traced</evidence>
+          <order>15</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>prepare-ledger</id>
+          <title>ledger.prepare(body,owner,executions)</title>
+          <description />
+          <document>execution 含 request_id=task_id、application_id、session_id=p、capability、connection_id、model、prompt、parameters、resource_ids。</document>
+          <snippets>
+            <snippet>
+              <title>executions[str(task.task_id)]</title>
+              <file>python/fpl_visual/core_models.py</file>
+              <start>307</start>
+              <end>326</end>
+            </snippet>
+          </snippets>
+          <from>core</from>
+          <to>core</to>
+          <evidence>traced</evidence>
+          <order>16</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>prepared</id>
+          <title>PreparedPlan{plan_id,state="prepared",payloads}</title>
+          <description />
+          <document>peer.prepare 校验任务 ID 集合及 plan_id，返回 receipt.payloads。虚线折叠经 peer 的回传。</document>
+          <snippets>
+            <snippet>
+              <title>receipt = PreparedPlan</title>
+              <file>python/fpl_visual/workshop/generation/generation_peer.py</file>
+              <start>133</start>
+              <end>145</end>
+            </snippet>
+          </snippets>
+          <from>core</from>
+          <to>intake</to>
+          <evidence>traced</evidence>
+          <order>17</order>
+          <messageKind>return</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>commit</id>
+          <title>store.commit(plan,payloads,arguments,batch,on_created)</title>
+          <description />
+          <document>BEGIN IMMEDIATE → persist → session.commit：任务 queued、dispatch、画布绑定、决议 activate；异常仅 abort still-preparing。</document>
+          <snippets>
+            <snippet>
+              <title>async def commit</title>
+              <file>python/fpl_visual/workshop/storage/generation_intake.py</file>
+              <start>67</start>
+              <end>86</end>
+            </snippet>
+            <snippet>
+              <title>async def persist</title>
+              <file>python/fpl_visual/workshop/storage/generation_intake.py</file>
+              <start>81</start>
+              <end>179</end>
+            </snippet>
+            <snippet>
+              <title>async def create(self</title>
+              <file>python/fpl_visual/workshop/generation/generation_intake.py</file>
+              <start>47</start>
+              <end>76</end>
+            </snippet>
+          </snippets>
+          <from>intake</from>
+          <to>sql</to>
+          <evidence>traced</evidence>
+          <order>18</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>accepted</id>
+          <title>GenerationTaskOut：已受理任务</title>
+          <description />
+          <document>HTTP 返回不表示 Core 已提交或素材已落盘。</document>
+          <snippets>
+            <snippet>
+              <title>async def create_generation_task</title>
+              <file>python/fpl_visual/workshop/transport/generation_http.py</file>
+              <start>25</start>
+              <end>37</end>
+            </snippet>
+            <snippet>
+              <title>async def commit</title>
+              <file>python/fpl_visual/workshop/storage/generation_intake.py</file>
+              <start>67</start>
+              <end>86</end>
+            </snippet>
+          </snippets>
+          <from>intake</from>
+          <to>ui</to>
+          <evidence>traced</evidence>
+          <order>19</order>
+          <messageKind>return</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>activate</id>
+          <title>GenerationDecisions.deliver → peer.settle(row)</title>
+          <description />
+          <document>后台读取 activate/abort 源决议；这是另一执行上下文。</document>
+          <snippets>
+            <snippet>
+              <title>async def deliver</title>
+              <file>python/fpl_visual/workshop/generation/generation_decisions.py</file>
+              <start>34</start>
+              <end>52</end>
+            </snippet>
+            <snippet>
+              <title>async def process_once</title>
+              <file>python/fpl_visual/workshop/generation/generation_decisions.py</file>
+              <start>53</start>
+              <end>71</end>
+            </snippet>
+          </snippets>
+          <from>visual</from>
+          <to>peer</to>
+          <evidence>traced</evidence>
+          <order>20</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>settle-http</id>
+          <title>POST /plans/{p}/{i}/{d}/activate</title>
+          <description />
+          <document>此处 /plans 缩写完整前缀 /_internal/v1/visual-generation/plans；signed 附源决议签名。</document>
+          <snippets>
+            <snippet>
+              <title>async def settle</title>
+              <file>python/fpl_visual/workshop/generation/generation_peer.py</file>
+              <start>158</start>
+              <end>165</end>
+            </snippet>
+            <snippet>
+              <title>async def settle</title>
+              <file>python/fpl_visual/core_models.py</file>
+              <start>347</start>
+              <end>353</end>
+            </snippet>
+          </snippets>
+          <from>peer</from>
+          <to>core</to>
+          <evidence>traced</evidence>
+          <order>21</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>activated</id>
+          <title>ledger.settle → state="active"</title>
+          <description />
+          <document>经 peer 返回；GenerationDecisions 确认后更新本地决议 active。</document>
+          <snippets>
+            <snippet>
+              <title>async def deliver</title>
+              <file>python/fpl_visual/workshop/generation/generation_decisions.py</file>
+              <start>34</start>
+              <end>52</end>
+            </snippet>
+            <snippet>
+              <title>async def settle</title>
+              <file>python/fpl_visual/core_models.py</file>
+              <start>347</start>
+              <end>353</end>
+            </snippet>
+          </snippets>
+          <from>core</from>
+          <to>visual</to>
+          <evidence>traced</evidence>
+          <order>22</order>
+          <messageKind>return</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>dispatch</id>
+          <title>CoreDispatch.process_once → ledger.dispatch(identity)</title>
+          <description />
+          <document>模型后台独立循环，先写 started；不使用工坊 HTTP 请求上下文派发。</document>
+          <snippets>
+            <snippet>
+              <title>class CoreDispatch</title>
+              <file>python/fpl_visual/core_models.py</file>
+              <start>42</start>
+              <end>77</end>
+            </snippet>
+          </snippets>
+          <from>core</from>
+          <to>core</to>
+          <evidence>traced</evidence>
+          <order>23</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>task-submit</id>
+          <title>core.call("task.submit",execution,timeout=320)</title>
+          <description />
+          <document>准备好的 execution 原样提交；公开 Core 负责模型执行。</document>
+          <snippets>
+            <snippet>
+              <title>class CoreDispatch</title>
+              <file>python/fpl_visual/core_models.py</file>
+              <start>42</start>
+              <end>77</end>
+            </snippet>
+          </snippets>
+          <from>core</from>
+          <to>public</to>
+          <evidence>traced</evidence>
+          <order>24</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>core-id</id>
+          <title>value["id"] → ledger.bind_task(identity,id)</title>
+          <description />
+          <document>拿到回执才绑定 Core ID；已开始但无绑定的任务不可自动重发。</document>
+          <snippets>
+            <snippet>
+              <title>class CoreDispatch</title>
+              <file>python/fpl_visual/core_models.py</file>
+              <start>42</start>
+              <end>77</end>
+            </snippet>
+          </snippets>
+          <from>public</from>
+          <to>core</to>
+          <evidence>traced</evidence>
+          <order>25</order>
+          <messageKind>return</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>unknown</id>
+          <title>ledger.recover_unconfirmed() → uncertain</title>
+          <description />
+          <document>重启恢复尚未绑定的 started 任务；不是重新执行 task.submit。</document>
+          <snippets>
+            <snippet>
+              <title>def recover_unconfirmed</title>
+              <file>python/fpl_visual/model_ledger.py</file>
+              <start>168</start>
+              <end>172</end>
+            </snippet>
+          </snippets>
+          <from>core</from>
+          <to>core</to>
+          <evidence>traced</evidence>
+          <order>26</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>reconcile-request</id>
+          <title>POST /v1/app/core-reconcile → transport.core.call(current,"task.get",{id:core_id})</title>
+          <description />
+          <document>gateway 的显式核对入口，对照原请求、应用和用户后绑定既有 Core ID；本消息折叠 gateway.reconcile 路由调用；路由调用公开 Core 查询，再在 Models 账户实例账本绑定原任务。</document>
+          <snippets>
+            <snippet>
+              <title>@app.post("/v1/app/core-reconcile")</title>
+              <file>python/fpl_visual/gateway.py</file>
+              <start>154</start>
+              <end>188</end>
+            </snippet>
+          </snippets>
+          <from>ui</from>
+          <to>public</to>
+          <evidence>traced</evidence>
+          <order>27</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>reconciled</id>
+          <title>gateway.reconcile → ledger.bind_task(identity,core_id)</title>
+          <description />
+          <document>gateway 从 transport.components[models].state.for_owner 获取 ledger，核验原 request 与 application_id 后绑定。此为路由跨层访问折叠，关联源码给出完整实现。</document>
+          <snippets>
+            <snippet>
+              <title>@app.post("/v1/app/core-reconcile")</title>
+              <file>python/fpl_visual/gateway.py</file>
+              <start>154</start>
+              <end>188</end>
+            </snippet>
+          </snippets>
+          <from>public</from>
+          <to>core</to>
+          <evidence>traced</evidence>
+          <order>28</order>
+          <messageKind>return</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>poll</id>
+          <title>peer.status(decision,task_id)</title>
+          <description />
+          <document>GenerationRunner.run 只处理 active 决议下的原任务。</document>
+          <snippets>
+            <snippet>
+              <title>async def run</title>
+              <file>python/fpl_visual/workshop/generation/generation_runner.py</file>
+              <start>72</start>
+              <end>120</end>
+            </snippet>
+          </snippets>
+          <from>visual</from>
+          <to>peer</to>
+          <evidence>traced</evidence>
+          <order>29</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>status-http</id>
+          <title>GET /plans/{p}/{i}/{d}/tasks/{t}</title>
+          <description />
+          <document>完整前缀同 prepare；签名 GET，ProviderStatus 校验 task_id。</document>
+          <snippets>
+            <snippet>
+              <title>async def status</title>
+              <file>python/fpl_visual/workshop/generation/generation_peer.py</file>
+              <start>165</start>
+              <end>171</end>
+            </snippet>
+            <snippet>
+              <title>async def read_task</title>
+              <file>python/fpl_visual/core_models.py</file>
+              <start>411</start>
+              <end>413</end>
+            </snippet>
+          </snippets>
+          <from>peer</from>
+          <to>core</to>
+          <evidence>traced</evidence>
+          <order>30</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>task-get</id>
+          <title>core.call("task.get",{id:local["core_id"]})</title>
+          <description />
+          <document>无 core_id 时从 ledger 推导 submitting/failed/queued，不凭空执行新任务。</document>
+          <snippets>
+            <snippet>
+              <title>async def task(plan</title>
+              <file>python/fpl_visual/core_models.py</file>
+              <start>353</start>
+              <end>376</end>
+            </snippet>
+          </snippets>
+          <from>core</from>
+          <to>public</to>
+          <evidence>traced</evidence>
+          <order>31</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>status</id>
+          <title>ProviderStatus → apply_remote(db,t,remote)</title>
+          <description />
+          <document>经模型 ASGI 和 peer 映射回传。apply_remote 过滤 provider_revision，远端 completed 仍投影 processing。</document>
+          <snippets>
+            <snippet>
+              <title>async def apply_remote</title>
+              <file>python/fpl_visual/workshop/generation/generation_runner.py</file>
+              <start>114</start>
+              <end>140</end>
+            </snippet>
+          </snippets>
+          <from>core</from>
+          <to>visual</to>
+          <evidence>traced</evidence>
+          <order>32</order>
+          <messageKind>return</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>publish-call</id>
+          <title>output.publish(db,decision,task,dispatch,remote)</title>
+          <description />
+          <document>仅 remote.status==completed 且 result 非空时执行；失败/取消通过 apply_remote 写终态。</document>
+          <snippets>
+            <snippet>
+              <title>async def run</title>
+              <file>python/fpl_visual/workshop/generation/generation_runner.py</file>
+              <start>72</start>
+              <end>120</end>
+            </snippet>
+            <snippet>
+              <title>async def publish</title>
+              <file>python/fpl_visual/workshop/generation/generation_output.py</file>
+              <start>79</start>
+              <end>174</end>
+            </snippet>
+          </snippets>
+          <from>visual</from>
+          <to>output</to>
+          <evidence>traced</evidence>
+          <order>33</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>get-result</id>
+          <title>download(...) → GET /plans/.../tasks/{t}/result/{sha256}</title>
+          <description />
+          <document>校验 MIME、Content-Length、X-Fpl-Content-Sha256、实际字节数和摘要。</document>
+          <snippets>
+            <snippet>
+              <title>async def download</title>
+              <file>python/fpl_visual/workshop/generation/generation_output.py</file>
+              <start>40</start>
+              <end>73</end>
+            </snippet>
+          </snippets>
+          <from>output</from>
+          <to>core</to>
+          <evidence>traced</evidence>
+          <order>34</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>chunk</id>
+          <title>core.call("resource.chunk",{id,offset})</title>
+          <description />
+          <document>模型适配器缓存缺失时按 offset 拉取，校验 next_offset、byte_size 和 SHA256。</document>
+          <snippets>
+            <snippet>
+              <title>async def download</title>
+              <file>python/fpl_visual/core_models.py</file>
+              <start>451</start>
+              <end>516</end>
+            </snippet>
+          </snippets>
+          <from>core</from>
+          <to>public</to>
+          <evidence>traced</evidence>
+          <order>35</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>result</id>
+          <title>FileResponse：原件字节与 SHA256 头</title>
+          <description />
+          <document>缓存命中则无需调用 resource.chunk，仍返回已验证缓存。</document>
+          <snippets>
+            <snippet>
+              <title>async def download</title>
+              <file>python/fpl_visual/core_models.py</file>
+              <start>451</start>
+              <end>516</end>
+            </snippet>
+            <snippet>
+              <title>async def download</title>
+              <file>python/fpl_visual/workshop/generation/generation_output.py</file>
+              <start>40</start>
+              <end>73</end>
+            </snippet>
+          </snippets>
+          <from>core</from>
+          <to>output</to>
+          <evidence>traced</evidence>
+          <order>36</order>
+          <messageKind>return</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>stage</id>
+          <title>stage_and_commit(current,revision,ResultFile,...,apply)</title>
+          <description />
+          <document>apply 回调 register_output，保存输入快照、画布版本与 pending_asset_id/pending_receipt_id。</document>
+          <snippets>
+            <snippet>
+              <title>async def publish</title>
+              <file>python/fpl_visual/workshop/generation/generation_output.py</file>
+              <start>79</start>
+              <end>174</end>
+            </snippet>
+            <snippet>
+              <title>async def stage_and_commit</title>
+              <file>python/fpl_visual/workshop/uploads.py</file>
+              <start>172</start>
+              <end>241</end>
+            </snippet>
+          </snippets>
+          <from>output</from>
+          <to>uploads</to>
+          <evidence>traced</evidence>
+          <order>37</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>prepare-media</id>
+          <title>references.prepare(...) → PreparedReferences</title>
+          <description />
+          <document>stage_and_commit 先准备 PrepareReferenceChange，包含 visual_upload、asset_ids、carried_asset_ids 和 generation_task_id 等作用域，再受控暂存原件。</document>
+          <snippets>
+            <snippet>
+              <title>async def stage_and_commit</title>
+              <file>python/fpl_visual/workshop/uploads.py</file>
+              <start>172</start>
+              <end>241</end>
+            </snippet>
+            <snippet>
+              <title>async def _prepare</title>
+              <file>python/fpl_visual/workshop/uploads.py</file>
+              <start>125</start>
+              <end>146</end>
+            </snippet>
+          </snippets>
+          <from>uploads</from>
+          <to>refs</to>
+          <evidence>traced</evidence>
+          <order>38</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>staged</id>
+          <title>_stage(...)：upload intent → 写入／封存原件</title>
+          <description />
+          <document>真实 Uploads._stage 受控上传流程，不将任意 URL 当作已入库文件。</document>
+          <snippets>
+            <snippet>
+              <title>async def _stage</title>
+              <file>python/fpl_visual/workshop/uploads.py</file>
+              <start>152</start>
+              <end>176</end>
+            </snippet>
+            <snippet>
+              <title>async def upload_intent</title>
+              <file>python/fpl_visual/media/transport/service/visual_upload.py</file>
+              <start>27</start>
+              <end>71</end>
+            </snippet>
+          </snippets>
+          <from>uploads</from>
+          <to>assets</to>
+          <evidence>traced</evidence>
+          <order>39</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>publish</id>
+          <title>references.commit_source(session,prepared,write)</title>
+          <description />
+          <document>源事务将输出/画布更新与引用决议同提交；write 回调属于 GenerationOutput.publish。</document>
+          <snippets>
+            <snippet>
+              <title>async def commit_source</title>
+              <file>python/fpl_visual/media/clients/reference_mutations.py</file>
+              <start>170</start>
+              <end>184</end>
+            </snippet>
+            <snippet>
+              <title>async def stage_and_commit</title>
+              <file>python/fpl_visual/workshop/uploads.py</file>
+              <start>172</start>
+              <end>241</end>
+            </snippet>
+            <snippet>
+              <title>async def publish</title>
+              <file>python/fpl_visual/workshop/generation/generation_output.py</file>
+              <start>79</start>
+              <end>174</end>
+            </snippet>
+          </snippets>
+          <from>uploads</from>
+          <to>uploads</to>
+          <evidence>traced</evidence>
+          <order>40</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>settle-assets</id>
+          <title>_deliver(prepared.request_id) → deliver(owner,id)</title>
+          <description />
+          <document>上传流程先交付持久的源提交结果。</document>
+          <snippets>
+            <snippet>
+              <title>async def stage_and_commit</title>
+              <file>python/fpl_visual/workshop/uploads.py</file>
+              <start>172</start>
+              <end>241</end>
+            </snippet>
+            <snippet>
+              <title>async def deliver(self</title>
+              <file>python/fpl_visual/media/clients/reference_mutations.py</file>
+              <start>255</start>
+              <end>322</end>
+            </snippet>
+          </snippets>
+          <from>uploads</from>
+          <to>refs</to>
+          <evidence>traced</evidence>
+          <order>41</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>settled</id>
+          <title>client.commit(authority,intent_id,resource_revision,deleted)</title>
+          <description />
+          <document>源 state=commit 才提交素材引用；abort 走 client.abort。</document>
+          <snippets>
+            <snippet>
+              <title>async def deliver(self</title>
+              <file>python/fpl_visual/media/clients/reference_mutations.py</file>
+              <start>255</start>
+              <end>322</end>
+            </snippet>
+          </snippets>
+          <from>refs</from>
+          <to>assets</to>
+          <evidence>traced</evidence>
+          <order>42</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>publish-return</id>
+          <title>receipt_id（经 GenerationOutput.publish 返回）</title>
+          <description />
+          <document>所有 await 成功后交还 GenerationRunner；失败保留 pending 回执供恢复。</document>
+          <snippets>
+            <snippet>
+              <title>async def publish</title>
+              <file>python/fpl_visual/workshop/generation/generation_output.py</file>
+              <start>79</start>
+              <end>174</end>
+            </snippet>
+            <snippet>
+              <title>async def stage_and_commit</title>
+              <file>python/fpl_visual/workshop/uploads.py</file>
+              <start>172</start>
+              <end>241</end>
+            </snippet>
+          </snippets>
+          <from>uploads</from>
+          <to>visual</to>
+          <evidence>traced</evidence>
+          <order>43</order>
+          <messageKind>return</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>finish-reference</id>
+          <title>finish(owner,t,receipt) → deliver(owner,receipt)</title>
+          <description />
+          <document>按同一回执再次确保结算；deliver 已完成则幂等返回。</document>
+          <snippets>
+            <snippet>
+              <title>async def finish</title>
+              <file>python/fpl_visual/workshop/generation/generation_runner.py</file>
+              <start>139</start>
+              <end>158</end>
+            </snippet>
+            <snippet>
+              <title>async def deliver(self</title>
+              <file>python/fpl_visual/media/clients/reference_mutations.py</file>
+              <start>255</start>
+              <end>322</end>
+            </snippet>
+          </snippets>
+          <from>visual</from>
+          <to>refs</to>
+          <evidence>traced</evidence>
+          <order>44</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>finish</id>
+          <title>result_asset_id=pending_asset_id；status="completed"</title>
+          <description />
+          <document>BEGIN IMMEDIATE；进度 100，写完成时间并清空 pending_receipt_id/pending_asset_id。</document>
+          <snippets>
+            <snippet>
+              <title>async def finish</title>
+              <file>python/fpl_visual/workshop/generation/generation_runner.py</file>
+              <start>139</start>
+              <end>158</end>
+            </snippet>
+          </snippets>
+          <from>visual</from>
+          <to>visual</to>
+          <evidence>traced</evidence>
+          <order>45</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+      </edges>
+      <fragments>
+        <fragment>
+          <id>refs-if</id>
+          <kind>opt</kind>
+          <title>reference_ids(args) 非空时的素材请求</title>
+          <start>9</start>
+          <end>10</end>
+          <branches />
+        </fragment>
+        <fragment>
+          <id>input-bytes</id>
+          <kind>opt</kind>
+          <title>GenerationPlan 带素材 scope 时</title>
+          <start>14</start>
+          <end>15</end>
+          <branches />
+        </fragment>
+        <fragment>
+          <id>activate-dispatch-race</id>
+          <kind>par</kind>
+          <title>ledger 激活后：确认与独立派发可并发</title>
+          <start>22</start>
+          <end>25</end>
+          <branches>
+            <branch>
+              <title>激活确认</title>
+              <start>22</start>
+              <end>22</end>
+            </branch>
+            <branch>
+              <title>CoreDispatch 后台</title>
+              <start>23</start>
+              <end>25</end>
+            </branch>
+          </branches>
+        </fragment>
+        <fragment>
+          <id>accept-and-activate</id>
+          <kind>par</kind>
+          <title>源事务提交后：HTTP 回执与后台工作可并发</title>
+          <start>19</start>
+          <end>25</end>
+          <branches>
+            <branch>
+              <title>HTTP 响应</title>
+              <start>19</start>
+              <end>19</end>
+            </branch>
+            <branch>
+              <title>后台决议交付与 CoreDispatch</title>
+              <start>20</start>
+              <end>25</end>
+            </branch>
+          </branches>
+        </fragment>
+        <fragment>
+          <id>uncertain</id>
+          <kind>opt</kind>
+          <title>提交回执不明时；需显式核对已有任务</title>
+          <start>26</start>
+          <end>28</end>
+          <branches />
+        </fragment>
+        <fragment>
+          <id>polling</id>
+          <kind>loop</kind>
+          <title>后台继续查询原任务</title>
+          <start>29</start>
+          <end>32</end>
+          <branches />
+        </fragment>
+        <fragment>
+          <id>success</id>
+          <kind>opt</kind>
+          <title>remote.status==completed 且 result 可验证</title>
+          <start>33</start>
+          <end>45</end>
+          <branches />
+        </fragment>
+      </fragments>
+    </graph>
+    <graph>
+      <id>resource-flow</id>
+      <title>卡片与素材清理 · 代码序列图</title>
+      <kind>sequence</kind>
+      <direction>DOWN</direction>
+      <nodes>
+        <node>
+          <id>ui</id>
+          <title>CardCleanupDialog</title>
+          <description />
+          <document>React/TanStack Query；cardManagementApi.ts 为公开 API 封装，pending 保存同一 CardDeletionIn 请求。</document>
+          <snippets>
+            <snippet>
+              <title>function submit()</title>
+              <file>web/src/features/visual-workshop/creative/CardCleanupDialog.tsx</file>
+              <start>78</start>
+              <end>98</end>
+            </snippet>
+            <snippet>
+              <title>web/src/features/visual-workshop/creative/cardManagementApi.ts</title>
+              <file>web/src/features/visual-workshop/creative/cardManagementApi.ts</file>
+              <start>1</start>
+              <end>28</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <participantType>service</participantType>
+          <files>
+            <file>python/fpl_visual/workshop/card_management.py</file>
+            <file>web/src/features/visual-workshop/creative/CardCleanupDialog.tsx</file>
+            <file>web/src/features/visual-workshop/creative/cardManagementApi.ts</file>
+          </files>
+        </node>
+        <node>
+          <id>http</id>
+          <title>card_management_http</title>
+          <description />
+          <document>FastAPI APIRouter；SessionDep/OwnerDep 绑定 AsyncSession 与账号。下面 URL 省略 /v1/visual-workshop/asset-cards 前缀。</document>
+          <snippets>
+            <snippet>
+              <title>python/fpl_visual/workshop/transport/card_management_http.py</title>
+              <file>python/fpl_visual/workshop/transport/card_management_http.py</file>
+              <start>1</start>
+              <end>54</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <participantType>service</participantType>
+          <files>
+            <file>python/fpl_visual/workshop/card_management.py</file>
+            <file>python/fpl_visual/workshop/transport/card_management_http.py</file>
+            <file>web/src/features/visual-workshop/creative/CardCleanupDialog.tsx</file>
+            <file>web/src/features/visual-workshop/creative/cardManagementApi.ts</file>
+          </files>
+        </node>
+        <node>
+          <id>visual</id>
+          <title>CardManagement</title>
+          <description />
+          <document>workshop/card_management.py：preview/delete/_retry 持有确认摘要、卡片源事务及清理回执。</document>
+          <snippets>
+            <snippet>
+              <title>async def preview</title>
+              <file>python/fpl_visual/workshop/card_management.py</file>
+              <start>361</start>
+              <end>398</end>
+            </snippet>
+            <snippet>
+              <title>async def delete(self</title>
+              <file>python/fpl_visual/workshop/card_management.py</file>
+              <start>400</start>
+              <end>536</end>
+            </snippet>
+            <snippet>
+              <title>async def _retry</title>
+              <file>python/fpl_visual/workshop/card_management.py</file>
+              <start>690</start>
+              <end>727</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <participantType>service</participantType>
+          <files>
+            <file>python/fpl_visual/media/transport/service/card_cleanup.py</file>
+            <file>python/fpl_visual/workshop/card_management.py</file>
+            <file>python/fpl_visual/workshop/transport/card_management_http.py</file>
+          </files>
+        </node>
+        <node>
+          <id>sql</id>
+          <title>AsyncSession</title>
+          <description />
+          <document>SQLAlchemy 数据访问；VisualCardCleanup 与 VisualCardCleanupFile 是已提交源操作的持久账本。</document>
+          <snippets>
+            <snippet>
+              <title>async def delete(self</title>
+              <file>python/fpl_visual/workshop/card_management.py</file>
+              <start>400</start>
+              <end>536</end>
+            </snippet>
+            <snippet>
+              <title>async def _retry</title>
+              <file>python/fpl_visual/workshop/card_management.py</file>
+              <start>690</start>
+              <end>727</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <participantType>service</participantType>
+          <files>
+            <file>python/fpl_visual/workshop/card_management.py</file>
+          </files>
+        </node>
+        <node>
+          <id>refs</id>
+          <title>ReferenceMutations</title>
+          <description />
+          <document>prepare/record 与 ReferenceDelivery.deliver 是同一文件的两个类，生命线按源码模块折叠；消息明确具体类。</document>
+          <snippets>
+            <snippet>
+              <title>async def commit_source</title>
+              <file>python/fpl_visual/media/clients/reference_mutations.py</file>
+              <start>170</start>
+              <end>184</end>
+            </snippet>
+            <snippet>
+              <title>async def deliver(self</title>
+              <file>python/fpl_visual/media/clients/reference_mutations.py</file>
+              <start>255</start>
+              <end>322</end>
+            </snippet>
+            <snippet>
+              <title>async def prepare_unlinks</title>
+              <file>python/fpl_visual/workshop/card_management.py</file>
+              <start>544</start>
+              <end>613</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <participantType>service</participantType>
+          <files>
+            <file>python/fpl_visual/media/clients/reference_mutations.py</file>
+            <file>python/fpl_visual/workshop/card_management.py</file>
+          </files>
+        </node>
+        <node>
+          <id>assets</id>
+          <title>cleanup_assets</title>
+          <description />
+          <document>media/transport/service/card_cleanup.py 的 Assets ASGI handler；共享引用保护与原件删除调度由本组件裁决。本应用 media ASGI 组件。http://assets:8080 是 ComponentTransport 解析的逻辑地址，经 httpx.ASGITransport 在进程内转发；并非另一个部署服务。</document>
+          <snippets>
+            <snippet>
+              <title>async def cleanup_assets</title>
+              <file>python/fpl_visual/media/transport/service/card_cleanup.py</file>
+              <start>19</start>
+              <end>84</end>
+            </snippet>
+            <snippet>
+              <title>class ComponentTransport</title>
+              <file>python/fpl_visual/internal.py</file>
+              <start>22</start>
+              <end>47</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <participantType>service</participantType>
+          <files>
+            <file>python/fpl_visual/media/clients/reference_mutations.py</file>
+            <file>python/fpl_visual/media/transport/service/card_cleanup.py</file>
+            <file>python/fpl_visual/workshop/card_management.py</file>
+          </files>
+        </node>
+      </nodes>
+      <edges>
+        <edge>
+          <id>preview</id>
+          <title>deletionImpact(ids,force_unlink) → POST /deletion-impact</title>
+          <description />
+          <document>body={card_ids,force_unlink}；useQuery 提供预览数据。</document>
+          <snippets>
+            <snippet>
+              <title>web/src/features/visual-workshop/creative/cardManagementApi.ts</title>
+              <file>web/src/features/visual-workshop/creative/cardManagementApi.ts</file>
+              <start>1</start>
+              <end>28</end>
+            </snippet>
+            <snippet>
+              <title>const preview = useQuery</title>
+              <file>web/src/features/visual-workshop/creative/CardCleanupDialog.tsx</file>
+              <start>22</start>
+              <end>46</end>
+            </snippet>
+          </snippets>
+          <from>ui</from>
+          <to>http</to>
+          <evidence>traced</evidence>
+          <order>1</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>preview-call</id>
+          <title>CardManagement(session,owner,request).preview(body)</title>
+          <description />
+          <document>路由 preview_asset_card_deletion 的真实构造和调用。</document>
+          <snippets>
+            <snippet>
+              <title>async def preview_asset_card_deletion</title>
+              <file>python/fpl_visual/workshop/transport/card_management_http.py</file>
+              <start>27</start>
+              <end>31</end>
+            </snippet>
+          </snippets>
+          <from>http</from>
+          <to>visual</to>
+          <evidence>traced</evidence>
+          <order>2</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>scope</id>
+          <title>snapshot(...)；collect_unlinks(...)；frozen_media()</title>
+          <description />
+          <document>预览卡片、来源和共享占用；跨素材请求前 session.rollback 结束读事务。</document>
+          <snippets>
+            <snippet>
+              <title>async def preview</title>
+              <file>python/fpl_visual/workshop/card_management.py</file>
+              <start>361</start>
+              <end>398</end>
+            </snippet>
+          </snippets>
+          <from>visual</from>
+          <to>sql</to>
+          <evidence>traced</evidence>
+          <order>3</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>inspect</id>
+          <title>asset_action("inspect",{asset_id:-1,...})</title>
+          <description />
+          <document>内部 CleanupAssetQuery 经 CapabilityClient.authorize_request 授权；不删除文件。</document>
+          <snippets>
+            <snippet>
+              <title>async def preview</title>
+              <file>python/fpl_visual/workshop/card_management.py</file>
+              <start>361</start>
+              <end>398</end>
+            </snippet>
+            <snippet>
+              <title>async def asset_action</title>
+              <file>python/fpl_visual/workshop/card_management.py</file>
+              <start>297</start>
+              <end>328</end>
+            </snippet>
+          </snippets>
+          <from>visual</from>
+          <to>assets</to>
+          <evidence>traced</evidence>
+          <order>4</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>inspection</id>
+          <title>CleanupAssets：revision/status/reason</title>
+          <description />
+          <document>cleanup_assets 校验 owner、revision 和引用；预览进一步屏蔽其他卡片或冻结历史占用。</document>
+          <snippets>
+            <snippet>
+              <title>async def cleanup_assets</title>
+              <file>python/fpl_visual/media/transport/service/card_cleanup.py</file>
+              <start>19</start>
+              <end>84</end>
+            </snippet>
+            <snippet>
+              <title>async def preview</title>
+              <file>python/fpl_visual/workshop/card_management.py</file>
+              <start>361</start>
+              <end>398</end>
+            </snippet>
+          </snippets>
+          <from>assets</from>
+          <to>visual</to>
+          <evidence>traced</evidence>
+          <order>5</order>
+          <messageKind>return</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>impact</id>
+          <title>CardDeletionImpact{confirmation,cards,files,...}</title>
+          <description />
+          <document>沿路由返回确认摘要、阻塞原因与 detached_documents。</document>
+          <snippets>
+            <snippet>
+              <title>async def preview</title>
+              <file>python/fpl_visual/workshop/card_management.py</file>
+              <start>361</start>
+              <end>398</end>
+            </snippet>
+          </snippets>
+          <from>visual</from>
+          <to>ui</to>
+          <evidence>traced</evidence>
+          <order>6</order>
+          <messageKind>return</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>delete</id>
+          <title>deleteCards(body) → POST /deletions</title>
+          <description />
+          <document>submit 构造 request_id、confirmation、preview_card_ids、card_ids、force_unlink、file_revisions、delete_files；保存 pending 后请求。</document>
+          <snippets>
+            <snippet>
+              <title>function submit()</title>
+              <file>web/src/features/visual-workshop/creative/CardCleanupDialog.tsx</file>
+              <start>78</start>
+              <end>98</end>
+            </snippet>
+            <snippet>
+              <title>web/src/features/visual-workshop/creative/cardManagementApi.ts</title>
+              <file>web/src/features/visual-workshop/creative/cardManagementApi.ts</file>
+              <start>1</start>
+              <end>28</end>
+            </snippet>
+          </snippets>
+          <from>ui</from>
+          <to>http</to>
+          <evidence>traced</evidence>
+          <order>7</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>delete-call</id>
+          <title>delete(body:CardDeletionIn)</title>
+          <description />
+          <document>对应 delete_asset_cards 路由。</document>
+          <snippets>
+            <snippet>
+              <title>async def delete_asset_cards</title>
+              <file>python/fpl_visual/workshop/transport/card_management_http.py</file>
+              <start>34</start>
+              <end>38</end>
+            </snippet>
+          </snippets>
+          <from>http</from>
+          <to>visual</to>
+          <evidence>traced</evidence>
+          <order>8</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>verify</id>
+          <title>get(VisualCardCleanup,(owner,request_id))</title>
+          <description />
+          <document>同 request_id 的 fingerprint 不一致拒绝；已有回执返回 status，不重做删除。</document>
+          <snippets>
+            <snippet>
+              <title>async def delete(self</title>
+              <file>python/fpl_visual/workshop/card_management.py</file>
+              <start>400</start>
+              <end>536</end>
+            </snippet>
+          </snippets>
+          <from>visual</from>
+          <to>sql</to>
+          <evidence>traced</evidence>
+          <order>9</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>refresh-files</id>
+          <title>asset_action("inspect",body.file_revisions)</title>
+          <description />
+          <document>delete_files 时补读当前素材标签；失败允许把文件保留为 pending。</document>
+          <snippets>
+            <snippet>
+              <title>async def delete(self</title>
+              <file>python/fpl_visual/workshop/card_management.py</file>
+              <start>400</start>
+              <end>536</end>
+            </snippet>
+          </snippets>
+          <from>visual</from>
+          <to>assets</to>
+          <evidence>traced</evidence>
+          <order>10</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>prepare-unlink</id>
+          <title>prepare_unlinks(changes) → ReferenceMutations.prepare(...)</title>
+          <description />
+          <document>force_unlink 时先校验 confirmation/阻塞，再收集变更、rollback 读事务和准备素材引用意图。</document>
+          <snippets>
+            <snippet>
+              <title>async def prepare_unlinks</title>
+              <file>python/fpl_visual/workshop/card_management.py</file>
+              <start>544</start>
+              <end>613</end>
+            </snippet>
+            <snippet>
+              <title>async def delete(self</title>
+              <file>python/fpl_visual/workshop/card_management.py</file>
+              <start>400</start>
+              <end>536</end>
+            </snippet>
+          </snippets>
+          <from>visual</from>
+          <to>refs</to>
+          <evidence>traced</evidence>
+          <order>11</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>unlink-ready</id>
+          <title>prepared[(entry,project,revision),...]</title>
+          <description />
+          <document>准备失败经 abort_unlinks 显式撤销；准备不等于业务提交。</document>
+          <snippets>
+            <snippet>
+              <title>async def prepare_unlinks</title>
+              <file>python/fpl_visual/workshop/card_management.py</file>
+              <start>544</start>
+              <end>613</end>
+            </snippet>
+          </snippets>
+          <from>refs</from>
+          <to>visual</to>
+          <evidence>traced</evidence>
+          <order>12</order>
+          <messageKind>return</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>begin</id>
+          <title>execute("BEGIN IMMEDIATE")；重查 confirmation</title>
+          <description />
+          <document>再次检查 request_id/fingerprint、preview 范围、阻塞、版本及 file_revisions。</document>
+          <snippets>
+            <snippet>
+              <title>async def delete(self</title>
+              <file>python/fpl_visual/workshop/card_management.py</file>
+              <start>400</start>
+              <end>536</end>
+            </snippet>
+          </snippets>
+          <from>visual</from>
+          <to>sql</to>
+          <evidence>traced</evidence>
+          <order>13</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>record-ref</id>
+          <title>ReferenceMutations.record(session,entry,resource_revision)</title>
+          <description />
+          <document>force_unlink：apply_unlinks 后在同一源 session 写引用结果；此时不跨组件发送网络提交。</document>
+          <snippets>
+            <snippet>
+              <title>async def delete(self</title>
+              <file>python/fpl_visual/workshop/card_management.py</file>
+              <start>400</start>
+              <end>536</end>
+            </snippet>
+          </snippets>
+          <from>visual</from>
+          <to>refs</to>
+          <evidence>traced</evidence>
+          <order>14</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>source-commit</id>
+          <title>delete(card)；add(VisualCardCleanup/File)；commit()</title>
+          <description />
+          <document>更新关系，记录 deleted_card_ids/changed_cards/reference_request_ids，文件初态 pending 或 skipped。</document>
+          <snippets>
+            <snippet>
+              <title>async def delete(self</title>
+              <file>python/fpl_visual/workshop/card_management.py</file>
+              <start>400</start>
+              <end>536</end>
+            </snippet>
+          </snippets>
+          <from>visual</from>
+          <to>sql</to>
+          <evidence>traced</evidence>
+          <order>15</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>retry</id>
+          <title>_retry(body.request_id)</title>
+          <description />
+          <document>源 commit 之后，delete_files 或 prepared 非空时执行一次；完成后才返回 status。</document>
+          <snippets>
+            <snippet>
+              <title>await self.session.commit()</title>
+              <file>python/fpl_visual/workshop/card_management.py</file>
+              <start>166</start>
+              <end>180</end>
+            </snippet>
+            <snippet>
+              <title>if body.delete_files or prepared:</title>
+              <file>python/fpl_visual/workshop/card_management.py</file>
+              <start>533</start>
+              <end>536</end>
+            </snippet>
+          </snippets>
+          <from>visual</from>
+          <to>visual</to>
+          <evidence>traced</evidence>
+          <order>16</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>settle-unlinks</id>
+          <title>ReferenceDelivery.deliver(owner,identity)</title>
+          <description />
+          <document>_retry 先交付 operation.reference_request_ids；CapabilityUnavailable/Denied 则返回 pending，不越过引用结算。</document>
+          <snippets>
+            <snippet>
+              <title>async def _retry</title>
+              <file>python/fpl_visual/workshop/card_management.py</file>
+              <start>690</start>
+              <end>727</end>
+            </snippet>
+          </snippets>
+          <from>visual</from>
+          <to>refs</to>
+          <evidence>traced</evidence>
+          <order>17</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>unlinks-settled</id>
+          <title>client.commit(...) 或 client.abort(...)</title>
+          <description />
+          <document>从持久源结果读取 authority/state/intent_id/revision 后结算，失败不猜测成功。</document>
+          <snippets>
+            <snippet>
+              <title>async def deliver(self</title>
+              <file>python/fpl_visual/media/clients/reference_mutations.py</file>
+              <start>255</start>
+              <end>322</end>
+            </snippet>
+          </snippets>
+          <from>refs</from>
+          <to>assets</to>
+          <evidence>traced</evidence>
+          <order>18</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>delete-files</id>
+          <title>asset_action("delete",pending)</title>
+          <description />
+          <document>pending={item.id:item.revision for status==pending}；pending_reference_updates 非空时提前返回。</document>
+          <snippets>
+            <snippet>
+              <title>async def _retry</title>
+              <file>python/fpl_visual/workshop/card_management.py</file>
+              <start>690</start>
+              <end>727</end>
+            </snippet>
+          </snippets>
+          <from>visual</from>
+          <to>assets</to>
+          <evidence>traced</evidence>
+          <order>19</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>protect</id>
+          <title>protect_references(session,[id])；schedule(session,[row])</title>
+          <description />
+          <document>校验归属、revision 与共享引用；可删时调度字节删除并 session.delete(row)，不是当场完成所有物理擦除。</document>
+          <snippets>
+            <snippet>
+              <title>async def cleanup_assets</title>
+              <file>python/fpl_visual/media/transport/service/card_cleanup.py</file>
+              <start>19</start>
+              <end>84</end>
+            </snippet>
+          </snippets>
+          <from>assets</from>
+          <to>assets</to>
+          <evidence>traced</evidence>
+          <order>20</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>file-result</id>
+          <title>CleanupAssets：deleted / skipped</title>
+          <description />
+          <document>暂不可用则保留 pending；已删/版本变化/占用均由资产 handler 裁决。</document>
+          <snippets>
+            <snippet>
+              <title>async def cleanup_assets</title>
+              <file>python/fpl_visual/media/transport/service/card_cleanup.py</file>
+              <start>19</start>
+              <end>84</end>
+            </snippet>
+            <snippet>
+              <title>async def _retry</title>
+              <file>python/fpl_visual/workshop/card_management.py</file>
+              <start>690</start>
+              <end>727</end>
+            </snippet>
+          </snippets>
+          <from>assets</from>
+          <to>visual</to>
+          <evidence>traced</evidence>
+          <order>21</order>
+          <messageKind>return</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>record-result</id>
+          <title>BEGIN IMMEDIATE → 更新 cleanup files → commit()</title>
+          <description />
+          <document>仅记录已确认 deleted/skipped；保持原 request_id。</document>
+          <snippets>
+            <snippet>
+              <title>async def _retry</title>
+              <file>python/fpl_visual/workshop/card_management.py</file>
+              <start>690</start>
+              <end>752</end>
+            </snippet>
+          </snippets>
+          <from>visual</from>
+          <to>sql</to>
+          <evidence>traced</evidence>
+          <order>22</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>reply</id>
+          <title>CardCleanupOut：deleted_card_ids/files/pending_reference_updates</title>
+          <description />
+          <document>沿 HTTP 返回当前状态。清理请求与实际引用交付/文件结果有明确分界。</document>
+          <snippets>
+            <snippet>
+              <title>async def delete(self</title>
+              <file>python/fpl_visual/workshop/card_management.py</file>
+              <start>400</start>
+              <end>536</end>
+            </snippet>
+            <snippet>
+              <title>async def _retry</title>
+              <file>python/fpl_visual/workshop/card_management.py</file>
+              <start>690</start>
+              <end>727</end>
+            </snippet>
+          </snippets>
+          <from>visual</from>
+          <to>ui</to>
+          <evidence>traced</evidence>
+          <order>23</order>
+          <messageKind>return</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>retry-request</id>
+          <title>retryCleanup(request_id) → POST /cleanups/{request_id}/retry</title>
+          <description />
+          <document>用户明确重试既有记录，不生成新的卡片删除请求。</document>
+          <snippets>
+            <snippet>
+              <title>web/src/features/visual-workshop/creative/cardManagementApi.ts</title>
+              <file>web/src/features/visual-workshop/creative/cardManagementApi.ts</file>
+              <start>1</start>
+              <end>28</end>
+            </snippet>
+          </snippets>
+          <from>ui</from>
+          <to>http</to>
+          <evidence>traced</evidence>
+          <order>24</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>retry-call</id>
+          <title>retry(request_id) → _retry(request_id)</title>
+          <description />
+          <document>复用本图 _retry 子交互；不再次执行源卡片删除。</document>
+          <snippets>
+            <snippet>
+              <title>async def retry_asset_card_cleanup</title>
+              <file>python/fpl_visual/workshop/transport/card_management_http.py</file>
+              <start>51</start>
+              <end>54</end>
+            </snippet>
+            <snippet>
+              <title>async def retry</title>
+              <file>python/fpl_visual/workshop/card_management.py</file>
+              <start>683</start>
+              <end>689</end>
+            </snippet>
+          </snippets>
+          <from>http</from>
+          <to>visual</to>
+          <evidence>traced</evidence>
+          <order>25</order>
+          <messageKind>call</messageKind>
+          <annotations />
+        </edge>
+        <edge>
+          <id>retry-reply</id>
+          <title>CardCleanupOut（原清理回执的新状态）</title>
+          <description />
+          <document>沿路由返回，unknown 仍保留待确认状态。</document>
+          <snippets>
+            <snippet>
+              <title>async def _retry</title>
+              <file>python/fpl_visual/workshop/card_management.py</file>
+              <start>690</start>
+              <end>727</end>
+            </snippet>
+          </snippets>
+          <from>visual</from>
+          <to>ui</to>
+          <evidence>traced</evidence>
+          <order>26</order>
+          <messageKind>return</messageKind>
+          <annotations />
+        </edge>
+      </edges>
+      <fragments>
+        <fragment>
+          <id>refresh-metadata</id>
+          <kind>opt</kind>
+          <title>body.delete_files</title>
+          <start>10</start>
+          <end>10</end>
+          <branches />
+        </fragment>
+        <fragment>
+          <id>force-unlink</id>
+          <kind>opt</kind>
+          <title>body.force_unlink</title>
+          <start>11</start>
+          <end>12</end>
+          <branches />
+        </fragment>
+        <fragment>
+          <id>record-ref-if</id>
+          <kind>opt</kind>
+          <title>body.force_unlink</title>
+          <start>14</start>
+          <end>14</end>
+          <branches />
+        </fragment>
+        <fragment>
+          <id>settle-references</id>
+          <kind>opt</kind>
+          <title>operation.reference_request_ids 非空</title>
+          <start>17</start>
+          <end>18</end>
+          <branches />
+        </fragment>
+        <fragment>
+          <id>with-files</id>
+          <kind>opt</kind>
+          <title>无 pending_reference_updates；有待清理文件</title>
+          <start>19</start>
+          <end>22</end>
+          <branches />
+        </fragment>
+        <fragment>
+          <id>retry-opt</id>
+          <kind>opt</kind>
+          <title>用户对未完成项点击重试</title>
+          <start>24</start>
+          <end>26</end>
+          <branches />
+        </fragment>
+        <fragment>
+          <id>retry-ref</id>
+          <kind>ref</kind>
+          <title>复用上方 _retry：交付引用 → 清理 pending 文件 → 记账</title>
+          <start>25</start>
+          <end>25</end>
+          <branches />
+        </fragment>
+      </fragments>
+    </graph>
+  </graphs>
+</architecture>

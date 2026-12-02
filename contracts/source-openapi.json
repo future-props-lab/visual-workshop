@@ -4237,33 +4237,35 @@
         "type": "object"
       },
       "CardData": {
+        "additionalProperties": false,
         "properties": {
           "kind": {
-            "type": "string",
             "enum": [
               "character",
               "scene",
-              "prop"
+              "prop",
+              "storyboard"
             ],
-            "title": "Kind"
+            "title": "Kind",
+            "type": "string"
           },
           "title": {
-            "type": "string",
             "maxLength": 120,
             "minLength": 1,
-            "title": "Title"
+            "title": "Title",
+            "type": "string"
           },
           "design": {
-            "type": "string",
+            "default": "",
             "maxLength": 12000,
             "title": "Design",
-            "default": ""
+            "type": "string"
           },
           "voice_asset_id": {
             "anyOf": [
               {
-                "type": "string",
-                "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+                "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+                "type": "string"
               },
               {
                 "type": "null"
@@ -4284,8 +4286,8 @@
           "parent_id": {
             "anyOf": [
               {
-                "type": "string",
-                "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+                "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+                "type": "string"
               },
               {
                 "type": "null"
@@ -4296,8 +4298,8 @@
           "parent_asset_id": {
             "anyOf": [
               {
-                "type": "string",
-                "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+                "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+                "type": "string"
               },
               {
                 "type": "null"
@@ -4307,27 +4309,27 @@
           },
           "candidate_task_ids": {
             "items": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+              "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+              "type": "string"
             },
-            "type": "array",
             "maxItems": 80,
-            "title": "Candidate Task Ids"
+            "title": "Candidate Task Ids",
+            "type": "array"
           },
           "candidate_asset_ids": {
             "items": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+              "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+              "type": "string"
             },
-            "type": "array",
             "maxItems": 80,
-            "title": "Candidate Asset Ids"
+            "title": "Candidate Asset Ids",
+            "type": "array"
           },
           "adopted_asset_id": {
             "anyOf": [
               {
-                "type": "string",
-                "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+                "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+                "type": "string"
               },
               {
                 "type": "null"
@@ -4338,8 +4340,8 @@
           "model_asset_key": {
             "anyOf": [
               {
-                "type": "string",
-                "maxLength": 180
+                "maxLength": 180,
+                "type": "string"
               },
               {
                 "type": "null"
@@ -4348,18 +4350,17 @@
             "title": "Model Asset Key"
           },
           "archived": {
-            "type": "boolean",
+            "default": false,
             "title": "Archived",
-            "default": false
+            "type": "boolean"
           }
         },
-        "additionalProperties": false,
-        "type": "object",
         "required": [
           "kind",
           "title"
         ],
-        "title": "CardData"
+        "title": "CardData",
+        "type": "object"
       },
       "CardGenerationIn": {
         "additionalProperties": false,
@@ -4402,33 +4403,35 @@
         "type": "object"
       },
       "CardOut": {
+        "additionalProperties": false,
         "properties": {
           "kind": {
-            "type": "string",
             "enum": [
               "character",
               "scene",
-              "prop"
+              "prop",
+              "storyboard"
             ],
-            "title": "Kind"
+            "title": "Kind",
+            "type": "string"
           },
           "title": {
-            "type": "string",
             "maxLength": 120,
             "minLength": 1,
-            "title": "Title"
+            "title": "Title",
+            "type": "string"
           },
           "design": {
-            "type": "string",
+            "default": "",
             "maxLength": 12000,
             "title": "Design",
-            "default": ""
+            "type": "string"
           },
           "voice_asset_id": {
             "anyOf": [
               {
-                "type": "string",
-                "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+                "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+                "type": "string"
               },
               {
                 "type": "null"
@@ -4449,8 +4452,8 @@
           "parent_id": {
             "anyOf": [
               {
-                "type": "string",
-                "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+                "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+                "type": "string"
               },
               {
                 "type": "null"
@@ -4461,8 +4464,8 @@
           "parent_asset_id": {
             "anyOf": [
               {
-                "type": "string",
-                "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+                "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+                "type": "string"
               },
               {
                 "type": "null"
@@ -4472,27 +4475,27 @@
           },
           "candidate_task_ids": {
             "items": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+              "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+              "type": "string"
             },
-            "type": "array",
             "maxItems": 80,
-            "title": "Candidate Task Ids"
+            "title": "Candidate Task Ids",
+            "type": "array"
           },
           "candidate_asset_ids": {
             "items": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+              "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+              "type": "string"
             },
-            "type": "array",
             "maxItems": 80,
-            "title": "Candidate Asset Ids"
+            "title": "Candidate Asset Ids",
+            "type": "array"
           },
           "adopted_asset_id": {
             "anyOf": [
               {
-                "type": "string",
-                "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+                "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+                "type": "string"
               },
               {
                 "type": "null"
@@ -4503,8 +4506,8 @@
           "model_asset_key": {
             "anyOf": [
               {
-                "type": "string",
-                "maxLength": 180
+                "maxLength": 180,
+                "type": "string"
               },
               {
                 "type": "null"
@@ -4513,19 +4516,19 @@
             "title": "Model Asset Key"
           },
           "archived": {
-            "type": "boolean",
+            "default": false,
             "title": "Archived",
-            "default": false
+            "type": "boolean"
           },
           "id": {
-            "type": "string",
             "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
-            "title": "Id"
+            "title": "Id",
+            "type": "string"
           },
           "revision": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Revision"
+            "minimum": 0,
+            "title": "Revision",
+            "type": "integer"
           },
           "source_project_id": {
             "anyOf": [
@@ -4549,19 +4552,18 @@
                 }
               ]
             },
-            "type": "object",
-            "title": "Media Projects"
+            "title": "Media Projects",
+            "type": "object"
           }
         },
-        "additionalProperties": false,
-        "type": "object",
         "required": [
           "kind",
           "title",
           "id",
           "revision"
         ],
-        "title": "CardOut"
+        "title": "CardOut",
+        "type": "object"
       },
       "CardRegroupIn": {
         "properties": {
@@ -4602,33 +4604,35 @@
         "title": "CardRegroupIn"
       },
       "CardUpdate": {
+        "additionalProperties": false,
         "properties": {
           "kind": {
-            "type": "string",
             "enum": [
               "character",
               "scene",
-              "prop"
+              "prop",
+              "storyboard"
             ],
-            "title": "Kind"
+            "title": "Kind",
+            "type": "string"
           },
           "title": {
-            "type": "string",
             "maxLength": 120,
             "minLength": 1,
-            "title": "Title"
+            "title": "Title",
+            "type": "string"
           },
           "design": {
-            "type": "string",
+            "default": "",
             "maxLength": 12000,
             "title": "Design",
-            "default": ""
+            "type": "string"
           },
           "voice_asset_id": {
             "anyOf": [
               {
-                "type": "string",
-                "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+                "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+                "type": "string"
               },
               {
                 "type": "null"
@@ -4649,8 +4653,8 @@
           "parent_id": {
             "anyOf": [
               {
-                "type": "string",
-                "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+                "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+                "type": "string"
               },
               {
                 "type": "null"
@@ -4661,8 +4665,8 @@
           "parent_asset_id": {
             "anyOf": [
               {
-                "type": "string",
-                "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+                "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+                "type": "string"
               },
               {
                 "type": "null"
@@ -4672,27 +4676,27 @@
           },
           "candidate_task_ids": {
             "items": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+              "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+              "type": "string"
             },
-            "type": "array",
             "maxItems": 80,
-            "title": "Candidate Task Ids"
+            "title": "Candidate Task Ids",
+            "type": "array"
           },
           "candidate_asset_ids": {
             "items": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+              "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+              "type": "string"
             },
-            "type": "array",
             "maxItems": 80,
-            "title": "Candidate Asset Ids"
+            "title": "Candidate Asset Ids",
+            "type": "array"
           },
           "adopted_asset_id": {
             "anyOf": [
               {
-                "type": "string",
-                "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+                "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+                "type": "string"
               },
               {
                 "type": "null"
@@ -4703,8 +4707,8 @@
           "model_asset_key": {
             "anyOf": [
               {
-                "type": "string",
-                "maxLength": 180
+                "maxLength": 180,
+                "type": "string"
               },
               {
                 "type": "null"
@@ -4713,14 +4717,14 @@
             "title": "Model Asset Key"
           },
           "archived": {
-            "type": "boolean",
+            "default": false,
             "title": "Archived",
-            "default": false
+            "type": "boolean"
           },
           "expected_revision": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Expected Revision"
+            "minimum": 0,
+            "title": "Expected Revision",
+            "type": "integer"
           },
           "sync_confirmation": {
             "anyOf": [
@@ -4734,14 +4738,13 @@
             "title": "Sync Confirmation"
           }
         },
-        "additionalProperties": false,
-        "type": "object",
         "required": [
           "kind",
           "title",
           "expected_revision"
         ],
-        "title": "CardUpdate"
+        "title": "CardUpdate",
+        "type": "object"
       },
       "CatalogOut": {
         "properties": {
@@ -31229,25 +31232,25 @@
         "type": "object"
       },
       "ScriptSource": {
+        "additionalProperties": false,
         "properties": {
           "scene_id": {
-            "type": "string",
             "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
-            "title": "Scene Id"
+            "title": "Scene Id",
+            "type": "string"
           },
           "revision": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Revision"
+            "minimum": 0,
+            "title": "Revision",
+            "type": "integer"
           }
         },
-        "additionalProperties": false,
-        "type": "object",
         "required": [
           "scene_id",
           "revision"
         ],
-        "title": "ScriptSource"
+        "title": "ScriptSource",
+        "type": "object"
       },
       "ScriptUpdate": {
         "properties": {
@@ -45110,6 +45113,448 @@
           "items"
         ],
         "title": "VisualOutputInputCandidatesOut"
+      },
+      "CardArchiveIn": {
+        "properties": {
+          "expected_revisions": {
+            "patternProperties": {
+              "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$": {
+                "type": "integer"
+              }
+            },
+            "type": "object",
+            "maxProperties": 500,
+            "minProperties": 1,
+            "title": "Expected Revisions"
+          },
+          "archived": {
+            "type": "boolean",
+            "title": "Archived"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_revisions",
+          "archived"
+        ],
+        "title": "CardArchiveIn"
+      },
+      "CardCleanupOut": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "deleted_card_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Deleted Card Ids"
+          },
+          "changed_cards": {
+            "items": {
+              "$ref": "#/components/schemas/CardOut"
+            },
+            "type": "array",
+            "title": "Changed Cards"
+          },
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/CleanupFileOut"
+            },
+            "type": "array",
+            "title": "Files"
+          },
+          "detached_documents": {
+            "items": {
+              "$ref": "#/components/schemas/DetachedDocument"
+            },
+            "type": "array",
+            "title": "Detached Documents"
+          },
+          "pending_reference_updates": {
+            "type": "integer",
+            "title": "Pending Reference Updates",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "request_id",
+          "deleted_card_ids",
+          "changed_cards",
+          "files"
+        ],
+        "title": "CardCleanupOut"
+      },
+      "CardCleanupSummary": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "deleted_count": {
+            "type": "integer",
+            "title": "Deleted Count"
+          },
+          "pending_files": {
+            "type": "integer",
+            "title": "Pending Files"
+          },
+          "pending_reference_updates": {
+            "type": "integer",
+            "title": "Pending Reference Updates",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "request_id",
+          "deleted_count",
+          "pending_files"
+        ],
+        "title": "CardCleanupSummary"
+      },
+      "CardDeletionImpact": {
+        "properties": {
+          "confirmation": {
+            "type": "string",
+            "title": "Confirmation"
+          },
+          "cards": {
+            "items": {
+              "$ref": "#/components/schemas/ManagedCard"
+            },
+            "type": "array",
+            "title": "Cards"
+          },
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/CleanupAsset"
+            },
+            "type": "array",
+            "title": "Files"
+          },
+          "files_error": {
+            "type": "string",
+            "title": "Files Error",
+            "default": ""
+          },
+          "detached_documents": {
+            "items": {
+              "$ref": "#/components/schemas/DetachedDocument"
+            },
+            "type": "array",
+            "title": "Detached Documents"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "confirmation",
+          "cards",
+          "files"
+        ],
+        "title": "CardDeletionImpact"
+      },
+      "CardDeletionIn": {
+        "properties": {
+          "card_ids": {
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Card Ids"
+          },
+          "force_unlink": {
+            "type": "boolean",
+            "title": "Force Unlink",
+            "default": false
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+            "title": "Request Id"
+          },
+          "preview_card_ids": {
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Preview Card Ids"
+          },
+          "confirmation": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Confirmation"
+          },
+          "main_card_replacements": {
+            "patternProperties": {
+              "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+              }
+            },
+            "type": "object",
+            "maxProperties": 500,
+            "title": "Main Card Replacements"
+          },
+          "delete_files": {
+            "type": "boolean",
+            "title": "Delete Files",
+            "default": false
+          },
+          "file_revisions": {
+            "patternProperties": {
+              "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$": {
+                "type": "integer",
+                "minimum": 0.0
+              }
+            },
+            "type": "object",
+            "maxProperties": 100000,
+            "title": "File Revisions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "card_ids",
+          "request_id",
+          "preview_card_ids",
+          "confirmation"
+        ],
+        "title": "CardDeletionIn"
+      },
+      "CardSelection": {
+        "properties": {
+          "card_ids": {
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Card Ids"
+          },
+          "force_unlink": {
+            "type": "boolean",
+            "title": "Force Unlink",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "card_ids"
+        ],
+        "title": "CardSelection"
+      },
+      "CardUse": {
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "title": "Project Id"
+          },
+          "project_title": {
+            "type": "string",
+            "title": "Project Title"
+          },
+          "location": {
+            "type": "string",
+            "title": "Location"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "project_id",
+          "project_title",
+          "location"
+        ],
+        "title": "CardUse"
+      },
+      "CleanupAsset": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "default": ""
+          },
+          "revision": {
+            "type": "integer",
+            "title": "Revision",
+            "default": 0
+          },
+          "byte_size": {
+            "type": "integer",
+            "title": "Byte Size",
+            "default": 0
+          },
+          "media_kind": {
+            "type": "string",
+            "title": "Media Kind",
+            "default": "unknown"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "deleted",
+              "skipped"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status"
+        ],
+        "title": "CleanupAsset"
+      },
+      "CleanupFileOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "default": ""
+          },
+          "revision": {
+            "type": "integer",
+            "title": "Revision",
+            "default": 0
+          },
+          "byte_size": {
+            "type": "integer",
+            "title": "Byte Size",
+            "default": 0
+          },
+          "media_kind": {
+            "type": "string",
+            "title": "Media Kind",
+            "default": "unknown"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "deleted",
+              "skipped"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status"
+        ],
+        "title": "CleanupFileOut"
+      },
+      "ManagedCard": {
+        "properties": {
+          "card": {
+            "$ref": "#/components/schemas/CardOut"
+          },
+          "in_scope": {
+            "type": "boolean",
+            "title": "In Scope"
+          },
+          "uses": {
+            "items": {
+              "$ref": "#/components/schemas/CardUse"
+            },
+            "type": "array",
+            "title": "Uses"
+          },
+          "blocked_reason": {
+            "type": "string",
+            "title": "Blocked Reason",
+            "default": ""
+          },
+          "can_force_unlink": {
+            "type": "boolean",
+            "title": "Can Force Unlink",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "card",
+          "in_scope",
+          "uses"
+        ],
+        "title": "ManagedCard"
+      },
+      "DetachedDocument": {
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "title": "Project Id"
+          },
+          "project_title": {
+            "type": "string",
+            "title": "Project Title"
+          },
+          "document_id": {
+            "type": "string",
+            "title": "Document Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          },
+          "detached_references": {
+            "type": "integer",
+            "title": "Detached References"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "project_id",
+          "project_title",
+          "document_id",
+          "kind",
+          "revision",
+          "detached_references"
+        ],
+        "title": "DetachedDocument"
       }
     }
   },
@@ -75674,6 +76119,244 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/VisualCanvasDocumentOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/visual-workshop/asset-cards/deletions": {
+      "post": {
+        "tags": [
+          "visual-workshop"
+        ],
+        "summary": "Delete Asset Cards",
+        "operationId": "delete_asset_cards_v1_visual_workshop_asset_cards_deletions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CardDeletionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardCleanupOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/visual-workshop/asset-cards/deletion-impact": {
+      "post": {
+        "tags": [
+          "visual-workshop"
+        ],
+        "summary": "Preview Asset Card Deletion",
+        "operationId": "preview_asset_card_deletion_v1_visual_workshop_asset_cards_deletion_impact_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CardSelection"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardDeletionImpact"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/visual-workshop/asset-cards/archive": {
+      "post": {
+        "tags": [
+          "visual-workshop"
+        ],
+        "summary": "Archive Asset Cards",
+        "operationId": "archive_asset_cards_v1_visual_workshop_asset_cards_archive_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CardArchiveIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CardOut"
+                  },
+                  "type": "array",
+                  "title": "Response Archive Asset Cards V1 Visual Workshop Asset Cards Archive Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/visual-workshop/asset-cards/cleanups": {
+      "get": {
+        "tags": [
+          "visual-workshop"
+        ],
+        "summary": "List Asset Card Cleanups",
+        "operationId": "list_asset_card_cleanups_v1_visual_workshop_asset_cards_cleanups_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CardCleanupSummary"
+                  },
+                  "type": "array",
+                  "title": "Response List Asset Card Cleanups V1 Visual Workshop Asset Cards Cleanups Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/visual-workshop/asset-cards/cleanups/{request_id}/retry": {
+      "post": {
+        "tags": [
+          "visual-workshop"
+        ],
+        "summary": "Retry Asset Card Cleanup",
+        "operationId": "retry_asset_card_cleanup_v1_visual_workshop_asset_cards_cleanups__request_id__retry_post",
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardCleanupOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/visual-workshop/asset-cards/cleanups/{request_id}": {
+      "get": {
+        "tags": [
+          "visual-workshop"
+        ],
+        "summary": "Get Asset Card Cleanup",
+        "operationId": "get_asset_card_cleanup_v1_visual_workshop_asset_cards_cleanups__request_id__get",
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardCleanupOut"
                 }
               }
             }

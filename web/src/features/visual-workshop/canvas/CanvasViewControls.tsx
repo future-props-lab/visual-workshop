@@ -6,7 +6,6 @@ import { CanvasArrangeControls } from "./CanvasArrangeControls";
 import type { CanvasLayoutMode } from "./canvasLayout";
 
 type CanvasViewControlsProps = {
-  assetsOpen: boolean;
   toolMode: CanvasTool;
   setToolMode: Dispatch<SetStateAction<CanvasTool>>;
   viewport: Viewport;
@@ -18,7 +17,6 @@ type CanvasViewControlsProps = {
 };
 
 export function CanvasViewControls({
-  assetsOpen,
   toolMode,
   setToolMode,
   viewport,
@@ -30,7 +28,7 @@ export function CanvasViewControls({
 }: CanvasViewControlsProps) {
   return (
     <div
-      className={`canvas-controls${assetsOpen ? " with-assets" : ""}`}
+      className="canvas-controls"
       aria-label="画布视图控制"
     >
       <div

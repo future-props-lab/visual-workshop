@@ -3763,6 +3763,42 @@
       "method": "PUT",
       "path": "/v1/visual-workshop/projects/{project_id}/nodes/{node_id}/outputs/{output_id}/input-binding",
       "operation_id": "bind_output_input_v1_visual_workshop_projects__project_id__nodes__node_id__outputs__output_id__input_binding_put"
+    },
+    {
+      "service": "visual",
+      "method": "POST",
+      "path": "/v1/visual-workshop/asset-cards/archive",
+      "operation_id": "archive_asset_cards_v1_visual_workshop_asset_cards_archive_post"
+    },
+    {
+      "service": "visual",
+      "method": "GET",
+      "path": "/v1/visual-workshop/asset-cards/cleanups",
+      "operation_id": "list_asset_card_cleanups_v1_visual_workshop_asset_cards_cleanups_get"
+    },
+    {
+      "service": "visual",
+      "method": "GET",
+      "path": "/v1/visual-workshop/asset-cards/cleanups/{request_id}",
+      "operation_id": "get_asset_card_cleanup_v1_visual_workshop_asset_cards_cleanups__request_id__get"
+    },
+    {
+      "service": "visual",
+      "method": "POST",
+      "path": "/v1/visual-workshop/asset-cards/cleanups/{request_id}/retry",
+      "operation_id": "retry_asset_card_cleanup_v1_visual_workshop_asset_cards_cleanups__request_id__retry_post"
+    },
+    {
+      "service": "visual",
+      "method": "POST",
+      "path": "/v1/visual-workshop/asset-cards/deletion-impact",
+      "operation_id": "preview_asset_card_deletion_v1_visual_workshop_asset_cards_deletion_impact_post"
+    },
+    {
+      "service": "visual",
+      "method": "POST",
+      "path": "/v1/visual-workshop/asset-cards/deletions",
+      "operation_id": "delete_asset_cards_v1_visual_workshop_asset_cards_deletions_post"
     }
   ],
   "websockets": [

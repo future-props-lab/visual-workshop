@@ -98,8 +98,9 @@ def create_identity(access, catalog):
         assertion = body.pop("assertion")
         grant = RequestGrant(**body)
         component(request, grant.caller)
+        from fpl_visual.card_cleanup_protocol import cleanup_grant
         copying = copy_grant(grant)
-        if not (permitted(grant, catalog) or copying):
+        if not (permitted(grant, catalog) or copying or cleanup_grant(grant)):
             raise HTTPException(403, "delegation_denied")
         actor = verified(
             dict(

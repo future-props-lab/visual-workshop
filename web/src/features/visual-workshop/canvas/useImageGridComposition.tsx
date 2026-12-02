@@ -38,7 +38,6 @@ export function useImageGridComposition({
   client,
   setSelectedNodeIds,
   setInspectedNodeId,
-  setAssetsOpen,
 }: {
   projectId: string;
   nodes: VisualCanvasNode[];
@@ -50,7 +49,6 @@ export function useImageGridComposition({
   client: QueryClient;
   setSelectedNodeIds: Dispatch<SetStateAction<string[]>>;
   setInspectedNodeId: (id: string | undefined) => void;
-  setAssetsOpen: (open: boolean) => void;
 }) {
   const [compositionOpen, setCompositionOpen] = useState<string[]>();
   const [activeBatchId, setActiveBatchId] = useState<string>();
@@ -64,9 +62,8 @@ export function useImageGridComposition({
     (initialIds: string[]) => {
       setCompositionOpen(initialIds);
       setInspectedNodeId(undefined);
-      setAssetsOpen(false);
     },
-    [setAssetsOpen, setInspectedNodeId],
+    [setInspectedNodeId],
   );
   const compositionResultPosition = useMemo(() => {
     return resultAnchor(nodes, compositionOpen ?? []);
@@ -102,18 +99,12 @@ export function useImageGridComposition({
         <div className="image-grid-composition-notice" role="status">
           <strong>合成任务已提交</strong>
           <span>正在后台处理，完成后会自动更新画布。</span>
-          <button type="button" onClick={() => setAssetsOpen(true)}>
-            查看项目素材库
-          </button>
         </div>
       ) : null}
       {activeBatch.data?.status === "completed" ? (
         <div className="image-grid-composition-notice is-success" role="status">
           <strong>宫格合成完成</strong>
           <span>结果已添加到画布右侧，并保存到项目素材库。</span>
-          <button type="button" onClick={() => setAssetsOpen(true)}>
-            打开项目素材库
-          </button>
         </div>
       ) : null}
       {activeBatch.data?.status === "failed" ? (

@@ -18,6 +18,7 @@ export function ProjectSettingCardBinding({ project, card, disabled, readOnly, o
   const [notice, setNotice] = useState("");
   const host = useRef<HTMLElement>(null);
   const confirmation = useConfirmation({ portalContainer: host.current?.closest("dialog") });
+  if (card.kind === "storyboard") return null;
   const label = settingLabels[card.kind];
   const choices = (query.data ?? []).filter(item => item.kind === card.kind);
   async function refresh() {

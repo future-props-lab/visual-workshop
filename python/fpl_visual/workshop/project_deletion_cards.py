@@ -2,13 +2,12 @@
 
 import hashlib
 import json
-from copy import deepcopy
 
 from pydantic import Field, model_validator
 from sqlalchemy import select
 
 from fpl_visual.runtime.project_errors import ProjectResourceError
-from fpl_visual.workshop.creative_assets import model_id
+from fpl_visual.workshop.card_relations import reparent_cards
 from fpl_visual.workshop.creation_links.models import VisualCreationLinks
 from fpl_visual.workshop.projects import Projects
 from fpl_visual.workshop.schemas.creative_workflow import CardOut, Identifier, WorkflowModel
@@ -68,17 +67,13 @@ def card_references(value):
                 yield item
             elif key in multiple and isinstance(item, list):
                 yield from (identity for identity in item if isinstance(identity, str))
+            elif key in {"character_bindings", "prop_bindings"} and isinstance(item, dict):
+                yield from (identity for identity in item.values() if isinstance(identity, str))
             else:
                 yield from card_references(item)
     elif isinstance(value, list):
         for item in value:
             yield from card_references(item)
-
-
-def media_ids(data):
-    return set(filter(None, [data.get("adopted_asset_id"), data.get("parent_asset_id"),
-        data.get("voice_asset_id"), model_id(data.get("model_asset_key")),
-        *data.get("candidate_asset_ids", [])]))
 
 
 def changed(message="关联卡片或引用范围已变化，请重新核对删除选择"):
@@ -173,37 +168,7 @@ class ProjectDeletionCards:
             raise changed("只能删除本次预览中引用项目原件的卡片")
         if any(item.card.id in deleting and item.used_by for item in impact.cards):
             raise changed("被其他项目使用的设定卡必须保留")
-        known = {row.id: row for row in rows}
-        values = {row.id: deepcopy(row.data) for row in rows if row.id not in deleting}
-        media = {row.id: dict(row.media_projects) for row in rows if row.id not in deleting}
-        needed = {identity for identity in deleting if any(
-            data.get("parent_id") == identity for data in values.values())}
-        if set(body.main_card_replacements) != needed:
-            raise changed("请为仍有保留变体的主卡选择新主卡")
-        for old, new in body.main_card_replacements.items():
-            successor = values.get(new)
-            if (not successor or successor.get("parent_id") != old
-                    or successor.get("archived") or not successor.get("adopted_asset_id")
-                    or successor.get("adopted_asset_id") not in media[new]
-                    or successor.get("kind") != known[old].data.get("kind")):
-                raise changed("新主卡须为已有采用图、未归档的保留变体")
-            successor["parent_id"] = successor["parent_asset_id"] = None
-            for identity, data in values.items():
-                if data.get("parent_id") == old:
-                    data["parent_id"], data["parent_asset_id"] = new, successor["adopted_asset_id"]
-                    media[identity][data["parent_asset_id"]] = media[new][data["parent_asset_id"]]
-            for identity, data in values.items():
-                if identity == new or data.get("parent_id") == new:
-                    media[identity] = {key: scope for key, scope in media[identity].items()
-                        if key in media_ids(data)}
-        # No dangling parent, including legacy nested families.
-        for identity in {item.card.id for item in impact.cards} - deleting:
-            seen, parent = {identity}, values[identity].get("parent_id")
-            while parent:
-                if parent not in values or parent in seen:
-                    raise changed("主卡接任后不能存在缺失父卡或循环关系")
-                seen.add(parent)
-                parent = values[parent].get("parent_id")
+        values, media = reparent_cards(rows, deleting, body.main_card_replacements, changed, {item.card.id for item in impact.cards})
         retained = sorted({asset for scopes in media.values()
             for asset, scope in scopes.items() if scope == project_id})
         if len(retained) > 10000:

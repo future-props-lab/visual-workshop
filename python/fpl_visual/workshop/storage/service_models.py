@@ -114,7 +114,10 @@ class VisualCompositionDispatch(CanvasRetentionBase):
     checked_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now, index=True)
 
 
+from fpl_visual.workshop.storage.card_cleanup import VisualCardCleanup, VisualCardCleanupFile
+
 MODELS = (
+    VisualCardCleanup, VisualCardCleanupFile,
     VisualProjectCopy,
     VisualReviewDispatch,
     VisualGenerationDecision,

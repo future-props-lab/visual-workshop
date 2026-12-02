@@ -8521,6 +8521,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/visual-workshop/asset-cards/deletions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Delete Asset Cards */
+        post: operations["delete_asset_cards_v1_visual_workshop_asset_cards_deletions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/visual-workshop/asset-cards/deletion-impact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview Asset Card Deletion */
+        post: operations["preview_asset_card_deletion_v1_visual_workshop_asset_cards_deletion_impact_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/visual-workshop/asset-cards/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Archive Asset Cards */
+        post: operations["archive_asset_cards_v1_visual_workshop_asset_cards_archive_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/visual-workshop/asset-cards/cleanups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Asset Card Cleanups */
+        get: operations["list_asset_card_cleanups_v1_visual_workshop_asset_cards_cleanups_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/visual-workshop/asset-cards/cleanups/{request_id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retry Asset Card Cleanup */
+        post: operations["retry_asset_card_cleanup_v1_visual_workshop_asset_cards_cleanups__request_id__retry_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/visual-workshop/asset-cards/cleanups/{request_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Asset Card Cleanup */
+        get: operations["get_asset_card_cleanup_v1_visual_workshop_asset_cards_cleanups__request_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -9995,7 +10097,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "character" | "scene" | "prop";
+            kind: "character" | "scene" | "prop" | "storyboard";
             /** Title */
             title: string;
             /**
@@ -10043,7 +10145,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "character" | "scene" | "prop";
+            kind: "character" | "scene" | "prop" | "storyboard";
             /** Title */
             title: string;
             /**
@@ -10099,7 +10201,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "character" | "scene" | "prop";
+            kind: "character" | "scene" | "prop" | "storyboard";
             /** Title */
             title: string;
             /**
@@ -25309,6 +25411,214 @@ export interface components {
         VisualOutputInputCandidatesOut: {
             /** Items */
             items: components["schemas"]["VisualOutputInputCandidate"][];
+        };
+        /** CardArchiveIn */
+        CardArchiveIn: {
+            /** Expected Revisions */
+            expected_revisions: {
+                [key: string]: number;
+            };
+            /** Archived */
+            archived: boolean;
+        };
+        /** CardCleanupOut */
+        CardCleanupOut: {
+            /** Request Id */
+            request_id: string;
+            /** Deleted Card Ids */
+            deleted_card_ids: string[];
+            /** Changed Cards */
+            changed_cards: components["schemas"]["CardOut"][];
+            /** Files */
+            files: components["schemas"]["CleanupFileOut"][];
+            /** Detached Documents */
+            detached_documents?: components["schemas"]["DetachedDocument"][];
+            /**
+             * Pending Reference Updates
+             * @default 0
+             */
+            pending_reference_updates: number;
+        };
+        /** CardCleanupSummary */
+        CardCleanupSummary: {
+            /** Request Id */
+            request_id: string;
+            /** Deleted Count */
+            deleted_count: number;
+            /** Pending Files */
+            pending_files: number;
+            /**
+             * Pending Reference Updates
+             * @default 0
+             */
+            pending_reference_updates: number;
+        };
+        /** CardDeletionImpact */
+        CardDeletionImpact: {
+            /** Confirmation */
+            confirmation: string;
+            /** Cards */
+            cards: components["schemas"]["ManagedCard"][];
+            /** Files */
+            files: components["schemas"]["CleanupAsset"][];
+            /**
+             * Files Error
+             * @default
+             */
+            files_error: string;
+            /** Detached Documents */
+            detached_documents?: components["schemas"]["DetachedDocument"][];
+        };
+        /** CardDeletionIn */
+        CardDeletionIn: {
+            /** Card Ids */
+            card_ids: string[];
+            /**
+             * Force Unlink
+             * @default false
+             */
+            force_unlink: boolean;
+            /** Request Id */
+            request_id: string;
+            /** Preview Card Ids */
+            preview_card_ids: string[];
+            /** Confirmation */
+            confirmation: string;
+            /** Main Card Replacements */
+            main_card_replacements?: {
+                [key: string]: string;
+            };
+            /**
+             * Delete Files
+             * @default false
+             */
+            delete_files: boolean;
+            /** File Revisions */
+            file_revisions?: {
+                [key: string]: number;
+            };
+        };
+        /** CardSelection */
+        CardSelection: {
+            /** Card Ids */
+            card_ids: string[];
+            /**
+             * Force Unlink
+             * @default false
+             */
+            force_unlink: boolean;
+        };
+        /** CardUse */
+        CardUse: {
+            /** Project Id */
+            project_id: string;
+            /** Project Title */
+            project_title: string;
+            /** Location */
+            location: string;
+        };
+        /** CleanupAsset */
+        CleanupAsset: {
+            /** Id */
+            id: string;
+            /**
+             * Title
+             * @default
+             */
+            title: string;
+            /**
+             * Revision
+             * @default 0
+             */
+            revision: number;
+            /**
+             * Byte Size
+             * @default 0
+             */
+            byte_size: number;
+            /**
+             * Media Kind
+             * @default unknown
+             */
+            media_kind: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "deleted" | "skipped";
+            /**
+             * Reason
+             * @default
+             */
+            reason: string;
+        };
+        /** CleanupFileOut */
+        CleanupFileOut: {
+            /** Id */
+            id: string;
+            /**
+             * Title
+             * @default
+             */
+            title: string;
+            /**
+             * Revision
+             * @default 0
+             */
+            revision: number;
+            /**
+             * Byte Size
+             * @default 0
+             */
+            byte_size: number;
+            /**
+             * Media Kind
+             * @default unknown
+             */
+            media_kind: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "deleted" | "skipped";
+            /**
+             * Reason
+             * @default
+             */
+            reason: string;
+        };
+        /** ManagedCard */
+        ManagedCard: {
+            card: components["schemas"]["CardOut"];
+            /** In Scope */
+            in_scope: boolean;
+            /** Uses */
+            uses: components["schemas"]["CardUse"][];
+            /**
+             * Blocked Reason
+             * @default
+             */
+            blocked_reason: string;
+            /**
+             * Can Force Unlink
+             * @default false
+             */
+            can_force_unlink: boolean;
+        };
+        /** DetachedDocument */
+        DetachedDocument: {
+            /** Project Id */
+            project_id: string;
+            /** Project Title */
+            project_title: string;
+            /** Document Id */
+            document_id: string;
+            /** Kind */
+            kind: string;
+            /** Revision */
+            revision: number;
+            /** Detached References */
+            detached_references: number;
         };
     };
     responses: never;
@@ -45584,6 +45894,187 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VisualCanvasDocumentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_asset_cards_v1_visual_workshop_asset_cards_deletions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CardDeletionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardCleanupOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_asset_card_deletion_v1_visual_workshop_asset_cards_deletion_impact_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CardSelection"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardDeletionImpact"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    archive_asset_cards_v1_visual_workshop_asset_cards_archive_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CardArchiveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_asset_card_cleanups_v1_visual_workshop_asset_cards_cleanups_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardCleanupSummary"][];
+                };
+            };
+        };
+    };
+    retry_asset_card_cleanup_v1_visual_workshop_asset_cards_cleanups__request_id__retry_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardCleanupOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_asset_card_cleanup_v1_visual_workshop_asset_cards_cleanups__request_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardCleanupOut"];
                 };
             };
             /** @description Validation Error */

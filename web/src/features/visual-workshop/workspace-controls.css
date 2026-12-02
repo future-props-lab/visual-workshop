@@ -49,10 +49,6 @@
 .visual-project-workspace .board-material-pane .board-design-heading {
   margin-bottom: 4px;
 }
-.visual-project-workspace .board-material-footer button {
-  min-height: 32px;
-  font-size: 13px;
-}
 .visual-project-workspace .workbench-local-tools {
   flex-wrap: wrap;
   row-gap: 6px;

@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { getScript, saveScript, scriptKey, type CardKind, type Script } from "./api";
+import { getScript, saveScript, scriptKey, type LibraryCardKind, type Script } from "./api";
 import { scriptBindingTargets, setScriptCardBinding, type ScriptBindingTarget } from "./scriptCardBindings";
 
-export function useScriptCardBinding(project: string | undefined, kind: CardKind, cardId: string) {
+export function useScriptCardBinding(project: string | undefined, kind: LibraryCardKind, cardId: string) {
   const client = useQueryClient();
   const query = useQuery({
     queryKey: scriptKey(project ?? ""),
     queryFn: ({ signal }) => getScript(project!, signal),
-    enabled: !!project,
+    enabled: !!project && kind !== "storyboard",
     staleTime: 0,
   });
   // Capture the revision when editing begins. Refetches must not replace this draft.

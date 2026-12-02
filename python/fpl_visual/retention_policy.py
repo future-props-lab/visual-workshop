@@ -42,6 +42,8 @@ def _visual_canvas_source(body):
     )
     binding = re.fullmatch(re.escape(project) + "/nodes/[^/]{1,64}/outputs/[^/]{1,128}/input-binding", body.source_path)
     return canvas_metadata(body.caller, change) and (
+        (body.source_method == "POST" and body.source_path == "/v1/visual-workshop/asset-cards/deletions")
+        or
         (body.source_method, body.source_path)
         in {("PUT", canvas), ("POST", canvas + "/operations")}
         or (body.source_method == "POST" and outputs is not None)

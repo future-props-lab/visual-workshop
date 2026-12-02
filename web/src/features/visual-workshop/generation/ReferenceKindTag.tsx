@@ -47,7 +47,7 @@ export function ReferenceKindTag({
   const kind = matches[0].kind;
   return (
     <span className={`reference-kind-tag is-${kind}`}>
-      {{ character: "角色", scene: "场景", prop: "道具" }[kind]}
+      {{ character: "角色", scene: "场景", prop: "道具", storyboard: "分镜" }[kind]}
     </span>
   );
 }

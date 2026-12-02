@@ -46,7 +46,8 @@ export type ScriptSource = components["schemas"]["ScriptSource"];
 export type Card = components["schemas"]["CardOut"];
 export type CardData = Partial<components["schemas"]["CardData"]> &
   Pick<components["schemas"]["CardData"], "title" | "kind">;
-export type CardKind = Card["kind"];
+export type LibraryCardKind = Card["kind"];
+export type CardKind = Exclude<LibraryCardKind, "storyboard">;
 export type ScriptSeed = {
   scene: ScriptScene;
   context?: ScriptGroup;

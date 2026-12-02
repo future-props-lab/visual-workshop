@@ -74,7 +74,6 @@ type UseCanvasPointerInteractionsOptions = {
   lastPointer: RefObject<{ x: number; y: number }>;
   closeContextMenu: () => void;
   clearEdgeSelection: () => void;
-  closeAssets: () => void;
   enqueueSave: (nodes: VisualCanvasNode[]) => void;
   recordHistory: (snapshot: {
     nodes: VisualCanvasNode[];
@@ -272,7 +271,6 @@ export function useCanvasPointerInteractions({
   lastPointer,
   closeContextMenu,
   clearEdgeSelection,
-  closeAssets,
   enqueueSave,
   recordHistory,
   clearAutoSave,
@@ -484,7 +482,6 @@ export function useCanvasPointerInteractions({
       (selectedNodeIds.includes(node.id) ? selectedNodeIds : [node.id]);
     if (groupIds || !selectedNodeIds.includes(node.id)) setSelectedNodeIds(ids);
     clearEdgeSelection();
-    closeAssets();
     closeContextMenu();
     nodeDrag.current = {
       id: node.id,

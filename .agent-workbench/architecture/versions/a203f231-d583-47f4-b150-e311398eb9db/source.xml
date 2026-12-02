@@ -1,0 +1,2226 @@
+<?xml version='1.0' encoding='utf-8'?>
+<architecture>
+  <title>视觉工坊 · 架构与泳道数据流</title>
+  <description>以视觉工坊当前工作区为基线（含未提交素材管理、卡片清理和画布改动）；HEAD b3c29a74ef99f2a42f1fb1652dec91ce635bdc65。源码证据采集于 2026-12-01T09:09:49.366892+00:00。4 张联动图展示组件、创作数据流、生成执行与恢复、资源存储和交接。基于源码追踪，不代表付费模型执行、业务功能或跨工坊运行验收。 本版本将三个业务流程改为责任泳道，流程从上到下阅读；横向连线表示职责交接。组件总览与原版保留，泳道代表处理责任，不代表独立进程或数据库部署。</description>
+  <rootGraphId>overview</rootGraphId>
+  <graphs>
+    <graph>
+      <id>overview</id>
+      <title>视觉工坊 · 组件架构</title>
+      <kind>component</kind>
+      <direction>DOWN</direction>
+      <nodes>
+        <node>
+          <id>desktop</id>
+          <title>桌面入口</title>
+          <description>Electron 启动本机 Python 与界面</description>
+          <document>## 职责
+通过 `@fpl/desktop-runtime` 启动 `fpl_visual.cli desktop`，桌面使用 9366 端口，入口为 `/core/`。
+
+公共 Core 随产品内嵌；桌面不是再启动一台独立 Core HTTP 服务。</document>
+          <snippets>
+            <snippet>
+              <title>Electron 通过公共运行库启动 Python 桌面入口</title>
+              <file>desktop/main.mjs</file>
+              <start>1</start>
+              <end>13</end>
+            </snippet>
+            <snippet>
+              <title>本产品绑定公共 Core 嵌入适配器</title>
+              <file>python/fpl_visual/embedded.py</file>
+              <start>18</start>
+              <end>22</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+        </node>
+        <node>
+          <id>web</id>
+          <title>React 创作界面</title>
+          <description>剧情、资产、分镜、画布和任务</description>
+          <document>## 职责
+React 页面按项目进入画布、素材、设定卡与任务列表；通过生成客户端和本机公开 API 读写状态。界面草稿与服务端持久状态分开，保存和提交携带预期版本。</document>
+          <snippets>
+            <snippet>
+              <title>项目、素材、画布与任务页面</title>
+              <file>web/src/app/entries/VisualApplication.tsx</file>
+              <start>14</start>
+              <end>108</end>
+            </snippet>
+            <snippet>
+              <title>export const saveStoryboard</title>
+              <file>web/src/features/visual-workshop/storyboard/api.ts</file>
+              <start>16</start>
+              <end>35</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+        </node>
+        <node>
+          <id>dsh</id>
+          <title>DSH 可选连接器</title>
+          <description>工具登记与兼容服务的本机调用</description>
+          <document>## 运行边界
+连接器通过 `ctx.dshCore` 登记工具和应用，配置本机兼容服务地址，默认 9360。此入口与 9366 的桌面运行方式分别说明；不将兼容端点等同于已验证的桌面 DSH 接入。
+
+业务处理和数据仍由视觉工坊拥有。</document>
+          <snippets>
+            <snippet>
+              <title>可选 Harness 连接器使用本机应用 API</title>
+              <file>src/index.mjs</file>
+              <start>25</start>
+              <end>80</end>
+            </snippet>
+            <snippet>
+              <title>连接器请求适配</title>
+              <file>src/client.mjs</file>
+              <start>1</start>
+              <end>65</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+        </node>
+        <node>
+          <id>gateway</id>
+          <title>本机 HTTP 网关</title>
+          <description>鉴权、公开路由与组件生命周期</description>
+          <document>## 职责
+网关只监听本机，对浏览器会话、请求来源和公开路由执行检查；按契约路由所有权转发到组件。
+
+`visual`、`assets`、`models` 等逻辑主机名由 `ComponentTransport` 转成进程内 ASGI 调用，不表示独立容器或公开监听端口。</document>
+          <snippets>
+            <snippet>
+              <title>本机网关与组件生命周期</title>
+              <file>python/fpl_visual/gateway.py</file>
+              <start>17</start>
+              <end>46</end>
+            </snippet>
+            <snippet>
+              <title>公开路由按所有权转发</title>
+              <file>python/fpl_visual/gateway.py</file>
+              <start>338</start>
+              <end>392</end>
+            </snippet>
+            <snippet>
+              <title>逻辑主机名映射到进程内 ASGI 应用</title>
+              <file>python/fpl_visual/internal.py</file>
+              <start>22</start>
+              <end>46</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+        </node>
+        <node>
+          <id>visual</id>
+          <title>创作业务组件</title>
+          <description>项目、剧情、分镜、画布与生成编排</description>
+          <document>## 数据所有权
+持有项目、剧本、设定关联、分镜、画布、生成决议、任务投影和输出历史。通过明确的端口组织素材与模型能力。
+
+进入子图阅读从剧情到输出选用的业务数据流；卡片和分镜不会自动推导成生成请求，制作参数由用户编辑确认。</document>
+          <snippets>
+            <snippet>
+              <title>app.include_router(project_router)</title>
+              <file>python/fpl_visual/assembly/application/application.py</file>
+              <start>161</start>
+              <end>194</end>
+            </snippet>
+            <snippet>
+              <title>冻结输入、准备计划并提交工坊任务</title>
+              <file>python/fpl_visual/workshop/generation/generation_intake.py</file>
+              <start>47</start>
+              <end>76</end>
+            </snippet>
+          </snippets>
+          <childGraphId>creation-flow</childGraphId>
+        </node>
+        <node>
+          <id>assets</id>
+          <title>素材管理组件</title>
+          <description>原件、文件元数据和引用保护</description>
+          <document>## 数据所有权
+素材组件保存上传原件、媒体身份、暂存记录和引用投影；业务组件通过素材 ID、受控请求与回执访问。
+
+文件原件和项目业务记录属于不同账本。共享引用、版本和账号范围由素材端再次核验。</document>
+          <snippets>
+            <snippet>
+              <title>async def upload_intent</title>
+              <file>python/fpl_visual/media/transport/service/visual_upload.py</file>
+              <start>27</start>
+              <end>71</end>
+            </snippet>
+            <snippet>
+              <title>async def publish</title>
+              <file>python/fpl_visual/media/visual/visual_upload_stages.py</file>
+              <start>67</start>
+              <end>80</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+        </node>
+        <node>
+          <id>models</id>
+          <title>模型任务适配组件</title>
+          <description>冻结计划映射到 Core 任务与资源</description>
+          <document>## 职责
+按账号装配模型适配器，保留视觉工坊的模型协议，同时使用 Core 的公开任务与资源 API。
+
+`core-adapter.db` 记录计划、本地任务与 Core 任务 ID 的映射。先记录派发意图，再调用 `task.submit`；结果不明不自动重复提交。进入子图阅读执行与回写全过程。</document>
+          <snippets>
+            <snippet>
+              <title>async def child</title>
+              <file>python/fpl_visual/account_models.py</file>
+              <start>42</start>
+              <end>58</end>
+            </snippet>
+            <snippet>
+              <title>Core 提交前持久化意图，结果不明不自动重放</title>
+              <file>python/fpl_visual/core_models.py</file>
+              <start>42</start>
+              <end>77</end>
+            </snippet>
+          </snippets>
+          <childGraphId>generation-flow</childGraphId>
+        </node>
+        <node>
+          <id>rendering</id>
+          <title>本地渲染组件</title>
+          <description>确定性媒体处理、合成与导出</description>
+          <document>## 职责
+应用显式装配渲染组件，持有自己的渲染任务数据库。它承担本地媒体处理和导出，与经 Core 调用模型的付费生成任务分开。
+
+此图只概括边界，具体操作以公开渲染路由及装配为准。</document>
+          <snippets>
+            <snippet>
+              <title>transport.components["rendering"]</title>
+              <file>python/fpl_visual/service.py</file>
+              <start>111</start>
+              <end>126</end>
+            </snippet>
+            <snippet>
+              <title>def create_app</title>
+              <file>python/fpl_visual/assembly/rendering/application.py</file>
+              <start>69</start>
+              <end>133</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+        </node>
+        <node>
+          <id>core</id>
+          <title>公共 Core 能力</title>
+          <description>内嵌账号、模型任务与资源服务</description>
+          <document>## 边界
+桌面通过公共 `fpl_core.adapters` 绑定内嵌 Core；兼容服务保留 CorePool 接口。模型适配器调用公开的 `capabilities`、`task.submit`、`task.get`、`resource.chunk` 等能力。
+
+供应商与模型执行属于 Core 能力范围；本版本仅引用视觉工坊调用端，不复制 Core 私有实现，也不宣称外部供应商已运行验证。</document>
+          <snippets>
+            <snippet>
+              <title>本产品绑定公共 Core 嵌入适配器</title>
+              <file>python/fpl_visual/embedded.py</file>
+              <start>18</start>
+              <end>22</end>
+            </snippet>
+            <snippet>
+              <title>Core 提交前持久化意图，结果不明不自动重放</title>
+              <file>python/fpl_visual/core_models.py</file>
+              <start>42</start>
+              <end>77</end>
+            </snippet>
+            <snippet>
+              <title>async def catalog</title>
+              <file>python/fpl_visual/core_models.py</file>
+              <start>93</start>
+              <end>110</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+        </node>
+        <node>
+          <id>persistence</id>
+          <title>持久化与资源交接</title>
+          <description>组件数据库、媒体原件与公开交接</description>
+          <document>## 持久化边界
+工坊账本位于应用状态根目录的 `visual/service.db`，素材与渲染各有 `assets/service.db` 和 `rendering/service.db`；另有 `core-adapter.db` 和 `peers.db`。具体根目录由运行配置决定。
+
+跨组件传资源身份与受控字节流；跨工坊交接通过公开快照或签名分段协议，不能读取其他工坊数据库。进入子图查看写入、引用保护与清理顺序。</document>
+          <snippets>
+            <snippet>
+              <title>组件账本与数据库初始化路径</title>
+              <file>python/fpl_visual/service.py</file>
+              <start>22</start>
+              <end>46</end>
+            </snippet>
+            <snippet>
+              <title>项目结构与原件组成公开快照包</title>
+              <file>python/fpl_visual/workshop/snapshots/snapshot_exports.py</file>
+              <start>167</start>
+              <end>239</end>
+            </snippet>
+            <snippet>
+              <title>来自剪辑工坊的签名分段交接入口</title>
+              <file>python/fpl_visual/workshop/transport/segment_handoff_routes.py</file>
+              <start>13</start>
+              <end>40</end>
+            </snippet>
+          </snippets>
+          <childGraphId>resource-flow</childGraphId>
+        </node>
+      </nodes>
+      <edges>
+        <edge>
+          <id>desktop-web</id>
+          <title>加载创作界面</title>
+          <description />
+          <document>桌面运行库启动本机后端并打开 `/core/`，React 应用提供视觉工坊页面。</document>
+          <snippets>
+            <snippet>
+              <title>Electron 通过公共运行库启动 Python 桌面入口</title>
+              <file>desktop/main.mjs</file>
+              <start>1</start>
+              <end>13</end>
+            </snippet>
+            <snippet>
+              <title>项目、素材、画布与任务页面</title>
+              <file>web/src/app/entries/VisualApplication.tsx</file>
+              <start>14</start>
+              <end>108</end>
+            </snippet>
+          </snippets>
+          <from>desktop</from>
+          <to>web</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+        <edge>
+          <id>web-gateway</id>
+          <title>公开 HTTP 请求</title>
+          <description />
+          <document>前端使用生成客户端调用公开 API，例如分镜 PUT 请求携带 `expected_revision`。</document>
+          <snippets>
+            <snippet>
+              <title>export const saveStoryboard</title>
+              <file>web/src/features/visual-workshop/storyboard/api.ts</file>
+              <start>16</start>
+              <end>35</end>
+            </snippet>
+            <snippet>
+              <title>公开路由按所有权转发</title>
+              <file>python/fpl_visual/gateway.py</file>
+              <start>338</start>
+              <end>392</end>
+            </snippet>
+          </snippets>
+          <from>web</from>
+          <to>gateway</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+        <edge>
+          <id>dsh-gateway</id>
+          <title>可选工具请求</title>
+          <description />
+          <document>DSH 连接器将已登记操作转为本机应用请求；不接触业务数据库。</document>
+          <snippets>
+            <snippet>
+              <title>name: "request"</title>
+              <file>src/index.mjs</file>
+              <start>108</start>
+              <end>152</end>
+            </snippet>
+            <snippet>
+              <title>本机请求适配</title>
+              <file>src/client.mjs</file>
+              <start>1</start>
+              <end>65</end>
+            </snippet>
+          </snippets>
+          <from>dsh</from>
+          <to>gateway</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+        <edge>
+          <id>gateway-visual</id>
+          <title>按公开路由所有权分发</title>
+          <description />
+          <document>网关从路由契约确定目标组件，业务项目、分镜和生成路由装配在 visual。</document>
+          <snippets>
+            <snippet>
+              <title>公开路由按所有权转发</title>
+              <file>python/fpl_visual/gateway.py</file>
+              <start>338</start>
+              <end>392</end>
+            </snippet>
+            <snippet>
+              <title>app.include_router(project_router)</title>
+              <file>python/fpl_visual/assembly/application/application.py</file>
+              <start>161</start>
+              <end>194</end>
+            </snippet>
+          </snippets>
+          <from>gateway</from>
+          <to>visual</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+        <edge>
+          <id>gateway-assets</id>
+          <title>素材公开操作</title>
+          <description />
+          <document>素材相关公开操作按契约发往 assets；私有素材上传与授权路由不直接暴露为浏览器接口。</document>
+          <snippets>
+            <snippet>
+              <title>公开路由按所有权转发</title>
+              <file>python/fpl_visual/gateway.py</file>
+              <start>338</start>
+              <end>392</end>
+            </snippet>
+            <snippet>
+              <title>逻辑主机名映射到进程内 ASGI 应用</title>
+              <file>python/fpl_visual/internal.py</file>
+              <start>22</start>
+              <end>46</end>
+            </snippet>
+          </snippets>
+          <from>gateway</from>
+          <to>assets</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+        <edge>
+          <id>gateway-rendering</id>
+          <title>渲染公开操作</title>
+          <description />
+          <document>渲染公开路由按契约映射到已装配的 rendering 应用，不单独部署一个端口。</document>
+          <snippets>
+            <snippet>
+              <title>公开路由按所有权转发</title>
+              <file>python/fpl_visual/gateway.py</file>
+              <start>338</start>
+              <end>392</end>
+            </snippet>
+            <snippet>
+              <title>transport.components["rendering"]</title>
+              <file>python/fpl_visual/service.py</file>
+              <start>111</start>
+              <end>126</end>
+            </snippet>
+          </snippets>
+          <from>gateway</from>
+          <to>rendering</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+        <edge>
+          <id>visual-models</id>
+          <title>准备计划／查任务</title>
+          <description />
+          <document>业务先冻结输入和任务计划，再通过 GenerationPeer 准备模型任务、结算决议并读取执行状态。</document>
+          <snippets>
+            <snippet>
+              <title>冻结输入、准备计划并提交工坊任务</title>
+              <file>python/fpl_visual/workshop/generation/generation_intake.py</file>
+              <start>47</start>
+              <end>76</end>
+            </snippet>
+            <snippet>
+              <title>async def prepare</title>
+              <file>python/fpl_visual/workshop/generation/generation_peer.py</file>
+              <start>125</start>
+              <end>144</end>
+            </snippet>
+          </snippets>
+          <from>visual</from>
+          <to>models</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+        <edge>
+          <id>visual-assets</id>
+          <title>素材 ID／引用回执</title>
+          <description />
+          <document>业务通过素材准备、受控上传与引用提交操作关联原件；不直写素材私有表。</document>
+          <snippets>
+            <snippet>
+              <title>上传暂存、源事务和引用结算</title>
+              <file>python/fpl_visual/workshop/uploads.py</file>
+              <start>172</start>
+              <end>251</end>
+            </snippet>
+            <snippet>
+              <title>业务事务与引用回执同事务提交</title>
+              <file>python/fpl_visual/media/clients/reference_mutations.py</file>
+              <start>170</start>
+              <end>209</end>
+            </snippet>
+          </snippets>
+          <from>visual</from>
+          <to>assets</to>
+          <evidence>traced</evidence>
+          <annotations>
+            <annotation>
+              <id>visual-assets-note</id>
+              <title>进程内调用</title>
+              <description />
+              <document>这些带逻辑主机名的请求通过 ComponentTransport 进入同进程 ASGI 组件；图上的箭头不是独立服务部署证据。</document>
+              <snippets>
+                <snippet>
+                  <title>上传暂存、源事务和引用结算</title>
+                  <file>python/fpl_visual/workshop/uploads.py</file>
+                  <start>172</start>
+                  <end>251</end>
+                </snippet>
+                <snippet>
+                  <title>业务事务与引用回执同事务提交</title>
+                  <file>python/fpl_visual/media/clients/reference_mutations.py</file>
+                  <start>170</start>
+                  <end>209</end>
+                </snippet>
+              </snippets>
+            </annotation>
+          </annotations>
+        </edge>
+        <edge>
+          <id>models-core</id>
+          <title>Core 任务／资源 API</title>
+          <description />
+          <document>模型适配器将执行参数提交 Core，持久保存任务映射，并通过资源分块接口取回结果。</document>
+          <snippets>
+            <snippet>
+              <title>Core 提交前持久化意图，结果不明不自动重放</title>
+              <file>python/fpl_visual/core_models.py</file>
+              <start>42</start>
+              <end>77</end>
+            </snippet>
+            <snippet>
+              <title>async def download</title>
+              <file>python/fpl_visual/core_models.py</file>
+              <start>451</start>
+              <end>516</end>
+            </snippet>
+          </snippets>
+          <from>models</from>
+          <to>core</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+        <edge>
+          <id>visual-store</id>
+          <title>业务版本与任务回执</title>
+          <description />
+          <document>项目与任务写入 visual 自有账本；先保存本地决议，再结算跨组件效果。</document>
+          <snippets>
+            <snippet>
+              <title>组件账本与数据库初始化路径</title>
+              <file>python/fpl_visual/service.py</file>
+              <start>22</start>
+              <end>46</end>
+            </snippet>
+            <snippet>
+              <title>版本校验、工坊任务与派发决议持久化</title>
+              <file>python/fpl_visual/workshop/storage/generation_intake.py</file>
+              <start>81</start>
+              <end>185</end>
+            </snippet>
+          </snippets>
+          <from>visual</from>
+          <to>persistence</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+        <edge>
+          <id>assets-store</id>
+          <title>素材记录与原件</title>
+          <description />
+          <document>素材组件持有素材记录、上传状态与原件存储路径；原件只有在源事务确认后发布。</document>
+          <snippets>
+            <snippet>
+              <title>async def publish</title>
+              <file>python/fpl_visual/media/visual/visual_upload_stages.py</file>
+              <start>67</start>
+              <end>80</end>
+            </snippet>
+            <snippet>
+              <title>class AssetStorage</title>
+              <file>python/fpl_visual/media/storage/file_paths.py</file>
+              <start>29</start>
+              <end>78</end>
+            </snippet>
+          </snippets>
+          <from>assets</from>
+          <to>persistence</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+        <edge>
+          <id>rendering-store</id>
+          <title>渲染独立账本</title>
+          <description />
+          <document>应用以 rendering/service.db 装配渲染组件；路径相对于配置后的应用状态根目录。</document>
+          <snippets>
+            <snippet>
+              <title>transport.components["rendering"]</title>
+              <file>python/fpl_visual/service.py</file>
+              <start>111</start>
+              <end>126</end>
+            </snippet>
+          </snippets>
+          <from>rendering</from>
+          <to>persistence</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+      </edges>
+    </graph>
+    <graph>
+      <id>creation-flow</id>
+      <title>创作业务 · 责任泳道</title>
+      <kind>flow</kind>
+      <direction>DOWN</direction>
+      <nodes>
+        <node>
+          <id>script</id>
+          <title>编辑剧情与选段</title>
+          <description>分集、场景、镜头文本与来源版本</description>
+          <document>## 输入与持久化
+用户编辑剧本，通过项目 script API 保存。分镜来源保存剧本摘录和定位信息；正文变化后需重新核对来源。
+
+此处表示用户创作过程，不宣称系统自动从故事生成全部设定和镜头。</document>
+          <snippets>
+            <snippet>
+              <title>async def put_visual_script</title>
+              <file>python/fpl_visual/workshop/transport/creative_workflow_http.py</file>
+              <start>62</start>
+              <end>70</end>
+            </snippet>
+            <snippet>
+              <title>const excerpt = scene.text.slice</title>
+              <file>web/src/features/visual-workshop/creative/ScriptWorkspace.tsx</file>
+              <start>437</start>
+              <end>463</end>
+            </snippet>
+            <snippet>
+              <title>export function locateExcerpt</title>
+              <file>web/src/features/visual-workshop/storyboard/scriptSource.ts</file>
+              <start>3</start>
+              <end>19</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <laneId>ui</laneId>
+          <step>1</step>
+        </node>
+        <node>
+          <id>cards</id>
+          <title>角色／场景／道具资产</title>
+          <description>设定卡、候选素材、采用图与卡片版本</description>
+          <document>## 输入与所有权
+用户维护设定卡，卡片可引用候选图、采用图、声音与模型素材。保存时先核对项目、卡片权限和素材身份，再写入业务记录。
+
+剧情和资产可以并行整理；它们在分镜和制作节点通过明确的关联 ID 汇合。</document>
+          <snippets>
+            <snippet>
+              <title>async def save_card</title>
+              <file>python/fpl_visual/workshop/creative_workflow.py</file>
+              <start>31</start>
+              <end>73</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <laneId>business</laneId>
+          <step>1</step>
+        </node>
+        <node>
+          <id>shots</id>
+          <title>分镜文档</title>
+          <description>摘录、景别、运镜、对白与卡片关联</description>
+          <document>## 数据
+分镜包含来源摘录、镜头描述、景别、运镜、时长、对白、声音、设定卡 ID 和制作节点 ID。保存携带分镜 revision。
+
+关联卡片与选用参考图是显式操作，不能把流程箭头解释为自动生成分镜。</document>
+          <snippets>
+            <snippet>
+              <title>export type Storyboard</title>
+              <file>web/src/features/visual-workshop/storyboard/api.ts</file>
+              <start>4</start>
+              <end>46</end>
+            </snippet>
+            <snippet>
+              <title>web/src/features/visual-workshop/storyboard/shotPlans.ts</title>
+              <file>web/src/features/visual-workshop/storyboard/shotPlans.ts</file>
+              <start>1</start>
+              <end>56</end>
+            </snippet>
+            <snippet>
+              <title>async def save</title>
+              <file>python/fpl_visual/workshop/storyboard/records.py</file>
+              <start>29</start>
+              <end>133</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <laneId>business</laneId>
+          <step>2</step>
+        </node>
+        <node>
+          <id>production</id>
+          <title>画布制作节点</title>
+          <description>镜头提示词、参考图和生成参数草稿</description>
+          <document>## 数据转换
+新视频制作节点由镜头描述、景别、运镜、对白和声音组成初始提示词。采用的设定图转为素材 ID，并记录卡片 ID 与 revision。
+
+初次创建后，既有节点设置由用户维护；分镜修改不会无条件覆盖已经编辑的生成草稿。</document>
+          <snippets>
+            <snippet>
+              <title>export async function productionDraft</title>
+              <file>web/src/features/visual-workshop/storyboard/productionDraft.ts</file>
+              <start>8</start>
+              <end>69</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <laneId>ui</laneId>
+          <step>3</step>
+        </node>
+        <node>
+          <id>inputs</id>
+          <title>冻结生成输入</title>
+          <description>素材身份、引用顺序、草稿与输入版本</description>
+          <document>## 提交快照
+提交时解析实际参考素材并冻结节点草稿、引用边和输入版本；校验画布 revision。任务保存真实提交参数和来源快照，供输出追溯。</document>
+          <snippets>
+            <snippet>
+              <title>async def resolve</title>
+              <file>python/fpl_visual/workshop/storage/generation_intake.py</file>
+              <start>38</start>
+              <end>56</end>
+            </snippet>
+            <snippet>
+              <title>async def attach</title>
+              <file>python/fpl_visual/workshop/storage/generation_intake.py</file>
+              <start>172</start>
+              <end>192</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <laneId>business</laneId>
+          <step>4</step>
+        </node>
+        <node>
+          <id>tasks</id>
+          <title>执行生成任务</title>
+          <description>计划决议、Core 回执与任务投影</description>
+          <document>## 执行边界
+任务经模型适配组件进入 Core；工坊通过轮询得到状态、进度及结果元数据。请求批量提交可能部分接受，前端提示已接受数量。
+
+进入总览的模型任务子图，可阅读取消和结果不明的处理。</document>
+          <snippets>
+            <snippet>
+              <title>冻结输入、准备计划并提交工坊任务</title>
+              <file>python/fpl_visual/workshop/generation/generation_intake.py</file>
+              <start>47</start>
+              <end>76</end>
+            </snippet>
+            <snippet>
+              <title>Core 提交前持久化意图，结果不明不自动重放</title>
+              <file>python/fpl_visual/core_models.py</file>
+              <start>42</start>
+              <end>77</end>
+            </snippet>
+            <snippet>
+              <title>export async function submitGenerationTasks</title>
+              <file>web/src/features/visual-workshop/generation/generationSubmission.ts</file>
+              <start>11</start>
+              <end>46</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <laneId>models</laneId>
+          <step>4</step>
+        </node>
+        <node>
+          <id>outputs</id>
+          <title>校验并暂存生成原件</title>
+          <description>素材身份、原件字节与封存回执</description>
+          <document>## 素材处理责任
+模型完成后下载精确原件，核对 MIME、长度与 SHA256，经受控上传暂存到 Assets。暂存回执交给创作业务写入输出历史。
+
+本节点只表示素材处理环节；画布和输出历史由右侧连线返回创作业务处理。</document>
+          <snippets>
+            <snippet>
+              <title>async def download</title>
+              <file>python/fpl_visual/workshop/generation/generation_output.py</file>
+              <start>40</start>
+              <end>73</end>
+            </snippet>
+            <snippet>
+              <title>校验模型结果并写入素材与输出历史</title>
+              <file>python/fpl_visual/workshop/generation/generation_output.py</file>
+              <start>79</start>
+              <end>174</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <laneId>assets</laneId>
+          <step>5</step>
+        </node>
+        <node>
+          <id>selected</id>
+          <title>预览与选用</title>
+          <description>采用输出 ID，保留历史与来源</description>
+          <document>## 用户选择
+用户从输出历史选用最终版本，服务端核对当前画布和目标节点后更新选择。输出保留任务与输入来源，可恢复输入绑定。
+
+选用不会抹去其他历史版本。</document>
+          <snippets>
+            <snippet>
+              <title>async def select_final_output</title>
+              <file>python/fpl_visual/workshop/canvas_writes.py</file>
+              <start>225</start>
+              <end>234</end>
+            </snippet>
+            <snippet>
+              <title>async def bind_output_input</title>
+              <file>python/fpl_visual/workshop/canvas_writes.py</file>
+              <start>234</start>
+              <end>254</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <laneId>ui</laneId>
+          <step>7</step>
+        </node>
+        <node>
+          <id>delivery</id>
+          <title>快照导出与工坊交接</title>
+          <description>项目结构包、原件和持久交接回执</description>
+          <document>## 交付
+项目快照通过公开导出流程组合结构和受控原件。剪辑工坊的分段交接在本仓库实现为 Video → Visual 接收，不把它画成相反方向的现成功能。
+
+跨工坊引用与字节访问都受账号和精确授权范围约束。</document>
+          <snippets>
+            <snippet>
+              <title>项目结构与原件组成公开快照包</title>
+              <file>python/fpl_visual/workshop/snapshots/snapshot_exports.py</file>
+              <start>167</start>
+              <end>239</end>
+            </snippet>
+            <snippet>
+              <title>来自剪辑工坊的签名分段交接入口</title>
+              <file>python/fpl_visual/workshop/transport/segment_handoff_routes.py</file>
+              <start>13</start>
+              <end>40</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <laneId>business</laneId>
+          <step>8</step>
+        </node>
+        <node>
+          <id>history</id>
+          <title>回写输出历史与画布</title>
+          <description>输出版本、输入快照与引用结算</description>
+          <document>## 创作业务责任
+工坊事务登记输出历史、输入快照和 pending 引用回执并更新画布版本。随后结算素材引用；这些业务记录不由素材组件拥有。
+
+这一泳道交接来自 GenerationOutput.publish 与上传提交协议，不是简单的阶段先后。</document>
+          <snippets>
+            <snippet>
+              <title>async def download</title>
+              <file>python/fpl_visual/workshop/generation/generation_output.py</file>
+              <start>40</start>
+              <end>73</end>
+            </snippet>
+            <snippet>
+              <title>校验模型结果并写入素材与输出历史</title>
+              <file>python/fpl_visual/workshop/generation/generation_output.py</file>
+              <start>79</start>
+              <end>174</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <laneId>business</laneId>
+          <step>6</step>
+        </node>
+      </nodes>
+      <edges>
+        <edge>
+          <id>script-shot</id>
+          <title>摘录与来源定位</title>
+          <description />
+          <document>用户从剧本选段建立或关联分镜，保存摘录、来源 revision 及偏移；locateExcerpt 优先匹配偏移，否则仅接受唯一精确摘录。</document>
+          <snippets>
+            <snippet>
+              <title>const excerpt = scene.text.slice</title>
+              <file>web/src/features/visual-workshop/creative/ScriptWorkspace.tsx</file>
+              <start>437</start>
+              <end>463</end>
+            </snippet>
+            <snippet>
+              <title>export function locateExcerpt</title>
+              <file>web/src/features/visual-workshop/storyboard/scriptSource.ts</file>
+              <start>3</start>
+              <end>19</end>
+            </snippet>
+          </snippets>
+          <from>script</from>
+          <to>shots</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+        <edge>
+          <id>card-shot</id>
+          <title>关联设定卡 ID</title>
+          <description />
+          <document>分镜文档保存 card_ids；制作草稿按这些 ID 获取已采用设定图。此关系由用户明确选择。</document>
+          <snippets>
+            <snippet>
+              <title>const usable</title>
+              <file>web/src/features/visual-workshop/storyboard/productionDraft.ts</file>
+              <start>26</start>
+              <end>60</end>
+            </snippet>
+          </snippets>
+          <from>cards</from>
+          <to>shots</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+        <edge>
+          <id>shot-production</id>
+          <title>创建制作草稿</title>
+          <description />
+          <document>新制作节点使用镜头描述及声音等字段生成初始提示词；已有设置保持用户所有权。</document>
+          <snippets>
+            <snippet>
+              <title>export async function productionDraft</title>
+              <file>web/src/features/visual-workshop/storyboard/productionDraft.ts</file>
+              <start>8</start>
+              <end>69</end>
+            </snippet>
+          </snippets>
+          <from>shots</from>
+          <to>production</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+        <edge>
+          <id>card-production</id>
+          <title>采用图与卡片版本</title>
+          <description />
+          <document>制作草稿引用采用图，并写入 card_id、card_revision 与素材身份，供提交核验。</document>
+          <snippets>
+            <snippet>
+              <title>const usable</title>
+              <file>web/src/features/visual-workshop/storyboard/productionDraft.ts</file>
+              <start>26</start>
+              <end>69</end>
+            </snippet>
+          </snippets>
+          <from>cards</from>
+          <to>production</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+        <edge>
+          <id>production-input</id>
+          <title>提交草稿与参考关系</title>
+          <description />
+          <document>提交传 canvas_node_id 和预期版本；后端从真实引用解析并冻结输入快照。</document>
+          <snippets>
+            <snippet>
+              <title>export async function submitGenerationTasks</title>
+              <file>web/src/features/visual-workshop/generation/generationSubmission.ts</file>
+              <start>11</start>
+              <end>46</end>
+            </snippet>
+            <snippet>
+              <title>async def resolve</title>
+              <file>python/fpl_visual/workshop/storage/generation_intake.py</file>
+              <start>38</start>
+              <end>56</end>
+            </snippet>
+          </snippets>
+          <from>production</from>
+          <to>inputs</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+        <edge>
+          <id>input-tasks</id>
+          <title>冻结计划与任务 ID</title>
+          <description />
+          <document>工坊先持久准备决议，模型侧准备成功后，在源事务中保存任务、绑定画布并置 activate。</document>
+          <snippets>
+            <snippet>
+              <title>冻结输入、准备计划并提交工坊任务</title>
+              <file>python/fpl_visual/workshop/generation/generation_intake.py</file>
+              <start>47</start>
+              <end>76</end>
+            </snippet>
+            <snippet>
+              <title>版本校验、工坊任务与派发决议持久化</title>
+              <file>python/fpl_visual/workshop/storage/generation_intake.py</file>
+              <start>81</start>
+              <end>185</end>
+            </snippet>
+          </snippets>
+          <from>inputs</from>
+          <to>tasks</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+        <edge>
+          <id>task-output</id>
+          <title>结果描述与校验字节流</title>
+          <description />
+          <document>工坊在远端完成后下载精确的结果原件，校验元数据和字节摘要，再写入素材与历史。</document>
+          <snippets>
+            <snippet>
+              <title>async def download</title>
+              <file>python/fpl_visual/workshop/generation/generation_output.py</file>
+              <start>40</start>
+              <end>73</end>
+            </snippet>
+            <snippet>
+              <title>校验模型结果并写入素材与输出历史</title>
+              <file>python/fpl_visual/workshop/generation/generation_output.py</file>
+              <start>79</start>
+              <end>174</end>
+            </snippet>
+          </snippets>
+          <from>tasks</from>
+          <to>outputs</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+        <edge>
+          <id>output-selected</id>
+          <title>用户选择最终输出</title>
+          <description />
+          <document>输出可预览，选用通过明确的 set_final 操作并核对版本完成；不会自动替用户采用。</document>
+          <snippets>
+            <snippet>
+              <title>async def select_final_output</title>
+              <file>python/fpl_visual/workshop/canvas_writes.py</file>
+              <start>225</start>
+              <end>234</end>
+            </snippet>
+          </snippets>
+          <from>history</from>
+          <to>selected</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+        <edge>
+          <id>selected-delivery</id>
+          <title>导出项目与当前画布</title>
+          <description />
+          <document>项目快照收集当前项目、画布和被使用原件，经授权生成公开包。导出也可在创作其他阶段执行，本连线表示典型交付路径。</document>
+          <snippets>
+            <snippet>
+              <title>项目结构与原件组成公开快照包</title>
+              <file>python/fpl_visual/workshop/snapshots/snapshot_exports.py</file>
+              <start>167</start>
+              <end>239</end>
+            </snippet>
+          </snippets>
+          <from>selected</from>
+          <to>delivery</to>
+          <evidence>inferred</evidence>
+          <annotations>
+            <annotation>
+              <id>selected-delivery-note</id>
+              <title>典型创作顺序</title>
+              <description />
+              <document>选用后导出是用户工作流程，不是 select_final_output 直接调用导出函数。快照导出还会收集符合规则的其他项目内容。</document>
+              <snippets>
+                <snippet>
+                  <title>项目结构与原件组成公开快照包</title>
+                  <file>python/fpl_visual/workshop/snapshots/snapshot_exports.py</file>
+                  <start>167</start>
+                  <end>239</end>
+                </snippet>
+              </snippets>
+            </annotation>
+          </annotations>
+        </edge>
+        <edge>
+          <id>output-history</id>
+          <title>素材身份与暂存回执</title>
+          <description />
+          <document>Assets 的受控上传回执进入工坊源事务，工坊登记输出历史与 pending 引用决议。</document>
+          <snippets>
+            <snippet>
+              <title>async def download</title>
+              <file>python/fpl_visual/workshop/generation/generation_output.py</file>
+              <start>40</start>
+              <end>73</end>
+            </snippet>
+            <snippet>
+              <title>校验模型结果并写入素材与输出历史</title>
+              <file>python/fpl_visual/workshop/generation/generation_output.py</file>
+              <start>79</start>
+              <end>174</end>
+            </snippet>
+          </snippets>
+          <from>outputs</from>
+          <to>history</to>
+          <evidence>traced</evidence>
+        </edge>
+      </edges>
+      <lanes>
+        <lane>
+          <id>ui</id>
+          <title>使用者与界面</title>
+          <description>编辑、提交、预览与选用</description>
+        </lane>
+        <lane>
+          <id>business</id>
+          <title>创作业务</title>
+          <description>项目、分镜、画布与输出历史</description>
+        </lane>
+        <lane>
+          <id>models</id>
+          <title>模型／Core</title>
+          <description>任务执行、状态与结果</description>
+        </lane>
+        <lane>
+          <id>assets</id>
+          <title>素材管理</title>
+          <description>受控原件与素材身份</description>
+        </lane>
+      </lanes>
+    </graph>
+    <graph>
+      <id>generation-flow</id>
+      <title>生成与恢复 · 责任泳道</title>
+      <kind>flow</kind>
+      <direction>DOWN</direction>
+      <nodes>
+        <node>
+          <id>request</id>
+          <title>提交与版本校验</title>
+          <description>项目、节点、画布版本与输入参数</description>
+          <document>## 入口
+公开 generation-tasks API 接收模型参数与目标节点，绑定账号与会话。入库阶段检查画布 revision、节点类型与项目设计引用。
+
+批量前端请求可能部分接受，不能整体盲目重发。</document>
+          <snippets>
+            <snippet>
+              <title>async def create_generation_task</title>
+              <file>python/fpl_visual/workshop/transport/generation_http.py</file>
+              <start>25</start>
+              <end>37</end>
+            </snippet>
+            <snippet>
+              <title>async def attach</title>
+              <file>python/fpl_visual/workshop/storage/generation_intake.py</file>
+              <start>172</start>
+              <end>192</end>
+            </snippet>
+            <snippet>
+              <title>export async function submitGenerationTasks</title>
+              <file>web/src/features/visual-workshop/generation/generationSubmission.ts</file>
+              <start>11</start>
+              <end>46</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <laneId>ui</laneId>
+          <step>1</step>
+        </node>
+        <node>
+          <id>plan</id>
+          <title>冻结输入并准备计划</title>
+          <description>解析引用、计划摘要与准备决议</description>
+          <document>## 顺序
+先补送待结算引用，再查询模型能力、解析参考、冻结输入与 provenance，创建包含 task_id 的不可变计划。源账本记录 preparing，模型侧准备后再提交源任务。</document>
+          <snippets>
+            <snippet>
+              <title>冻结输入、准备计划并提交工坊任务</title>
+              <file>python/fpl_visual/workshop/generation/generation_intake.py</file>
+              <start>47</start>
+              <end>76</end>
+            </snippet>
+            <snippet>
+              <title>async def plan</title>
+              <file>python/fpl_visual/workshop/generation/generation_intake.py</file>
+              <start>65</start>
+              <end>97</end>
+            </snippet>
+            <snippet>
+              <title>async def resolve</title>
+              <file>python/fpl_visual/workshop/storage/generation_intake.py</file>
+              <start>38</start>
+              <end>56</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <laneId>business</laneId>
+          <step>2</step>
+        </node>
+        <node>
+          <id>activation</id>
+          <title>源事务激活决议</title>
+          <description>任务、画布绑定与 activate 原子保存</description>
+          <document>## 决议
+源事务写入任务与 dispatch 映射并绑定画布，决议置 activate。后台 GenerationDecisions 将持久源结果交给模型侧，成功后置 active。
+
+重启时未完成准备改为 abort；不能把尚不明确的已提交任务回滚成可自动重发。</document>
+          <snippets>
+            <snippet>
+              <title>版本校验、工坊任务与派发决议持久化</title>
+              <file>python/fpl_visual/workshop/storage/generation_intake.py</file>
+              <start>81</start>
+              <end>185</end>
+            </snippet>
+            <snippet>
+              <title>async def recover</title>
+              <file>python/fpl_visual/workshop/generation/generation_decisions.py</file>
+              <start>17</start>
+              <end>50</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <laneId>business</laneId>
+          <step>3</step>
+        </node>
+        <node>
+          <id>execution</id>
+          <title>Core 任务执行</title>
+          <description>持久派发意图、Core ID 与进度</description>
+          <document>## 提交
+Models 使用 ModelLedger 记录 started 后再调用 Core 的 task.submit；获得回执后绑定 Core ID。轮询通过公开任务协议查询状态。
+
+外部供应商调用由 Core 负责，本次仅静态梳理调用端。</document>
+          <snippets>
+            <snippet>
+              <title>Core 提交前持久化意图，结果不明不自动重放</title>
+              <file>python/fpl_visual/core_models.py</file>
+              <start>42</start>
+              <end>77</end>
+            </snippet>
+            <snippet>
+              <title>def dispatch</title>
+              <file>python/fpl_visual/model_ledger.py</file>
+              <start>125</start>
+              <end>143</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <laneId>models</laneId>
+          <step>4</step>
+        </node>
+        <node>
+          <id>projection</id>
+          <title>轮询与状态投影</title>
+          <description>回执 revision、进度与执行阶段</description>
+          <document>## 状态
+GenerationRunner 只处理 active 决议下的活跃任务，按 provider_revision 过滤旧回执。远端 completed 时，本地仍先处于 processing，等待结果入库与引用结算。</document>
+          <snippets>
+            <snippet>
+              <title>async def run</title>
+              <file>python/fpl_visual/workshop/generation/generation_runner.py</file>
+              <start>72</start>
+              <end>120</end>
+            </snippet>
+            <snippet>
+              <title>async def apply_remote</title>
+              <file>python/fpl_visual/workshop/generation/generation_runner.py</file>
+              <start>114</start>
+              <end>140</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <laneId>business</laneId>
+          <step>5</step>
+        </node>
+        <node>
+          <id>materialize</id>
+          <title>验证并暂存结果</title>
+          <description>精确大小、MIME 和 SHA256</description>
+          <document>## 结果
+模型资源经 Core 分块接口取回并校验，工坊再次校验下载响应与文件字节。素材端暂存受控上传，不能直接从结果 URL 当作已落库素材。</document>
+          <snippets>
+            <snippet>
+              <title>async def download</title>
+              <file>python/fpl_visual/core_models.py</file>
+              <start>451</start>
+              <end>516</end>
+            </snippet>
+            <snippet>
+              <title>async def download</title>
+              <file>python/fpl_visual/workshop/generation/generation_output.py</file>
+              <start>40</start>
+              <end>73</end>
+            </snippet>
+            <snippet>
+              <title>上传暂存、源事务和引用结算</title>
+              <file>python/fpl_visual/workshop/uploads.py</file>
+              <start>172</start>
+              <end>251</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <laneId>assets</laneId>
+          <step>6</step>
+        </node>
+        <node>
+          <id>publish</id>
+          <title>写历史并结算引用</title>
+          <description>业务输出、素材发布与 pending 回执</description>
+          <document>## 提交边界
+结果写入输出历史、画布 revision、pending_asset_id 和 pending_receipt_id，随后按持久源回执结算 Assets 引用。发生版本冲突时重新读取当前状态，不覆盖用户的新画布。</document>
+          <snippets>
+            <snippet>
+              <title>校验模型结果并写入素材与输出历史</title>
+              <file>python/fpl_visual/workshop/generation/generation_output.py</file>
+              <start>79</start>
+              <end>174</end>
+            </snippet>
+            <snippet>
+              <title>业务事务与引用回执同事务提交</title>
+              <file>python/fpl_visual/media/clients/reference_mutations.py</file>
+              <start>170</start>
+              <end>209</end>
+            </snippet>
+            <snippet>
+              <title>按持久化决议结算素材引用</title>
+              <file>python/fpl_visual/media/clients/reference_mutations.py</file>
+              <start>255</start>
+              <end>322</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <laneId>business</laneId>
+          <step>7</step>
+        </node>
+        <node>
+          <id>completed</id>
+          <title>工坊任务最终完成</title>
+          <description>result_asset_id 与完成时间</description>
+          <document>## 完成条件
+finish 先 deliver 引用回执，再在工坊账本更新 result_asset_id、status=completed 和 progress=100，清空 pending 字段。随后可确认远端结果接收。
+
+远端成功不等于本步骤已经完成。</document>
+          <snippets>
+            <snippet>
+              <title>async def finish</title>
+              <file>python/fpl_visual/workshop/generation/generation_runner.py</file>
+              <start>139</start>
+              <end>158</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <laneId>business</laneId>
+          <step>8</step>
+        </node>
+        <node>
+          <id>controls</id>
+          <title>取消与结果恢复</title>
+          <description>核对状态和版本后取消或重试落盘</description>
+          <document>## 控制
+取消仅对符合当前状态和 revision 的任务执行，远端确认后再投影本地。工坊保留已有结果的重试落盘入口，但当前 Core 适配器拒绝非 cancel 的远端自动重试，并返回 automatic_retry_forbidden。
+
+结果待核对时保留原任务账本；不能将恢复入口理解为重新发起付费生成。</document>
+          <snippets>
+            <snippet>
+              <title>async def change</title>
+              <file>python/fpl_visual/workshop/generation/generation_controls.py</file>
+              <start>36</start>
+              <end>111</end>
+            </snippet>
+            <snippet>
+              <title>if action != "cancel":</title>
+              <file>python/fpl_visual/core_models.py</file>
+              <start>425</start>
+              <end>436</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <laneId>business</laneId>
+          <step>9</step>
+        </node>
+        <node>
+          <id>uncertain</id>
+          <title>提交结果待核对</title>
+          <description>保留 started，禁止自动重复付费提交</description>
+          <document>## 结果不明
+提交前记录 started，调用异常且无法确认失败时将 uncertain 置位。重启会将未绑定 Core ID 的已开始提交标记待核对。
+
+通过原请求 ID 核对 Core 任务，再用显式 core-reconcile 绑定结果；后台不会因超时而重新提交。</document>
+          <snippets>
+            <snippet>
+              <title>Core 提交前持久化意图，结果不明不自动重放</title>
+              <file>python/fpl_visual/core_models.py</file>
+              <start>42</start>
+              <end>77</end>
+            </snippet>
+            <snippet>
+              <title>def recover_unconfirmed</title>
+              <file>python/fpl_visual/model_ledger.py</file>
+              <start>168</start>
+              <end>172</end>
+            </snippet>
+            <snippet>
+              <title>@app.post("/v1/app/core-reconcile")</title>
+              <file>python/fpl_visual/gateway.py</file>
+              <start>154</start>
+              <end>178</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <laneId>models</laneId>
+          <step>5</step>
+        </node>
+      </nodes>
+      <edges>
+        <edge>
+          <id>request-plan</id>
+          <title>有效请求与参考快照</title>
+          <description />
+          <document>请求经生成入口绑定账号，输入解析保存实际引用与快照。</document>
+          <snippets>
+            <snippet>
+              <title>async def create_generation_task</title>
+              <file>python/fpl_visual/workshop/transport/generation_http.py</file>
+              <start>25</start>
+              <end>37</end>
+            </snippet>
+            <snippet>
+              <title>async def resolve</title>
+              <file>python/fpl_visual/workshop/storage/generation_intake.py</file>
+              <start>38</start>
+              <end>56</end>
+            </snippet>
+          </snippets>
+          <from>request</from>
+          <to>plan</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+        <edge>
+          <id>plan-activate</id>
+          <title>模型准备回执＋源事务</title>
+          <description />
+          <document>peer.prepare 返回任务参数后，工坊事务提交任务、dispatch 和 activate 决议。</document>
+          <snippets>
+            <snippet>
+              <title>冻结输入、准备计划并提交工坊任务</title>
+              <file>python/fpl_visual/workshop/generation/generation_intake.py</file>
+              <start>47</start>
+              <end>76</end>
+            </snippet>
+            <snippet>
+              <title>版本校验、工坊任务与派发决议持久化</title>
+              <file>python/fpl_visual/workshop/storage/generation_intake.py</file>
+              <start>81</start>
+              <end>185</end>
+            </snippet>
+          </snippets>
+          <from>plan</from>
+          <to>activation</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+        <edge>
+          <id>activate-execution</id>
+          <title>持久决议驱动派发</title>
+          <description />
+          <document>后台送出 activate／abort，模型侧按已结算的任务计划进入 Core 派发队列。</document>
+          <snippets>
+            <snippet>
+              <title>async def deliver</title>
+              <file>python/fpl_visual/workshop/generation/generation_decisions.py</file>
+              <start>34</start>
+              <end>52</end>
+            </snippet>
+            <snippet>
+              <title>Core 提交前持久化意图，结果不明不自动重放</title>
+              <file>python/fpl_visual/core_models.py</file>
+              <start>42</start>
+              <end>77</end>
+            </snippet>
+          </snippets>
+          <from>activation</from>
+          <to>execution</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+        <edge>
+          <id>execution-status</id>
+          <title>Core ID 与状态回执</title>
+          <description />
+          <document>工坊读取模型任务状态，并按远端 revision 更新进度和执行信息。</document>
+          <snippets>
+            <snippet>
+              <title>async def status</title>
+              <file>python/fpl_visual/workshop/generation/generation_peer.py</file>
+              <start>165</start>
+              <end>171</end>
+            </snippet>
+            <snippet>
+              <title>async def apply_remote</title>
+              <file>python/fpl_visual/workshop/generation/generation_runner.py</file>
+              <start>114</start>
+              <end>140</end>
+            </snippet>
+          </snippets>
+          <from>execution</from>
+          <to>projection</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+        <edge>
+          <id>status-result</id>
+          <title>远端 completed 与结果描述</title>
+          <description />
+          <document>仅当结果存在且可验证时进入下载和发布；本地此时仍是 processing。</document>
+          <snippets>
+            <snippet>
+              <title>async def run</title>
+              <file>python/fpl_visual/workshop/generation/generation_runner.py</file>
+              <start>72</start>
+              <end>120</end>
+            </snippet>
+          </snippets>
+          <from>projection</from>
+          <to>materialize</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+        <edge>
+          <id>result-publish</id>
+          <title>验证原件与素材回执</title>
+          <description />
+          <document>受控上传封存后，在工坊事务中建立输出历史和 pending 引用回执。</document>
+          <snippets>
+            <snippet>
+              <title>校验模型结果并写入素材与输出历史</title>
+              <file>python/fpl_visual/workshop/generation/generation_output.py</file>
+              <start>79</start>
+              <end>174</end>
+            </snippet>
+            <snippet>
+              <title>上传暂存、源事务和引用结算</title>
+              <file>python/fpl_visual/workshop/uploads.py</file>
+              <start>172</start>
+              <end>251</end>
+            </snippet>
+          </snippets>
+          <from>materialize</from>
+          <to>publish</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+        <edge>
+          <id>publish-complete</id>
+          <title>引用结算完成</title>
+          <description />
+          <document>finish 先完成引用回执交付，再将任务标为 completed。</document>
+          <snippets>
+            <snippet>
+              <title>async def finish</title>
+              <file>python/fpl_visual/workshop/generation/generation_runner.py</file>
+              <start>139</start>
+              <end>158</end>
+            </snippet>
+          </snippets>
+          <from>publish</from>
+          <to>completed</to>
+          <evidence>traced</evidence>
+          <annotations>
+            <annotation>
+              <id>publish-complete-note</id>
+              <title>最终完成边界</title>
+              <description />
+              <document>只有经过素材落盘、源输出事务和引用结算，result_asset_id 才成为最终结果。该顺序来自源码调用链，不是本次执行了生成测试。</document>
+              <snippets>
+                <snippet>
+                  <title>async def finish</title>
+                  <file>python/fpl_visual/workshop/generation/generation_runner.py</file>
+                  <start>139</start>
+                  <end>158</end>
+                </snippet>
+              </snippets>
+            </annotation>
+          </annotations>
+        </edge>
+        <edge>
+          <id>status-controls</id>
+          <title>取消／失败恢复请求</title>
+          <description />
+          <document>用户显式发起控制，服务端核对任务版本、远端状态与可恢复性。</document>
+          <snippets>
+            <snippet>
+              <title>async def change</title>
+              <file>python/fpl_visual/workshop/generation/generation_controls.py</file>
+              <start>36</start>
+              <end>111</end>
+            </snippet>
+          </snippets>
+          <from>projection</from>
+          <to>controls</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+        <edge>
+          <id>controls-status</id>
+          <title>核对原任务并投影</title>
+          <description />
+          <document>控制操作复用 plan 和 task ID，先核对远端；只在允许的操作成功后更新本地投影。当前 Core 适配器拒绝自动 retry，不能由本连线推导出重新执行能力。</document>
+          <snippets>
+            <snippet>
+              <title>remote = await self.runner.peer.status</title>
+              <file>python/fpl_visual/workshop/generation/generation_controls.py</file>
+              <start>67</start>
+              <end>111</end>
+            </snippet>
+            <snippet>
+              <title>if action != "cancel":</title>
+              <file>python/fpl_visual/core_models.py</file>
+              <start>425</start>
+              <end>436</end>
+            </snippet>
+          </snippets>
+          <from>controls</from>
+          <to>projection</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+        <edge>
+          <id>execution-unknown</id>
+          <title>提交超时且回执不明</title>
+          <description />
+          <document>Core 提交异常若不是明确错误，保留 started 并记录 uncertain，阻止后台再次派发。</document>
+          <snippets>
+            <snippet>
+              <title>Core 提交前持久化意图，结果不明不自动重放</title>
+              <file>python/fpl_visual/core_models.py</file>
+              <start>42</start>
+              <end>77</end>
+            </snippet>
+            <snippet>
+              <title>def recover_unconfirmed</title>
+              <file>python/fpl_visual/model_ledger.py</file>
+              <start>168</start>
+              <end>172</end>
+            </snippet>
+          </snippets>
+          <from>execution</from>
+          <to>uncertain</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+        <edge>
+          <id>unknown-status</id>
+          <title>显式核对并绑定 Core ID</title>
+          <description />
+          <document>core-reconcile 校验当前用户、本地任务与计划归属，再核对 Core 任务并绑定 ID；以后继续查询原任务。</document>
+          <snippets>
+            <snippet>
+              <title>@app.post("/v1/app/core-reconcile")</title>
+              <file>python/fpl_visual/gateway.py</file>
+              <start>154</start>
+              <end>198</end>
+            </snippet>
+          </snippets>
+          <from>uncertain</from>
+          <to>projection</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+      </edges>
+      <lanes>
+        <lane>
+          <id>ui</id>
+          <title>界面请求</title>
+          <description>提交参数、预期版本和控制意图</description>
+        </lane>
+        <lane>
+          <id>business</id>
+          <title>工坊编排</title>
+          <description>决议、任务投影与最终完成</description>
+        </lane>
+        <lane>
+          <id>models</id>
+          <title>模型／Core</title>
+          <description>公开任务 API 与派发账本</description>
+        </lane>
+        <lane>
+          <id>assets</id>
+          <title>素材管理</title>
+          <description>验证字节、暂存与资源发布</description>
+        </lane>
+      </lanes>
+    </graph>
+    <graph>
+      <id>resource-flow</id>
+      <title>资源与交接 · 责任泳道</title>
+      <kind>data</kind>
+      <direction>DOWN</direction>
+      <nodes>
+        <node>
+          <id>business-db</id>
+          <title>工坊业务账本</title>
+          <description>项目、画布、分镜、任务与输出版本</description>
+          <document>## 所有权
+visual/service.db 保存业务事实，包括源变更与引用提交回执。模型任务映射由 core-adapter.db 单独持有；素材原件不嵌进项目 JSON。
+
+状态根目录来自应用配置，图中路径均是根目录下的逻辑路径。</document>
+          <snippets>
+            <snippet>
+              <title>组件账本与数据库初始化路径</title>
+              <file>python/fpl_visual/service.py</file>
+              <start>22</start>
+              <end>46</end>
+            </snippet>
+            <snippet>
+              <title>async def persist</title>
+              <file>python/fpl_visual/workshop/storage/generation_intake.py</file>
+              <start>81</start>
+              <end>175</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <laneId>business</laneId>
+          <step>1</step>
+        </node>
+        <node>
+          <id>prepare</id>
+          <title>准备资源与引用变更</title>
+          <description>资源 ID、预期版本与受控上传意图</description>
+          <document>## 协议
+工坊解析当前和历史引用，携带 expected_resource_revision 请求素材准备。上传还声明文件名、MIME、大小和 SHA256。
+
+受控引用通过 prepare → 源事务 commit/abort → 后台 delivery 结算，不用另一个组件的本地文件路径。</document>
+          <snippets>
+            <snippet>
+              <title>async def _prepare</title>
+              <file>python/fpl_visual/workshop/canvas_writes.py</file>
+              <start>46</start>
+              <end>82</end>
+            </snippet>
+            <snippet>
+              <title>上传暂存、源事务和引用结算</title>
+              <file>python/fpl_visual/workshop/uploads.py</file>
+              <start>172</start>
+              <end>251</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <laneId>business</laneId>
+          <step>2</step>
+        </node>
+        <node>
+          <id>bytes</id>
+          <title>素材暂存与原件</title>
+          <description>受控字节流、封存与发布状态</description>
+          <document>## 字节所有权
+Assets 接收精确的上传意图和字节流，保存暂存状态。源业务确认后把封存原件发布为 VisualAsset；撤销准备会安排未发布文件清理。</document>
+          <snippets>
+            <snippet>
+              <title>async def upload_intent</title>
+              <file>python/fpl_visual/media/transport/service/visual_upload.py</file>
+              <start>27</start>
+              <end>71</end>
+            </snippet>
+            <snippet>
+              <title>async def publish</title>
+              <file>python/fpl_visual/media/visual/visual_upload_stages.py</file>
+              <start>67</start>
+              <end>98</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <laneId>assets</laneId>
+          <step>3</step>
+        </node>
+        <node>
+          <id>projection</id>
+          <title>引用投影与结算回执</title>
+          <description>源提交事实驱动素材保护</description>
+          <document>## 一致性
+ReferenceMutations 将源业务版本与 commit 回执同事务保存，ReferenceDelivery 按持久结果向 Assets 结算。重启恢复未完成准备时按真实源结果处理。
+
+投影未完成时明确 pending，不将暂存素材当成可任意删除的孤立文件。</document>
+          <snippets>
+            <snippet>
+              <title>业务事务与引用回执同事务提交</title>
+              <file>python/fpl_visual/media/clients/reference_mutations.py</file>
+              <start>170</start>
+              <end>209</end>
+            </snippet>
+            <snippet>
+              <title>按持久化决议结算素材引用</title>
+              <file>python/fpl_visual/media/clients/reference_mutations.py</file>
+              <start>255</start>
+              <end>322</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <laneId>business</laneId>
+          <step>4</step>
+        </node>
+        <node>
+          <id>cleanup-preview</id>
+          <title>卡片清理预览</title>
+          <description>影响摘要、版本确认与引用阻塞</description>
+          <document>## 当前工作区新增实现
+清理预览计算卡片关系和素材使用情况，返回 confirmation 摘要。其他卡片、项目、活跃任务和历史记录仍使用的素材被跳过；强制解除关联先列出受影响文档。
+
+本节点描述未提交代码现状，并非正式发布或运行验收结论。</document>
+          <snippets>
+            <snippet>
+              <title>async def preview</title>
+              <file>python/fpl_visual/workshop/card_management.py</file>
+              <start>361</start>
+              <end>398</end>
+            </snippet>
+            <snippet>
+              <title>async def collect_unlinks</title>
+              <file>python/fpl_visual/workshop/card_unlink.py</file>
+              <start>91</start>
+              <end>139</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <laneId>business</laneId>
+          <step>5</step>
+        </node>
+        <node>
+          <id>cleanup-receipt</id>
+          <title>清理持久回执</title>
+          <description>先删卡片与存决议，再执行文件请求</description>
+          <document>## 幂等与顺序
+以 owner 与 request_id 查已有回执，用 fingerprint 防止同 ID 换参数。重新核对预览确认、版本及引用，必要时先准备解除关联。
+
+源事务删除卡片、更新关系并保存逐文件 pending/skipped 状态；提交后才发送文件请求，不在业务写事务中等待网络。</document>
+          <snippets>
+            <snippet>
+              <title>删除卡片、记录清理回执，再执行文件请求</title>
+              <file>python/fpl_visual/workshop/card_management.py</file>
+              <start>400</start>
+              <end>536</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <laneId>business</laneId>
+          <step>7</step>
+        </node>
+        <node>
+          <id>cleanup-bytes</id>
+          <title>素材端受保护删除</title>
+          <description>账号、文件版本和共享引用再次核验</description>
+          <document>## 素材所有者裁决
+Assets 校验精确授权和账号，再核对文件归属、revision、共享引用。可删文件进入删除调度；被使用或版本变化返回 skipped。
+
+清理请求失败仍保留 pending 回执，显式 retry 继续原请求；不重做已完成的卡片删除。</document>
+          <snippets>
+            <snippet>
+              <title>async def cleanup_assets</title>
+              <file>python/fpl_visual/media/transport/service/card_cleanup.py</file>
+              <start>19</start>
+              <end>84</end>
+            </snippet>
+            <snippet>
+              <title>async def _retry</title>
+              <file>python/fpl_visual/workshop/card_management.py</file>
+              <start>690</start>
+              <end>727</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <laneId>assets</laneId>
+          <step>8</step>
+        </node>
+        <node>
+          <id>archive</id>
+          <title>公开项目快照包</title>
+          <description>业务结构、模型引用与授权原件</description>
+          <document>## 导出
+冻结项目结构后，通过公开素材和模型协议获取元数据、模型引用与原件，生成项目快照包。导出结束前再次检查当前授权。
+
+快照不打包凭据或私有数据库；这里展示对外协议，不读其他工坊私有状态。</document>
+          <snippets>
+            <snippet>
+              <title>项目结构与原件组成公开快照包</title>
+              <file>python/fpl_visual/workshop/snapshots/snapshot_exports.py</file>
+              <start>167</start>
+              <end>239</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <laneId>business</laneId>
+          <step>9</step>
+        </node>
+        <node>
+          <id>handoff</id>
+          <title>接收剪辑分段</title>
+          <description>Video → Visual，签名范围与持久决议</description>
+          <document>## 方向与恢复
+本仓库接收剪辑工坊发来的精确分段交接，验证 task_id、范围摘要和签名。prepare 保护目标画布，commit 写入接收结果，abort 释放未提交准备。
+
+目标内容复制到本应用自有素材存储。重复请求按同一范围和持久回执核对，目标版本变化会拒绝。</document>
+          <snippets>
+            <snippet>
+              <title>来自剪辑工坊的签名分段交接入口</title>
+              <file>python/fpl_visual/workshop/transport/segment_handoff_routes.py</file>
+              <start>13</start>
+              <end>40</end>
+            </snippet>
+            <snippet>
+              <title>async def prepare</title>
+              <file>python/fpl_visual/workshop/handoffs/segment_handoffs.py</file>
+              <start>114</start>
+              <end>186</end>
+            </snippet>
+            <snippet>
+              <title>async def before_dispatch</title>
+              <file>python/fpl_visual/core_segment_transfer.py</file>
+              <start>55</start>
+              <end>112</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <laneId>external</laneId>
+          <step>1</step>
+        </node>
+        <node>
+          <id>cleanup-confirm</id>
+          <title>核对清理影响并确认</title>
+          <description>确认摘要、卡片与文件版本选择</description>
+          <document>## 使用者责任
+用户在清理弹窗核对影响范围，选择是否删除文件或解除关联，将服务端 confirmation、预览范围和文件版本带回提交。确认不能替代服务端再次核验。</document>
+          <snippets>
+            <snippet>
+              <title>清理影响预览与用户确认界面</title>
+              <file>web/src/features/visual-workshop/creative/CardCleanupDialog.tsx</file>
+              <start>22</start>
+              <end>45</end>
+            </snippet>
+            <snippet>
+              <title>清理影响预览与用户确认界面</title>
+              <file>web/src/features/visual-workshop/creative/CardCleanupDialog.tsx</file>
+              <start>78</start>
+              <end>98</end>
+            </snippet>
+          </snippets>
+          <childGraphId />
+          <laneId>ui</laneId>
+          <step>6</step>
+        </node>
+      </nodes>
+      <edges>
+        <edge>
+          <id>business-prepare</id>
+          <title>版本与引用集合</title>
+          <description />
+          <document>业务操作从当前画布和输出历史计算引用集合，准备指定源资源版本的素材变更。</document>
+          <snippets>
+            <snippet>
+              <title>async def _prepare</title>
+              <file>python/fpl_visual/workshop/canvas_writes.py</file>
+              <start>46</start>
+              <end>82</end>
+            </snippet>
+            <snippet>
+              <title>上传暂存、源事务和引用结算</title>
+              <file>python/fpl_visual/workshop/uploads.py</file>
+              <start>172</start>
+              <end>251</end>
+            </snippet>
+          </snippets>
+          <from>business-db</from>
+          <to>prepare</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+        <edge>
+          <id>prepare-bytes</id>
+          <title>上传意图＋精确字节</title>
+          <description />
+          <document>准备阶段签发受控上传意图，上传声明大小和内容摘要；素材端校验并封存。</document>
+          <snippets>
+            <snippet>
+              <title>上传暂存、源事务和引用结算</title>
+              <file>python/fpl_visual/workshop/uploads.py</file>
+              <start>172</start>
+              <end>251</end>
+            </snippet>
+            <snippet>
+              <title>async def upload_intent</title>
+              <file>python/fpl_visual/media/transport/service/visual_upload.py</file>
+              <start>27</start>
+              <end>71</end>
+            </snippet>
+          </snippets>
+          <from>prepare</from>
+          <to>bytes</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+        <edge>
+          <id>bytes-projection</id>
+          <title>素材身份与暂存回执</title>
+          <description />
+          <document>业务源事务消费素材身份并保存引用回执；后续 delivery 确认素材端发布或撤销。</document>
+          <snippets>
+            <snippet>
+              <title>业务事务与引用回执同事务提交</title>
+              <file>python/fpl_visual/media/clients/reference_mutations.py</file>
+              <start>170</start>
+              <end>209</end>
+            </snippet>
+            <snippet>
+              <title>按持久化决议结算素材引用</title>
+              <file>python/fpl_visual/media/clients/reference_mutations.py</file>
+              <start>255</start>
+              <end>322</end>
+            </snippet>
+          </snippets>
+          <from>bytes</from>
+          <to>projection</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+        <edge>
+          <id>projection-business</id>
+          <title>提交版本与结算状态</title>
+          <description />
+          <document>源记录是结算事实来源；后台交付保存结果，业务通过它恢复最终完成状态。</document>
+          <snippets>
+            <snippet>
+              <title>业务事务与引用回执同事务提交</title>
+              <file>python/fpl_visual/media/clients/reference_mutations.py</file>
+              <start>170</start>
+              <end>209</end>
+            </snippet>
+            <snippet>
+              <title>async def finish</title>
+              <file>python/fpl_visual/workshop/generation/generation_runner.py</file>
+              <start>139</start>
+              <end>158</end>
+            </snippet>
+          </snippets>
+          <from>projection</from>
+          <to>business-db</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+        <edge>
+          <id>business-cleanup</id>
+          <title>卡片关系与占用记录</title>
+          <description />
+          <document>清理预览读取账号卡片、项目／任务历史等引用，生成影响摘要，不改变数据。</document>
+          <snippets>
+            <snippet>
+              <title>async def preview</title>
+              <file>python/fpl_visual/workshop/card_management.py</file>
+              <start>361</start>
+              <end>398</end>
+            </snippet>
+          </snippets>
+          <from>business-db</from>
+          <to>cleanup-preview</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+        <edge>
+          <id>preview-receipt</id>
+          <title>确认摘要＋request_id</title>
+          <description />
+          <document>提交删除重新核对 confirmation 和选择范围；同请求 ID 参数不同则拒绝。</document>
+          <snippets>
+            <snippet>
+              <title>删除卡片、记录清理回执，再执行文件请求</title>
+              <file>python/fpl_visual/workshop/card_management.py</file>
+              <start>400</start>
+              <end>536</end>
+            </snippet>
+          </snippets>
+          <from>cleanup-confirm</from>
+          <to>cleanup-receipt</to>
+          <evidence>traced</evidence>
+          <annotations>
+            <annotation>
+              <id>preview-receipt-note</id>
+              <title>未提交实现基线</title>
+              <description />
+              <document>卡片清理模块来自当前工作区。图中说明当前源码结构，不表示这些未提交改动已通过业务验收。</document>
+              <snippets>
+                <snippet>
+                  <title>删除卡片、记录清理回执，再执行文件请求</title>
+                  <file>python/fpl_visual/workshop/card_management.py</file>
+                  <start>400</start>
+                  <end>536</end>
+                </snippet>
+              </snippets>
+            </annotation>
+          </annotations>
+        </edge>
+        <edge>
+          <id>receipt-cleanup</id>
+          <title>提交后逐文件处理</title>
+          <description />
+          <document>先持久记录每个文件的状态，再发受控素材请求；回执保留重试进度。</document>
+          <snippets>
+            <snippet>
+              <title>async def _retry</title>
+              <file>python/fpl_visual/workshop/card_management.py</file>
+              <start>690</start>
+              <end>727</end>
+            </snippet>
+            <snippet>
+              <title>async def cleanup_assets</title>
+              <file>python/fpl_visual/media/transport/service/card_cleanup.py</file>
+              <start>19</start>
+              <end>84</end>
+            </snippet>
+          </snippets>
+          <from>cleanup-receipt</from>
+          <to>cleanup-bytes</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+        <edge>
+          <id>projection-protect</id>
+          <title>共享引用保护</title>
+          <description />
+          <document>素材端 protect_references 拒绝仍被使用的文件；业务删除卡片不自动撤销其他项目或历史对素材的保留。</document>
+          <snippets>
+            <snippet>
+              <title>await protect_references</title>
+              <file>python/fpl_visual/media/transport/service/card_cleanup.py</file>
+              <start>73</start>
+              <end>84</end>
+            </snippet>
+          </snippets>
+          <from>projection</from>
+          <to>cleanup-bytes</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+        <edge>
+          <id>business-archive</id>
+          <title>冻结结构与资源清单</title>
+          <description />
+          <document>快照从工坊读取项目、画布等结构，通过素材协议获取实际使用文件。</document>
+          <snippets>
+            <snippet>
+              <title>async def snapshot</title>
+              <file>python/fpl_visual/workshop/snapshots/snapshot_exports.py</file>
+              <start>108</start>
+              <end>165</end>
+            </snippet>
+            <snippet>
+              <title>项目结构与原件组成公开快照包</title>
+              <file>python/fpl_visual/workshop/snapshots/snapshot_exports.py</file>
+              <start>167</start>
+              <end>239</end>
+            </snippet>
+          </snippets>
+          <from>business-db</from>
+          <to>archive</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+        <edge>
+          <id>bytes-archive</id>
+          <title>受控原件流</title>
+          <description />
+          <document>快照通过授权接口取原件，验证完整性并组成公开包；不读取外部工坊路径。</document>
+          <snippets>
+            <snippet>
+              <title>async def originals</title>
+              <file>python/fpl_visual/workshop/snapshots/snapshot_exports.py</file>
+              <start>240</start>
+              <end>279</end>
+            </snippet>
+          </snippets>
+          <from>bytes</from>
+          <to>archive</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+        <edge>
+          <id>handoff-prepare</id>
+          <title>受控导入分段原件</title>
+          <description />
+          <document>跨工坊入口在派发前验证签名范围和 manifest，通过流式 stage 把原件复制到目标素材域。</document>
+          <snippets>
+            <snippet>
+              <title>async def before_dispatch</title>
+              <file>python/fpl_visual/core_segment_transfer.py</file>
+              <start>55</start>
+              <end>112</end>
+            </snippet>
+          </snippets>
+          <from>handoff</from>
+          <to>prepare</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+        <edge>
+          <id>handoff-business</id>
+          <title>目标画布版本与交接回执</title>
+          <description />
+          <document>分段 prepare/commit/abort 基于持久范围与目标 revision，接收结果写入本工坊。</document>
+          <snippets>
+            <snippet>
+              <title>async def prepare</title>
+              <file>python/fpl_visual/workshop/handoffs/segment_handoffs.py</file>
+              <start>114</start>
+              <end>186</end>
+            </snippet>
+          </snippets>
+          <from>handoff</from>
+          <to>business-db</to>
+          <evidence>traced</evidence>
+          <annotations />
+        </edge>
+        <edge>
+          <id>preview-confirm</id>
+          <title>影响摘要与阻塞提示</title>
+          <description />
+          <document>业务组件返回 confirmation、素材保护状态和受影响文档，使用者核对后提交原范围及版本。</document>
+          <snippets>
+            <snippet>
+              <title>删除卡片、记录清理回执，再执行文件请求</title>
+              <file>python/fpl_visual/workshop/card_management.py</file>
+              <start>400</start>
+              <end>536</end>
+            </snippet>
+          </snippets>
+          <from>cleanup-preview</from>
+          <to>cleanup-confirm</to>
+          <evidence>traced</evidence>
+        </edge>
+      </edges>
+      <lanes>
+        <lane>
+          <id>ui</id>
+          <title>使用者与界面</title>
+          <description>核对预览、范围和版本</description>
+        </lane>
+        <lane>
+          <id>business</id>
+          <title>创作业务</title>
+          <description>源事务、快照和持久回执</description>
+        </lane>
+        <lane>
+          <id>assets</id>
+          <title>素材管理</title>
+          <description>原件、引用保护与文件清理</description>
+        </lane>
+        <lane>
+          <id>external</id>
+          <title>其他工坊</title>
+          <description>签名交接请求与原件流</description>
+        </lane>
+      </lanes>
+    </graph>
+  </graphs>
+</architecture>

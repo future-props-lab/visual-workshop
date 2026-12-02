@@ -14,9 +14,6 @@ import { nodeGenerationActivity } from "../generation/generationActivityModel";
 export type BoardController = Pick<
   ReturnType<typeof useVisualCanvasController>,
   | "applyServerCanvas"
-  | "assetTab"
-  | "assetView"
-  | "assetsOpen"
   | "canvasQuery"
   | "canvasReady"
   | "client"
@@ -50,9 +47,6 @@ export type BoardController = Pick<
   | "saveErrorCode"
   | "saveState"
   | "selectedId"
-  | "setAssetTab"
-  | "setAssetView"
-  | "setAssetsOpen"
   | "setEditingTitle"
   | "setSelectedId"
   | "setSelectedNodeIds"

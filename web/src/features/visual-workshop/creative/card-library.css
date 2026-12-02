@@ -19,6 +19,7 @@
 }
 
 .card-library-toolbar {
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 10px 16px;
   padding: 13px 16px;
@@ -36,6 +37,43 @@
   justify-content: flex-end;
   min-width: 0;
   gap: 8px;
+  flex-wrap: wrap;
+}
+
+.storyboard-empty-frame {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  width: min(100%, 300px);
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--accent-line);
+  border-radius: 8px;
+  color: var(--accent-text);
+  background: var(--surface);
+}
+
+.storyboard-empty-frame span {
+  font-size: 12px;
+}
+
+.storyboard-library .card-family-main .creative-card-cover {
+  aspect-ratio: 16 / 9;
+}
+
+.storyboard-upload {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.storyboard-upload input {
+  max-width: 100%;
+  min-width: 0;
+  font: inherit;
 }
 
 .card-library-actions .workshop-header-search {
@@ -241,11 +279,18 @@
   }
 
   .card-library-toolbar {
+    flex-direction: column;
+    align-items: stretch;
     padding-inline: 9px;
   }
 
+  .card-library-categories {
+    align-self: flex-start;
+  }
+
   .card-library-actions {
-    flex: 1;
+    flex: none;
+    justify-content: flex-start;
   }
 
   .card-library-actions > button {
@@ -258,6 +303,12 @@
   }
 
   .card-library-actions .workshop-header-search {
+    flex: 1 1 120px;
+    padding-inline: 7px;
+  }
+
+  .card-library-actions > .card-library-archive {
+    inline-size: auto;
     padding-inline: 7px;
   }
 }
