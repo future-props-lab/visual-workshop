@@ -71,6 +71,9 @@ func definition() apphost.Definition {
 		(httpapi.Reads{Records: store}).Install(mux)
 		(assetapi.Library{Store: files}).Install(mux)
 		(assetapi.Content{Store: files}).Install(mux)
+		if err := httpapi.InstallAssistantOperations(mux); err != nil {
+			return nil, nil, errors.Join(err, closeApp())
+		}
 		return mux, closeApp, nil
 	}}
 }
