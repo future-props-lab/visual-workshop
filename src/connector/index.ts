@@ -35,11 +35,36 @@ const object = (properties: any, required: string[] = []) => ({
 const id = { type: "string", minLength: 1 };
 const previewPath =
   "/v1/visual-workshop/projects/{project_id}/nodes/{node_id}/outputs/{output_id}/preview";
+const localSpecs = [
+  {
+    name: "fpl_visual_bind_project",
+    title: "绑定视觉项目",
+    inputSchema: object({ project_id: id, node_id: id }, ["project_id"]),
+  },
+  {
+    name: "fpl_visual_binding",
+    title: "读取当前项目与任务",
+    inputSchema: object({}),
+  },
+  {
+    name: "fpl_visual_preview_output",
+    title: "展示图片或视频候选",
+    inputSchema: object({ node_id: id, output_id: id }, [
+      "node_id",
+      "output_id",
+    ]),
+  },
+  {
+    name: "fpl_visual_preferences",
+    title: "读取视觉工坊执行偏好",
+    inputSchema: object({}),
+  },
+];
 export function apply(ctx: any, options: Options = {}) {
   // Reject duplicate activation before installing media, approval, or panel transports.
   const client = new WorkshopClient(options),
     bindings = new Bindings(options.bindingDirectory);
-  for (const spec of specs)
+  for (const spec of [...specs, ...localSpecs])
     if (ctx.tools.get(spec.name))
       throw new Error("检测到已有视觉工坊工具，请先停用旧连接器：" + spec.name);
   installMedia(ctx, client, bindings);
@@ -57,34 +82,6 @@ export function apply(ctx: any, options: Options = {}) {
   );
   const Ajv = (AjvModule as any).default || AjvModule;
   const ajv = new Ajv({ strict: false, validateFormats: false });
-  const localSpecs = [
-    {
-      name: "fpl_visual_bind_project",
-      title: "绑定视觉项目",
-      inputSchema: object({ project_id: id, node_id: id }, ["project_id"]),
-    },
-    {
-      name: "fpl_visual_binding",
-      title: "读取当前项目与任务",
-      inputSchema: object({}),
-    },
-    {
-      name: "fpl_visual_preview_output",
-      title: "展示图片或视频候选",
-      inputSchema: object({ node_id: id, output_id: id }, [
-        "node_id",
-        "output_id",
-      ]),
-    },
-    {
-      name: "fpl_visual_preferences",
-      title: "读取视觉工坊执行偏好",
-      inputSchema: object({}),
-    },
-  ];
-  for (const spec of [...specs, ...localSpecs])
-    if (ctx.tools.get(spec.name))
-      throw new Error("检测到已有视觉工坊工具，请先停用旧连接器：" + spec.name);
   const register = (spec: any, run: (args: any, exec: any) => Promise<any>) => {
     const validate = ajv.compile(spec.inputSchema);
     const validateOutput = spec.outputSchema
@@ -292,19 +289,17 @@ export function apply(ctx: any, options: Options = {}) {
             title: "候选输出",
             items: items.flatMap((item) => item.visual_workshop.items),
             remaining: Math.max(0, result.items.length - 4),
-            more: result.items
-              .slice(4)
-              .map((item: any) => ({
-                ...args.path,
-                output_id: item.id,
-                kind: item.kind,
-                open_url: new URL(
-                  "/apps/visual-workshop/projects/" +
-                    encodeURIComponent(args.path.project_id) +
-                    "/canvas",
-                  client.endpoint,
-                ).href,
-              })),
+            more: result.items.slice(4).map((item: any) => ({
+              ...args.path,
+              output_id: item.id,
+              kind: item.kind,
+              open_url: new URL(
+                "/apps/visual-workshop/projects/" +
+                  encodeURIComponent(args.path.project_id) +
+                  "/canvas",
+                client.endpoint,
+              ).href,
+            })),
           },
         };
       }
