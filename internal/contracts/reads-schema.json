@@ -1,0 +1,1419 @@
+{
+  "x-fpl-source-sha256": {
+    "python/fpl_visual/contracts/model_service/task_execution.py": "39755a0540c89e9c344d9aa449985354b8c5a42114b36da4698a15a2b3043b6e",
+    "python/fpl_visual/workshop/schemas/creative_workflow.py": "626e820bcca60557d924cf98b0c29b6295242cb13f6691e36486ab0231f5503a",
+    "python/fpl_visual/workshop/schemas/generation.py": "fce33a633c1055b686f62b2f36cce26dabcc1f7e793d3b74f9c0b53e1ffc4f4f",
+    "python/fpl_visual/workshop/schemas/project_settings.py": "0efc5248912923b9f45d8df45fa67a74e852d2aa20508cfaa327b8957f5f42e1",
+    "python/fpl_visual/workshop/schemas/workshop.py": "54e7586426d9d4827a1e026698c55814fcb3d5859ccd3483c6077ccb3b34c278",
+    "python/fpl_visual/workshop/storyboard/schemas.py": "95499e094f391b3629831ea350327fd3c569c8f372b71fc64bcadda20c94261b"
+  },
+  "x-fpl-generator-sha256": "20e0f9cb9dd94efc79e0202202f4bad5645b7023ce0ed37bae0bcbf73f0572bf",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Visual public read projection structural contract",
+  "x-fpl-source": "python-baseline-2026-12-03; provider schema declarations only",
+  "x-fpl-static-factories": 16,
+  "$defs": {
+    "ScriptSource": {
+      "additionalProperties": false,
+      "properties": {
+        "scene_id": {
+          "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+          "title": "Scene Id",
+          "type": "string"
+        },
+        "revision": {
+          "minimum": 0,
+          "title": "Revision",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "scene_id",
+        "revision"
+      ],
+      "title": "ScriptSource",
+      "type": "object"
+    },
+    "CardOut": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "character",
+            "scene",
+            "prop",
+            "storyboard"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "design": {
+          "default": "",
+          "maxLength": 12000,
+          "title": "Design",
+          "type": "string"
+        },
+        "voice_asset_id": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Voice Asset Id"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ScriptSource"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "parent_id": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parent Id"
+        },
+        "parent_asset_id": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parent Asset Id"
+        },
+        "candidate_task_ids": {
+          "items": {
+            "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "maxItems": 80,
+          "title": "Candidate Task Ids",
+          "type": "array",
+          "default": []
+        },
+        "candidate_asset_ids": {
+          "items": {
+            "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "maxItems": 80,
+          "title": "Candidate Asset Ids",
+          "type": "array",
+          "default": []
+        },
+        "adopted_asset_id": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Adopted Asset Id"
+        },
+        "model_asset_key": {
+          "anyOf": [
+            {
+              "maxLength": 180,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model Asset Key"
+        },
+        "archived": {
+          "default": false,
+          "title": "Archived",
+          "type": "boolean"
+        },
+        "id": {
+          "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "revision": {
+          "minimum": 0,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "source_project_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Project Id"
+        },
+        "media_projects": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Media Projects",
+          "type": "object",
+          "default": {}
+        }
+      },
+      "required": [
+        "kind",
+        "title",
+        "id",
+        "revision"
+      ],
+      "title": "CardOut",
+      "type": "object"
+    },
+    "GenerationBatchOut": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "project_id": {
+          "title": "Project Id",
+          "type": "string"
+        },
+        "batch_kind": {
+          "enum": [
+            "generation",
+            "composition"
+          ],
+          "title": "Batch Kind",
+          "type": "string"
+        },
+        "grid_size": {
+          "enum": [
+            4,
+            9
+          ],
+          "title": "Grid Size",
+          "type": "integer"
+        },
+        "grid_output": {
+          "enum": [
+            "nodes",
+            "composite"
+          ],
+          "title": "Grid Output",
+          "type": "string"
+        },
+        "child_task_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Child Task Ids",
+          "type": "array"
+        },
+        "status": {
+          "enum": [
+            "queued",
+            "processing",
+            "completed",
+            "failed",
+            "cancelled"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "completed_count": {
+          "title": "Completed Count",
+          "type": "integer"
+        },
+        "cancelled_count": {
+          "default": 0,
+          "title": "Cancelled Count",
+          "type": "integer"
+        },
+        "failed_count": {
+          "title": "Failed Count",
+          "type": "integer"
+        },
+        "result_asset_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Result Asset Id"
+        },
+        "error_message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Error Message"
+        },
+        "generation_node_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Generation Node Id"
+        },
+        "revision": {
+          "title": "Revision",
+          "type": "integer"
+        },
+        "created_at": {
+          "title": "Created At",
+          "type": "string"
+        },
+        "updated_at": {
+          "title": "Updated At",
+          "type": "string"
+        },
+        "completed_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Completed At"
+        }
+      },
+      "required": [
+        "id",
+        "project_id",
+        "batch_kind",
+        "grid_size",
+        "grid_output",
+        "child_task_ids",
+        "status",
+        "completed_count",
+        "failed_count",
+        "result_asset_id",
+        "error_message",
+        "generation_node_id",
+        "revision",
+        "created_at",
+        "updated_at",
+        "completed_at"
+      ],
+      "title": "GenerationBatchOut",
+      "type": "object",
+      "x-fpl-extra": "ignore"
+    },
+    "GenerationBatchListOut": {
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/$defs/GenerationBatchOut"
+          },
+          "title": "Items",
+          "type": "array"
+        },
+        "total": {
+          "title": "Total",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "items",
+        "total"
+      ],
+      "title": "GenerationBatchListOut",
+      "type": "object",
+      "x-fpl-extra": "ignore"
+    },
+    "GenerationTaskOut": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "project_id": {
+          "title": "Project Id",
+          "type": "string"
+        },
+        "provider_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Provider Id"
+        },
+        "model_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Model Id"
+        },
+        "provider_kind": {
+          "enum": [
+            "volcengine_image",
+            "volcengine_video",
+            "zealman_video",
+            "autodl_video"
+          ],
+          "title": "Provider Kind",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "image",
+            "video",
+            "audio"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "provider_name": {
+          "title": "Provider Name",
+          "type": "string"
+        },
+        "model_slug": {
+          "title": "Model Slug",
+          "type": "string"
+        },
+        "request_payload": {
+          "additionalProperties": true,
+          "title": "Request Payload",
+          "type": "object"
+        },
+        "canvas_node_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Canvas Node Id"
+        },
+        "provider_task_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Provider Task Id"
+        },
+        "status": {
+          "enum": [
+            "queued",
+            "submitting",
+            "pending",
+            "processing",
+            "completed",
+            "failed",
+            "cancelled"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "progress": {
+          "title": "Progress",
+          "type": "integer"
+        },
+        "execution_info": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TaskExecutionInfo"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "error_message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Error Message"
+        },
+        "result_asset_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Result Asset Id"
+        },
+        "can_cancel": {
+          "default": false,
+          "title": "Can Cancel",
+          "type": "boolean"
+        },
+        "queue_message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Queue Message"
+        },
+        "can_retry_materialization": {
+          "title": "Can Retry Materialization",
+          "type": "boolean"
+        },
+        "revision": {
+          "title": "Revision",
+          "type": "integer"
+        },
+        "created_at": {
+          "title": "Created At",
+          "type": "string"
+        },
+        "updated_at": {
+          "title": "Updated At",
+          "type": "string"
+        },
+        "completed_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Completed At"
+        }
+      },
+      "required": [
+        "id",
+        "project_id",
+        "provider_id",
+        "model_id",
+        "provider_kind",
+        "kind",
+        "provider_name",
+        "model_slug",
+        "request_payload",
+        "canvas_node_id",
+        "provider_task_id",
+        "status",
+        "progress",
+        "error_message",
+        "result_asset_id",
+        "can_retry_materialization",
+        "revision",
+        "created_at",
+        "updated_at",
+        "completed_at"
+      ],
+      "title": "GenerationTaskOut",
+      "type": "object",
+      "x-fpl-extra": "ignore"
+    },
+    "TaskExecutionInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "phase": {
+          "default": "unknown",
+          "enum": [
+            "queued",
+            "running",
+            "finalizing",
+            "unknown"
+          ],
+          "title": "Phase",
+          "type": "string"
+        },
+        "queue_position": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Queue Position"
+        },
+        "node_id": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Node Id"
+        },
+        "node_label": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Node Label"
+        },
+        "step": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Step"
+        },
+        "total_steps": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Total Steps"
+        },
+        "reported_progress": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reported Progress"
+        },
+        "updated_at": {
+          "format": "date-time",
+          "title": "Updated At",
+          "type": "string"
+        },
+        "live_status": {
+          "default": "unavailable",
+          "enum": [
+            "unavailable",
+            "connecting",
+            "connected",
+            "reconnecting"
+          ],
+          "title": "Live Status",
+          "type": "string"
+        },
+        "last_event_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Event At"
+        }
+      },
+      "required": [
+        "updated_at"
+      ],
+      "title": "TaskExecutionInfo",
+      "type": "object"
+    },
+    "GenerationTaskListOut": {
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/$defs/GenerationTaskOut"
+          },
+          "title": "Items",
+          "type": "array"
+        },
+        "total": {
+          "title": "Total",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "items",
+        "total"
+      ],
+      "title": "GenerationTaskListOut",
+      "type": "object",
+      "x-fpl-extra": "ignore"
+    },
+    "ProjectSettingOut": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "character",
+            "scene",
+            "prop"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "design": {
+          "default": "",
+          "maxLength": 12000,
+          "title": "Design",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "project_id": {
+          "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "card_id": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Card Id"
+        },
+        "revision": {
+          "title": "Revision",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "title",
+        "id",
+        "project_id",
+        "revision"
+      ],
+      "title": "ProjectSettingOut",
+      "type": "object"
+    },
+    "ScriptMention": {
+      "additionalProperties": false,
+      "properties": {
+        "setting_id": {
+          "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+          "title": "Setting Id",
+          "type": "string"
+        },
+        "start": {
+          "minimum": 0,
+          "title": "Start",
+          "type": "integer"
+        },
+        "end": {
+          "exclusiveMinimum": 0,
+          "title": "End",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "setting_id",
+        "start",
+        "end"
+      ],
+      "title": "ScriptMention",
+      "type": "object"
+    },
+    "ScriptBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "default": "narrative",
+          "enum": [
+            "narrative",
+            "dialogue",
+            "monologue",
+            "sound",
+            "music"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "text": {
+          "default": "",
+          "maxLength": 12000,
+          "title": "Text",
+          "type": "string"
+        },
+        "separator": {
+          "default": "\n\n",
+          "maxLength": 12000,
+          "pattern": "^[\\t \\r\\n]*$",
+          "title": "Separator",
+          "type": "string"
+        },
+        "speaker_name": {
+          "default": "",
+          "maxLength": 120,
+          "title": "Speaker Name",
+          "type": "string"
+        },
+        "speaker_card_id": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Speaker Card Id"
+        },
+        "speaker_setting_id": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Speaker Setting Id"
+        },
+        "mentions": {
+          "items": {
+            "$ref": "#/$defs/ScriptMention"
+          },
+          "maxItems": 200,
+          "title": "Mentions",
+          "type": "array",
+          "default": []
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "ScriptBlock",
+      "type": "object"
+    },
+    "ScriptScene": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "interior": {
+          "default": "",
+          "enum": [
+            "",
+            "内景",
+            "外景",
+            "内外景"
+          ],
+          "title": "Interior",
+          "type": "string"
+        },
+        "location": {
+          "default": "",
+          "maxLength": 240,
+          "title": "Location",
+          "type": "string"
+        },
+        "time": {
+          "default": "",
+          "maxLength": 240,
+          "title": "Time",
+          "type": "string"
+        },
+        "characters": {
+          "default": "",
+          "maxLength": 1200,
+          "title": "Characters",
+          "type": "string"
+        },
+        "props": {
+          "default": "",
+          "maxLength": 1200,
+          "title": "Props",
+          "type": "string"
+        },
+        "synopsis": {
+          "default": "",
+          "maxLength": 12000,
+          "title": "Synopsis",
+          "type": "string"
+        },
+        "atmosphere": {
+          "default": "",
+          "maxLength": 1200,
+          "title": "Atmosphere",
+          "type": "string"
+        },
+        "cinematography": {
+          "default": "",
+          "maxLength": 1200,
+          "title": "Cinematography",
+          "type": "string"
+        },
+        "scene_card_id": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Scene Card Id"
+        },
+        "character_card_ids": {
+          "items": {
+            "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "maxItems": 80,
+          "title": "Character Card Ids",
+          "type": "array",
+          "default": []
+        },
+        "prop_card_ids": {
+          "items": {
+            "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "maxItems": 80,
+          "title": "Prop Card Ids",
+          "type": "array",
+          "default": []
+        },
+        "character_bindings": {
+          "additionalProperties": {
+            "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "maxProperties": 80,
+          "propertyNames": {
+            "maxLength": 120,
+            "minLength": 1
+          },
+          "title": "Character Bindings",
+          "type": "object",
+          "default": {}
+        },
+        "prop_bindings": {
+          "additionalProperties": {
+            "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "maxProperties": 80,
+          "propertyNames": {
+            "maxLength": 120,
+            "minLength": 1
+          },
+          "title": "Prop Bindings",
+          "type": "object",
+          "default": {}
+        },
+        "shots": {
+          "items": {
+            "$ref": "#/$defs/ScriptShot"
+          },
+          "maxItems": 200,
+          "title": "Shots",
+          "type": "array",
+          "default": []
+        }
+      },
+      "required": [
+        "id",
+        "title"
+      ],
+      "title": "ScriptScene",
+      "type": "object"
+    },
+    "ScriptShot": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "heading": {
+          "default": "",
+          "maxLength": 240,
+          "title": "Heading",
+          "type": "string"
+        },
+        "setting_ids": {
+          "description": "手动补充的本项目设定；正文和角色引用另行汇总",
+          "items": {
+            "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "maxItems": 500,
+          "title": "Setting Ids",
+          "type": "array",
+          "default": []
+        },
+        "blocks": {
+          "items": {
+            "$ref": "#/$defs/ScriptBlock"
+          },
+          "maxItems": 200,
+          "title": "Blocks",
+          "type": "array",
+          "default": []
+        },
+        "text": {
+          "readOnly": true,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "text"
+      ],
+      "title": "ScriptShot",
+      "type": "object"
+    },
+    "ScriptEpisode": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "scenes": {
+          "items": {
+            "$ref": "#/$defs/ScriptScene"
+          },
+          "maxItems": 200,
+          "title": "Scenes",
+          "type": "array",
+          "default": []
+        }
+      },
+      "required": [
+        "id",
+        "title"
+      ],
+      "title": "ScriptEpisode",
+      "type": "object"
+    },
+    "ScriptOut": {
+      "additionalProperties": false,
+      "properties": {
+        "episodes": {
+          "items": {
+            "$ref": "#/$defs/ScriptEpisode"
+          },
+          "maxItems": 100,
+          "title": "Episodes",
+          "type": "array",
+          "default": []
+        },
+        "revision": {
+          "minimum": 0,
+          "title": "Revision",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "revision"
+      ],
+      "title": "ScriptOut",
+      "type": "object"
+    },
+    "ShotPrevis": {
+      "additionalProperties": false,
+      "properties": {
+        "scene_id": {
+          "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+          "title": "Scene Id",
+          "type": "string"
+        },
+        "stage_revision": {
+          "minimum": 0,
+          "title": "Stage Revision",
+          "type": "integer"
+        },
+        "camera_id": {
+          "anyOf": [
+            {
+              "maxLength": 160,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Camera Id"
+        },
+        "overrides": {
+          "additionalProperties": true,
+          "title": "Overrides",
+          "type": "object",
+          "default": {}
+        }
+      },
+      "required": [
+        "scene_id",
+        "stage_revision"
+      ],
+      "title": "ShotPrevis",
+      "type": "object"
+    },
+    "StoryboardShot": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "description": {
+          "default": "",
+          "maxLength": 12000,
+          "title": "Description",
+          "type": "string"
+        },
+        "shot_size": {
+          "default": "",
+          "maxLength": 80,
+          "title": "Shot Size",
+          "type": "string"
+        },
+        "camera_motion": {
+          "default": "",
+          "maxLength": 160,
+          "title": "Camera Motion",
+          "type": "string"
+        },
+        "duration": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 3600,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration"
+        },
+        "dialogue": {
+          "default": "",
+          "maxLength": 12000,
+          "title": "Dialogue",
+          "type": "string"
+        },
+        "sound": {
+          "default": "",
+          "maxLength": 12000,
+          "title": "Sound",
+          "type": "string"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StoryboardSource"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "previs": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ShotPrevis"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "image_node_id": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Image Node Id"
+        },
+        "video_node_id": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Video Node Id"
+        },
+        "card_ids": {
+          "items": {
+            "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "maxItems": 80,
+          "title": "Card Ids",
+          "type": "array",
+          "default": []
+        },
+        "origin_node_id": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Origin Node Id"
+        }
+      },
+      "required": [
+        "id",
+        "title"
+      ],
+      "title": "StoryboardShot",
+      "type": "object"
+    },
+    "StoryboardSource": {
+      "additionalProperties": false,
+      "properties": {
+        "scene_id": {
+          "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+          "title": "Scene Id",
+          "type": "string"
+        },
+        "revision": {
+          "minimum": 0,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "excerpt": {
+          "default": "",
+          "maxLength": 12000,
+          "title": "Excerpt",
+          "type": "string"
+        },
+        "start": {
+          "anyOf": [
+            {
+              "maximum": 12000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Start"
+        },
+        "end": {
+          "anyOf": [
+            {
+              "maximum": 12000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End"
+        }
+      },
+      "required": [
+        "scene_id",
+        "revision"
+      ],
+      "title": "StoryboardSource",
+      "type": "object"
+    },
+    "StoryboardOut": {
+      "additionalProperties": false,
+      "properties": {
+        "shots": {
+          "items": {
+            "$ref": "#/$defs/StoryboardShot"
+          },
+          "maxItems": 1000,
+          "title": "Shots",
+          "type": "array",
+          "default": []
+        },
+        "revision": {
+          "minimum": 0,
+          "title": "Revision",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "revision"
+      ],
+      "title": "StoryboardOut",
+      "type": "object"
+    }
+  }
+}

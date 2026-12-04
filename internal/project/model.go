@@ -43,6 +43,12 @@ type Canvas struct {
 	Updated    string          `json:"updated_at"`
 }
 
+type GenerationQuery struct {
+	Project, Node, Kind, Status string
+	Page, PageSize              int
+	CurrentNodes                bool
+}
+
 func DefaultCategories() json.RawMessage {
 	return json.RawMessage(`[{"id":"character","name":"人设","groups":[]},{"id":"scene","name":"场景","groups":[]},{"id":"storyboard","name":"分镜","groups":[]}]`)
 }

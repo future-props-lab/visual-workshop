@@ -65,6 +65,7 @@ func definition() apphost.Definition {
 		closeApp := func() error { cancel(); group.Wait(); return cleanup() }
 		mux := http.NewServeMux()
 		(httpapi.Projects{Service: project.Service{Repository: store}}).Install(mux)
+		(httpapi.Reads{Records: store}).Install(mux)
 		(assetapi.Library{Store: files}).Install(mux)
 		(assetapi.Content{Store: files}).Install(mux)
 		return mux, closeApp, nil
