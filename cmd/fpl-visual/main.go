@@ -21,7 +21,7 @@ import (
 )
 
 func definition() apphost.Definition {
-	return apphost.Definition{ApplicationID: "dsh-visual-workshop", Version: "0.6.0-dev", Port: 9361, Initialize: schema.Initialize, Open: func(ctx context.Context, runtime apphost.Runtime) (http.Handler, func() error, error) {
+	return apphost.Definition{ApplicationID: "dsh-visual-workshop", Version: "0.6.0-dev", Port: 9361, Editors: true, Initialize: schema.Initialize, Open: func(ctx context.Context, runtime apphost.Runtime) (http.Handler, func() error, error) {
 		db, err := schema.Open(ctx, runtime.Root, "visual")
 		if err != nil {
 			return nil, nil, err
@@ -63,6 +63,7 @@ func definition() apphost.Definition {
 		group.Go(func() { refs.Run(workers) })
 		group.Go(func() { files.RunCleanup(workers) })
 		closeApp := func() error { cancel(); group.Wait(); return cleanup() }
+		runtime.Editors.Configure(httpapi.EditorFlush, (storage.StopChecks{Business: db, Files: filesDB, Rendering: renderDB, References: refs}).Blockers)
 		mux := http.NewServeMux()
 		(httpapi.Projects{Service: project.Service{Repository: store}}).Install(mux)
 		(httpapi.FileBrowser{Store: store}).Install(mux)
