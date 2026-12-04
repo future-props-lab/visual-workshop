@@ -1,0 +1,1840 @@
+{
+  "x-fpl-source-sha256": {
+    "python/fpl_visual/contracts/model_service/workflow_video.py": "a0120da5b9adeecf956dfc0df22a86d73f9dfbf058c91037f9b0ab2658d650ab",
+    "python/fpl_visual/workshop/schemas/input_references.py": "920da46fa167d75b04847eea1bfba0a9e7f2fd0a88df90c29c9041fbebfee9f2",
+    "python/fpl_visual/workshop/schemas/prompts.py": "5e5bab488f4117c938ef5b36d80da4b3fc980cdf03c4f53f236f06fbfd0ef788",
+    "python/fpl_visual/workshop/schemas/workshop.py": "54e7586426d9d4827a1e026698c55814fcb3d5859ccd3483c6077ccb3b34c278"
+  },
+  "x-fpl-generator-sha256": "54830ff08554972bb33362e476ccf0b60e14bbbd2eb45d585d3a73686aa7f15d",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Visual canvas write structural contract",
+  "x-fpl-source": "python-baseline-2026-12-03; provider schema declarations only",
+  "x-fpl-static-factories": 27,
+  "$defs": {
+    "VisualInputDesignReference": {
+      "properties": {
+        "card_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Card Id",
+          "type": "string"
+        },
+        "card_revision": {
+          "minimum": 0,
+          "title": "Card Revision",
+          "type": "integer"
+        },
+        "asset_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "card_id",
+        "card_revision",
+        "asset_id",
+        "title"
+      ],
+      "title": "VisualInputDesignReference",
+      "type": "object",
+      "x-fpl-extra": "ignore"
+    },
+    "VisualInputEdge": {
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "source_node_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Source Node Id",
+          "type": "string"
+        },
+        "target_node_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Target Node Id",
+          "type": "string"
+        },
+        "binding": {
+          "default": "final",
+          "enum": [
+            "final",
+            "fixed"
+          ],
+          "title": "Binding",
+          "type": "string"
+        },
+        "output_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Id"
+        },
+        "purpose": {
+          "default": "reference",
+          "enum": [
+            "reference",
+            "context",
+            "first_frame",
+            "last_frame"
+          ],
+          "title": "Purpose",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "source_node_id",
+        "target_node_id"
+      ],
+      "title": "VisualInputEdge",
+      "type": "object",
+      "x-fpl-extra": "ignore"
+    },
+    "VisualInputReferenceSnapshot": {
+      "properties": {
+        "mode": {
+          "anyOf": [
+            {
+              "enum": [
+                "text",
+                "image",
+                "frames",
+                "reference",
+                "music",
+                "sfx"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mode"
+        },
+        "reference_asset_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reference Asset Id"
+        },
+        "reference_asset_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 30,
+          "title": "Reference Asset Ids",
+          "type": "array",
+          "default": []
+        },
+        "first_frame_asset_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "First Frame Asset Id"
+        },
+        "last_frame_asset_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Frame Asset Id"
+        },
+        "audio_asset_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 10,
+          "title": "Audio Asset Ids",
+          "type": "array",
+          "default": []
+        },
+        "video_asset_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 10,
+          "title": "Video Asset Ids",
+          "type": "array",
+          "default": []
+        },
+        "design_references": {
+          "items": {
+            "$ref": "#/$defs/VisualInputDesignReference"
+          },
+          "maxItems": 30,
+          "title": "Design References",
+          "type": "array",
+          "default": []
+        },
+        "reference_subjects": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "maxProperties": 60,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reference Subjects"
+        },
+        "reference_order": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 60,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reference Order"
+        },
+        "prompt_reference_names": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "maxProperties": 50,
+          "title": "Prompt Reference Names",
+          "type": "object",
+          "default": {}
+        },
+        "legacy_subject": {
+          "default": "",
+          "maxLength": 6000,
+          "title": "Legacy Subject",
+          "type": "string"
+        },
+        "incoming_edges": {
+          "items": {
+            "$ref": "#/$defs/VisualInputEdge"
+          },
+          "maxItems": 2000,
+          "title": "Incoming Edges",
+          "type": "array",
+          "default": []
+        }
+      },
+      "title": "VisualInputReferenceSnapshot",
+      "type": "object",
+      "x-fpl-extra": "ignore"
+    },
+    "VisualPromptVersion": {
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "prompt": {
+          "default": "",
+          "maxLength": 6000,
+          "title": "Prompt",
+          "type": "string"
+        },
+        "references": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VisualInputReferenceSnapshot"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "derived_from_output_id": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Derived From Output Id"
+        },
+        "derived_from_output_version": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Derived From Output Version"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "title": "VisualPromptVersion",
+      "type": "object",
+      "x-fpl-extra": "ignore"
+    },
+    "VisualCanvasAudioGenerationDraft": {
+      "properties": {
+        "prompt": {
+          "default": "",
+          "maxLength": 6000,
+          "title": "Prompt",
+          "type": "string"
+        },
+        "prompt_versions": {
+          "items": {
+            "$ref": "#/$defs/VisualPromptVersion"
+          },
+          "maxItems": 20,
+          "minItems": 1,
+          "title": "Prompt Versions",
+          "type": "array",
+          "default": []
+        },
+        "active_prompt_version_id": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Active Prompt Version Id"
+        },
+        "model_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model Id"
+        },
+        "mode": {
+          "default": "music",
+          "enum": [
+            "music",
+            "sfx"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "theme": {
+          "default": "",
+          "maxLength": 500,
+          "title": "Theme",
+          "type": "string"
+        },
+        "style": {
+          "default": "",
+          "maxLength": 500,
+          "title": "Style",
+          "type": "string"
+        },
+        "duration": {
+          "anyOf": [
+            {
+              "maximum": 600,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration"
+        },
+        "smart_duration": {
+          "default": true,
+          "title": "Smart Duration",
+          "type": "boolean"
+        },
+        "prompt_influence": {
+          "default": 0.5,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Prompt Influence",
+          "type": "number"
+        },
+        "output_format": {
+          "default": "mp3",
+          "enum": [
+            "mp3",
+            "wav"
+          ],
+          "title": "Output Format",
+          "type": "string"
+        },
+        "reference_asset_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 3,
+          "title": "Reference Asset Ids",
+          "type": "array",
+          "default": []
+        }
+      },
+      "title": "VisualCanvasAudioGenerationDraft",
+      "type": "object",
+      "x-fpl-extra": "ignore"
+    },
+    "VisualCanvasPosition": {
+      "properties": {
+        "x": {
+          "maximum": 1000000,
+          "minimum": -1000000,
+          "title": "X",
+          "type": "number"
+        },
+        "y": {
+          "maximum": 1000000,
+          "minimum": -1000000,
+          "title": "Y",
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "title": "VisualCanvasPosition",
+      "type": "object",
+      "x-fpl-extra": "ignore"
+    },
+    "VisualCanvasAudioNode": {
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "position": {
+          "$ref": "#/$defs/VisualCanvasPosition"
+        },
+        "category_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Category Id"
+        },
+        "group": {
+          "anyOf": [
+            {
+              "maxLength": 120,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Group"
+        },
+        "tags": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Tags",
+          "type": "array",
+          "default": []
+        },
+        "approved": {
+          "description": "人工确认节点当前结果已通过，省略时默认未通过",
+          "title": "Approved",
+          "type": "boolean",
+          "default": false
+        },
+        "output_sequence": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Sequence"
+        },
+        "final_output_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Final Output Id"
+        },
+        "final_version": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Final Version"
+        },
+        "kind": {
+          "const": "audio",
+          "title": "Kind",
+          "type": "string"
+        },
+        "asset_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Asset Id"
+        },
+        "generation_task_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Generation Task Id"
+        },
+        "generation_draft": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VisualCanvasAudioGenerationDraft"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "position",
+        "kind"
+      ],
+      "title": "VisualCanvasAudioNode",
+      "type": "object",
+      "x-fpl-extra": "ignore"
+    },
+    "VisualCanvasEdge": {
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "source_node_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Source Node Id",
+          "type": "string"
+        },
+        "target_node_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Target Node Id",
+          "type": "string"
+        },
+        "binding": {
+          "default": "final",
+          "enum": [
+            "final",
+            "fixed"
+          ],
+          "title": "Binding",
+          "type": "string"
+        },
+        "output_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Id"
+        },
+        "purpose": {
+          "default": "reference",
+          "enum": [
+            "reference",
+            "context",
+            "first_frame",
+            "last_frame"
+          ],
+          "title": "Purpose",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "source_node_id",
+        "target_node_id"
+      ],
+      "title": "VisualCanvasEdge",
+      "type": "object",
+      "x-fpl-extra": "ignore"
+    },
+    "VisualCanvasGroup": {
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "node_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 1000,
+          "minItems": 2,
+          "title": "Node Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "node_ids"
+      ],
+      "title": "VisualCanvasGroup",
+      "type": "object",
+      "x-fpl-extra": "ignore"
+    },
+    "VisualCanvasImageGenerationDraft": {
+      "properties": {
+        "prompt": {
+          "default": "",
+          "maxLength": 6000,
+          "title": "Prompt",
+          "type": "string"
+        },
+        "prompt_versions": {
+          "items": {
+            "$ref": "#/$defs/VisualPromptVersion"
+          },
+          "maxItems": 20,
+          "minItems": 1,
+          "title": "Prompt Versions",
+          "type": "array",
+          "default": []
+        },
+        "active_prompt_version_id": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Active Prompt Version Id"
+        },
+        "model_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model Id"
+        },
+        "size": {
+          "default": "1024x1024",
+          "maxLength": 32,
+          "minLength": 1,
+          "title": "Size",
+          "type": "string"
+        },
+        "seed": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Seed"
+        },
+        "image_count": {
+          "default": 1,
+          "maximum": 4,
+          "minimum": 1,
+          "title": "Image Count",
+          "type": "integer"
+        },
+        "grid_size": {
+          "anyOf": [
+            {
+              "enum": [
+                1,
+                4,
+                9
+              ],
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Grid Size"
+        },
+        "grid_output": {
+          "anyOf": [
+            {
+              "enum": [
+                "nodes",
+                "composite"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Grid Output"
+        },
+        "reference_asset_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reference Asset Id"
+        },
+        "reference_asset_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 14,
+          "title": "Reference Asset Ids",
+          "type": "array",
+          "default": []
+        },
+        "prompt_reference_names": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "maxProperties": 16,
+          "title": "Prompt Reference Names",
+          "type": "object",
+          "default": {}
+        }
+      },
+      "title": "VisualCanvasImageGenerationDraft",
+      "type": "object",
+      "x-fpl-extra": "ignore"
+    },
+    "VisualCanvasImageNode": {
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "position": {
+          "$ref": "#/$defs/VisualCanvasPosition"
+        },
+        "category_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Category Id"
+        },
+        "group": {
+          "anyOf": [
+            {
+              "maxLength": 120,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Group"
+        },
+        "tags": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Tags",
+          "type": "array",
+          "default": []
+        },
+        "approved": {
+          "description": "人工确认节点当前结果已通过，省略时默认未通过",
+          "title": "Approved",
+          "type": "boolean",
+          "default": false
+        },
+        "output_sequence": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Sequence"
+        },
+        "final_output_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Final Output Id"
+        },
+        "final_version": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Final Version"
+        },
+        "kind": {
+          "const": "image",
+          "title": "Kind",
+          "type": "string"
+        },
+        "design_card_id": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Design Card Id"
+        },
+        "design_card_revision": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Design Card Revision"
+        },
+        "asset_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Asset Id"
+        },
+        "generation_task_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Generation Task Id"
+        },
+        "generation_batch_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Generation Batch Id"
+        },
+        "generation_draft": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VisualCanvasImageGenerationDraft"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "position",
+        "kind"
+      ],
+      "title": "VisualCanvasImageNode",
+      "type": "object",
+      "x-fpl-extra": "ignore"
+    },
+    "VisualCanvasTextNode": {
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "position": {
+          "$ref": "#/$defs/VisualCanvasPosition"
+        },
+        "category_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Category Id"
+        },
+        "group": {
+          "anyOf": [
+            {
+              "maxLength": 120,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Group"
+        },
+        "tags": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Tags",
+          "type": "array",
+          "default": []
+        },
+        "approved": {
+          "description": "人工确认节点当前结果已通过，省略时默认未通过",
+          "title": "Approved",
+          "type": "boolean",
+          "default": false
+        },
+        "output_sequence": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Sequence"
+        },
+        "final_output_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Final Output Id"
+        },
+        "final_version": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Final Version"
+        },
+        "kind": {
+          "const": "text",
+          "title": "Kind",
+          "type": "string"
+        },
+        "text": {
+          "default": "",
+          "maxLength": 20000,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "position",
+        "kind"
+      ],
+      "title": "VisualCanvasTextNode",
+      "type": "object",
+      "x-fpl-extra": "ignore"
+    },
+    "VisualCanvasVideoGenerationDraft": {
+      "properties": {
+        "prompt": {
+          "default": "",
+          "maxLength": 20000,
+          "title": "Prompt",
+          "type": "string"
+        },
+        "prompt_versions": {
+          "items": {
+            "$ref": "#/$defs/VisualVideoPromptVersion"
+          },
+          "maxItems": 20,
+          "minItems": 1,
+          "title": "Prompt Versions",
+          "type": "array",
+          "default": []
+        },
+        "active_prompt_version_id": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Active Prompt Version Id"
+        },
+        "model_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model Id"
+        },
+        "mode": {
+          "default": "text",
+          "enum": [
+            "text",
+            "image",
+            "frames",
+            "reference"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "duration": {
+          "default": 5,
+          "maximum": 30,
+          "minimum": -1,
+          "title": "Duration",
+          "type": "integer"
+        },
+        "resolution": {
+          "default": "720p",
+          "enum": [
+            "480p",
+            "720p",
+            "1080p",
+            "4k",
+            "768p",
+            "960p",
+            "464x832",
+            "832x464"
+          ],
+          "title": "Resolution",
+          "type": "string"
+        },
+        "ratio": {
+          "default": "16:9",
+          "enum": [
+            "16:9",
+            "9:16",
+            "4:3",
+            "3:4",
+            "1:1",
+            "21:9",
+            "adaptive"
+          ],
+          "title": "Ratio",
+          "type": "string"
+        },
+        "watermark": {
+          "default": true,
+          "title": "Watermark",
+          "type": "boolean"
+        },
+        "generate_audio": {
+          "default": false,
+          "title": "Generate Audio",
+          "type": "boolean"
+        },
+        "first_frame_asset_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "First Frame Asset Id"
+        },
+        "last_frame_asset_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Frame Asset Id"
+        },
+        "reference_asset_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 30,
+          "title": "Reference Asset Ids",
+          "type": "array",
+          "default": []
+        },
+        "design_references": {
+          "items": {
+            "$ref": "#/$defs/VisualDesignReference"
+          },
+          "maxItems": 30,
+          "title": "Design References",
+          "type": "array",
+          "default": []
+        },
+        "reference_subjects": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "maxProperties": 60,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reference Subjects"
+        },
+        "reference_order": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 60,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reference Order"
+        },
+        "audio_asset_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 10,
+          "title": "Audio Asset Ids",
+          "type": "array",
+          "default": []
+        },
+        "video_asset_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 10,
+          "title": "Video Asset Ids",
+          "type": "array",
+          "default": []
+        },
+        "workflow_parameters": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WorkflowVideoParameters"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "prompt_reference_names": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "maxProperties": 50,
+          "title": "Prompt Reference Names",
+          "type": "object",
+          "default": {}
+        }
+      },
+      "title": "VisualCanvasVideoGenerationDraft",
+      "type": "object",
+      "x-fpl-extra": "ignore"
+    },
+    "VisualCanvasVideoNode": {
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "position": {
+          "$ref": "#/$defs/VisualCanvasPosition"
+        },
+        "category_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Category Id"
+        },
+        "group": {
+          "anyOf": [
+            {
+              "maxLength": 120,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Group"
+        },
+        "tags": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Tags",
+          "type": "array",
+          "default": []
+        },
+        "approved": {
+          "description": "人工确认节点当前结果已通过，省略时默认未通过",
+          "title": "Approved",
+          "type": "boolean",
+          "default": false
+        },
+        "output_sequence": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Sequence"
+        },
+        "final_output_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Final Output Id"
+        },
+        "final_version": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Final Version"
+        },
+        "kind": {
+          "const": "video",
+          "title": "Kind",
+          "type": "string"
+        },
+        "asset_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Asset Id"
+        },
+        "generation_task_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Generation Task Id"
+        },
+        "generation_draft": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VisualCanvasVideoGenerationDraft"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "position",
+        "kind"
+      ],
+      "title": "VisualCanvasVideoNode",
+      "type": "object",
+      "x-fpl-extra": "ignore"
+    },
+    "VisualDesignReference": {
+      "properties": {
+        "card_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Card Id",
+          "type": "string"
+        },
+        "card_revision": {
+          "minimum": 0,
+          "title": "Card Revision",
+          "type": "integer"
+        },
+        "asset_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "card_id",
+        "card_revision",
+        "asset_id",
+        "title"
+      ],
+      "title": "VisualDesignReference",
+      "type": "object",
+      "x-fpl-extra": "ignore"
+    },
+    "VisualMaterialCategory": {
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "groups": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 100,
+          "title": "Groups",
+          "type": "array",
+          "default": []
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "title": "VisualMaterialCategory",
+      "type": "object",
+      "x-fpl-extra": "ignore"
+    },
+    "VisualVideoPromptVersion": {
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "prompt": {
+          "default": "",
+          "maxLength": 20000,
+          "title": "Prompt",
+          "type": "string"
+        },
+        "references": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VisualInputReferenceSnapshot"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "derived_from_output_id": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Derived From Output Id"
+        },
+        "derived_from_output_version": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Derived From Output Version"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "title": "VisualVideoPromptVersion",
+      "type": "object",
+      "x-fpl-extra": "ignore"
+    },
+    "WorkflowVideoParameters": {
+      "additionalProperties": false,
+      "properties": {
+        "megapixels": {
+          "anyOf": [
+            {
+              "maximum": 2,
+              "minimum": 0.1,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Megapixels"
+        },
+        "upscale_factor": {
+          "anyOf": [
+            {
+              "maximum": 2,
+              "minimum": 1,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Upscale Factor"
+        },
+        "width": {
+          "anyOf": [
+            {
+              "maximum": 2048,
+              "minimum": 256,
+              "multipleOf": 32,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Width"
+        },
+        "height": {
+          "anyOf": [
+            {
+              "maximum": 2048,
+              "minimum": 256,
+              "multipleOf": 32,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Height"
+        },
+        "seed": {
+          "anyOf": [
+            {
+              "maximum": 1125899906842624,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Seed"
+        },
+        "video_subject_to_replace": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Video Subject To Replace"
+        }
+      },
+      "title": "WorkflowVideoParameters",
+      "type": "object"
+    },
+    "VisualCanvasDocumentPutIn": {
+      "properties": {
+        "expected_revision": {
+          "minimum": 0,
+          "title": "Expected Revision",
+          "type": "integer"
+        },
+        "nodes": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "audio": "#/$defs/VisualCanvasAudioNode",
+                "image": "#/$defs/VisualCanvasImageNode",
+                "text": "#/$defs/VisualCanvasTextNode",
+                "video": "#/$defs/VisualCanvasVideoNode"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/VisualCanvasTextNode"
+              },
+              {
+                "$ref": "#/$defs/VisualCanvasImageNode"
+              },
+              {
+                "$ref": "#/$defs/VisualCanvasVideoNode"
+              },
+              {
+                "$ref": "#/$defs/VisualCanvasAudioNode"
+              }
+            ]
+          },
+          "maxItems": 1000,
+          "title": "Nodes",
+          "type": "array"
+        },
+        "edges": {
+          "items": {
+            "$ref": "#/$defs/VisualCanvasEdge"
+          },
+          "maxItems": 2000,
+          "title": "Edges",
+          "type": "array",
+          "default": []
+        },
+        "categories": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/VisualMaterialCategory"
+              },
+              "maxItems": 100,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Categories"
+        },
+        "groups": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/VisualCanvasGroup"
+              },
+              "maxItems": 500,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Groups"
+        },
+        "project_card_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 1000,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Project Card Ids"
+        }
+      },
+      "required": [
+        "expected_revision",
+        "nodes"
+      ],
+      "title": "VisualCanvasDocumentPutIn",
+      "type": "object",
+      "x-fpl-extra": "ignore"
+    }
+  }
+}

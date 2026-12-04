@@ -77,9 +77,12 @@ func (s *Projects) List(ctx context.Context, owner string) ([]project.Project, e
 	return out, rows.Err()
 }
 func (s *Projects) Canvas(ctx context.Context, owner, id string) (project.Canvas, error) {
+	return loadCanvas(ctx, s.db, owner, id)
+}
+func loadCanvas(ctx context.Context, q query, owner, id string) (project.Canvas, error) {
 	var out project.Canvas
 	var nodes, edges, categories, groups, cards string
-	err := s.db.QueryRowContext(ctx, `SELECT c.project_id,c.nodes,c.edges,c.categories,c.groups,c.project_card_ids,c.revision,CAST(c.updated_at AS TEXT) FROM visual_canvas_documents c JOIN visual_workshop_projects p ON p.id=c.project_id WHERE p.owner_user_id=? AND p.id=?`, owner, id).Scan(&out.ProjectID, &nodes, &edges, &categories, &groups, &cards, &out.Revision, &out.Updated)
+	err := q.QueryRowContext(ctx, `SELECT c.project_id,c.nodes,c.edges,c.categories,c.groups,c.project_card_ids,c.revision,CAST(c.updated_at AS TEXT) FROM visual_canvas_documents c JOIN visual_workshop_projects p ON p.id=c.project_id WHERE p.owner_user_id=? AND p.id=?`, owner, id).Scan(&out.ProjectID, &nodes, &edges, &categories, &groups, &cards, &out.Revision, &out.Updated)
 	if err == sql.ErrNoRows {
 		return out, fault.New(404, "canvas_not_found", "项目画布不存在")
 	}

@@ -13,13 +13,13 @@ from typing import get_args
 
 from pydantic import BaseModel, TypeAdapter
 
-from fpl_visual.workshop.schemas.workshop import GenerationTaskOut, GenerationTaskListOut
+from fpl_visual.workshop.schemas.workshop import GenerationTaskOut, GenerationTaskListOut, VisualCanvasDocumentPutIn
 from fpl_visual.workshop.schemas.generation import GenerationBatchOut, GenerationBatchListOut
 from fpl_visual.workshop.schemas.creative_workflow import CardOut, ScriptOut
 from fpl_visual.workshop.schemas.project_settings import ProjectSettingOut
 from fpl_visual.workshop.storyboard.schemas import StoryboardOut
 
-def export() -> dict:
+def export(*, canvas=False) -> dict:
     models: dict[str, type[BaseModel]] = {}
 
     def collect(annotation):
@@ -35,7 +35,8 @@ def export() -> dict:
             for child in get_args(annotation):
                 collect(child)
 
-    for model in (GenerationTaskOut, GenerationTaskListOut, GenerationBatchOut, GenerationBatchListOut, CardOut, ScriptOut, ProjectSettingOut, StoryboardOut):
+    roots = (VisualCanvasDocumentPutIn,) if canvas else (GenerationTaskOut, GenerationTaskListOut, GenerationBatchOut, GenerationBatchListOut, CardOut, ScriptOut, ProjectSettingOut, StoryboardOut)
+    for model in roots:
         collect(model)
     definitions = {}
     for name, model in sorted(models.items()):
@@ -65,7 +66,7 @@ def export() -> dict:
         "x-fpl-source-sha256": provenance,
         "x-fpl-generator-sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "title": "Visual public read projection structural contract",
+        "title": "Visual canvas write structural contract" if canvas else "Visual public read projection structural contract",
         "x-fpl-source": "python-baseline-2026-12-03; provider schema declarations only",
         "x-fpl-static-factories": defaults,
         "$defs": definitions,
@@ -73,8 +74,13 @@ def export() -> dict:
 
 
 if __name__ == "__main__":
-    result = export()
-    destination = Path(__file__).resolve().parents[1] / "internal/contracts/reads-schema.json"
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--canvas", action="store_true")
+    args = parser.parse_args()
+    result = export(canvas=args.canvas)
+    filename = "canvas-schema.json" if args.canvas else "reads-schema.json"
+    destination = Path(__file__).resolve().parents[1] / "internal/contracts" / filename
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
     print(json.dumps({"definitions": len(result["$defs"]), "static_defaults": result["x-fpl-static-factories"]}))

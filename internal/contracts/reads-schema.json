@@ -7,7 +7,7 @@
     "python/fpl_visual/workshop/schemas/workshop.py": "54e7586426d9d4827a1e026698c55814fcb3d5859ccd3483c6077ccb3b34c278",
     "python/fpl_visual/workshop/storyboard/schemas.py": "95499e094f391b3629831ea350327fd3c569c8f372b71fc64bcadda20c94261b"
   },
-  "x-fpl-generator-sha256": "20e0f9cb9dd94efc79e0202202f4bad5645b7023ce0ed37bae0bcbf73f0572bf",
+  "x-fpl-generator-sha256": "54830ff08554972bb33362e476ccf0b60e14bbbd2eb45d585d3a73686aa7f15d",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Visual public read projection structural contract",
   "x-fpl-source": "python-baseline-2026-12-03; provider schema declarations only",
