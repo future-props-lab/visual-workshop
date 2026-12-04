@@ -68,7 +68,8 @@ export const apply = (ctx, config = {}) => {
       // Disconnection never owns the lifetime of the application process.
     };
     // Activation only registers capabilities. The first business request owns startup.
-    config = {...config, ensureService: () => service?.start()};
+    config = {...config, ensureService: () => service?.start(),
+      credentialFileProvider: async () => (await ctx.dshCore.runtime?.configuration("dsh-visual-workshop"))?.credentialFile};
     const enhanced = Boolean(ctx.tools && ctx.attachments);
     const enhancedTools = enhanced ? JSON.parse(readFileSync(new URL("../lib/visual/tools.json", import.meta.url), "utf8")) : [];
     const enhancedNames = new Set([...enhancedTools.map(tool => tool.name),"fpl_visual_bind_project","fpl_visual_binding","fpl_visual_preview_output","fpl_visual_preferences"]);

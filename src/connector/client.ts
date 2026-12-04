@@ -10,12 +10,14 @@ export interface Config {
   registerSkill?: boolean;
   endpoint?: string;
   credentialFile?: string;
+  /** Core's public installation port supplies the current app-owned credential path. */
+  credentialFileProvider?: () => Promise<string | undefined>;
   bindingDirectory?: string;
   connectionFile?: string;
 }
 /** One locator resolution shared by lifecycle, native tools and enhanced transport. */
 export function connectionOptions(config: Config): Config {
-  if (!config.endpoint || !config.credentialFile) {
+  if ((!config.endpoint || !config.credentialFile) && !config.credentialFileProvider) {
     const receipt =
       config.connectionFile ||
       join(
@@ -62,6 +64,10 @@ export class WorkshopClient {
   }
   async credentials() {
     let file = this.config.credentialFile;
+    if (!file && this.config.credentialFileProvider) {
+      file = await this.config.credentialFileProvider();
+      if (!file) throw new Error("应用尚未提供已确认的凭据位置，请完成服务连接与插件授权。");
+    }
     if (!file) {
       const locator =
         process.env.DSH_FPL_STORAGE_CONFIG ||
