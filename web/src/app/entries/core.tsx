@@ -12,6 +12,7 @@ configureCorePlatform({
   assetPrefix: "/core-assets",
   localBrand: import.meta.env.VITE_FPL_LOCAL_BRAND === "1",
   product: {
+    application: "dsh-visual-workshop",
     fileBrowser,
     name: "视觉创作工坊",
     projectsUrl: "/apps/visual-workshop",
