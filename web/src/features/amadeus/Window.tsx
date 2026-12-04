@@ -1,3 +1,4 @@
+import {AssistantMediaProvider} from "@fpl/core-ui/assistant-ui";
 import { clipboardAttachments } from "./attachmentImport";
 import { LoadingState } from "@shared/ui/LoadingState";
 import { ResponsiveImage } from "@shared/ui/ResponsiveImage";
@@ -28,7 +29,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import * as Tooltip from "@radix-ui/react-tooltip";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { AccountSessionContext } from "@features/accounts";
-import { fetchApiJson } from "@platform/api/client";
+import { fetchApiBlob, fetchApiJson } from "@platform/api/client";
 import { ConfirmDialog } from "@shared/ui/ConfirmDialog";
 import { ConversationHistoryRow } from "./ConversationHistoryRow";
 import { avatarStateLabels, type Reference } from "./protocol";
@@ -69,10 +70,13 @@ type WindowProps = {
 };
 
 export function AmadeusWindow(props: WindowProps) {
+  const media = useMemo(() => ({readBlob: fetchApiBlob}), [props.session.me.user.id]);
   return (
+    <AssistantMediaProvider key={props.session.me.user.id} port={media}>
     <Tooltip.Provider delayDuration={260} disableHoverableContent>
       <AmadeusWindowContent {...props} />
     </Tooltip.Provider>
+    </AssistantMediaProvider>
   );
 }
 
@@ -191,6 +195,7 @@ function AmadeusWindowContent({
     setProjects,
   } = controller;
   const messageActions = useMessageActions({
+    scopeKey: session.me.user.id,
     detail,
     busy,
     writable: session.me.permission_keys?.includes("content.write") ?? false,

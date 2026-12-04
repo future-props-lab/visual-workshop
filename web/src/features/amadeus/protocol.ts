@@ -247,3 +247,10 @@ export function safeReadPath(value: unknown) {
     throw new Error("只能读取已授权的应用项目");
   return path;
 }
+
+// Public assistant read projections must stay compatible with provider-generated DTOs.
+type AssertProjection<T extends true> = T;
+type SharedTarget = import("@fpl/core-ui/assistant-model").ElementTarget;
+type SharedImage = import("@fpl/core-ui/assistant-model").GeneratedImage;
+type TargetProjectionCompatible = AssertProjection<ElementTarget extends SharedTarget ? SharedTarget extends ElementTarget ? true : false : false>;
+type ImageProjectionCompatible = AssertProjection<GeneratedImage extends SharedImage ? SharedImage extends GeneratedImage ? true : false : false>;

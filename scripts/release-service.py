@@ -73,7 +73,7 @@ with tarfile.open(target, "w:gz") as archive:
                 archive.add(path, arcname="visual-workshop/" + relative, recursive=False)
     for directory, prefix, names in [
         (provider, "vendor/fpl-core", ["pyproject.toml", "dsh_core_worker", "fpl_core"]),
-        (ui, "vendor/core-ui", ["package.json", "index.d.ts", "files.d.ts", "dist"]),
+        (ui, "vendor/core-ui", ["package.json", "index.d.ts", "files.d.ts", "shell.d.ts", "shell.css", "assistant-ui.d.ts", "styles", "types", "dist"]),
     ]:
         for name in names:
             item = directory / name

@@ -53,3 +53,5 @@ await cp(root+'.runtime/core-source/web/public/providers', root+'.runtime/web/co
 if (local) await cp(root+'.runtime/core-source/.runtime/assets/brand', root+'.runtime/web/core-assets/brand', {recursive:true});
 
 await cp(root+'.runtime/core-source/web/public/providers', root+'.runtime/web/providers', {recursive:true});
+
+await cp(root + "src/icon.svg", root + ".runtime/web/app-icon.svg");
