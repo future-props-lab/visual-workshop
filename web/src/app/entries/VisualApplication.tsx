@@ -3,7 +3,10 @@ import { lazy, Suspense } from "react";
 import { useStudioSession } from "@app/StudioSession";
 import { WorkshopShell } from "@app/layout/WorkshopShell";
 import { RuntimeAccessProvider } from "@features/accounts";
-import { AmadeusPageProvider } from "@features/amadeus/PageProvider";
+import {
+  AmadeusPageProvider,
+  AmadeusWorkspace,
+} from "@features/amadeus/PageProvider";
 import { VISUAL_WORKSHOP_MODULE as visual } from "@features/visual-workshop/module";
 import { useAccountPermission } from "@platform/auth/AccountAccess";
 import { NavigationProtection } from "@shared/ui/NavigationProtection";
@@ -110,12 +113,21 @@ function VisualWorkspace() {
 
 export default function VisualApplication() {
   const session = useStudioSession();
+  const assistantOnly = location.pathname.replace(/\/+$/, "") === "/amadeus";
   return (
     <RuntimeAccessProvider>
-      <AmadeusPageProvider key={session.me.user.id} session={session}>
+      <AmadeusPageProvider
+        key={session.me.user.id}
+        session={session}
+        workspaceOnly={assistantOnly}
+      >
         <NavigationProtection>
           <ApplicationUpdate />
-          <VisualWorkspace />
+          {assistantOnly ? (
+            <AmadeusWorkspace session={session} />
+          ) : (
+            <VisualWorkspace />
+          )}
         </NavigationProtection>
       </AmadeusPageProvider>
     </RuntimeAccessProvider>
