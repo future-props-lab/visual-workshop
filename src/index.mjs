@@ -16,6 +16,9 @@ export const Config = Schema.object({
   manageService: Schema.boolean()
     .default(true)
     .description("需要连接时启动服务；停用插件保持应用运行"),
+  goExecutable: Schema.string().description('高级：明确选择已安装 Go 应用可执行文件'),
+  goDataRoot: Schema.string().description('对应的既有 Go 数据根；启动不初始化或迁移'),
+  goWebRoot: Schema.string().description('可选的 Go 页面构建目录'),
   serviceDirectory: Schema.string().description(
     "独立服务安装目录；留空使用本机安装包登记",
   ),
@@ -47,12 +50,19 @@ export const apply = (ctx, config = {}) => {
               import.meta.url,
             ),
             serviceDirectory: config.serviceDirectory,
+            nativeGo: config.goExecutable || config.goDataRoot || config.goWebRoot ? {
+              executable:config.goExecutable || '', dataRoot:config.goDataRoot || '', webRoot:config.goWebRoot,
+            } : undefined,
             manageService: config.manageService,
             keepRunningOnDispose: true,
             manifest: new URL("./runtime/service.json", import.meta.url),
           });
     if (config.manageService !== false && !service)
       throw new Error("自动启停需要 dsh-fpl-core 0.5，请先更新 Core 插件");
+    if (config.manageService !== false && (config.goExecutable || config.goDataRoot || config.goWebRoot) && typeof service?.nativeStatus !== 'function') {
+      await service?.dispose?.();
+      throw new Error('当前 Core 连接器未提供 Go 原生启停合同，请更新 Core 插件。');
+    }
     yield async () => {
       if (service?.dispose) await service.dispose();
       // Disconnection never owns the lifetime of the application process.
