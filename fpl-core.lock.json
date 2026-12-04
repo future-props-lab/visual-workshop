@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "repository": "https://github.com/future-props-lab/fpl-core.git",
-  "revision": "2050b90ca53fbd8d6c0515743f46379370308095",
+  "revision": "b73385baaf8122cfd3a7ff6ba5694fa18fdc928c",
   "python_version": "0.4.0",
   "packages": {
     "core-ui": "0.1.0",
