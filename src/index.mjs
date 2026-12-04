@@ -1,3 +1,5 @@
+import { connectionOptions } from "../lib/visual/client.js";
+import { apply as installVisualConnector } from "../lib/visual/index.js";
 /** DSH lifecycle adapter. The independent application owns its own process and data. */
 import Schema from "@deepseek-ai/schemastery";
 import { readFileSync } from "node:fs";
@@ -6,23 +8,25 @@ const operations = JSON.parse(
   readFileSync(new URL("./operations.json", import.meta.url), "utf8"),
 );
 const nativeTools = JSON.parse(readFileSync(new URL("./native-tools.json", import.meta.url), "utf8"));
-export const inject = ["dshCore"];
+export const inject = ["dshCore", "tools", "attachments"];
 export const name = "dsh-visual-workshop";
 export const Config = Schema.object({
+  bindingDirectory: Schema.string().description("视觉项目绑定存储目录；留空沿用既有绑定"),
+  connectionFile: Schema.string().description("既有视觉连接设置；通常留空"),
   manageService: Schema.boolean()
     .default(true)
-    .description("随插件开关启动和正常停止服务"),
+    .description("需要连接时启动服务；停用插件保持应用运行"),
   serviceDirectory: Schema.string().description(
     "独立服务安装目录；留空使用本机安装包登记",
   ),
   endpoint: Schema.string()
-    .default("http://127.0.0.1:9360")
     .description("独立工坊服务地址"),
   credentialFile: Schema.string().description(
     "应用初始化生成的 plugin.json 路径",
   ),
 });
 export const apply = (ctx, config = {}) => {
+  config = connectionOptions(config);
   const endpoint = new URL(config.endpoint || "http://127.0.0.1:9360");
   if (
     endpoint.protocol !== "http:" ||
@@ -44,24 +48,29 @@ export const apply = (ctx, config = {}) => {
             ),
             serviceDirectory: config.serviceDirectory,
             manageService: config.manageService,
+            keepRunningOnDispose: true,
             manifest: new URL("./runtime/service.json", import.meta.url),
           });
     if (config.manageService !== false && !service)
       throw new Error("自动启停需要 dsh-fpl-core 0.5，请先更新 Core 插件");
     yield async () => {
       if (service?.dispose) await service.dispose();
-      else await service?.stop();
+      // Disconnection never owns the lifetime of the application process.
     };
-    try { await service?.start(); }
-    catch (error) { if (error.code !== "setup_required") throw error; }
-    const removeNative = ctx.dshCore.registerNativeTools?.(ctx, nativeTools,
+    // Activation only registers capabilities. The first business request owns startup.
+    config = {...config, ensureService: () => service?.start()};
+    const enhanced = Boolean(ctx.tools && ctx.attachments);
+    const enhancedTools = enhanced ? JSON.parse(readFileSync(new URL("../lib/visual/tools.json", import.meta.url), "utf8")) : [];
+    const enhancedNames = new Set([...enhancedTools.map(tool => tool.name),"fpl_visual_bind_project","fpl_visual_binding","fpl_visual_preview_output","fpl_visual_preferences"]);
+    if (enhanced) installVisualConnector(ctx, {...config, registerApplication:false, registerSkill:false});
+    const removeNative = ctx.dshCore.registerNativeTools?.(ctx, nativeTools.filter(tool => !enhanced || !enhancedNames.has(tool.name)),
       (operation, args, execution) => applicationRequest(ctx, config, endpoint, "visual-workshop", operation, args, execution));
     yield () => removeNative?.();
     const skillScope = ctx.inject(["skills"], scope => {
       scope.effect(() => scope.skills.register({
         name: "fpl-visual-workshop", description: "视觉创作工坊的读取、编辑、任务与资源交接流程。",
         source: "bundled", provider: name,
-        content: readFileSync(new URL("./workflow.md", import.meta.url), "utf8"),
+        content: readFileSync(new URL("./workflow.md", import.meta.url), "utf8") + (enhanced ? "\n\n" + readFileSync(new URL("../lib/visual/workflow.md", import.meta.url), "utf8") : ""),
       }));
     });
     yield () => skillScope.dispose();

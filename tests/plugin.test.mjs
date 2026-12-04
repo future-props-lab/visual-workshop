@@ -7,6 +7,7 @@ import { apply } from "../src/index.mjs";
 import { applicationRequest } from "../src/client.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
+process.env.DSH_FPL_STORAGE_CONFIG = root + ".local/absent-plugin-storage.json";
 test("registers only a ready owned service, calls declared tools, and supports explicit connection-only mode on unload", async () => {
   await mkdir(root + ".local", { recursive: true });
   const temporary = await mkdtemp(root + ".local/plugin-");
@@ -139,58 +140,24 @@ test("rejects nonlocal addresses and URLs carrying credentials", () => {
     assert.throws(() => apply({}, { endpoint }), /本机独立服务地址/);
 });
 
-test("managed enable waits for service start; unload stops it and failure never registers", async () => {
-  const events = [],
-    cleanups = [];
-  const service = {
-    async start() {
-      events.push("start");
+test("activation is lazy; first request starts service; unload only detaches", async () => {
+  const events=[], cleanups=[];
+  let application;
+  const ctx={inject:()=>({dispose(){}}),dshCore:{
+    manageLocalService(options){
+      assert.equal(options.id, "dsh-visual-workshop");
+      assert.equal(options.keepRunningOnDispose,true);
+      return {async start(){events.push("start");throw Error("isolated start failure");},
+        async dispose(){events.push("detach");},async stop(){assert.fail("stopped application");}};
     },
-    async stop() {
-      events.push("stop");
-    },
-  };
-  const ctx = {
-    inject() { return { dispose() {} }; },
-    dshCore: {
-      manageLocalService(options) {
-        assert.equal(options.id, "dsh-visual-workshop");
-        return service;
-      },
-      registerApplication() {
-        events.push("register");
-        return () => events.push("unregister");
-      },
-    },
-  };
-  for await (const dispose of apply(ctx, {
-    endpoint: "http://127.0.0.1:9",
-    serviceDirectory: "/isolated/service",
-  }))
-    cleanups.push(dispose);
-  assert.deepEqual(events.slice(0, 2), ["start", "register"]);
-  for (const dispose of cleanups.reverse()) await dispose();
-  assert.equal(events.at(-1), "stop");
-  assert.ok(events.indexOf("unregister") < events.indexOf("stop"));
-  const failed = apply(
-    {
-      dshCore: {
-        manageLocalService() {
-          return {
-            start: async () => {
-              throw new Error("isolated start failure");
-            },
-            stop: async () => {},
-          };
-        },
-        registerApplication() {
-          assert.fail("registered failed service");
-        },
-      },
-    },
-    { endpoint: "http://127.0.0.1:9", serviceDirectory: "/isolated/service" },
-  );
-  await assert.rejects(async () => {
-    for await (const dispose of failed) cleanups.push(dispose);
-  }, /isolated start failure/);
+    registerApplication(app){application=app;events.push("register");return()=>events.push("unregister");},
+  }};
+  try {
+    for await(const dispose of apply(ctx,{endpoint:"http://127.0.0.1:9",serviceDirectory:"/isolated/service"}))cleanups.push(dispose);
+    assert(!events.includes("start"),"enabling plugin must not start application");
+    await assert.rejects(()=>application.tools[0].execute({}, {signal:new AbortController().signal}), /isolated start failure/);
+    assert.equal(events.filter(e=>e==="start").length,1);
+  } finally {for(const dispose of cleanups.reverse())await dispose();}
+  assert.equal(events.at(-1),"detach");
+  assert.ok(events.indexOf("unregister")<events.indexOf("detach"));
 });

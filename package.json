@@ -9,12 +9,13 @@
     "README.md",
     "locale",
     "docs/PLUGIN.md",
-    "docs/PLUGIN.zh.md"
+    "docs/PLUGIN.zh.md",
+    "lib"
   ],
   "scripts": {
     "test:plugin": "node --test tests/*.test.mjs",
     "build:web": "node scripts/build-web.mjs",
-    "build": "node scripts/build-web.mjs",
+    "build": "pnpm build:connector && node scripts/build-web.mjs",
     "test": "node --test tests/*.test.mjs",
     "start": "node scripts/application.mjs start",
     "stop": "node scripts/application.mjs stop",
@@ -26,14 +27,28 @@
     "test:python": "UV_PROJECT_ENVIRONMENT=.runtime/venv UV_CACHE_DIR=.runtime/uv-cache uv run --locked pytest",
     "prepack": "node scripts/prepack.mjs",
     "tools:generate": "python3 scripts/generate-native-tools.py",
-    "build:local": "node scripts/build-web.mjs --local"
+    "build:local": "pnpm build:connector && node scripts/build-web.mjs --local",
+    "build:connector": "node scripts/build-connector.mjs",
+    "typecheck:connector": "tsc --noEmit -p tsconfig.connector.json",
+    "contracts:sync": "node scripts/sync-connector-contracts.mjs"
   },
   "peerDependencies": {
-    "@dsh-plugin-fpl/dsh-core": "^0.5.0"
+    "@dsh-plugin-fpl/dsh-core": "^0.5.0",
+    "react": "^18.2.0"
   },
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-chat",
+        "@deepseek-ai/dsh-client-ui-attachment",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-layout"
+      ]
     }
   },
   "engines": {
@@ -41,7 +56,8 @@
     "dsh": "0.2.2-rc.1 || 0.2.2-rc.5"
   },
   "dependencies": {
-    "@deepseek-ai/schemastery": "~3.18.5"
+    "@deepseek-ai/schemastery": "~3.18.5",
+    "ajv": "^8.17.1"
   },
   "icon": "./src/icon.svg",
   "description": "视觉创作工坊独立应用与 DSH 连接插件",
@@ -65,6 +81,23 @@
     ".": "./src/index.mjs",
     "./service-manifest.json": "./src/runtime/service.json",
     "./native-tools.json": "./src/native-tools.json",
-    "./output-media": "./src/output-media.mjs"
+    "./output-media": "./src/output-media.mjs",
+    "./enhanced": {
+      "types": "./src/connector/index.ts",
+      "import": "./lib/visual/index.js"
+    },
+    "./enhanced/*": {
+      "types": "./src/connector/*.ts",
+      "import": "./lib/visual/*.js"
+    },
+    "./client": "./lib/client.js",
+    "./enhanced/tools.json": "./lib/visual/tools.json"
+  },
+  "devDependencies": {
+    "esbuild": "^0.27.0",
+    "typescript": "^5.9.0",
+    "@types/node": "^24.0.0",
+    "@types/react": "^18.3.0",
+    "lucide-react": "0.468.0"
   }
 }
