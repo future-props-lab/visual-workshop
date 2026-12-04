@@ -1,3 +1,4 @@
+import { AssistantAvatarPlaceholder } from "@fpl/core-ui/assistant-ui";
 import { ResponsiveImage } from "@shared/ui/ResponsiveImage";
 import { useEffect, useRef, useState } from "react";
 import { Application, Assets, type Texture } from "pixi.js";
@@ -91,6 +92,7 @@ export function AmadeusAvatar({
   });
   const lastValues = useRef<Record<string, number> | null>(null);
   const [ready, setReady] = useState(false);
+  const [failedPoster, setFailedPoster] = useState<string>();
   const [failed, setFailed] = useState(false);
   const [fallback, setFallback] = useState(
     camera === "avatar" ? AMADEUS_POSTER_URL : AMADEUS_STAGE_POSTER_URL,
@@ -285,6 +287,8 @@ export function AmadeusAvatar({
   }, [sourceUrl, camera, reduced, bundledPortrait]);
 
   const visible = ready && !failed && !reduced;
+  const posterSource =
+    bundledPortrait && state === "idle" ? AMADEUS_POSTER_URL : fallback;
   return (
     <span
       ref={host}
@@ -294,16 +298,25 @@ export function AmadeusAvatar({
       data-avatar-state={state}
       data-avatar-camera={camera}
       data-avatar-renderer={
-        visible ? "model" : failed || reduced ? "poster" : "loading"
+        visible
+          ? "model"
+          : failedPoster === posterSource
+            ? "placeholder"
+            : failed || reduced
+              ? "poster"
+              : "loading"
       }
     >
-      <ResponsiveImage
-        src={
-          bundledPortrait && state === "idle" ? AMADEUS_POSTER_URL : fallback
-        }
-        alt=""
-        className="amadeus-avatar-poster"
-      />
+      {failedPoster === posterSource ? (
+        <AssistantAvatarPlaceholder />
+      ) : (
+        <ResponsiveImage
+          src={posterSource}
+          alt=""
+          className="amadeus-avatar-poster"
+          onError={() => setFailedPoster(posterSource)}
+        />
+      )}
       <span
         ref={canvasHost}
         className="amadeus-avatar-canvas"
