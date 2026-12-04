@@ -1,3 +1,4 @@
+import { getEditorSessionId } from "@fpl/core-ui/lifecycle";
 export const AUTH_REQUIRED_EVENT = "future-props:auth-required";
 
 export function getCsrfToken(): string {
@@ -11,6 +12,8 @@ export function getCsrfToken(): string {
 
 export function applySessionHeaders(request: Request): Request {
   if (!["GET", "HEAD", "OPTIONS"].includes(request.method.toUpperCase())) {
+    const editor = getEditorSessionId("dsh-visual-workshop");
+    if (editor) request.headers.set("X-FPL-Editor-Session", editor);
     const csrf = getCsrfToken();
     if (csrf) request.headers.set("X-CSRF-Token", csrf);
   }

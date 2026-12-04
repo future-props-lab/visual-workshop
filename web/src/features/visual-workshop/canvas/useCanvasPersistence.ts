@@ -1,3 +1,4 @@
+import {useEditorSave} from '@fpl/core-ui/lifecycle';
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError } from "@platform/api/client";
 import {
@@ -302,6 +303,11 @@ export function useCanvasPersistence(
       throw new Error(`画布尚未保存：${saveFailureRef.current}`);
     return revisionRef.current;
   }, [enqueueSave]);
+
+  useEditorSave(async () => {
+    if (!initialized.current) throw new Error('画布仍在加载，请稍后重试。');
+    return prepareCanvasForAgent();
+  });
 
   const scheduleSave = useCallback(
     (immediate: boolean) => {

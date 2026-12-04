@@ -1,3 +1,4 @@
+import {useEditorSave} from '@fpl/core-ui/lifecycle';
 import { useEffect, useState } from "react";
 import type { TransferProgress } from "@platform/api/transfer";
 import { formatFileSize } from "@shared/lib/fileSize";
@@ -48,6 +49,7 @@ export function LoadingState({
   className?: string;
   paused?: boolean;
 }) {
+  useEditorSave(async () => { throw new Error('页面仍在加载或恢复，请稍后再停止应用。'); }, variant === 'page');
   const [visible, setVisible] = useState(delay === 0);
   const [seconds, setSeconds] = useState(0);
   useEffect(() => {
