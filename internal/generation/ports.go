@@ -32,3 +32,13 @@ type Admission struct {
 
 func (Admission) Format(s fmt.State, _ rune)   { fmt.Fprint(s, "<private Visual dispatch admission>") }
 func (Admission) MarshalJSON() ([]byte, error) { return nil, invalid() }
+
+// Job links an existing native business task to its exact private plan and
+// dispatch record. Reading it never reconstructs an IssuePermit.
+type Job struct {
+	Intake StoredIntake
+	Record dispatch.Record
+}
+
+func (Job) Format(s fmt.State, _ rune)   { fmt.Fprint(s, "<private native Visual generation job>") }
+func (Job) MarshalJSON() ([]byte, error) { return nil, invalid() }
