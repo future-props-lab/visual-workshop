@@ -66,8 +66,17 @@ find its exact complete resource, or Finish an existing upload positively known
 to have all bytes. Partial or missing receipts stay unconfirmed. It preserves
 complete receipts privately even on late revocation, but returns no resource to
 a revoked session. Authorization is refreshed around every Core RPC and before
-exposing a result; this version explicitly accepts original browser identities
-only, without borrowing a browser token for a plugin actor.
+exposing a result. Original browser bindings remain compatible. New callers can
+instead supply canonical `BackgroundAuthorization` from the public Host capture
+API and its `BackgroundJobs` port: the original browser or local writable plugin
+pairing is refreshed as its actual actor, without substituting a browser token.
+The private binding contains no credential; dual or noncanonical bindings fail.
+
+An optional `AttemptID` binds uploads to an explicitly new preparation plan.
+Unknown earlier uploads retain their fences and receipts; a new plan can prepare
+independently and reuse only exact confirmed content through a fresh scoped read.
+It cannot recover a previous upload permit or authorize paid task submission.
+Omitting these new fields preserves the original journal key and serialized input.
 
 The normal tests use actual loopback HTTP and the public SDK against a synthetic
 protocol fixture. `uploads_native_test.go` additionally supports an explicit

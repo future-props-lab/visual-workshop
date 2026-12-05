@@ -27,16 +27,44 @@ type UploadInput struct {
 	Bytes                                int64
 	Name, MIME                           string
 	Authorization                        apphost.JobAuthorization
+	// BackgroundAuthorization is explicit PrivateJSON from CaptureBackgroundJob.
+	// It contains no credential; omission preserves the legacy browser binding.
+	BackgroundAuthorization string `json:",omitempty"`
+	// AttemptID distinguishes an explicitly new preparation from an old
+	// unfinished upload. It never recreates a paid-task execution permit.
+	AttemptID string `json:",omitempty"`
 }
 
 func (in UploadInput) Key() string {
-	raw, _ := json.Marshal([]any{in.Owner, in.AssetID, in.Revision, in.SHA256, in.Application, in.Project, in.Authorization})
+	parts := []any{in.Owner, in.AssetID, in.Revision, in.SHA256, in.Application, in.Project, in.Authorization}
+	if in.BackgroundAuthorization != "" {
+		parts = append(parts, "background-job-v1", in.BackgroundAuthorization)
+	}
+	if in.AttemptID != "" {
+		parts = append(parts, "preparation-attempt-v1", in.AttemptID)
+	}
+	raw, _ := json.Marshal(parts)
 	sum := sha256.Sum256(raw)
 	return hex.EncodeToString(sum[:])
 }
 func (in UploadInput) valid() bool {
 	decoded, e := hex.DecodeString(in.SHA256)
-	return e == nil && len(decoded) == 32 && hex.EncodeToString(decoded) == in.SHA256 && identity.MatchString(in.Owner) && identity.MatchString(in.Project) && identity.MatchString(in.AssetID) && in.Application == ApplicationID && in.Revision >= 0 && in.Bytes > 0 && in.Bytes <= MaxOriginalBytes && in.Name != "" && in.MIME != "" && in.Authorization.OwnerID == in.Owner && in.Authorization.AccountID != "" && in.Authorization.SessionID != "" && (in.Authorization.Role == "admin" || in.Authorization.Role == "user")
+	base := e == nil && len(decoded) == 32 && hex.EncodeToString(decoded) == in.SHA256 && identity.MatchString(in.Owner) && identity.MatchString(in.Project) && identity.MatchString(in.AssetID) && (in.AttemptID == "" || identity.MatchString(in.AttemptID)) && in.Application == ApplicationID && in.Revision >= 0 && in.Bytes > 0 && in.Bytes <= MaxOriginalBytes && in.Name != "" && in.MIME != ""
+	if !base {
+		return false
+	}
+	if in.BackgroundAuthorization != "" {
+		if in.Authorization != (apphost.JobAuthorization{}) {
+			return false
+		}
+		proof, err := apphost.RestoreBackgroundJobAuthorization(json.RawMessage(in.BackgroundAuthorization))
+		if err != nil || !proof.MatchesIdentity(in.Owner, in.Application) {
+			return false
+		}
+		canonical, err := proof.PrivateJSON()
+		return err == nil && string(canonical) == in.BackgroundAuthorization
+	}
+	return in.Authorization.OwnerID == in.Owner && in.Authorization.AccountID != "" && in.Authorization.SessionID != "" && (in.Authorization.Role == "admin" || in.Authorization.Role == "user")
 }
 
 // ValidateUploadSet retains the current public Core execution's 30-resource limit.
@@ -51,7 +79,7 @@ func ValidateUploadSet(inputs []UploadInput) error {
 			return uploadConflict()
 		}
 		ids[in.AssetID] = true
-		if i > 0 && (in.Owner != inputs[0].Owner || in.Project != inputs[0].Project || in.Application != inputs[0].Application || in.Authorization != inputs[0].Authorization) {
+		if i > 0 && (in.Owner != inputs[0].Owner || in.Project != inputs[0].Project || in.Application != inputs[0].Application || in.Authorization != inputs[0].Authorization || in.BackgroundAuthorization != inputs[0].BackgroundAuthorization || in.AttemptID != inputs[0].AttemptID) {
 			return uploadConflict()
 		}
 	}
@@ -110,6 +138,7 @@ type UploadCore interface {
 type Uploads struct {
 	Core      UploadCore
 	Authority apphost.Authority
+	Jobs      *apphost.BackgroundJobs
 	Originals UploadOriginals
 	Journal   UploadJournal
 }
@@ -130,11 +159,18 @@ func uploadUnknown() error {
 	return fault.New(503, "generation_upload_unconfirmed", "原上传结果未确认；保留原回执，不自动重新上传")
 }
 func (u *Uploads) ready(in UploadInput) bool {
-	return u != nil && u.Core != nil && u.Authority != nil && u.Originals != nil && u.Journal != nil && in.valid() && u.Core.ApplicationID() == in.Application
+	return u != nil && u.Core != nil && u.Authority != nil && u.Originals != nil && u.Journal != nil && in.valid() && u.Core.ApplicationID() == in.Application && (in.BackgroundAuthorization == "" || u.Jobs != nil)
 }
 func (u *Uploads) fresh(ctx context.Context, token string, in UploadInput) error {
 	if err := ctx.Err(); err != nil {
 		return err
+	}
+	if in.BackgroundAuthorization != "" {
+		proof, err := apphost.RestoreBackgroundJobAuthorization(json.RawMessage(in.BackgroundAuthorization))
+		if err != nil {
+			return err
+		}
+		return proof.Refresh(ctx, u.Jobs, token)
 	}
 	return in.Authorization.Refresh(ctx, u.Authority, token)
 }
