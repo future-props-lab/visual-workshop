@@ -28,4 +28,4 @@
 
 最终扩充证据运行 `2026-12-05T15-26-10-627Z-6be3872d` 执行通过，证据完整、integrity 无错误，截图仍待人审。它记录两份 1,307,067 字节原件、同一完整 SHA256、两个播放器实际宽高/时长/播放进度、所有客户端取消与原始传输事件、公开合成样本及同根重启。重启窗口关闭后另有两个媒体 GET `ERR_ABORTED`，原始记录保留，不把“接口无失败”写成“没有客户端取消”。
 
-该运行输入是 Visual a2ccfeb / Core 4f30290 / Kit 3dd9fcb；独立 UI 输入仍为 Visual 31748e2 / CoreUI f29faf8。导出时并发文档和管理目录归整使 TWP current=false；已逐文件及 Git 范围核对业务 Go/UI、cmd、依赖和 UI pin 无变化，不伪称整仓当前快照已验。只读报告在 `.testwithproof/exports/2026-12-05T15-26-10-627Z-6be3872d/index.html`（本机忽略产物，不提交凭据或临时根）。
+该运行输入是 Visual a2ccfeb / Core 4f30290 / Kit 3dd9fcb；独立 UI 输入仍为 Visual 31748e2 / CoreUI f29faf8。导出时并发文档/管理目录归整以及后续三个 internal/migration Go 文件变更使 TWP current=false；已核对上传/节点/播放提供方运行路径、UI、cmd、依赖和 UI pin 无变化。本次不涵盖较新的历史迁入实现，不伪称整仓当前快照已验。只读报告在 `.testwithproof/exports/2026-12-05T15-26-10-627Z-6be3872d/index.html`（本机忽略产物，不提交凭据或临时根）。
