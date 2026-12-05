@@ -15,7 +15,7 @@ const report={phase,modelsCalled:0,humanReview:'pending',checks:[],requests:[],e
 page.on('pageerror',e=>report.errors.push(e.message));page.on('response',r=>{const u=new URL(r.url());if(u.pathname.startsWith('/v1/'))report.requests.push({path:u.pathname,method:r.request().method(),status:r.status()})});
 let navigating=false,closing=false;
 const navigate=async action=>{navigating=true;try{return await action()}finally{navigating=false}};
-page.on('requestfailed',request=>{const url=new URL(request.url());if(url.origin!==f.origin)return;const error=request.failure()?.errorText;const method=request.method();report.failedRequests.push({path:url.pathname,method,error,expectedLifecycleCancellation:error==='net::ERR_ABORTED'&&((navigating&&['GET','HEAD'].includes(method))||(closing&&url.pathname==='/v1/app/editor-session'))})});
+page.on('requestfailed',request=>{const url=new URL(request.url());if(url.origin!==f.origin||!['http:','https:'].includes(url.protocol))return;const error=request.failure()?.errorText;const method=request.method();report.failedRequests.push({path:url.pathname,method,error,expectedLifecycleCancellation:error==='net::ERR_ABORTED'&&((navigating&&['GET','HEAD'].includes(method))||(closing&&url.pathname==='/v1/app/editor-session'))})});
 const shot=async name=>{const path=resolve(output,name+'.png');await page.screenshot({path,fullPage:true});report.screenshots.push(path)};
 const sha=b=>createHash('sha256').update(b).digest('hex');
 try {
