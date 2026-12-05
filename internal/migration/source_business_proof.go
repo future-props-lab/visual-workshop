@@ -14,16 +14,17 @@ import (
 // contract. All IDs remain private in the digest; no second account/resource
 // fact store is created. External bundle requirements are deliberately explicit.
 type SourceBusinessReferenceProof struct {
-	Version              int              `json:"version"`
-	Scope                string           `json:"scope"`
-	Complete             bool             `json:"complete"`
-	Owners               int              `json:"owners"`
-	References           int64            `json:"references"`
-	ArchivedReferences   int64            `json:"archived_references"`
-	SHA256               string           `json:"sha256"`
-	PolicySHA256         string           `json:"policy_sha256"`
-	ArchivedTables       map[string]int64 `json:"archived_tables"`
-	ExternalRequirements []string         `json:"external_requirements"`
+	Version                 int              `json:"version"`
+	Scope                   string           `json:"scope"`
+	Complete                bool             `json:"complete"`
+	Owners                  int              `json:"owners"`
+	References              int64            `json:"references"`
+	ArchivedReferences      int64            `json:"archived_references"`
+	ArchivedDecisionHistory int64            `json:"archived_decision_history"`
+	SHA256                  string           `json:"sha256"`
+	PolicySHA256            string           `json:"policy_sha256"`
+	ArchivedTables          map[string]int64 `json:"archived_tables"`
+	ExternalRequirements    []string         `json:"external_requirements"`
 }
 
 func sourceReferenceProof(ctx context.Context, r SourceBusinessRequest) (SourceBusinessReferenceProof, error) {
@@ -36,6 +37,10 @@ func sourceReferenceProof(ctx context.Context, r SourceBusinessRequest) (SourceB
 	if e != nil {
 		db.Close()
 		return out, e
+	}
+	if e = db.QueryRowContext(ctx, `SELECT COUNT(*) FROM visual_generation_decisions d LEFT JOIN visual_workshop_projects p ON p.id=d.project_id WHERE p.id IS NULL`).Scan(&out.ArchivedDecisionHistory); e != nil {
+		db.Close()
+		return out, ErrSourceBusiness
 	}
 	tables := []string{}
 	for table := range known {
@@ -110,7 +115,7 @@ func sourceReferenceProof(ctx context.Context, r SourceBusinessRequest) (SourceB
 		out.ArchivedTables = coverage.ArchiveTables
 	}
 	rules, _ := json.Marshal(sourceJSONRules)
-	policy := sha256.Sum256(append([]byte("visual-source-db-reference-v1\n"+SourceBusinessRevision+"\n"), rules...))
+	policy := sha256.Sum256(append([]byte("visual-source-db-reference-v2:deleted-project-decisions-are-inert-history\n"+SourceBusinessRevision+"\n"), rules...))
 	out.PolicySHA256 = hex.EncodeToString(policy[:])
 	out.SHA256 = hex.EncodeToString(hash.Sum(nil))
 	out.Owners = len(keys)

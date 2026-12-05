@@ -26,3 +26,9 @@ fpl-migrate-visual verify --request /absolute/private/approved.json
 Assets 已保管原件及当前/历史引用、Models 冻结计划、Rendering 和副本 ZIP 等侧文件，
 由总迁入协调器汇总同 bundle 回执后再单独发布。CLI没有登录、启动、生成、任务恢复、
 账号激活或正式目录切换动作。
+
+已删项目的 `visual_generation_decisions` 是旧系统有意保留的非 FK 历史：Source
+项目删除不会删除决议本身。迁入按原 owner/state/plan/assertion 逐字保留，并在引用证明
+中记录 `archived_decision_history`；不要求重新创建原项目，也不赋予 Go job/native
+ownership。仅这个已知历史表允许父项目缺失；父项目现存时仍必须 owner 相同，其他
+实际外键与账号检查保持。真实首轮候选因此被错误拒绝，原件和失败候选均已保留。

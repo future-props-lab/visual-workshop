@@ -95,6 +95,12 @@ func checkBusiness(ctx context.Context, db *sql.DB) (map[string]int64, error) {
 		}
 		if known[name] && cols["owner_user_id"] && cols["project_id"] {
 			query := fmt.Sprintf(`SELECT count(*) FROM %s c LEFT JOIN visual_workshop_projects p ON p.id=c.project_id WHERE c.project_id IS NOT NULL AND (p.id IS NULL OR c.owner_user_id IS NULL OR c.owner_user_id<>p.owner_user_id)`, quote(name))
+			if name == "visual_generation_decisions" {
+				// Source deliberately keeps non-FK decision evidence after project
+				// deletion. Preserve it as history, never as a new live project/job.
+				// Existing projects still require the original matching owner.
+				query = `SELECT count(*) FROM visual_generation_decisions c LEFT JOIN visual_workshop_projects p ON p.id=c.project_id WHERE c.owner_user_id IS NULL OR c.owner_user_id='' OR (p.id IS NOT NULL AND c.owner_user_id<>p.owner_user_id)`
+			}
 			if db.QueryRowContext(ctx, query).Scan(&n) != nil || n != 0 {
 				return nil, ErrSourceBusiness
 			}
