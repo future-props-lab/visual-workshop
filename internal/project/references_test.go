@@ -82,3 +82,49 @@ func TestCanvasSelectedScopeUsesOwnedPlacementOrEarlierPins(t *testing.T) {
 		t.Fatal("half selected contract accepted")
 	}
 }
+
+func TestGenerationReferencesRequireCurrentProjectOrLinkedOriginals(t *testing.T) {
+	policy := ReferencePolicy{}
+	metadata, carried := []string{"file"}, []string{}
+	change := assets.ReferenceChange{RequestID: "generation-request", Kind: "generation", ResourceID: "project", Expected: -1, Assets: []string{"file"}, MetadataAssets: &metadata, CarriedAssets: &carried}
+	if _, err := policy.Canonical(change); err != nil {
+		t.Fatal(err)
+	}
+	for _, mode := range []string{"owned", "linked", "historical", "foreign-project", "foreign-app", "missing"} {
+		t.Run(mode, func(t *testing.T) {
+			current := change
+			facts := &selectedFacts{}
+			file := assets.Asset{ID: "file"}
+			switch mode {
+			case "owned":
+				file.ProjectID = sql.NullString{String: "project", Valid: true}
+			case "linked":
+				facts.linked = true
+			case "historical":
+				facts.inherited = true
+				current.CarriedAssets = &[]string{"file"}
+			case "foreign-project":
+				facts.linked = true
+				file.ProjectID = sql.NullString{String: "foreign", Valid: true}
+			case "foreign-app":
+				facts.linked = true
+				file.VideoProjectID = sql.NullString{String: "project", Valid: true}
+			}
+			err := policy.ValidateSelectedAsset(context.Background(), facts, current, file)
+			if (err == nil) != (mode == "owned" || mode == "linked") {
+				t.Fatal(mode, err)
+			}
+			if facts.inheritedReads != 0 {
+				t.Fatal("paid input borrowed historical pin")
+			}
+			if policy.CarryUnavailable(current, "file", fault.New(404, "not_found", "")) {
+				t.Fatal("missing paid original was carried")
+			}
+		})
+	}
+	for _, change := range []assets.ReferenceChange{{RequestID: "request", Kind: "generation", ResourceID: "project", Expected: -1}, {RequestID: "request", Kind: "generation", ResourceID: "project", Expected: -1, Assets: []string{"file"}, MetadataAssets: &[]string{}, CarriedAssets: &carried}, {RequestID: "request", Kind: "generation", ResourceID: "project", Expected: -1, Assets: []string{"file"}, MetadataAssets: &metadata, CarriedAssets: &metadata}} {
+		if _, err := policy.Canonical(change); err == nil {
+			t.Fatal("unverified paid input contract accepted")
+		}
+	}
+}

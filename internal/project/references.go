@@ -14,8 +14,23 @@ import (
 // placement/pin facts; it does not interpret Visual documents or node history.
 type ReferencePolicy struct{}
 
-func (ReferencePolicy) ResourceKinds() []string { return []string{"canvas"} }
+func (ReferencePolicy) ResourceKinds() []string { return []string{"canvas", "generation"} }
 func (p ReferencePolicy) Canonical(c assets.ReferenceChange) (assets.ReferenceChange, error) {
+	if c.Kind == "generation" {
+		// A new paid input requires fresh metadata for every original. Earlier
+		// canvas/history pins are retention evidence, never a new read grant.
+		if c.MetadataAssets == nil || c.CarriedAssets == nil || len(*c.CarriedAssets) != 0 {
+			return c, fault.New(422, "invalid_generation_references", "生成输入必须完整核对当前原件，不继承历史读取权限")
+		}
+		out, err := assets.CanonicalSelectedReference(c, p.ResourceKinds())
+		if err != nil {
+			return out, err
+		}
+		if !slices.Equal(out.Assets, *out.MetadataAssets) {
+			return out, fault.New(422, "invalid_generation_references", "生成输入原件与元数据核对范围不一致")
+		}
+		return out, nil
+	}
 	if c.MetadataAssets == nil && c.CarriedAssets == nil {
 		return assets.CanonicalBasicReference(c, p.ResourceKinds())
 	}
@@ -50,7 +65,7 @@ func (p ReferencePolicy) ValidateSelectedAsset(ctx context.Context, facts assets
 	if linked {
 		return nil
 	}
-	if c.CarriedAssets != nil && slices.Contains(*c.CarriedAssets, a.ID) {
+	if c.Kind == "canvas" && c.CarriedAssets != nil && slices.Contains(*c.CarriedAssets, a.ID) {
 		inherited, err := facts.InheritedFile(ctx, a.ID)
 		if err != nil {
 			return err
@@ -63,5 +78,5 @@ func (p ReferencePolicy) ValidateSelectedAsset(ctx context.Context, facts assets
 }
 func (ReferencePolicy) CarryUnavailable(c assets.ReferenceChange, id string, cause error) bool {
 	var problem *fault.Error
-	return c.CarriedAssets != nil && slices.Contains(*c.CarriedAssets, id) && errors.As(cause, &problem) && (problem.Status == 404 || problem.Code == "canvas_asset_scope")
+	return c.Kind == "canvas" && c.CarriedAssets != nil && slices.Contains(*c.CarriedAssets, id) && errors.As(cause, &problem) && (problem.Status == 404 || problem.Code == "canvas_asset_scope")
 }
