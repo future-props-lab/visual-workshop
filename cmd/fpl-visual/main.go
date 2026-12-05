@@ -69,6 +69,7 @@ func definition() apphost.Definition {
 		(httpapi.FileBrowser{Store: store}).Install(mux)
 		(httpapi.Canvas{Writer: store}).Install(mux)
 		(httpapi.Reads{Records: store}).Install(mux)
+		(httpapi.GenerationOptions{Catalog: runtime.Core}).Install(mux)
 		(assetapi.Library{Store: files}).Install(mux)
 		(assetapi.Content{Store: files}).Install(mux)
 		if err := httpapi.InstallAssistantOperations(mux, runtime.Peers); err != nil {
