@@ -97,6 +97,21 @@ func (m *Manager) Enqueue(subject Subject, admission generation.Admission) (int,
 	return started, nil
 }
 
+func (m *Manager) Ready(ctx context.Context) error {
+	if m == nil {
+		return unavailable()
+	}
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.closed || m.ctx.Err() != nil {
+		return fault.New(409, "generation_service_stopping", "生成服务正在停止；原任务保留，不重新领取")
+	}
+	return nil
+}
+
 func (m *Manager) run(subject Subject, id string, permit *dispatch.IssuePermit) {
 	job, err := m.deps.Store.NativeGenerationJob(m.ctx, subject.Owner, id)
 	if err != nil {
@@ -164,10 +179,6 @@ func (m *Manager) run(subject Subject, id string, permit *dispatch.IssuePermit) 
 			report(err)
 			return
 		}
-		if err := m.deps.Results.Observe(m.ctx, subject, job, task); err != nil {
-			report(err)
-			return
-		}
 		if confirmed {
 			// Save the confirmed public Core receipt before touching application
 			// files or outputs. A restart can read it without rerunning the model.
@@ -182,6 +193,12 @@ func (m *Manager) run(subject Subject, id string, permit *dispatch.IssuePermit) 
 				return
 			}
 			job.Record = record
+		}
+		if err := m.deps.Results.Observe(m.ctx, subject, job, task); err != nil {
+			report(err)
+			return
+		}
+		if confirmed {
 			if err := fresh(m.ctx); err != nil {
 				report(err)
 				return

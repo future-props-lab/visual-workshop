@@ -1,0 +1,556 @@
+{
+  "python": "3.13.15",
+  "pydantic": "2.14.4",
+  "source_sha256": "fce33a633c1055b686f62b2f36cce26dabcc1f7e793d3b74f9c0b53e1ffc4f4f",
+  "cases": [
+    {
+      "name": "batch-0",
+      "raw": "{\"model_id\":\"model\",\"prompt\":\"  中文 prompt  \",\"grid_size\":4}",
+      "valid": true,
+      "arguments": {
+        "kind": "image",
+        "model_id": "model",
+        "prompt": "中文 prompt",
+        "size": "1024x1024",
+        "seed": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "fields": [
+        "canvas_node_id",
+        "expected_canvas_revision",
+        "kind",
+        "model_id",
+        "prompt",
+        "reference_asset_id",
+        "reference_asset_ids",
+        "seed",
+        "size"
+      ],
+      "grid_size": 4,
+      "grid_output": "nodes"
+    },
+    {
+      "name": "batch-1",
+      "raw": "{\"model_id\":\"model\",\"prompt\":\"  中文 prompt  \",\"grid_size\":9}",
+      "valid": true,
+      "arguments": {
+        "kind": "image",
+        "model_id": "model",
+        "prompt": "中文 prompt",
+        "size": "1024x1024",
+        "seed": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "fields": [
+        "canvas_node_id",
+        "expected_canvas_revision",
+        "kind",
+        "model_id",
+        "prompt",
+        "reference_asset_id",
+        "reference_asset_ids",
+        "seed",
+        "size"
+      ],
+      "grid_size": 9,
+      "grid_output": "nodes"
+    },
+    {
+      "name": "batch-2",
+      "raw": "{\"model_id\":\"model\",\"prompt\":\"  中文 prompt  \",\"grid_size\":4.0}",
+      "valid": true,
+      "arguments": {
+        "kind": "image",
+        "model_id": "model",
+        "prompt": "中文 prompt",
+        "size": "1024x1024",
+        "seed": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "fields": [
+        "canvas_node_id",
+        "expected_canvas_revision",
+        "kind",
+        "model_id",
+        "prompt",
+        "reference_asset_id",
+        "reference_asset_ids",
+        "seed",
+        "size"
+      ],
+      "grid_size": 4,
+      "grid_output": "nodes"
+    },
+    {
+      "name": "batch-3",
+      "raw": "{\"model_id\":\"model\",\"prompt\":\"  中文 prompt  \",\"grid_size\":\"4\"}",
+      "valid": false
+    },
+    {
+      "name": "batch-4",
+      "raw": "{\"model_id\":\"model\",\"prompt\":\"  中文 prompt  \",\"grid_size\":true}",
+      "valid": false
+    },
+    {
+      "name": "batch-5",
+      "raw": "{\"model_id\":\"model\",\"prompt\":\"  中文 prompt  \",\"grid_size\":1}",
+      "valid": false
+    },
+    {
+      "name": "batch-6",
+      "raw": "{\"model_id\":\"model\",\"prompt\":\"  中文 prompt  \",\"grid_size\":4,\"grid_output\":\"composite\"}",
+      "valid": true,
+      "arguments": {
+        "kind": "image",
+        "model_id": "model",
+        "prompt": "中文 prompt",
+        "size": "1024x1024",
+        "seed": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "fields": [
+        "canvas_node_id",
+        "expected_canvas_revision",
+        "kind",
+        "model_id",
+        "prompt",
+        "reference_asset_id",
+        "reference_asset_ids",
+        "seed",
+        "size"
+      ],
+      "grid_size": 4,
+      "grid_output": "composite"
+    },
+    {
+      "name": "batch-7",
+      "raw": "{\"model_id\":\"model\",\"prompt\":\"  中文 prompt  \",\"grid_size\":4,\"grid_output\":\"invalid\"}",
+      "valid": false
+    },
+    {
+      "name": "batch-8",
+      "raw": "{\"model_id\":\"model\",\"prompt\":\"  中文 prompt  \",\"grid_size\":4,\"seed\":9007199254740993}",
+      "valid": true,
+      "arguments": {
+        "kind": "image",
+        "model_id": "model",
+        "prompt": "中文 prompt",
+        "size": "1024x1024",
+        "seed": 9007199254740993,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "fields": [
+        "canvas_node_id",
+        "expected_canvas_revision",
+        "kind",
+        "model_id",
+        "prompt",
+        "reference_asset_id",
+        "reference_asset_ids",
+        "seed",
+        "size"
+      ],
+      "grid_size": 4,
+      "grid_output": "nodes"
+    },
+    {
+      "name": "batch-9",
+      "raw": "{\"model_id\":\"model\",\"prompt\":\"  中文 prompt  \",\"grid_size\":4,\"seed\":\"9\"}",
+      "valid": true,
+      "arguments": {
+        "kind": "image",
+        "model_id": "model",
+        "prompt": "中文 prompt",
+        "size": "1024x1024",
+        "seed": 9,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "fields": [
+        "canvas_node_id",
+        "expected_canvas_revision",
+        "kind",
+        "model_id",
+        "prompt",
+        "reference_asset_id",
+        "reference_asset_ids",
+        "seed",
+        "size"
+      ],
+      "grid_size": 4,
+      "grid_output": "nodes"
+    },
+    {
+      "name": "batch-10",
+      "raw": "{\"model_id\":\"model\",\"prompt\":\"  中文 prompt  \",\"grid_size\":4,\"seed\":true}",
+      "valid": true,
+      "arguments": {
+        "kind": "image",
+        "model_id": "model",
+        "prompt": "中文 prompt",
+        "size": "1024x1024",
+        "seed": 1,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "fields": [
+        "canvas_node_id",
+        "expected_canvas_revision",
+        "kind",
+        "model_id",
+        "prompt",
+        "reference_asset_id",
+        "reference_asset_ids",
+        "seed",
+        "size"
+      ],
+      "grid_size": 4,
+      "grid_output": "nodes"
+    },
+    {
+      "name": "batch-11",
+      "raw": "{\"model_id\":\"model\",\"prompt\":\"  中文 prompt  \",\"grid_size\":4,\"seed\":-1}",
+      "valid": false
+    },
+    {
+      "name": "batch-12",
+      "raw": "{\"model_id\":\"model\",\"prompt\":\"  中文 prompt  \",\"grid_size\":4,\"seed\":1.5}",
+      "valid": false
+    },
+    {
+      "name": "batch-13",
+      "raw": "{\"model_id\":\"model\",\"prompt\":\" \\t\\n\",\"grid_size\":4}",
+      "valid": false
+    },
+    {
+      "name": "batch-14",
+      "raw": "{\"model_id\":\"model\",\"prompt\":\" 内容 \",\"grid_size\":4}",
+      "valid": true,
+      "arguments": {
+        "kind": "image",
+        "model_id": "model",
+        "prompt": "内容",
+        "size": "1024x1024",
+        "seed": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "fields": [
+        "canvas_node_id",
+        "expected_canvas_revision",
+        "kind",
+        "model_id",
+        "prompt",
+        "reference_asset_id",
+        "reference_asset_ids",
+        "seed",
+        "size"
+      ],
+      "grid_size": 4,
+      "grid_output": "nodes"
+    },
+    {
+      "name": "batch-15",
+      "raw": "{\"model_id\":\"model\",\"prompt\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"grid_size\":4}",
+      "valid": false
+    },
+    {
+      "name": "batch-16",
+      "raw": "{\"model_id\":\"model\",\"prompt\":\"  中文 prompt  \",\"grid_size\":4,\"canvas_node_id\":\"node\"}",
+      "valid": false
+    },
+    {
+      "name": "batch-17",
+      "raw": "{\"model_id\":\"model\",\"prompt\":\"  中文 prompt  \",\"grid_size\":4,\"expected_canvas_revision\":0}",
+      "valid": false
+    },
+    {
+      "name": "batch-18",
+      "raw": "{\"model_id\":\"model\",\"prompt\":\"  中文 prompt  \",\"grid_size\":4,\"canvas_node_id\":\"node\",\"expected_canvas_revision\":\"0\"}",
+      "valid": true,
+      "arguments": {
+        "kind": "image",
+        "model_id": "model",
+        "prompt": "中文 prompt",
+        "size": "1024x1024",
+        "seed": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "canvas_node_id": "node",
+        "expected_canvas_revision": 0
+      },
+      "fields": [
+        "canvas_node_id",
+        "expected_canvas_revision",
+        "kind",
+        "model_id",
+        "prompt",
+        "reference_asset_id",
+        "reference_asset_ids",
+        "seed",
+        "size"
+      ],
+      "grid_size": 4,
+      "grid_output": "nodes"
+    },
+    {
+      "name": "batch-19",
+      "raw": "{\"model_id\":\"model\",\"prompt\":\"  中文 prompt  \",\"grid_size\":4,\"canvas_node_id\":\"node\",\"expected_canvas_revision\":false}",
+      "valid": true,
+      "arguments": {
+        "kind": "image",
+        "model_id": "model",
+        "prompt": "中文 prompt",
+        "size": "1024x1024",
+        "seed": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "canvas_node_id": "node",
+        "expected_canvas_revision": 0
+      },
+      "fields": [
+        "canvas_node_id",
+        "expected_canvas_revision",
+        "kind",
+        "model_id",
+        "prompt",
+        "reference_asset_id",
+        "reference_asset_ids",
+        "seed",
+        "size"
+      ],
+      "grid_size": 4,
+      "grid_output": "nodes"
+    },
+    {
+      "name": "batch-20",
+      "raw": "{\"model_id\":\"model\",\"prompt\":\"  中文 prompt  \",\"grid_size\":4,\"reference_asset_ids\":[\"asset\",\"asset\"]}",
+      "valid": false
+    },
+    {
+      "name": "batch-21",
+      "raw": "{\"model_id\":\"model\",\"prompt\":\"  中文 prompt  \",\"grid_size\":4,\"reference_asset_ids\":[]}",
+      "valid": true,
+      "arguments": {
+        "kind": "image",
+        "model_id": "model",
+        "prompt": "中文 prompt",
+        "size": "1024x1024",
+        "seed": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "fields": [
+        "canvas_node_id",
+        "expected_canvas_revision",
+        "kind",
+        "model_id",
+        "prompt",
+        "reference_asset_id",
+        "reference_asset_ids",
+        "seed",
+        "size"
+      ],
+      "grid_size": 4,
+      "grid_output": "nodes"
+    },
+    {
+      "name": "batch-22",
+      "raw": "{\"model_id\":\"model\",\"prompt\":\"  中文 prompt  \",\"grid_size\":4,\"reference_asset_ids\":[\"asset-0\",\"asset-1\",\"asset-2\",\"asset-3\",\"asset-4\",\"asset-5\",\"asset-6\",\"asset-7\",\"asset-8\",\"asset-9\",\"asset-10\",\"asset-11\",\"asset-12\",\"asset-13\"]}",
+      "valid": true,
+      "arguments": {
+        "kind": "image",
+        "model_id": "model",
+        "prompt": "中文 prompt",
+        "size": "1024x1024",
+        "seed": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [
+          "asset-0",
+          "asset-1",
+          "asset-2",
+          "asset-3",
+          "asset-4",
+          "asset-5",
+          "asset-6",
+          "asset-7",
+          "asset-8",
+          "asset-9",
+          "asset-10",
+          "asset-11",
+          "asset-12",
+          "asset-13"
+        ],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "fields": [
+        "canvas_node_id",
+        "expected_canvas_revision",
+        "kind",
+        "model_id",
+        "prompt",
+        "reference_asset_id",
+        "reference_asset_ids",
+        "seed",
+        "size"
+      ],
+      "grid_size": 4,
+      "grid_output": "nodes"
+    },
+    {
+      "name": "batch-23",
+      "raw": "{\"model_id\":\"model\",\"prompt\":\"  中文 prompt  \",\"grid_size\":4,\"reference_asset_ids\":[\"asset-0\",\"asset-1\",\"asset-2\",\"asset-3\",\"asset-4\",\"asset-5\",\"asset-6\",\"asset-7\",\"asset-8\",\"asset-9\",\"asset-10\",\"asset-11\",\"asset-12\",\"asset-13\",\"asset-14\"]}",
+      "valid": false
+    },
+    {
+      "name": "batch-24",
+      "raw": "{\"model_id\":\"model\",\"prompt\":\"  中文 prompt  \",\"grid_size\":4,\"reference_asset_id\":\"asset\"}",
+      "valid": true,
+      "arguments": {
+        "kind": "image",
+        "model_id": "model",
+        "prompt": "中文 prompt",
+        "size": "1024x1024",
+        "seed": null,
+        "reference_asset_id": "asset",
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "fields": [
+        "canvas_node_id",
+        "expected_canvas_revision",
+        "kind",
+        "model_id",
+        "prompt",
+        "reference_asset_id",
+        "reference_asset_ids",
+        "seed",
+        "size"
+      ],
+      "grid_size": 4,
+      "grid_output": "nodes"
+    },
+    {
+      "name": "batch-25",
+      "raw": "{\"model_id\":\"model\",\"prompt\":\"  中文 prompt  \",\"grid_size\":4,\"extra\":\"ignored\"}",
+      "valid": true,
+      "arguments": {
+        "kind": "image",
+        "model_id": "model",
+        "prompt": "中文 prompt",
+        "size": "1024x1024",
+        "seed": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "fields": [
+        "canvas_node_id",
+        "expected_canvas_revision",
+        "kind",
+        "model_id",
+        "prompt",
+        "reference_asset_id",
+        "reference_asset_ids",
+        "seed",
+        "size"
+      ],
+      "grid_size": 4,
+      "grid_output": "nodes"
+    },
+    {
+      "name": "batch-26",
+      "raw": "{\"model_id\":\"model\",\"prompt\":\"  中文 prompt  \",\"grid_size\":4,\"size\":null}",
+      "valid": false
+    },
+    {
+      "name": "batch-27",
+      "raw": "{\"model_id\":\"model\",\"prompt\":\"  中文 prompt  \",\"grid_size\":4,\"size\":\"\"}",
+      "valid": true,
+      "arguments": {
+        "kind": "image",
+        "model_id": "model",
+        "prompt": "中文 prompt",
+        "size": "",
+        "seed": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "fields": [
+        "canvas_node_id",
+        "expected_canvas_revision",
+        "kind",
+        "model_id",
+        "prompt",
+        "reference_asset_id",
+        "reference_asset_ids",
+        "seed",
+        "size"
+      ],
+      "grid_size": 4,
+      "grid_output": "nodes"
+    },
+    {
+      "name": "batch-28",
+      "raw": "{\"model_id\":\"model\",\"prompt\":\"  中文 prompt  \",\"grid_size\":4,\"seed\":\"9007199254740993\"}",
+      "valid": true,
+      "arguments": {
+        "kind": "image",
+        "model_id": "model",
+        "prompt": "中文 prompt",
+        "size": "1024x1024",
+        "seed": 9007199254740993,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "fields": [
+        "canvas_node_id",
+        "expected_canvas_revision",
+        "kind",
+        "model_id",
+        "prompt",
+        "reference_asset_id",
+        "reference_asset_ids",
+        "seed",
+        "size"
+      ],
+      "grid_size": 4,
+      "grid_output": "nodes"
+    },
+    {
+      "name": "batch-29",
+      "raw": "{\"model_id\":12,\"prompt\":\"  中文 prompt  \",\"grid_size\":4}",
+      "valid": false
+    }
+  ]
+}

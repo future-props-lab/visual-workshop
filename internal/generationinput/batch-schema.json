@@ -1,0 +1,111 @@
+{
+  "$defs": {
+    "ImageGenerationBatchCreateIn": {
+      "properties": {
+        "model_id": {
+          "title": "Model Id",
+          "type": "string"
+        },
+        "prompt": {
+          "maxLength": 6000,
+          "minLength": 1,
+          "title": "Prompt",
+          "type": "string"
+        },
+        "size": {
+          "default": "1024x1024",
+          "maxLength": 32,
+          "title": "Size",
+          "type": "string"
+        },
+        "seed": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Seed"
+        },
+        "reference_asset_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reference Asset Id"
+        },
+        "reference_asset_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 14,
+          "title": "Reference Asset Ids",
+          "type": "array",
+          "default": []
+        },
+        "grid_size": {
+          "enum": [
+            4,
+            9
+          ],
+          "title": "Grid Size",
+          "type": "integer"
+        },
+        "grid_output": {
+          "default": "nodes",
+          "enum": [
+            "nodes",
+            "composite"
+          ],
+          "title": "Grid Output",
+          "type": "string"
+        },
+        "canvas_node_id": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Canvas Node Id"
+        },
+        "expected_canvas_revision": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expected Canvas Revision"
+        }
+      },
+      "required": [
+        "model_id",
+        "prompt",
+        "grid_size"
+      ],
+      "title": "ImageGenerationBatchCreateIn",
+      "type": "object",
+      "x-fpl-extra": "ignore"
+    }
+  },
+  "x-fpl-python-numeric-types": true
+}
