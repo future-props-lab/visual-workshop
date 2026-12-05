@@ -10,12 +10,29 @@ const [manifest,output,phase,priorPath]=process.argv.slice(2);const f=JSON.parse
 await mkdir(output,{recursive:true});const browser=await chromium.launch({channel:'chrome',headless:true});
 const context=await browser.newContext({viewport:{width:1440,height:1000},acceptDownloads:true});
 await context.addCookies(Object.entries(f.cookies).map(([name,value])=>({name,value,url:f.origin})));
+// Observe client AbortSignals without changing request arguments, responses,
+// signals or transport. This is evidence instrumentation, not a route mock.
+const clientAborts=[];
+await context.exposeBinding('__fplObserveMediaAbort',(_source,event)=>{clientAborts.push(event)});
+await context.addInitScript(()=>{
+ const original=window.fetch.bind(window);
+ window.fetch=(input,init)=>{
+  const url=new URL(typeof input==='string'?input:input instanceof URL?input.href:input.url,location.href);
+  const method=String(init?.method||(input instanceof Request?input.method:'GET')).toUpperCase();
+  const signal=init?.signal||(input instanceof Request?input.signal:undefined);const started=Date.now();
+  if(url.origin===location.origin&&method==='GET'&&/^\/v1\/files\/[^/]+\/(content|thumbnail)$/.test(url.pathname)&&signal){
+   const observe=()=>{void window.__fplObserveMediaAbort({resource:url.pathname+url.search,method,started,abortedAt:Date.now(),reason:signal.reason?.name||'AbortSignal'}).catch(()=>{})};
+   if(signal.aborted)observe();else signal.addEventListener('abort',observe,{once:true});
+  }
+  return original(input,init);
+ };
+});
 await context.tracing.start({screenshots:true,snapshots:true});const page=await context.newPage();page.setDefaultTimeout(15000);
 const report={phase,modelsCalled:0,humanReview:'pending',checks:[],requests:[],errors:[],screenshots:[],originals:[],playback:[],failedRequests:[]};
 page.on('pageerror',e=>report.errors.push(e.message));page.on('response',r=>{const u=new URL(r.url());if(u.pathname.startsWith('/v1/'))report.requests.push({path:u.pathname,method:r.request().method(),status:r.status()})});
 let navigating=false,closing=false;
 const navigate=async action=>{navigating=true;try{return await action()}finally{navigating=false}};
-page.on('requestfailed',request=>{const url=new URL(request.url());if(url.origin!==f.origin||!['http:','https:'].includes(url.protocol))return;const error=request.failure()?.errorText;const method=request.method();report.failedRequests.push({path:url.pathname,method,error,expectedLifecycleCancellation:error==='net::ERR_ABORTED'&&((navigating&&['GET','HEAD'].includes(method))||(closing&&url.pathname==='/v1/app/editor-session'))})});
+page.on('requestfailed',request=>{const url=new URL(request.url());if(url.origin!==f.origin||!['http:','https:'].includes(url.protocol))return;const error=request.failure()?.errorText;const method=request.method();report.failedRequests.push({path:url.pathname,resource:url.pathname+url.search,started:request.timing().startTime,method,error,expectedLifecycleCancellation:error==='net::ERR_ABORTED'&&((navigating&&['GET','HEAD'].includes(method))||(closing&&url.pathname==='/v1/app/editor-session'))})});
 const shot=async name=>{const path=resolve(output,name+'.png');await page.screenshot({path,fullPage:true});report.screenshots.push(path)};
 const sha=b=>createHash('sha256').update(b).digest('hex');
 try {
@@ -67,6 +84,12 @@ try {
   await navigate(()=>page.reload());await expect(page.locator(`.canvas-node[data-node-id="${directNode.id}"]`)).toBeVisible();report.checks.push('direct node-uploads actual UI retained a second explicit original and playable node');
   await page.getByRole('button',{name:'切换深色',exact:true}).click();await expect(page.locator('html')).toHaveAttribute('data-theme','dark');await shot('saved-video-wide-dark');
   await page.setViewportSize({width:390,height:844});await shot('narrow-dark');await page.getByRole('button',{name:'项目更多操作',exact:true}).click();await page.getByRole('menuitem',{name:'浅色',exact:true}).click();await expect(page.locator('html')).toHaveAttribute('data-theme','light');await shot('narrow-light');report.checks.push('wide and narrow light/dark theme evidence');
+ }
+ report.clientAborts=clientAborts;
+ for(const failed of report.failedRequests){
+  if(failed.expectedLifecycleCancellation||failed.error!=='net::ERR_ABORTED'||failed.method!=='GET')continue;
+  const signal=clientAborts.find(event=>event.resource===failed.resource&&event.method===failed.method&&Math.abs(event.started-failed.started)<100);
+  if(signal){failed.expectedLifecycleCancellation=true;failed.cancellationEvidence={kind:'observed-client-AbortSignal',...signal}}
  }
  expect(report.errors).toEqual([]);expect(report.requests.filter(r=>r.status>=400)).toEqual([]);expect(report.failedRequests.filter(r=>!r.expectedLifecycleCancellation)).toEqual([]);
 }catch(e){report.failure=e.stack||String(e);await shot('failure').catch(()=>{});await writeFile(resolve(output,'failure-dom.txt'),await page.locator('body').innerText().catch(()=>''));}
