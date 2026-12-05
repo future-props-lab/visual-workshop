@@ -21,7 +21,7 @@ import (
 )
 
 func definition() apphost.Definition {
-	return apphost.Definition{ApplicationID: "dsh-visual-workshop", Version: "0.6.0-dev", Port: 9361, Editors: true, Initialize: schema.Initialize, Open: func(ctx context.Context, runtime apphost.Runtime) (http.Handler, func() error, error) {
+	return apphost.Definition{ApplicationID: "dsh-visual-workshop", Version: "0.6.0-dev", Port: 9361, Editors: true, Upgrade: schema.Upgrade, Initialize: schema.Initialize, Open: func(ctx context.Context, runtime apphost.Runtime) (http.Handler, func() error, error) {
 		db, err := schema.Open(ctx, runtime.Root, "visual")
 		if err != nil {
 			return nil, nil, err
