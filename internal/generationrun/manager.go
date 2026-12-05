@@ -247,6 +247,9 @@ func (g guardedCore) FindResource(ctx context.Context, s, n, m, h string, b int6
 	return g.Core.FindResource(ctx, s, n, m, h, b)
 }
 func (g guardedCore) Submit(ctx context.Context, s string, q protocol.Execution) (protocol.Task, error) {
+	if g.beforeSubmit == nil {
+		return protocol.Task{}, fault.New(409, "generation_observation_only", "结果核对不会创建新的模型执行")
+	}
 	if err := g.fresh(ctx); err != nil {
 		return protocol.Task{}, err
 	}

@@ -7,7 +7,11 @@ import (
 	"github.com/future-props-lab/fpl-core/apphost"
 	"github.com/future-props-lab/fpl-core/apphost/assetapi"
 	"github.com/future-props-lab/fpl-core/apphost/assets"
+	"github.com/future-props-lab/fpl-core/apphost/mediarender"
 	"github.com/future-props-lab/fpl-core/apphost/retention"
+	"github.com/future-props-lab/visual-workshop/internal/coregeneration"
+	"github.com/future-props-lab/visual-workshop/internal/generationresult"
+	"github.com/future-props-lab/visual-workshop/internal/generationrun"
 	"github.com/future-props-lab/visual-workshop/internal/httpapi"
 	"github.com/future-props-lab/visual-workshop/internal/project"
 	"github.com/future-props-lab/visual-workshop/internal/schema"
@@ -58,11 +62,37 @@ func definition() apphost.Definition {
 			return nil, nil, err
 		}
 		store := storage.NewProjects(db, refs)
+		intakes, err := storage.NewGenerationIntakes(ctx, store)
+		if err != nil {
+			cleanup()
+			return nil, nil, err
+		}
+		uploadJournal, err := storage.NewGenerationUploadJournal(ctx, db)
+		if err != nil {
+			cleanup()
+			return nil, nil, err
+		}
+		resultFiles, err := storage.NewGenerationResultFiles(ctx, filesDB)
+		if err != nil {
+			cleanup()
+			return nil, nil, err
+		}
+		originals := storage.NewGenerationOriginals(store, files)
+		uploads := &coregeneration.Uploads{Core: runtime.Core, Authority: runtime.Core, Jobs: runtime.Jobs, Originals: originals, Journal: uploadJournal}
+		intake := &generationrun.Intake{Store: intakes, Catalog: runtime.Core, Originals: originals, Uploads: uploads, Jobs: runtime.Jobs}
+		materializer := generationresult.Materializer{Repository: resultFiles, Originals: generationresult.AssetOriginals{Store: files}, Core: runtime.Core, StagingRoot: runtime.Root}
+		results := &storage.GenerationResults{Intakes: intakes, Jobs: runtime.Jobs, Files: materializer}
 		workers, cancel := context.WithCancel(context.Background())
+		jobs, err := generationrun.NewManager(workers, generationrun.ManagerDependencies{Store: intakes, Core: runtime.Core, Jobs: runtime.Jobs, Originals: originals, Results: results})
+		if err != nil {
+			cancel()
+			cleanup()
+			return nil, nil, err
+		}
 		var group sync.WaitGroup
 		group.Go(func() { refs.Run(workers) })
 		group.Go(func() { files.RunCleanup(workers) })
-		closeApp := func() error { cancel(); group.Wait(); return cleanup() }
+		closeApp := func() error { cancel(); err := jobs.Close(); group.Wait(); return errors.Join(err, cleanup()) }
 		runtime.Editors.Configure(httpapi.EditorFlush, (storage.StopChecks{Business: db, Files: filesDB, Rendering: renderDB, References: refs}).Blockers)
 		mux := http.NewServeMux()
 		(httpapi.Projects{Service: project.Service{Repository: store}}).Install(mux)
@@ -70,8 +100,11 @@ func definition() apphost.Definition {
 		(httpapi.Canvas{Writer: store}).Install(mux)
 		(httpapi.Reads{Records: store}).Install(mux)
 		(httpapi.GenerationOptions{Catalog: runtime.Core}).Install(mux)
+		(httpapi.GenerationWrites{Intake: intake, Scheduler: jobs, Requests: intakes}).Install(mux)
+		(httpapi.GenerationRecovery{Runner: jobs, Records: store}).Install(mux)
 		(assetapi.Library{Store: files}).Install(mux)
-		(assetapi.Content{Store: files}).Install(mux)
+		imageEngine := mediarender.PythonEngine{Python: os.Getenv("FPL_MEDIA_ENGINE_PYTHON"), Script: os.Getenv("FPL_MEDIA_ENGINE_SCRIPT")}
+		(assetapi.Content{Store: files, Renderer: mediarender.NewWithVideo(imageEngine, mediarender.VideoEngine{FFmpeg: filepath.Join(os.Getenv("FPL_MEDIA_ENGINE_TOOL_DIRECTORY"), "ffmpeg"), Encoder: imageEngine})}).Install(mux)
 		if err := httpapi.InstallAssistantOperations(mux, runtime.Peers); err != nil {
 			return nil, nil, errors.Join(err, closeApp())
 		}
