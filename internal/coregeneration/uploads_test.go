@@ -547,3 +547,26 @@ func TestJournalValidationNeverTreatsUnknownOrScopeChangesAsKnownTransitions(t *
 		t.Fatal("partial unconfirmed append released fence")
 	}
 }
+
+func TestCompletedUploadDoesNotReturnCachedResourceAfterCurrentLinkIsRemoved(t *testing.T) {
+	u, in, _, j, _, originals := uploadsFixture(t)
+	ctx := context.Background()
+	_, permit, err := u.Prepare(ctx, "browser-token", in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := u.UploadNew(ctx, "browser-token", permit); err != nil {
+		t.Fatal(err)
+	}
+	originals.deny = true
+	if result, err := u.Observe(ctx, "browser-token", in); err == nil || result.Resource != nil {
+		t.Fatal("revoked current link exposed cached resource", result, err)
+	}
+	if result, err := u.UploadNew(ctx, "browser-token", permit); err == nil || result.Resource != nil {
+		t.Fatal("live permit bypassed removed current link", result, err)
+	}
+	saved, err := j.Read(ctx, in.Key())
+	if err != nil || saved.Phase != "completed" || saved.Resource == nil {
+		t.Fatal("private confirmed receipt was lost", saved, err)
+	}
+}

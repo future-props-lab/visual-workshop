@@ -22,15 +22,15 @@ func (u *Uploads) observe(ctx context.Context, token string, in UploadInput, liv
 		return record, err
 	}
 	if !recordValid(record, in) {
-		return record, uploadConflict()
+		return UploadRecord{}, uploadConflict()
 	}
 	file, version, err := u.open(ctx, in)
 	if err != nil {
-		return record, err
+		return UploadRecord{}, err
 	}
 	defer file.Close()
 	if err := verifyUploadFile(ctx, file, version, in); err != nil {
-		return record, err
+		return UploadRecord{}, err
 	}
 	// Even on a read-only recovery, only a still-current linked original can
 	// expose a receipt. Private observed facts remain journaled on late revoke.
@@ -122,7 +122,7 @@ func (u *Uploads) observe(ctx context.Context, token string, in UploadInput, liv
 		return record, err
 	}
 	if err := verifyUploadFile(ctx, file, version, in); err != nil {
-		return record, err
+		return UploadRecord{}, err
 	}
 	result, err := u.finish(ctx, token, record)
 	return finishRead(result, err)

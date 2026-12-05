@@ -35,13 +35,13 @@ func (u *Uploads) UploadNew(ctx context.Context, token string, permit *UploadPer
 	}
 	for {
 		if !recordValid(record, in) {
-			return record, uploadConflict()
+			return UploadRecord{}, uploadConflict()
 		}
 		if err := u.fresh(ctx, token, in); err != nil {
 			return UploadRecord{}, err
 		}
 		if err := u.check(ctx, in, file, version); err != nil {
-			return record, err
+			return UploadRecord{}, err
 		}
 		switch record.Phase {
 		case "completed":
