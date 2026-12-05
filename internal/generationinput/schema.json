@@ -1,0 +1,508 @@
+{
+  "$defs": {
+    "ImageGenerationTaskCreateIn": {
+      "properties": {
+        "kind": {
+          "const": "image",
+          "title": "Kind",
+          "type": "string"
+        },
+        "model_id": {
+          "title": "Model Id",
+          "type": "string"
+        },
+        "prompt": {
+          "maxLength": 6000,
+          "minLength": 1,
+          "title": "Prompt",
+          "type": "string"
+        },
+        "size": {
+          "default": "1024x1024",
+          "maxLength": 32,
+          "title": "Size",
+          "type": "string"
+        },
+        "seed": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Seed"
+        },
+        "reference_asset_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reference Asset Id"
+        },
+        "reference_asset_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 14,
+          "title": "Reference Asset Ids",
+          "type": "array",
+          "default": []
+        },
+        "canvas_node_id": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Canvas Node Id"
+        },
+        "expected_canvas_revision": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expected Canvas Revision"
+        }
+      },
+      "required": [
+        "kind",
+        "model_id",
+        "prompt"
+      ],
+      "title": "ImageGenerationTaskCreateIn",
+      "type": "object",
+      "x-fpl-extra": "ignore"
+    },
+    "WorkflowVideoParameters": {
+      "additionalProperties": false,
+      "properties": {
+        "megapixels": {
+          "anyOf": [
+            {
+              "maximum": 2,
+              "minimum": 0.1,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Megapixels"
+        },
+        "upscale_factor": {
+          "anyOf": [
+            {
+              "maximum": 2,
+              "minimum": 1,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Upscale Factor"
+        },
+        "width": {
+          "anyOf": [
+            {
+              "maximum": 2048,
+              "minimum": 256,
+              "multipleOf": 32,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Width"
+        },
+        "height": {
+          "anyOf": [
+            {
+              "maximum": 2048,
+              "minimum": 256,
+              "multipleOf": 32,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Height"
+        },
+        "seed": {
+          "anyOf": [
+            {
+              "maximum": 1125899906842624,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Seed"
+        },
+        "video_subject_to_replace": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Video Subject To Replace"
+        }
+      },
+      "title": "WorkflowVideoParameters",
+      "type": "object"
+    },
+    "VideoGenerationTaskCreateIn": {
+      "properties": {
+        "kind": {
+          "const": "video",
+          "title": "Kind",
+          "type": "string"
+        },
+        "model_id": {
+          "title": "Model Id",
+          "type": "string"
+        },
+        "prompt": {
+          "default": "",
+          "maxLength": 20000,
+          "title": "Prompt",
+          "type": "string"
+        },
+        "mode": {
+          "default": "text",
+          "enum": [
+            "text",
+            "frames",
+            "reference"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "duration": {
+          "default": 5,
+          "maximum": 30,
+          "minimum": -1,
+          "title": "Duration",
+          "type": "integer"
+        },
+        "resolution": {
+          "anyOf": [
+            {
+              "enum": [
+                "480p",
+                "720p",
+                "1080p",
+                "4k",
+                "768p",
+                "960p",
+                "464x832",
+                "832x464"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Resolution"
+        },
+        "ratio": {
+          "anyOf": [
+            {
+              "enum": [
+                "16:9",
+                "9:16",
+                "4:3",
+                "3:4",
+                "1:1",
+                "21:9",
+                "adaptive"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ratio"
+        },
+        "watermark": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Watermark"
+        },
+        "generate_audio": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Generate Audio"
+        },
+        "first_frame_asset_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "First Frame Asset Id"
+        },
+        "last_frame_asset_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Frame Asset Id"
+        },
+        "reference_asset_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 30,
+          "title": "Reference Asset Ids",
+          "type": "array",
+          "default": []
+        },
+        "audio_asset_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 10,
+          "title": "Audio Asset Ids",
+          "type": "array",
+          "default": []
+        },
+        "video_asset_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 10,
+          "title": "Video Asset Ids",
+          "type": "array",
+          "default": []
+        },
+        "workflow_parameters": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WorkflowVideoParameters"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "canvas_node_id": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Canvas Node Id"
+        },
+        "expected_canvas_revision": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expected Canvas Revision"
+        }
+      },
+      "required": [
+        "kind",
+        "model_id"
+      ],
+      "title": "VideoGenerationTaskCreateIn",
+      "type": "object",
+      "x-fpl-extra": "ignore"
+    },
+    "AudioGenerationTaskCreateIn": {
+      "properties": {
+        "kind": {
+          "const": "audio",
+          "title": "Kind",
+          "type": "string"
+        },
+        "model_id": {
+          "title": "Model Id",
+          "type": "string"
+        },
+        "mode": {
+          "default": "music",
+          "enum": [
+            "music",
+            "sfx"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "prompt": {
+          "maxLength": 6000,
+          "minLength": 1,
+          "title": "Prompt",
+          "type": "string"
+        },
+        "theme": {
+          "default": "",
+          "maxLength": 500,
+          "title": "Theme",
+          "type": "string"
+        },
+        "style": {
+          "default": "",
+          "maxLength": 500,
+          "title": "Style",
+          "type": "string"
+        },
+        "duration": {
+          "anyOf": [
+            {
+              "maximum": 600,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration"
+        },
+        "smart_duration": {
+          "default": true,
+          "title": "Smart Duration",
+          "type": "boolean"
+        },
+        "prompt_influence": {
+          "default": 0.5,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Prompt Influence",
+          "type": "number"
+        },
+        "output_format": {
+          "default": "mp3",
+          "enum": [
+            "mp3",
+            "wav"
+          ],
+          "title": "Output Format",
+          "type": "string"
+        },
+        "reference_asset_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 3,
+          "title": "Reference Asset Ids",
+          "type": "array",
+          "default": []
+        },
+        "canvas_node_id": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Canvas Node Id"
+        },
+        "expected_canvas_revision": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expected Canvas Revision"
+        }
+      },
+      "required": [
+        "kind",
+        "model_id",
+        "prompt"
+      ],
+      "title": "AudioGenerationTaskCreateIn",
+      "type": "object",
+      "x-fpl-extra": "ignore"
+    }
+  },
+  "x-fpl-python-numeric-types": true
+}
