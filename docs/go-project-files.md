@@ -21,3 +21,7 @@
 上传重试通过只读 `GET /v1/file-uploads/{request}?project_id=...` 核对；writing/staged 返回 pending，published 复核实际原件后返回 completed/file，无意图返回 404 也不表示可自动重发。前端以服务/当前账号/项目/目录/显示名和显式用户尝试隔离，保留同一 File 对象的尝试号，已有 UploadJob.requestId 优先；未知响应再次调用只查询回执，不重新 POST。它不按文件内容去重，不在重载后自动恢复上传。
 
 本批前端 pin 从 81e9425 升到 f29faf8，修复已提交助手消费者与旧公共 UI 出口不匹配；这项构建修复不是后端或真实页面验收的证明。
+
+首次真实 Chrome 验收捕获 `POST /v1/visual-workshop/asset-card-links` 404，已保留失败父链并在提供方补齐后重跑。首个完整通过运行是 `2026-12-05T15-12-06-742Z-94ca0031`：生产默认 Core 普通合成用户 SSO、项目选择器上传并加入画布、直接 node-uploads 两条路径均实际播放 640×480 合成 H264，原件完整 SHA 一致；刷新和公开 CLI stop/start 同根后两份原件/节点均保留，1440/390 明暗截图、脱敏 trace 留证，所有触发 API 无失败、0 模型，两个服务最终 pid=0。固定输入为 Core 18aded1、Visual 31748e2、Kit 3dd9fcb；独立前端 Visual 31748e2 / CoreUI f29faf8。
+
+本仓功能目录 `native-project-files.video` 要求截图人审，保留待审阅，不自动 approve。最终执行器还记录实际原件字节数/SHA、播放器宽高/时长/播放进度、传输失败和生命周期取消的区别，并附公开合成样本；没有使用用户账号、83 秒个人素材、46 个生产片段或正式目标。此验收不等于完整历史迁入或正式载荷安装。

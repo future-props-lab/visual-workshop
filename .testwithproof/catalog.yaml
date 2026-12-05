@@ -102,3 +102,14 @@ features:
         expected: 设定、关联及项目角色三屏与确认稿布局对应；语音控件完整，窄屏保存关闭可达，浅色主题可读，无相关浏览器控制台错误。由人工审阅截图和报告，组件测试不替代视觉证据。
         tests: []
         reviewRequired: true
+
+  - id: native-project-files
+    title: 原生视觉项目视频素材
+    description: 固定已提交 Go/UI 输入，生产默认 Core 普通账号 SSO；隔离合成 MP4，无路由模拟、付费调用或业务 SQL 种子。
+    criteria:
+      - id: native-project-files.video
+        title: 真实项目视频上传、预览与保存重启
+        expected: 在真实 UI 新建项目，上传大于1MiB实际MP4，项目原件完整SHA一致，加入节点后播放元数据、保存刷新及同根重启保持；保留宽窄与明暗截图，公共CLI停止所有进程。
+        tests: [{executor: nativeProjectFiles, id: native-project-files.video}]
+        evidence: [steps, screenshot, trace, file]
+        reviewRequired: true

@@ -2,6 +2,7 @@ export default {
   name: "visual-workshop",
   root: '.',
   executors: {
+    nativeProjectFiles: { type: 'pytest', command: '.runtime/venv/bin/python', args: ['-m','pytest','scripts/test-native-project-files-browser.py','-q'],dependencies:'real',timeoutMs:660000 },
     projectDeletionApi: { type: 'pytest', command: '.runtime/venv/bin/python', args: ['-m', 'pytest', 'tests/test_project_deletion.py', '-q'], dependencies: 'mocked', timeoutMs: 180000 },
     projectDeletionWeb: { type: 'vitest', command: 'pnpm', args: ['--dir', 'web', 'test', 'tests/project-deletion.test.tsx', 'tests/project-copies.test.tsx'], dependencies: 'mocked', timeoutMs: 120000 },
     projectDeletionBrowser: { type: 'playwright', command: 'node', args: ['web/node_modules/@playwright/test/cli.js', 'test', '--config', 'tests/project-deletion.playwright.config.mjs'], dependencies: 'real', timeoutMs: 180000 },
