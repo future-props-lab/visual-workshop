@@ -1,7 +1,9 @@
+import { GenerationRequestControls } from "./generationRequestControls";
+import { useGenerationSubmission } from "./useGenerationSubmission";
 import { captureReferences, attachActiveReferences, referenceDraftPatch, type InputReferences } from "./inputVersions";
 import { InputReferenceDiff, InputPromptDiff } from "./InputDiff";
 import { type FormEvent, useEffect, useRef, useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import {
   ChevronDown,
   Music,
@@ -15,9 +17,7 @@ import { ProjectMediaPicker } from "./ProjectMediaPicker";
 import { ReferenceDropNotice } from "./ReferenceDropNotice";
 import type { ReferenceDropNotice as ReferenceDropNoticeState } from "./useProjectReferenceDrop";
 import {
-  createGenerationTask,
   getGenerationOptions,
-  type GenerationTaskInput,
   type VisualCanvasAudioGenerationDraft,
 } from "@features/visual-workshop/api";
 import { visualWorkshopQueryKeys } from "@features/visual-workshop/queryKeys";
@@ -46,7 +46,6 @@ export function CompactAudioGenerationDrawer({
 }: GenerationDrawerProps) {
   const audioDraft = draft as
     VisualCanvasAudioGenerationDraft | null | undefined;
-  const client = useQueryClient();
   const [mode, setMode] = useState<"music" | "sfx">(
     audioDraft?.mode ?? "music",
   );
@@ -148,23 +147,12 @@ export function CompactAudioGenerationDrawer({
       else onDraftChange?.(restored, true);
     } finally { restoring.current = false; }
   };
-  const create = useMutation({
-    mutationFn: async (body: GenerationTaskInput) =>
-      createGenerationTask(projectId, body),
-    onSuccess: async (task) => {
-      await onTaskCreated?.(task);
-      setNotice(
-        layout === "workbench" ? "" : `任务已提交（${task.id.slice(0, 8)}）`,
-      );
-      void client.invalidateQueries({
-        queryKey: visualWorkshopQueryKeys.generationTasks,
-      });
-    },
-    onError: (error) =>
-      setNotice(apiErrorMessage(error, "创建音频生成任务失败，请稍后重试。")),
+  const { createMutation: create, requestPending, recoverPending, allowNewGeneration } = useGenerationSubmission({
+    projectId, canvasNodeId, onBeforeSubmit, onTaskCreated, layout, setNotice,
   });
   const submit = async (event: FormEvent) => {
     event.preventDefault();
+    if (requestPending) { recoverPending(); return; }
     if (promptVersions.comparing) { setNotice("请退出只读对比后再生成。"); return; }
     if (generating || create.isPending) return;
     const prompt = promptVersions.read().prompt;
@@ -179,7 +167,7 @@ export function CompactAudioGenerationDrawer({
     saveDraft(true);
     try {
       const revision = await onBeforeSubmit?.();
-      create.mutate({
+      create.mutate({ body: {
         kind: "audio",
         model_id: modelId,
         mode,
@@ -197,7 +185,7 @@ export function CompactAudioGenerationDrawer({
               expected_canvas_revision: revision,
             }
           : {}),
-      });
+      } });
     } catch (error) {
       setNotice(apiErrorMessage(error, "保存画布失败，请重试。"));
     }
@@ -374,6 +362,7 @@ export function CompactAudioGenerationDrawer({
             </button>
           ))}
         </div>
+        <GenerationRequestControls pending={requestPending} busy={create.isPending} recover={recoverPending} allowNew={allowNewGeneration} />
         {notice ? <span role="status">{notice}</span> : null}
         <button
           className="audio-generate-submit"

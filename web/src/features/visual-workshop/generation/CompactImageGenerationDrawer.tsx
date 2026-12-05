@@ -1,3 +1,4 @@
+import { GenerationRequestControls } from "./generationRequestControls";
 import { InputReferenceDiff, InputPromptDiff } from "./InputDiff";
 import { ProjectReferenceIssues } from "./ProjectReferenceIssues";
 import { useState } from "react";
@@ -147,6 +148,7 @@ export function CompactImageGenerationDrawer({
           </div>
         </div>
 
+        <GenerationRequestControls pending={controller.requestPending} busy={controller.isSubmitting} recover={controller.recoverPending} allowNew={controller.allowNewGeneration} />
         {notice ? (
           <div
             className="generation-notice video-composer-notice"

@@ -731,7 +731,7 @@ export function useGenerationDrawerController({
     }
   }, [kind, persistDraft, selectedModel, size]);
 
-  const { createMutation, createBatchMutation } = useGenerationSubmission({
+  const { createMutation, createBatchMutation, requestPending, recoverPending, allowNewGeneration } = useGenerationSubmission({
     projectId,
     canvasNodeId,
     onBeforeSubmit,
@@ -742,6 +742,7 @@ export function useGenerationDrawerController({
   });
   const submit = async (event: FormEvent) => {
     event.preventDefault();
+    if (requestPending) { recoverPending(); return; }
     if (promptVersions.comparing) { setNotice("请退出只读对比后再生成。"); return; }
     if (referenceIssues.blocking) {
       setNotice("请先修复未收录到当前项目或不可用的参考设定。");
@@ -1032,6 +1033,7 @@ export function useGenerationDrawerController({
     invalidSelection,
     createMutation,
     createBatchMutation,
+    requestPending, recoverPending, allowNewGeneration,
     isSubmitting: createMutation.isPending || createBatchMutation.isPending,
     submit,
   };

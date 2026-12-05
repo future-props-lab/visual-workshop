@@ -275,12 +275,15 @@ export async function getGenerationOptions() {
 export async function createGenerationTask(
   projectId: string,
   body: GenerationTaskInput,
+  operationId: string,
 ) {
+  if (typeof operationId !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(operationId)) throw new Error("生成请求编号无效。");
   return unwrap(
     await api.POST(
       "/v1/visual-workshop/projects/{project_id}/generation-tasks",
       {
         params: { path: { project_id: projectId } },
+        headers: { "X-FPL-Operation-ID": operationId },
         body,
       },
     ),
@@ -290,11 +293,13 @@ export async function createGenerationTask(
 export async function createGenerationBatch(
   projectId: string,
   body: ImageGenerationBatchInput,
+  operationId: string,
 ) {
+  if (typeof operationId !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(operationId)) throw new Error("生成请求编号无效。");
   return unwrap(
     await api.POST(
       "/v1/visual-workshop/projects/{project_id}/generation-batches",
-      { params: { path: { project_id: projectId } }, body },
+      { params: { path: { project_id: projectId } }, headers: { "X-FPL-Operation-ID": operationId }, body },
     ),
   );
 }

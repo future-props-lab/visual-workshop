@@ -1,3 +1,4 @@
+import { GenerationRequestControls } from "./generationRequestControls";
 import { referenceCardIdsForInputs } from "./referenceCardLinks";
 import { VideoReferenceStrip } from "./VideoReferenceStrip";
 import { VideoContextReferences } from "./VideoContextReferences";
@@ -529,6 +530,7 @@ export function CompactVideoGenerationDrawer({
           )}
         </div>
 
+        <GenerationRequestControls pending={controller.requestPending} busy={controller.isSubmitting} recover={controller.recoverPending} allowNew={controller.allowNewGeneration} />
         {notice ? (
           <div
             className="generation-notice video-composer-notice"
