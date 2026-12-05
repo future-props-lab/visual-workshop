@@ -1,0 +1,5686 @@
+{
+  "sources": {
+    "apps/visual_workshop/schemas/input_references.py": "b26a6a77974e716a1eed84638493e3a6cb68241938995767a07afe639d4247ac",
+    "apps/visual_workshop/schemas/prompts.py": "5e5bab488f4117c938ef5b36d80da4b3fc980cdf03c4f53f236f06fbfd0ef788",
+    "contracts/model_service/workflow_video.py": "a0120da5b9adeecf956dfc0df22a86d73f9dfbf058c91037f9b0ab2658d650ab",
+    "apps/visual_workshop/reference_subjects.py": "2ee652a006e96ef7ec237f3aaa5fc186d9113eedf9b1aee24691e60b59e10ac2",
+    "apps/visual_workshop/schemas/workshop.py": "3ed8fcc76519c5acdf9fd2f2e6da7f80e7a9395e44c5c8344476eb7d1aec2bce",
+    "apps/visual_workshop/prompt_versions.py": "e71b06eb0770242d9e67744b2c9937b09124a1a566f1b6714ac25ecdbc898da1",
+    "apps/visual_workshop/input_versions.py": "cec8a8956b03012ece9a613cc32b634bc273e00b01cc09299221f4f80a963d05"
+  },
+  "cases": [
+    {
+      "name": "image new legacy input",
+      "input": {
+        "expected_revision": 0,
+        "nodes": [
+          {
+            "id": "target",
+            "kind": "image",
+            "title": "target",
+            "position": {
+              "x": 0,
+              "y": 1
+            },
+            "generation_draft": {
+              "prompt": "新输入"
+            }
+          }
+        ]
+      },
+      "current": {
+        "nodes": [],
+        "edges": []
+      },
+      "valid": true,
+      "expected": {
+        "expected_revision": 0,
+        "nodes": [
+          {
+            "id": "target",
+            "title": "target",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "image",
+            "design_card_id": null,
+            "design_card_revision": null,
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_batch_id": null,
+            "generation_draft": {
+              "prompt": "新输入",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "v1",
+                  "prompt": "新输入",
+                  "references": {
+                    "mode": null,
+                    "reference_asset_id": null,
+                    "reference_asset_ids": [],
+                    "first_frame_asset_id": null,
+                    "last_frame_asset_id": null,
+                    "audio_asset_ids": [],
+                    "video_asset_ids": [],
+                    "design_references": [],
+                    "reference_subjects": null,
+                    "reference_order": null,
+                    "prompt_reference_names": {},
+                    "legacy_subject": "",
+                    "incoming_edges": []
+                  },
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                }
+              ],
+              "active_prompt_version_id": "v1",
+              "model_id": null,
+              "size": "1024x1024",
+              "seed": null,
+              "image_count": 1,
+              "grid_size": null,
+              "grid_output": null,
+              "reference_asset_id": null,
+              "reference_asset_ids": [],
+              "prompt_reference_names": {}
+            }
+          }
+        ],
+        "edges": [],
+        "categories": null,
+        "groups": null,
+        "project_card_ids": null
+      }
+    },
+    {
+      "name": "image legacy prompt update retains all versions",
+      "input": {
+        "expected_revision": 0,
+        "nodes": [
+          {
+            "id": "target",
+            "kind": "image",
+            "title": "target",
+            "position": {
+              "x": 0,
+              "y": 1
+            },
+            "generation_draft": {
+              "prompt": "编辑正文"
+            }
+          },
+          {
+            "id": "source",
+            "kind": "image",
+            "title": "source",
+            "position": {
+              "x": 0,
+              "y": 1
+            }
+          },
+          {
+            "id": "source2",
+            "kind": "image",
+            "title": "source2",
+            "position": {
+              "x": 0,
+              "y": 1
+            }
+          }
+        ]
+      },
+      "current": {
+        "nodes": [
+          {
+            "id": "target",
+            "title": "target",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "image",
+            "design_card_id": null,
+            "design_card_revision": null,
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_batch_id": null,
+            "generation_draft": {
+              "prompt": "原始提示",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "第一版",
+                  "prompt": "原始提示",
+                  "references": null,
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                },
+                {
+                  "id": "v2",
+                  "name": "第二版",
+                  "prompt": "另版提示",
+                  "references": null,
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                }
+              ],
+              "active_prompt_version_id": "v1",
+              "model_id": null,
+              "size": "1024x1024",
+              "seed": null,
+              "image_count": 1,
+              "grid_size": null,
+              "grid_output": null,
+              "reference_asset_id": null,
+              "reference_asset_ids": [
+                "old-reference"
+              ],
+              "prompt_reference_names": {}
+            }
+          },
+          {
+            "id": "source",
+            "title": "source",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "image",
+            "design_card_id": null,
+            "design_card_revision": null,
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_batch_id": null,
+            "generation_draft": null
+          },
+          {
+            "id": "source2",
+            "title": "source2",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "image",
+            "design_card_id": null,
+            "design_card_revision": null,
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_batch_id": null,
+            "generation_draft": null
+          }
+        ],
+        "edges": [
+          {
+            "id": "old-edge",
+            "source_node_id": "source",
+            "target_node_id": "target",
+            "binding": "final",
+            "output_id": null,
+            "purpose": "reference"
+          }
+        ]
+      },
+      "valid": true,
+      "expected": {
+        "expected_revision": 0,
+        "nodes": [
+          {
+            "id": "target",
+            "title": "target",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "image",
+            "design_card_id": null,
+            "design_card_revision": null,
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_batch_id": null,
+            "generation_draft": {
+              "prompt": "编辑正文",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "第一版",
+                  "prompt": "编辑正文",
+                  "references": {
+                    "mode": null,
+                    "reference_asset_id": null,
+                    "reference_asset_ids": [],
+                    "first_frame_asset_id": null,
+                    "last_frame_asset_id": null,
+                    "audio_asset_ids": [],
+                    "video_asset_ids": [],
+                    "design_references": [],
+                    "reference_subjects": null,
+                    "reference_order": null,
+                    "prompt_reference_names": {},
+                    "legacy_subject": "",
+                    "incoming_edges": []
+                  },
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                },
+                {
+                  "id": "v2",
+                  "name": "第二版",
+                  "prompt": "另版提示",
+                  "references": null,
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                }
+              ],
+              "active_prompt_version_id": "v1",
+              "model_id": null,
+              "size": "1024x1024",
+              "seed": null,
+              "image_count": 1,
+              "grid_size": null,
+              "grid_output": null,
+              "reference_asset_id": null,
+              "reference_asset_ids": [],
+              "prompt_reference_names": {}
+            }
+          },
+          {
+            "id": "source",
+            "title": "source",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "image",
+            "design_card_id": null,
+            "design_card_revision": null,
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_batch_id": null,
+            "generation_draft": null
+          },
+          {
+            "id": "source2",
+            "title": "source2",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "image",
+            "design_card_id": null,
+            "design_card_revision": null,
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_batch_id": null,
+            "generation_draft": null
+          }
+        ],
+        "edges": [],
+        "categories": null,
+        "groups": null,
+        "project_card_ids": null
+      }
+    },
+    {
+      "name": "image restore saved references and edges",
+      "input": {
+        "expected_revision": 0,
+        "nodes": [
+          {
+            "id": "target",
+            "kind": "image",
+            "title": "target",
+            "position": {
+              "x": 0,
+              "y": 1
+            },
+            "generation_draft": {
+              "prompt": "另版提示",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "第一版",
+                  "prompt": "原始提示"
+                },
+                {
+                  "id": "v2",
+                  "name": "第二版",
+                  "prompt": "另版提示"
+                }
+              ],
+              "active_prompt_version_id": "v2",
+              "reference_asset_ids": [
+                "unsaved-new-input"
+              ]
+            }
+          },
+          {
+            "id": "source",
+            "kind": "image",
+            "title": "source",
+            "position": {
+              "x": 0,
+              "y": 1
+            }
+          },
+          {
+            "id": "source2",
+            "kind": "image",
+            "title": "source2",
+            "position": {
+              "x": 0,
+              "y": 1
+            }
+          }
+        ],
+        "edges": [
+          {
+            "id": "temporary-edge",
+            "source_node_id": "source",
+            "target_node_id": "target"
+          }
+        ]
+      },
+      "current": {
+        "nodes": [
+          {
+            "id": "target",
+            "title": "target",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "image",
+            "design_card_id": null,
+            "design_card_revision": null,
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_batch_id": null,
+            "generation_draft": {
+              "prompt": "原始提示",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "第一版",
+                  "prompt": "原始提示",
+                  "references": null,
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                },
+                {
+                  "id": "v2",
+                  "name": "第二版",
+                  "prompt": "另版提示",
+                  "references": {
+                    "mode": null,
+                    "reference_asset_id": null,
+                    "reference_asset_ids": [
+                      "saved-reference"
+                    ],
+                    "first_frame_asset_id": null,
+                    "last_frame_asset_id": null,
+                    "audio_asset_ids": [],
+                    "video_asset_ids": [],
+                    "design_references": [],
+                    "reference_subjects": null,
+                    "reference_order": null,
+                    "prompt_reference_names": {},
+                    "legacy_subject": "",
+                    "incoming_edges": [
+                      {
+                        "id": "saved-edge",
+                        "source_node_id": "source2",
+                        "target_node_id": "target",
+                        "binding": "final",
+                        "output_id": null,
+                        "purpose": "reference"
+                      }
+                    ]
+                  },
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                }
+              ],
+              "active_prompt_version_id": "v1",
+              "model_id": null,
+              "size": "1024x1024",
+              "seed": null,
+              "image_count": 1,
+              "grid_size": null,
+              "grid_output": null,
+              "reference_asset_id": null,
+              "reference_asset_ids": [
+                "old-reference"
+              ],
+              "prompt_reference_names": {}
+            }
+          },
+          {
+            "id": "source",
+            "title": "source",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "image",
+            "design_card_id": null,
+            "design_card_revision": null,
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_batch_id": null,
+            "generation_draft": null
+          },
+          {
+            "id": "source2",
+            "title": "source2",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "image",
+            "design_card_id": null,
+            "design_card_revision": null,
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_batch_id": null,
+            "generation_draft": null
+          }
+        ],
+        "edges": [
+          {
+            "id": "old-edge",
+            "source_node_id": "source",
+            "target_node_id": "target",
+            "binding": "final",
+            "output_id": null,
+            "purpose": "reference"
+          }
+        ]
+      },
+      "valid": true,
+      "expected": {
+        "expected_revision": 0,
+        "nodes": [
+          {
+            "id": "target",
+            "title": "target",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "image",
+            "design_card_id": null,
+            "design_card_revision": null,
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_batch_id": null,
+            "generation_draft": {
+              "prompt": "另版提示",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "第一版",
+                  "prompt": "原始提示",
+                  "references": {
+                    "mode": null,
+                    "reference_asset_id": null,
+                    "reference_asset_ids": [
+                      "old-reference"
+                    ],
+                    "first_frame_asset_id": null,
+                    "last_frame_asset_id": null,
+                    "audio_asset_ids": [],
+                    "video_asset_ids": [],
+                    "design_references": [],
+                    "reference_subjects": null,
+                    "reference_order": null,
+                    "prompt_reference_names": {},
+                    "legacy_subject": "",
+                    "incoming_edges": [
+                      {
+                        "id": "old-edge",
+                        "source_node_id": "source",
+                        "target_node_id": "target",
+                        "binding": "final",
+                        "output_id": null,
+                        "purpose": "reference"
+                      }
+                    ]
+                  },
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                },
+                {
+                  "id": "v2",
+                  "name": "第二版",
+                  "prompt": "另版提示",
+                  "references": {
+                    "mode": null,
+                    "reference_asset_id": null,
+                    "reference_asset_ids": [
+                      "saved-reference"
+                    ],
+                    "first_frame_asset_id": null,
+                    "last_frame_asset_id": null,
+                    "audio_asset_ids": [],
+                    "video_asset_ids": [],
+                    "design_references": [],
+                    "reference_subjects": null,
+                    "reference_order": null,
+                    "prompt_reference_names": {},
+                    "legacy_subject": "",
+                    "incoming_edges": [
+                      {
+                        "id": "saved-edge",
+                        "source_node_id": "source2",
+                        "target_node_id": "target",
+                        "binding": "final",
+                        "output_id": null,
+                        "purpose": "reference"
+                      }
+                    ]
+                  },
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                }
+              ],
+              "active_prompt_version_id": "v2",
+              "model_id": null,
+              "size": "1024x1024",
+              "seed": null,
+              "image_count": 1,
+              "grid_size": null,
+              "grid_output": null,
+              "reference_asset_id": null,
+              "reference_asset_ids": [
+                "saved-reference"
+              ],
+              "prompt_reference_names": {}
+            }
+          },
+          {
+            "id": "source",
+            "title": "source",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "image",
+            "design_card_id": null,
+            "design_card_revision": null,
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_batch_id": null,
+            "generation_draft": null
+          },
+          {
+            "id": "source2",
+            "title": "source2",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "image",
+            "design_card_id": null,
+            "design_card_revision": null,
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_batch_id": null,
+            "generation_draft": null
+          }
+        ],
+        "edges": [
+          {
+            "id": "saved-edge",
+            "source_node_id": "source2",
+            "target_node_id": "target",
+            "binding": "final",
+            "output_id": null,
+            "purpose": "reference"
+          }
+        ],
+        "categories": null,
+        "groups": null,
+        "project_card_ids": null
+      }
+    },
+    {
+      "name": "image departing legacy version captures old live input",
+      "input": {
+        "expected_revision": 0,
+        "nodes": [
+          {
+            "id": "target",
+            "kind": "image",
+            "title": "target",
+            "position": {
+              "x": 0,
+              "y": 1
+            },
+            "generation_draft": {
+              "prompt": "另版提示",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "第一版",
+                  "prompt": "原始提示"
+                },
+                {
+                  "id": "v2",
+                  "name": "第二版",
+                  "prompt": "另版提示"
+                }
+              ],
+              "active_prompt_version_id": "v2",
+              "reference_asset_ids": [
+                "unsaved-new-input"
+              ]
+            }
+          },
+          {
+            "id": "source",
+            "kind": "image",
+            "title": "source",
+            "position": {
+              "x": 0,
+              "y": 1
+            }
+          },
+          {
+            "id": "source2",
+            "kind": "image",
+            "title": "source2",
+            "position": {
+              "x": 0,
+              "y": 1
+            }
+          }
+        ],
+        "edges": [
+          {
+            "id": "temporary-edge",
+            "source_node_id": "source",
+            "target_node_id": "target"
+          }
+        ]
+      },
+      "current": {
+        "nodes": [
+          {
+            "id": "target",
+            "title": "target",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "image",
+            "design_card_id": null,
+            "design_card_revision": null,
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_batch_id": null,
+            "generation_draft": {
+              "prompt": "原始提示",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "第一版",
+                  "prompt": "原始提示",
+                  "references": null,
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                },
+                {
+                  "id": "v2",
+                  "name": "第二版",
+                  "prompt": "另版提示",
+                  "references": null,
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                }
+              ],
+              "active_prompt_version_id": "v1",
+              "model_id": null,
+              "size": "1024x1024",
+              "seed": null,
+              "image_count": 1,
+              "grid_size": null,
+              "grid_output": null,
+              "reference_asset_id": null,
+              "reference_asset_ids": [
+                "old-reference"
+              ],
+              "prompt_reference_names": {}
+            }
+          },
+          {
+            "id": "source",
+            "title": "source",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "image",
+            "design_card_id": null,
+            "design_card_revision": null,
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_batch_id": null,
+            "generation_draft": null
+          },
+          {
+            "id": "source2",
+            "title": "source2",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "image",
+            "design_card_id": null,
+            "design_card_revision": null,
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_batch_id": null,
+            "generation_draft": null
+          }
+        ],
+        "edges": [
+          {
+            "id": "old-edge",
+            "source_node_id": "source",
+            "target_node_id": "target",
+            "binding": "final",
+            "output_id": null,
+            "purpose": "reference"
+          }
+        ]
+      },
+      "valid": true,
+      "expected": {
+        "expected_revision": 0,
+        "nodes": [
+          {
+            "id": "target",
+            "title": "target",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "image",
+            "design_card_id": null,
+            "design_card_revision": null,
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_batch_id": null,
+            "generation_draft": {
+              "prompt": "另版提示",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "第一版",
+                  "prompt": "原始提示",
+                  "references": {
+                    "mode": null,
+                    "reference_asset_id": null,
+                    "reference_asset_ids": [
+                      "old-reference"
+                    ],
+                    "first_frame_asset_id": null,
+                    "last_frame_asset_id": null,
+                    "audio_asset_ids": [],
+                    "video_asset_ids": [],
+                    "design_references": [],
+                    "reference_subjects": null,
+                    "reference_order": null,
+                    "prompt_reference_names": {},
+                    "legacy_subject": "",
+                    "incoming_edges": [
+                      {
+                        "id": "old-edge",
+                        "source_node_id": "source",
+                        "target_node_id": "target",
+                        "binding": "final",
+                        "output_id": null,
+                        "purpose": "reference"
+                      }
+                    ]
+                  },
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                },
+                {
+                  "id": "v2",
+                  "name": "第二版",
+                  "prompt": "另版提示",
+                  "references": {
+                    "mode": null,
+                    "reference_asset_id": null,
+                    "reference_asset_ids": [
+                      "unsaved-new-input"
+                    ],
+                    "first_frame_asset_id": null,
+                    "last_frame_asset_id": null,
+                    "audio_asset_ids": [],
+                    "video_asset_ids": [],
+                    "design_references": [],
+                    "reference_subjects": null,
+                    "reference_order": null,
+                    "prompt_reference_names": {},
+                    "legacy_subject": "",
+                    "incoming_edges": [
+                      {
+                        "id": "temporary-edge",
+                        "source_node_id": "source",
+                        "target_node_id": "target",
+                        "binding": "final",
+                        "output_id": null,
+                        "purpose": "reference"
+                      }
+                    ]
+                  },
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                }
+              ],
+              "active_prompt_version_id": "v2",
+              "model_id": null,
+              "size": "1024x1024",
+              "seed": null,
+              "image_count": 1,
+              "grid_size": null,
+              "grid_output": null,
+              "reference_asset_id": null,
+              "reference_asset_ids": [
+                "unsaved-new-input"
+              ],
+              "prompt_reference_names": {}
+            }
+          },
+          {
+            "id": "source",
+            "title": "source",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "image",
+            "design_card_id": null,
+            "design_card_revision": null,
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_batch_id": null,
+            "generation_draft": null
+          },
+          {
+            "id": "source2",
+            "title": "source2",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "image",
+            "design_card_id": null,
+            "design_card_revision": null,
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_batch_id": null,
+            "generation_draft": null
+          }
+        ],
+        "edges": [
+          {
+            "id": "temporary-edge",
+            "source_node_id": "source",
+            "target_node_id": "target",
+            "binding": "final",
+            "output_id": null,
+            "purpose": "reference"
+          }
+        ],
+        "categories": null,
+        "groups": null,
+        "project_card_ids": null
+      }
+    },
+    {
+      "name": "image cannot restore another node input",
+      "input": {
+        "expected_revision": 0,
+        "nodes": [
+          {
+            "id": "target",
+            "kind": "image",
+            "title": "target",
+            "position": {
+              "x": 0,
+              "y": 1
+            },
+            "generation_draft": {
+              "prompt": "另版提示",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "第一版",
+                  "prompt": "原始提示"
+                },
+                {
+                  "id": "v2",
+                  "name": "第二版",
+                  "prompt": "另版提示"
+                }
+              ],
+              "active_prompt_version_id": "v2",
+              "reference_asset_ids": [
+                "unsaved-new-input"
+              ]
+            }
+          },
+          {
+            "id": "source",
+            "kind": "image",
+            "title": "source",
+            "position": {
+              "x": 0,
+              "y": 1
+            }
+          },
+          {
+            "id": "source2",
+            "kind": "image",
+            "title": "source2",
+            "position": {
+              "x": 0,
+              "y": 1
+            }
+          }
+        ],
+        "edges": [
+          {
+            "id": "temporary-edge",
+            "source_node_id": "source",
+            "target_node_id": "target"
+          }
+        ]
+      },
+      "current": {
+        "nodes": [
+          {
+            "id": "target",
+            "title": "target",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "image",
+            "design_card_id": null,
+            "design_card_revision": null,
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_batch_id": null,
+            "generation_draft": {
+              "prompt": "原始提示",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "第一版",
+                  "prompt": "原始提示",
+                  "references": null,
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                },
+                {
+                  "id": "v2",
+                  "name": "第二版",
+                  "prompt": "另版提示",
+                  "references": {
+                    "mode": null,
+                    "reference_asset_id": null,
+                    "reference_asset_ids": [
+                      "saved-reference"
+                    ],
+                    "first_frame_asset_id": null,
+                    "last_frame_asset_id": null,
+                    "audio_asset_ids": [],
+                    "video_asset_ids": [],
+                    "design_references": [],
+                    "reference_subjects": null,
+                    "reference_order": null,
+                    "prompt_reference_names": {},
+                    "legacy_subject": "",
+                    "incoming_edges": [
+                      {
+                        "id": "foreign-target",
+                        "source_node_id": "source",
+                        "target_node_id": "source2",
+                        "binding": "final",
+                        "output_id": null,
+                        "purpose": "reference"
+                      }
+                    ]
+                  },
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                }
+              ],
+              "active_prompt_version_id": "v1",
+              "model_id": null,
+              "size": "1024x1024",
+              "seed": null,
+              "image_count": 1,
+              "grid_size": null,
+              "grid_output": null,
+              "reference_asset_id": null,
+              "reference_asset_ids": [
+                "old-reference"
+              ],
+              "prompt_reference_names": {}
+            }
+          },
+          {
+            "id": "source",
+            "title": "source",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "image",
+            "design_card_id": null,
+            "design_card_revision": null,
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_batch_id": null,
+            "generation_draft": null
+          },
+          {
+            "id": "source2",
+            "title": "source2",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "image",
+            "design_card_id": null,
+            "design_card_revision": null,
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_batch_id": null,
+            "generation_draft": null
+          }
+        ],
+        "edges": [
+          {
+            "id": "old-edge",
+            "source_node_id": "source",
+            "target_node_id": "target",
+            "binding": "final",
+            "output_id": null,
+            "purpose": "reference"
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "image restored edges still reject cycles",
+      "input": {
+        "expected_revision": 0,
+        "nodes": [
+          {
+            "id": "target",
+            "kind": "image",
+            "title": "target",
+            "position": {
+              "x": 0,
+              "y": 1
+            },
+            "generation_draft": {
+              "prompt": "另版提示",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "第一版",
+                  "prompt": "原始提示"
+                },
+                {
+                  "id": "v2",
+                  "name": "第二版",
+                  "prompt": "另版提示"
+                }
+              ],
+              "active_prompt_version_id": "v2",
+              "reference_asset_ids": [
+                "unsaved-new-input"
+              ]
+            }
+          },
+          {
+            "id": "source",
+            "kind": "image",
+            "title": "source",
+            "position": {
+              "x": 0,
+              "y": 1
+            }
+          },
+          {
+            "id": "source2",
+            "kind": "image",
+            "title": "source2",
+            "position": {
+              "x": 0,
+              "y": 1
+            }
+          }
+        ],
+        "edges": [
+          {
+            "id": "back",
+            "source_node_id": "target",
+            "target_node_id": "source2"
+          }
+        ]
+      },
+      "current": {
+        "nodes": [
+          {
+            "id": "target",
+            "title": "target",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "image",
+            "design_card_id": null,
+            "design_card_revision": null,
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_batch_id": null,
+            "generation_draft": {
+              "prompt": "原始提示",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "第一版",
+                  "prompt": "原始提示",
+                  "references": null,
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                },
+                {
+                  "id": "v2",
+                  "name": "第二版",
+                  "prompt": "另版提示",
+                  "references": {
+                    "mode": null,
+                    "reference_asset_id": null,
+                    "reference_asset_ids": [
+                      "saved-reference"
+                    ],
+                    "first_frame_asset_id": null,
+                    "last_frame_asset_id": null,
+                    "audio_asset_ids": [],
+                    "video_asset_ids": [],
+                    "design_references": [],
+                    "reference_subjects": null,
+                    "reference_order": null,
+                    "prompt_reference_names": {},
+                    "legacy_subject": "",
+                    "incoming_edges": [
+                      {
+                        "id": "saved-edge",
+                        "source_node_id": "source2",
+                        "target_node_id": "target",
+                        "binding": "final",
+                        "output_id": null,
+                        "purpose": "reference"
+                      }
+                    ]
+                  },
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                }
+              ],
+              "active_prompt_version_id": "v1",
+              "model_id": null,
+              "size": "1024x1024",
+              "seed": null,
+              "image_count": 1,
+              "grid_size": null,
+              "grid_output": null,
+              "reference_asset_id": null,
+              "reference_asset_ids": [
+                "old-reference"
+              ],
+              "prompt_reference_names": {}
+            }
+          },
+          {
+            "id": "source",
+            "title": "source",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "image",
+            "design_card_id": null,
+            "design_card_revision": null,
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_batch_id": null,
+            "generation_draft": null
+          },
+          {
+            "id": "source2",
+            "title": "source2",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "image",
+            "design_card_id": null,
+            "design_card_revision": null,
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_batch_id": null,
+            "generation_draft": null
+          }
+        ],
+        "edges": [
+          {
+            "id": "old-edge",
+            "source_node_id": "source",
+            "target_node_id": "target",
+            "binding": "final",
+            "output_id": null,
+            "purpose": "reference"
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "image null saved mode preserves current draft mode",
+      "input": {
+        "expected_revision": 0,
+        "nodes": [
+          {
+            "id": "target",
+            "kind": "image",
+            "title": "target",
+            "position": {
+              "x": 0,
+              "y": 1
+            },
+            "generation_draft": {
+              "prompt": "另版提示",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "第一版",
+                  "prompt": "原始提示"
+                },
+                {
+                  "id": "v2",
+                  "name": "第二版",
+                  "prompt": "另版提示"
+                }
+              ],
+              "active_prompt_version_id": "v2",
+              "reference_asset_ids": [
+                "unsaved-new-input"
+              ]
+            }
+          },
+          {
+            "id": "source",
+            "kind": "image",
+            "title": "source",
+            "position": {
+              "x": 0,
+              "y": 1
+            }
+          },
+          {
+            "id": "source2",
+            "kind": "image",
+            "title": "source2",
+            "position": {
+              "x": 0,
+              "y": 1
+            }
+          }
+        ],
+        "edges": [
+          {
+            "id": "temporary-edge",
+            "source_node_id": "source",
+            "target_node_id": "target"
+          }
+        ]
+      },
+      "current": {
+        "nodes": [
+          {
+            "id": "target",
+            "title": "target",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "image",
+            "design_card_id": null,
+            "design_card_revision": null,
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_batch_id": null,
+            "generation_draft": {
+              "prompt": "原始提示",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "第一版",
+                  "prompt": "原始提示",
+                  "references": null,
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                },
+                {
+                  "id": "v2",
+                  "name": "第二版",
+                  "prompt": "另版提示",
+                  "references": {
+                    "mode": null,
+                    "reference_asset_id": null,
+                    "reference_asset_ids": [
+                      "saved-reference"
+                    ],
+                    "first_frame_asset_id": null,
+                    "last_frame_asset_id": null,
+                    "audio_asset_ids": [],
+                    "video_asset_ids": [],
+                    "design_references": [],
+                    "reference_subjects": null,
+                    "reference_order": null,
+                    "prompt_reference_names": {},
+                    "legacy_subject": "",
+                    "incoming_edges": [
+                      {
+                        "id": "saved-edge",
+                        "source_node_id": "source2",
+                        "target_node_id": "target",
+                        "binding": "final",
+                        "output_id": null,
+                        "purpose": "reference"
+                      }
+                    ]
+                  },
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                }
+              ],
+              "active_prompt_version_id": "v1",
+              "model_id": null,
+              "size": "1024x1024",
+              "seed": null,
+              "image_count": 1,
+              "grid_size": null,
+              "grid_output": null,
+              "reference_asset_id": null,
+              "reference_asset_ids": [
+                "old-reference"
+              ],
+              "prompt_reference_names": {}
+            }
+          },
+          {
+            "id": "source",
+            "title": "source",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "image",
+            "design_card_id": null,
+            "design_card_revision": null,
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_batch_id": null,
+            "generation_draft": null
+          },
+          {
+            "id": "source2",
+            "title": "source2",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "image",
+            "design_card_id": null,
+            "design_card_revision": null,
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_batch_id": null,
+            "generation_draft": null
+          }
+        ],
+        "edges": [
+          {
+            "id": "old-edge",
+            "source_node_id": "source",
+            "target_node_id": "target",
+            "binding": "final",
+            "output_id": null,
+            "purpose": "reference"
+          }
+        ]
+      },
+      "valid": true,
+      "expected": {
+        "expected_revision": 0,
+        "nodes": [
+          {
+            "id": "target",
+            "title": "target",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "image",
+            "design_card_id": null,
+            "design_card_revision": null,
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_batch_id": null,
+            "generation_draft": {
+              "prompt": "另版提示",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "第一版",
+                  "prompt": "原始提示",
+                  "references": {
+                    "mode": null,
+                    "reference_asset_id": null,
+                    "reference_asset_ids": [
+                      "old-reference"
+                    ],
+                    "first_frame_asset_id": null,
+                    "last_frame_asset_id": null,
+                    "audio_asset_ids": [],
+                    "video_asset_ids": [],
+                    "design_references": [],
+                    "reference_subjects": null,
+                    "reference_order": null,
+                    "prompt_reference_names": {},
+                    "legacy_subject": "",
+                    "incoming_edges": [
+                      {
+                        "id": "old-edge",
+                        "source_node_id": "source",
+                        "target_node_id": "target",
+                        "binding": "final",
+                        "output_id": null,
+                        "purpose": "reference"
+                      }
+                    ]
+                  },
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                },
+                {
+                  "id": "v2",
+                  "name": "第二版",
+                  "prompt": "另版提示",
+                  "references": {
+                    "mode": null,
+                    "reference_asset_id": null,
+                    "reference_asset_ids": [
+                      "saved-reference"
+                    ],
+                    "first_frame_asset_id": null,
+                    "last_frame_asset_id": null,
+                    "audio_asset_ids": [],
+                    "video_asset_ids": [],
+                    "design_references": [],
+                    "reference_subjects": null,
+                    "reference_order": null,
+                    "prompt_reference_names": {},
+                    "legacy_subject": "",
+                    "incoming_edges": [
+                      {
+                        "id": "saved-edge",
+                        "source_node_id": "source2",
+                        "target_node_id": "target",
+                        "binding": "final",
+                        "output_id": null,
+                        "purpose": "reference"
+                      }
+                    ]
+                  },
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                }
+              ],
+              "active_prompt_version_id": "v2",
+              "model_id": null,
+              "size": "1024x1024",
+              "seed": null,
+              "image_count": 1,
+              "grid_size": null,
+              "grid_output": null,
+              "reference_asset_id": null,
+              "reference_asset_ids": [
+                "saved-reference"
+              ],
+              "prompt_reference_names": {}
+            }
+          },
+          {
+            "id": "source",
+            "title": "source",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "image",
+            "design_card_id": null,
+            "design_card_revision": null,
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_batch_id": null,
+            "generation_draft": null
+          },
+          {
+            "id": "source2",
+            "title": "source2",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "image",
+            "design_card_id": null,
+            "design_card_revision": null,
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_batch_id": null,
+            "generation_draft": null
+          }
+        ],
+        "edges": [
+          {
+            "id": "saved-edge",
+            "source_node_id": "source2",
+            "target_node_id": "target",
+            "binding": "final",
+            "output_id": null,
+            "purpose": "reference"
+          }
+        ],
+        "categories": null,
+        "groups": null,
+        "project_card_ids": null
+      }
+    },
+    {
+      "name": "video new legacy input",
+      "input": {
+        "expected_revision": 0,
+        "nodes": [
+          {
+            "id": "target",
+            "kind": "video",
+            "title": "target",
+            "position": {
+              "x": 0,
+              "y": 1
+            },
+            "generation_draft": {
+              "prompt": "新输入"
+            }
+          }
+        ]
+      },
+      "current": {
+        "nodes": [],
+        "edges": []
+      },
+      "valid": true,
+      "expected": {
+        "expected_revision": 0,
+        "nodes": [
+          {
+            "id": "target",
+            "title": "target",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "video",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": {
+              "prompt": "新输入",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "v1",
+                  "prompt": "新输入",
+                  "references": {
+                    "mode": "text",
+                    "reference_asset_id": null,
+                    "reference_asset_ids": [],
+                    "first_frame_asset_id": null,
+                    "last_frame_asset_id": null,
+                    "audio_asset_ids": [],
+                    "video_asset_ids": [],
+                    "design_references": [],
+                    "reference_subjects": null,
+                    "reference_order": null,
+                    "prompt_reference_names": {},
+                    "legacy_subject": "",
+                    "incoming_edges": []
+                  },
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                }
+              ],
+              "active_prompt_version_id": "v1",
+              "model_id": null,
+              "mode": "text",
+              "duration": 5,
+              "resolution": "720p",
+              "ratio": "16:9",
+              "watermark": true,
+              "generate_audio": false,
+              "first_frame_asset_id": null,
+              "last_frame_asset_id": null,
+              "reference_asset_ids": [],
+              "design_references": [],
+              "reference_subjects": null,
+              "reference_order": null,
+              "audio_asset_ids": [],
+              "video_asset_ids": [],
+              "workflow_parameters": null,
+              "prompt_reference_names": {}
+            }
+          }
+        ],
+        "edges": [],
+        "categories": null,
+        "groups": null,
+        "project_card_ids": null
+      }
+    },
+    {
+      "name": "video legacy prompt update retains all versions",
+      "input": {
+        "expected_revision": 0,
+        "nodes": [
+          {
+            "id": "target",
+            "kind": "video",
+            "title": "target",
+            "position": {
+              "x": 0,
+              "y": 1
+            },
+            "generation_draft": {
+              "prompt": "编辑正文"
+            }
+          },
+          {
+            "id": "source",
+            "kind": "video",
+            "title": "source",
+            "position": {
+              "x": 0,
+              "y": 1
+            }
+          },
+          {
+            "id": "source2",
+            "kind": "video",
+            "title": "source2",
+            "position": {
+              "x": 0,
+              "y": 1
+            }
+          }
+        ]
+      },
+      "current": {
+        "nodes": [
+          {
+            "id": "target",
+            "title": "target",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "video",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": {
+              "prompt": "原始提示",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "第一版",
+                  "prompt": "原始提示",
+                  "references": null,
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                },
+                {
+                  "id": "v2",
+                  "name": "第二版",
+                  "prompt": "另版提示",
+                  "references": null,
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                }
+              ],
+              "active_prompt_version_id": "v1",
+              "model_id": null,
+              "mode": "text",
+              "duration": 5,
+              "resolution": "720p",
+              "ratio": "16:9",
+              "watermark": true,
+              "generate_audio": false,
+              "first_frame_asset_id": null,
+              "last_frame_asset_id": null,
+              "reference_asset_ids": [
+                "old-reference"
+              ],
+              "design_references": [],
+              "reference_subjects": null,
+              "reference_order": null,
+              "audio_asset_ids": [],
+              "video_asset_ids": [],
+              "workflow_parameters": null,
+              "prompt_reference_names": {}
+            }
+          },
+          {
+            "id": "source",
+            "title": "source",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "video",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": null
+          },
+          {
+            "id": "source2",
+            "title": "source2",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "video",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": null
+          }
+        ],
+        "edges": [
+          {
+            "id": "old-edge",
+            "source_node_id": "source",
+            "target_node_id": "target",
+            "binding": "final",
+            "output_id": null,
+            "purpose": "reference"
+          }
+        ]
+      },
+      "valid": true,
+      "expected": {
+        "expected_revision": 0,
+        "nodes": [
+          {
+            "id": "target",
+            "title": "target",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "video",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": {
+              "prompt": "编辑正文",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "第一版",
+                  "prompt": "编辑正文",
+                  "references": {
+                    "mode": "text",
+                    "reference_asset_id": null,
+                    "reference_asset_ids": [],
+                    "first_frame_asset_id": null,
+                    "last_frame_asset_id": null,
+                    "audio_asset_ids": [],
+                    "video_asset_ids": [],
+                    "design_references": [],
+                    "reference_subjects": null,
+                    "reference_order": null,
+                    "prompt_reference_names": {},
+                    "legacy_subject": "",
+                    "incoming_edges": []
+                  },
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                },
+                {
+                  "id": "v2",
+                  "name": "第二版",
+                  "prompt": "另版提示",
+                  "references": null,
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                }
+              ],
+              "active_prompt_version_id": "v1",
+              "model_id": null,
+              "mode": "text",
+              "duration": 5,
+              "resolution": "720p",
+              "ratio": "16:9",
+              "watermark": true,
+              "generate_audio": false,
+              "first_frame_asset_id": null,
+              "last_frame_asset_id": null,
+              "reference_asset_ids": [],
+              "design_references": [],
+              "reference_subjects": null,
+              "reference_order": null,
+              "audio_asset_ids": [],
+              "video_asset_ids": [],
+              "workflow_parameters": null,
+              "prompt_reference_names": {}
+            }
+          },
+          {
+            "id": "source",
+            "title": "source",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "video",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": null
+          },
+          {
+            "id": "source2",
+            "title": "source2",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "video",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": null
+          }
+        ],
+        "edges": [],
+        "categories": null,
+        "groups": null,
+        "project_card_ids": null
+      }
+    },
+    {
+      "name": "video restore saved references and edges",
+      "input": {
+        "expected_revision": 0,
+        "nodes": [
+          {
+            "id": "target",
+            "kind": "video",
+            "title": "target",
+            "position": {
+              "x": 0,
+              "y": 1
+            },
+            "generation_draft": {
+              "prompt": "另版提示",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "第一版",
+                  "prompt": "原始提示"
+                },
+                {
+                  "id": "v2",
+                  "name": "第二版",
+                  "prompt": "另版提示"
+                }
+              ],
+              "active_prompt_version_id": "v2",
+              "reference_asset_ids": [
+                "unsaved-new-input"
+              ]
+            }
+          },
+          {
+            "id": "source",
+            "kind": "video",
+            "title": "source",
+            "position": {
+              "x": 0,
+              "y": 1
+            }
+          },
+          {
+            "id": "source2",
+            "kind": "video",
+            "title": "source2",
+            "position": {
+              "x": 0,
+              "y": 1
+            }
+          }
+        ],
+        "edges": [
+          {
+            "id": "temporary-edge",
+            "source_node_id": "source",
+            "target_node_id": "target"
+          }
+        ]
+      },
+      "current": {
+        "nodes": [
+          {
+            "id": "target",
+            "title": "target",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "video",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": {
+              "prompt": "原始提示",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "第一版",
+                  "prompt": "原始提示",
+                  "references": null,
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                },
+                {
+                  "id": "v2",
+                  "name": "第二版",
+                  "prompt": "另版提示",
+                  "references": {
+                    "mode": null,
+                    "reference_asset_id": null,
+                    "reference_asset_ids": [
+                      "saved-reference"
+                    ],
+                    "first_frame_asset_id": null,
+                    "last_frame_asset_id": null,
+                    "audio_asset_ids": [],
+                    "video_asset_ids": [],
+                    "design_references": [],
+                    "reference_subjects": null,
+                    "reference_order": null,
+                    "prompt_reference_names": {},
+                    "legacy_subject": "",
+                    "incoming_edges": [
+                      {
+                        "id": "saved-edge",
+                        "source_node_id": "source2",
+                        "target_node_id": "target",
+                        "binding": "final",
+                        "output_id": null,
+                        "purpose": "reference"
+                      }
+                    ]
+                  },
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                }
+              ],
+              "active_prompt_version_id": "v1",
+              "model_id": null,
+              "mode": "text",
+              "duration": 5,
+              "resolution": "720p",
+              "ratio": "16:9",
+              "watermark": true,
+              "generate_audio": false,
+              "first_frame_asset_id": null,
+              "last_frame_asset_id": null,
+              "reference_asset_ids": [
+                "old-reference"
+              ],
+              "design_references": [],
+              "reference_subjects": null,
+              "reference_order": null,
+              "audio_asset_ids": [],
+              "video_asset_ids": [],
+              "workflow_parameters": null,
+              "prompt_reference_names": {}
+            }
+          },
+          {
+            "id": "source",
+            "title": "source",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "video",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": null
+          },
+          {
+            "id": "source2",
+            "title": "source2",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "video",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": null
+          }
+        ],
+        "edges": [
+          {
+            "id": "old-edge",
+            "source_node_id": "source",
+            "target_node_id": "target",
+            "binding": "final",
+            "output_id": null,
+            "purpose": "reference"
+          }
+        ]
+      },
+      "valid": true,
+      "expected": {
+        "expected_revision": 0,
+        "nodes": [
+          {
+            "id": "target",
+            "title": "target",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "video",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": {
+              "prompt": "另版提示",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "第一版",
+                  "prompt": "原始提示",
+                  "references": {
+                    "mode": "text",
+                    "reference_asset_id": null,
+                    "reference_asset_ids": [
+                      "old-reference"
+                    ],
+                    "first_frame_asset_id": null,
+                    "last_frame_asset_id": null,
+                    "audio_asset_ids": [],
+                    "video_asset_ids": [],
+                    "design_references": [],
+                    "reference_subjects": null,
+                    "reference_order": null,
+                    "prompt_reference_names": {},
+                    "legacy_subject": "",
+                    "incoming_edges": [
+                      {
+                        "id": "old-edge",
+                        "source_node_id": "source",
+                        "target_node_id": "target",
+                        "binding": "final",
+                        "output_id": null,
+                        "purpose": "reference"
+                      }
+                    ]
+                  },
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                },
+                {
+                  "id": "v2",
+                  "name": "第二版",
+                  "prompt": "另版提示",
+                  "references": {
+                    "mode": "text",
+                    "reference_asset_id": null,
+                    "reference_asset_ids": [
+                      "saved-reference"
+                    ],
+                    "first_frame_asset_id": null,
+                    "last_frame_asset_id": null,
+                    "audio_asset_ids": [],
+                    "video_asset_ids": [],
+                    "design_references": [],
+                    "reference_subjects": null,
+                    "reference_order": null,
+                    "prompt_reference_names": {},
+                    "legacy_subject": "",
+                    "incoming_edges": [
+                      {
+                        "id": "saved-edge",
+                        "source_node_id": "source2",
+                        "target_node_id": "target",
+                        "binding": "final",
+                        "output_id": null,
+                        "purpose": "reference"
+                      }
+                    ]
+                  },
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                }
+              ],
+              "active_prompt_version_id": "v2",
+              "model_id": null,
+              "mode": "text",
+              "duration": 5,
+              "resolution": "720p",
+              "ratio": "16:9",
+              "watermark": true,
+              "generate_audio": false,
+              "first_frame_asset_id": null,
+              "last_frame_asset_id": null,
+              "reference_asset_ids": [
+                "saved-reference"
+              ],
+              "design_references": [],
+              "reference_subjects": null,
+              "reference_order": null,
+              "audio_asset_ids": [],
+              "video_asset_ids": [],
+              "workflow_parameters": {
+                "megapixels": null,
+                "upscale_factor": null,
+                "width": null,
+                "height": null,
+                "seed": null,
+                "video_subject_to_replace": ""
+              },
+              "prompt_reference_names": {}
+            }
+          },
+          {
+            "id": "source",
+            "title": "source",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "video",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": null
+          },
+          {
+            "id": "source2",
+            "title": "source2",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "video",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": null
+          }
+        ],
+        "edges": [
+          {
+            "id": "saved-edge",
+            "source_node_id": "source2",
+            "target_node_id": "target",
+            "binding": "final",
+            "output_id": null,
+            "purpose": "reference"
+          }
+        ],
+        "categories": null,
+        "groups": null,
+        "project_card_ids": null
+      }
+    },
+    {
+      "name": "video departing legacy version captures old live input",
+      "input": {
+        "expected_revision": 0,
+        "nodes": [
+          {
+            "id": "target",
+            "kind": "video",
+            "title": "target",
+            "position": {
+              "x": 0,
+              "y": 1
+            },
+            "generation_draft": {
+              "prompt": "另版提示",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "第一版",
+                  "prompt": "原始提示"
+                },
+                {
+                  "id": "v2",
+                  "name": "第二版",
+                  "prompt": "另版提示"
+                }
+              ],
+              "active_prompt_version_id": "v2",
+              "reference_asset_ids": [
+                "unsaved-new-input"
+              ]
+            }
+          },
+          {
+            "id": "source",
+            "kind": "video",
+            "title": "source",
+            "position": {
+              "x": 0,
+              "y": 1
+            }
+          },
+          {
+            "id": "source2",
+            "kind": "video",
+            "title": "source2",
+            "position": {
+              "x": 0,
+              "y": 1
+            }
+          }
+        ],
+        "edges": [
+          {
+            "id": "temporary-edge",
+            "source_node_id": "source",
+            "target_node_id": "target"
+          }
+        ]
+      },
+      "current": {
+        "nodes": [
+          {
+            "id": "target",
+            "title": "target",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "video",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": {
+              "prompt": "原始提示",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "第一版",
+                  "prompt": "原始提示",
+                  "references": null,
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                },
+                {
+                  "id": "v2",
+                  "name": "第二版",
+                  "prompt": "另版提示",
+                  "references": null,
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                }
+              ],
+              "active_prompt_version_id": "v1",
+              "model_id": null,
+              "mode": "text",
+              "duration": 5,
+              "resolution": "720p",
+              "ratio": "16:9",
+              "watermark": true,
+              "generate_audio": false,
+              "first_frame_asset_id": null,
+              "last_frame_asset_id": null,
+              "reference_asset_ids": [
+                "old-reference"
+              ],
+              "design_references": [],
+              "reference_subjects": null,
+              "reference_order": null,
+              "audio_asset_ids": [],
+              "video_asset_ids": [],
+              "workflow_parameters": null,
+              "prompt_reference_names": {}
+            }
+          },
+          {
+            "id": "source",
+            "title": "source",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "video",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": null
+          },
+          {
+            "id": "source2",
+            "title": "source2",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "video",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": null
+          }
+        ],
+        "edges": [
+          {
+            "id": "old-edge",
+            "source_node_id": "source",
+            "target_node_id": "target",
+            "binding": "final",
+            "output_id": null,
+            "purpose": "reference"
+          }
+        ]
+      },
+      "valid": true,
+      "expected": {
+        "expected_revision": 0,
+        "nodes": [
+          {
+            "id": "target",
+            "title": "target",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "video",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": {
+              "prompt": "另版提示",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "第一版",
+                  "prompt": "原始提示",
+                  "references": {
+                    "mode": "text",
+                    "reference_asset_id": null,
+                    "reference_asset_ids": [
+                      "old-reference"
+                    ],
+                    "first_frame_asset_id": null,
+                    "last_frame_asset_id": null,
+                    "audio_asset_ids": [],
+                    "video_asset_ids": [],
+                    "design_references": [],
+                    "reference_subjects": null,
+                    "reference_order": null,
+                    "prompt_reference_names": {},
+                    "legacy_subject": "",
+                    "incoming_edges": [
+                      {
+                        "id": "old-edge",
+                        "source_node_id": "source",
+                        "target_node_id": "target",
+                        "binding": "final",
+                        "output_id": null,
+                        "purpose": "reference"
+                      }
+                    ]
+                  },
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                },
+                {
+                  "id": "v2",
+                  "name": "第二版",
+                  "prompt": "另版提示",
+                  "references": {
+                    "mode": "text",
+                    "reference_asset_id": null,
+                    "reference_asset_ids": [
+                      "unsaved-new-input"
+                    ],
+                    "first_frame_asset_id": null,
+                    "last_frame_asset_id": null,
+                    "audio_asset_ids": [],
+                    "video_asset_ids": [],
+                    "design_references": [],
+                    "reference_subjects": null,
+                    "reference_order": null,
+                    "prompt_reference_names": {},
+                    "legacy_subject": "",
+                    "incoming_edges": [
+                      {
+                        "id": "temporary-edge",
+                        "source_node_id": "source",
+                        "target_node_id": "target",
+                        "binding": "final",
+                        "output_id": null,
+                        "purpose": "reference"
+                      }
+                    ]
+                  },
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                }
+              ],
+              "active_prompt_version_id": "v2",
+              "model_id": null,
+              "mode": "text",
+              "duration": 5,
+              "resolution": "720p",
+              "ratio": "16:9",
+              "watermark": true,
+              "generate_audio": false,
+              "first_frame_asset_id": null,
+              "last_frame_asset_id": null,
+              "reference_asset_ids": [
+                "unsaved-new-input"
+              ],
+              "design_references": [],
+              "reference_subjects": null,
+              "reference_order": null,
+              "audio_asset_ids": [],
+              "video_asset_ids": [],
+              "workflow_parameters": null,
+              "prompt_reference_names": {}
+            }
+          },
+          {
+            "id": "source",
+            "title": "source",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "video",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": null
+          },
+          {
+            "id": "source2",
+            "title": "source2",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "video",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": null
+          }
+        ],
+        "edges": [
+          {
+            "id": "temporary-edge",
+            "source_node_id": "source",
+            "target_node_id": "target",
+            "binding": "final",
+            "output_id": null,
+            "purpose": "reference"
+          }
+        ],
+        "categories": null,
+        "groups": null,
+        "project_card_ids": null
+      }
+    },
+    {
+      "name": "video cannot restore another node input",
+      "input": {
+        "expected_revision": 0,
+        "nodes": [
+          {
+            "id": "target",
+            "kind": "video",
+            "title": "target",
+            "position": {
+              "x": 0,
+              "y": 1
+            },
+            "generation_draft": {
+              "prompt": "另版提示",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "第一版",
+                  "prompt": "原始提示"
+                },
+                {
+                  "id": "v2",
+                  "name": "第二版",
+                  "prompt": "另版提示"
+                }
+              ],
+              "active_prompt_version_id": "v2",
+              "reference_asset_ids": [
+                "unsaved-new-input"
+              ]
+            }
+          },
+          {
+            "id": "source",
+            "kind": "video",
+            "title": "source",
+            "position": {
+              "x": 0,
+              "y": 1
+            }
+          },
+          {
+            "id": "source2",
+            "kind": "video",
+            "title": "source2",
+            "position": {
+              "x": 0,
+              "y": 1
+            }
+          }
+        ],
+        "edges": [
+          {
+            "id": "temporary-edge",
+            "source_node_id": "source",
+            "target_node_id": "target"
+          }
+        ]
+      },
+      "current": {
+        "nodes": [
+          {
+            "id": "target",
+            "title": "target",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "video",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": {
+              "prompt": "原始提示",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "第一版",
+                  "prompt": "原始提示",
+                  "references": null,
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                },
+                {
+                  "id": "v2",
+                  "name": "第二版",
+                  "prompt": "另版提示",
+                  "references": {
+                    "mode": null,
+                    "reference_asset_id": null,
+                    "reference_asset_ids": [
+                      "saved-reference"
+                    ],
+                    "first_frame_asset_id": null,
+                    "last_frame_asset_id": null,
+                    "audio_asset_ids": [],
+                    "video_asset_ids": [],
+                    "design_references": [],
+                    "reference_subjects": null,
+                    "reference_order": null,
+                    "prompt_reference_names": {},
+                    "legacy_subject": "",
+                    "incoming_edges": [
+                      {
+                        "id": "foreign-target",
+                        "source_node_id": "source",
+                        "target_node_id": "source2",
+                        "binding": "final",
+                        "output_id": null,
+                        "purpose": "reference"
+                      }
+                    ]
+                  },
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                }
+              ],
+              "active_prompt_version_id": "v1",
+              "model_id": null,
+              "mode": "text",
+              "duration": 5,
+              "resolution": "720p",
+              "ratio": "16:9",
+              "watermark": true,
+              "generate_audio": false,
+              "first_frame_asset_id": null,
+              "last_frame_asset_id": null,
+              "reference_asset_ids": [
+                "old-reference"
+              ],
+              "design_references": [],
+              "reference_subjects": null,
+              "reference_order": null,
+              "audio_asset_ids": [],
+              "video_asset_ids": [],
+              "workflow_parameters": null,
+              "prompt_reference_names": {}
+            }
+          },
+          {
+            "id": "source",
+            "title": "source",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "video",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": null
+          },
+          {
+            "id": "source2",
+            "title": "source2",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "video",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": null
+          }
+        ],
+        "edges": [
+          {
+            "id": "old-edge",
+            "source_node_id": "source",
+            "target_node_id": "target",
+            "binding": "final",
+            "output_id": null,
+            "purpose": "reference"
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "video restored edges still reject cycles",
+      "input": {
+        "expected_revision": 0,
+        "nodes": [
+          {
+            "id": "target",
+            "kind": "video",
+            "title": "target",
+            "position": {
+              "x": 0,
+              "y": 1
+            },
+            "generation_draft": {
+              "prompt": "另版提示",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "第一版",
+                  "prompt": "原始提示"
+                },
+                {
+                  "id": "v2",
+                  "name": "第二版",
+                  "prompt": "另版提示"
+                }
+              ],
+              "active_prompt_version_id": "v2",
+              "reference_asset_ids": [
+                "unsaved-new-input"
+              ]
+            }
+          },
+          {
+            "id": "source",
+            "kind": "video",
+            "title": "source",
+            "position": {
+              "x": 0,
+              "y": 1
+            }
+          },
+          {
+            "id": "source2",
+            "kind": "video",
+            "title": "source2",
+            "position": {
+              "x": 0,
+              "y": 1
+            }
+          }
+        ],
+        "edges": [
+          {
+            "id": "back",
+            "source_node_id": "target",
+            "target_node_id": "source2"
+          }
+        ]
+      },
+      "current": {
+        "nodes": [
+          {
+            "id": "target",
+            "title": "target",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "video",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": {
+              "prompt": "原始提示",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "第一版",
+                  "prompt": "原始提示",
+                  "references": null,
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                },
+                {
+                  "id": "v2",
+                  "name": "第二版",
+                  "prompt": "另版提示",
+                  "references": {
+                    "mode": null,
+                    "reference_asset_id": null,
+                    "reference_asset_ids": [
+                      "saved-reference"
+                    ],
+                    "first_frame_asset_id": null,
+                    "last_frame_asset_id": null,
+                    "audio_asset_ids": [],
+                    "video_asset_ids": [],
+                    "design_references": [],
+                    "reference_subjects": null,
+                    "reference_order": null,
+                    "prompt_reference_names": {},
+                    "legacy_subject": "",
+                    "incoming_edges": [
+                      {
+                        "id": "saved-edge",
+                        "source_node_id": "source2",
+                        "target_node_id": "target",
+                        "binding": "final",
+                        "output_id": null,
+                        "purpose": "reference"
+                      }
+                    ]
+                  },
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                }
+              ],
+              "active_prompt_version_id": "v1",
+              "model_id": null,
+              "mode": "text",
+              "duration": 5,
+              "resolution": "720p",
+              "ratio": "16:9",
+              "watermark": true,
+              "generate_audio": false,
+              "first_frame_asset_id": null,
+              "last_frame_asset_id": null,
+              "reference_asset_ids": [
+                "old-reference"
+              ],
+              "design_references": [],
+              "reference_subjects": null,
+              "reference_order": null,
+              "audio_asset_ids": [],
+              "video_asset_ids": [],
+              "workflow_parameters": null,
+              "prompt_reference_names": {}
+            }
+          },
+          {
+            "id": "source",
+            "title": "source",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "video",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": null
+          },
+          {
+            "id": "source2",
+            "title": "source2",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "video",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": null
+          }
+        ],
+        "edges": [
+          {
+            "id": "old-edge",
+            "source_node_id": "source",
+            "target_node_id": "target",
+            "binding": "final",
+            "output_id": null,
+            "purpose": "reference"
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "video null saved mode preserves current draft mode",
+      "input": {
+        "expected_revision": 0,
+        "nodes": [
+          {
+            "id": "target",
+            "kind": "video",
+            "title": "target",
+            "position": {
+              "x": 0,
+              "y": 1
+            },
+            "generation_draft": {
+              "prompt": "另版提示",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "第一版",
+                  "prompt": "原始提示"
+                },
+                {
+                  "id": "v2",
+                  "name": "第二版",
+                  "prompt": "另版提示"
+                }
+              ],
+              "active_prompt_version_id": "v2",
+              "reference_asset_ids": [
+                "unsaved-new-input"
+              ]
+            }
+          },
+          {
+            "id": "source",
+            "kind": "video",
+            "title": "source",
+            "position": {
+              "x": 0,
+              "y": 1
+            }
+          },
+          {
+            "id": "source2",
+            "kind": "video",
+            "title": "source2",
+            "position": {
+              "x": 0,
+              "y": 1
+            }
+          }
+        ],
+        "edges": [
+          {
+            "id": "temporary-edge",
+            "source_node_id": "source",
+            "target_node_id": "target"
+          }
+        ]
+      },
+      "current": {
+        "nodes": [
+          {
+            "id": "target",
+            "title": "target",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "video",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": {
+              "prompt": "原始提示",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "第一版",
+                  "prompt": "原始提示",
+                  "references": null,
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                },
+                {
+                  "id": "v2",
+                  "name": "第二版",
+                  "prompt": "另版提示",
+                  "references": {
+                    "mode": null,
+                    "reference_asset_id": null,
+                    "reference_asset_ids": [
+                      "saved-reference"
+                    ],
+                    "first_frame_asset_id": null,
+                    "last_frame_asset_id": null,
+                    "audio_asset_ids": [],
+                    "video_asset_ids": [],
+                    "design_references": [],
+                    "reference_subjects": null,
+                    "reference_order": null,
+                    "prompt_reference_names": {},
+                    "legacy_subject": "",
+                    "incoming_edges": [
+                      {
+                        "id": "saved-edge",
+                        "source_node_id": "source2",
+                        "target_node_id": "target",
+                        "binding": "final",
+                        "output_id": null,
+                        "purpose": "reference"
+                      }
+                    ]
+                  },
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                }
+              ],
+              "active_prompt_version_id": "v1",
+              "model_id": null,
+              "mode": "text",
+              "duration": 5,
+              "resolution": "720p",
+              "ratio": "16:9",
+              "watermark": true,
+              "generate_audio": false,
+              "first_frame_asset_id": null,
+              "last_frame_asset_id": null,
+              "reference_asset_ids": [
+                "old-reference"
+              ],
+              "design_references": [],
+              "reference_subjects": null,
+              "reference_order": null,
+              "audio_asset_ids": [],
+              "video_asset_ids": [],
+              "workflow_parameters": null,
+              "prompt_reference_names": {}
+            }
+          },
+          {
+            "id": "source",
+            "title": "source",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "video",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": null
+          },
+          {
+            "id": "source2",
+            "title": "source2",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "video",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": null
+          }
+        ],
+        "edges": [
+          {
+            "id": "old-edge",
+            "source_node_id": "source",
+            "target_node_id": "target",
+            "binding": "final",
+            "output_id": null,
+            "purpose": "reference"
+          }
+        ]
+      },
+      "valid": true,
+      "expected": {
+        "expected_revision": 0,
+        "nodes": [
+          {
+            "id": "target",
+            "title": "target",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "video",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": {
+              "prompt": "另版提示",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "第一版",
+                  "prompt": "原始提示",
+                  "references": {
+                    "mode": "text",
+                    "reference_asset_id": null,
+                    "reference_asset_ids": [
+                      "old-reference"
+                    ],
+                    "first_frame_asset_id": null,
+                    "last_frame_asset_id": null,
+                    "audio_asset_ids": [],
+                    "video_asset_ids": [],
+                    "design_references": [],
+                    "reference_subjects": null,
+                    "reference_order": null,
+                    "prompt_reference_names": {},
+                    "legacy_subject": "",
+                    "incoming_edges": [
+                      {
+                        "id": "old-edge",
+                        "source_node_id": "source",
+                        "target_node_id": "target",
+                        "binding": "final",
+                        "output_id": null,
+                        "purpose": "reference"
+                      }
+                    ]
+                  },
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                },
+                {
+                  "id": "v2",
+                  "name": "第二版",
+                  "prompt": "另版提示",
+                  "references": {
+                    "mode": "text",
+                    "reference_asset_id": null,
+                    "reference_asset_ids": [
+                      "saved-reference"
+                    ],
+                    "first_frame_asset_id": null,
+                    "last_frame_asset_id": null,
+                    "audio_asset_ids": [],
+                    "video_asset_ids": [],
+                    "design_references": [],
+                    "reference_subjects": null,
+                    "reference_order": null,
+                    "prompt_reference_names": {},
+                    "legacy_subject": "",
+                    "incoming_edges": [
+                      {
+                        "id": "saved-edge",
+                        "source_node_id": "source2",
+                        "target_node_id": "target",
+                        "binding": "final",
+                        "output_id": null,
+                        "purpose": "reference"
+                      }
+                    ]
+                  },
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                }
+              ],
+              "active_prompt_version_id": "v2",
+              "model_id": null,
+              "mode": "text",
+              "duration": 5,
+              "resolution": "720p",
+              "ratio": "16:9",
+              "watermark": true,
+              "generate_audio": false,
+              "first_frame_asset_id": null,
+              "last_frame_asset_id": null,
+              "reference_asset_ids": [
+                "saved-reference"
+              ],
+              "design_references": [],
+              "reference_subjects": null,
+              "reference_order": null,
+              "audio_asset_ids": [],
+              "video_asset_ids": [],
+              "workflow_parameters": {
+                "megapixels": null,
+                "upscale_factor": null,
+                "width": null,
+                "height": null,
+                "seed": null,
+                "video_subject_to_replace": ""
+              },
+              "prompt_reference_names": {}
+            }
+          },
+          {
+            "id": "source",
+            "title": "source",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "video",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": null
+          },
+          {
+            "id": "source2",
+            "title": "source2",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "video",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": null
+          }
+        ],
+        "edges": [
+          {
+            "id": "saved-edge",
+            "source_node_id": "source2",
+            "target_node_id": "target",
+            "binding": "final",
+            "output_id": null,
+            "purpose": "reference"
+          }
+        ],
+        "categories": null,
+        "groups": null,
+        "project_card_ids": null
+      }
+    },
+    {
+      "name": "audio new legacy input",
+      "input": {
+        "expected_revision": 0,
+        "nodes": [
+          {
+            "id": "target",
+            "kind": "audio",
+            "title": "target",
+            "position": {
+              "x": 0,
+              "y": 1
+            },
+            "generation_draft": {
+              "prompt": "新输入"
+            }
+          }
+        ]
+      },
+      "current": {
+        "nodes": [],
+        "edges": []
+      },
+      "valid": true,
+      "expected": {
+        "expected_revision": 0,
+        "nodes": [
+          {
+            "id": "target",
+            "title": "target",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "audio",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": {
+              "prompt": "新输入",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "v1",
+                  "prompt": "新输入",
+                  "references": {
+                    "mode": "music",
+                    "reference_asset_id": null,
+                    "reference_asset_ids": [],
+                    "first_frame_asset_id": null,
+                    "last_frame_asset_id": null,
+                    "audio_asset_ids": [],
+                    "video_asset_ids": [],
+                    "design_references": [],
+                    "reference_subjects": null,
+                    "reference_order": null,
+                    "prompt_reference_names": {},
+                    "legacy_subject": "",
+                    "incoming_edges": []
+                  },
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                }
+              ],
+              "active_prompt_version_id": "v1",
+              "model_id": null,
+              "mode": "music",
+              "theme": "",
+              "style": "",
+              "duration": null,
+              "smart_duration": true,
+              "prompt_influence": 0.5,
+              "output_format": "mp3",
+              "reference_asset_ids": []
+            }
+          }
+        ],
+        "edges": [],
+        "categories": null,
+        "groups": null,
+        "project_card_ids": null
+      }
+    },
+    {
+      "name": "audio legacy prompt update retains all versions",
+      "input": {
+        "expected_revision": 0,
+        "nodes": [
+          {
+            "id": "target",
+            "kind": "audio",
+            "title": "target",
+            "position": {
+              "x": 0,
+              "y": 1
+            },
+            "generation_draft": {
+              "prompt": "编辑正文"
+            }
+          },
+          {
+            "id": "source",
+            "kind": "audio",
+            "title": "source",
+            "position": {
+              "x": 0,
+              "y": 1
+            }
+          },
+          {
+            "id": "source2",
+            "kind": "audio",
+            "title": "source2",
+            "position": {
+              "x": 0,
+              "y": 1
+            }
+          }
+        ]
+      },
+      "current": {
+        "nodes": [
+          {
+            "id": "target",
+            "title": "target",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "audio",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": {
+              "prompt": "原始提示",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "第一版",
+                  "prompt": "原始提示",
+                  "references": null,
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                },
+                {
+                  "id": "v2",
+                  "name": "第二版",
+                  "prompt": "另版提示",
+                  "references": null,
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                }
+              ],
+              "active_prompt_version_id": "v1",
+              "model_id": null,
+              "mode": "music",
+              "theme": "",
+              "style": "",
+              "duration": null,
+              "smart_duration": true,
+              "prompt_influence": 0.5,
+              "output_format": "mp3",
+              "reference_asset_ids": [
+                "old-reference"
+              ]
+            }
+          },
+          {
+            "id": "source",
+            "title": "source",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "audio",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": null
+          },
+          {
+            "id": "source2",
+            "title": "source2",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "audio",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": null
+          }
+        ],
+        "edges": [
+          {
+            "id": "old-edge",
+            "source_node_id": "source",
+            "target_node_id": "target",
+            "binding": "final",
+            "output_id": null,
+            "purpose": "reference"
+          }
+        ]
+      },
+      "valid": true,
+      "expected": {
+        "expected_revision": 0,
+        "nodes": [
+          {
+            "id": "target",
+            "title": "target",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "audio",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": {
+              "prompt": "编辑正文",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "第一版",
+                  "prompt": "编辑正文",
+                  "references": {
+                    "mode": "music",
+                    "reference_asset_id": null,
+                    "reference_asset_ids": [],
+                    "first_frame_asset_id": null,
+                    "last_frame_asset_id": null,
+                    "audio_asset_ids": [],
+                    "video_asset_ids": [],
+                    "design_references": [],
+                    "reference_subjects": null,
+                    "reference_order": null,
+                    "prompt_reference_names": {},
+                    "legacy_subject": "",
+                    "incoming_edges": []
+                  },
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                },
+                {
+                  "id": "v2",
+                  "name": "第二版",
+                  "prompt": "另版提示",
+                  "references": null,
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                }
+              ],
+              "active_prompt_version_id": "v1",
+              "model_id": null,
+              "mode": "music",
+              "theme": "",
+              "style": "",
+              "duration": null,
+              "smart_duration": true,
+              "prompt_influence": 0.5,
+              "output_format": "mp3",
+              "reference_asset_ids": []
+            }
+          },
+          {
+            "id": "source",
+            "title": "source",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "audio",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": null
+          },
+          {
+            "id": "source2",
+            "title": "source2",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "audio",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": null
+          }
+        ],
+        "edges": [],
+        "categories": null,
+        "groups": null,
+        "project_card_ids": null
+      }
+    },
+    {
+      "name": "audio restore saved references and edges",
+      "input": {
+        "expected_revision": 0,
+        "nodes": [
+          {
+            "id": "target",
+            "kind": "audio",
+            "title": "target",
+            "position": {
+              "x": 0,
+              "y": 1
+            },
+            "generation_draft": {
+              "prompt": "另版提示",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "第一版",
+                  "prompt": "原始提示"
+                },
+                {
+                  "id": "v2",
+                  "name": "第二版",
+                  "prompt": "另版提示"
+                }
+              ],
+              "active_prompt_version_id": "v2",
+              "reference_asset_ids": [
+                "unsaved-new-input"
+              ]
+            }
+          },
+          {
+            "id": "source",
+            "kind": "audio",
+            "title": "source",
+            "position": {
+              "x": 0,
+              "y": 1
+            }
+          },
+          {
+            "id": "source2",
+            "kind": "audio",
+            "title": "source2",
+            "position": {
+              "x": 0,
+              "y": 1
+            }
+          }
+        ],
+        "edges": [
+          {
+            "id": "temporary-edge",
+            "source_node_id": "source",
+            "target_node_id": "target"
+          }
+        ]
+      },
+      "current": {
+        "nodes": [
+          {
+            "id": "target",
+            "title": "target",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "audio",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": {
+              "prompt": "原始提示",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "第一版",
+                  "prompt": "原始提示",
+                  "references": null,
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                },
+                {
+                  "id": "v2",
+                  "name": "第二版",
+                  "prompt": "另版提示",
+                  "references": {
+                    "mode": null,
+                    "reference_asset_id": null,
+                    "reference_asset_ids": [
+                      "saved-reference"
+                    ],
+                    "first_frame_asset_id": null,
+                    "last_frame_asset_id": null,
+                    "audio_asset_ids": [],
+                    "video_asset_ids": [],
+                    "design_references": [],
+                    "reference_subjects": null,
+                    "reference_order": null,
+                    "prompt_reference_names": {},
+                    "legacy_subject": "",
+                    "incoming_edges": [
+                      {
+                        "id": "saved-edge",
+                        "source_node_id": "source2",
+                        "target_node_id": "target",
+                        "binding": "final",
+                        "output_id": null,
+                        "purpose": "reference"
+                      }
+                    ]
+                  },
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                }
+              ],
+              "active_prompt_version_id": "v1",
+              "model_id": null,
+              "mode": "music",
+              "theme": "",
+              "style": "",
+              "duration": null,
+              "smart_duration": true,
+              "prompt_influence": 0.5,
+              "output_format": "mp3",
+              "reference_asset_ids": [
+                "old-reference"
+              ]
+            }
+          },
+          {
+            "id": "source",
+            "title": "source",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "audio",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": null
+          },
+          {
+            "id": "source2",
+            "title": "source2",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "audio",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": null
+          }
+        ],
+        "edges": [
+          {
+            "id": "old-edge",
+            "source_node_id": "source",
+            "target_node_id": "target",
+            "binding": "final",
+            "output_id": null,
+            "purpose": "reference"
+          }
+        ]
+      },
+      "valid": true,
+      "expected": {
+        "expected_revision": 0,
+        "nodes": [
+          {
+            "id": "target",
+            "title": "target",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "audio",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": {
+              "prompt": "另版提示",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "第一版",
+                  "prompt": "原始提示",
+                  "references": {
+                    "mode": "music",
+                    "reference_asset_id": null,
+                    "reference_asset_ids": [
+                      "old-reference"
+                    ],
+                    "first_frame_asset_id": null,
+                    "last_frame_asset_id": null,
+                    "audio_asset_ids": [],
+                    "video_asset_ids": [],
+                    "design_references": [],
+                    "reference_subjects": null,
+                    "reference_order": null,
+                    "prompt_reference_names": {},
+                    "legacy_subject": "",
+                    "incoming_edges": [
+                      {
+                        "id": "old-edge",
+                        "source_node_id": "source",
+                        "target_node_id": "target",
+                        "binding": "final",
+                        "output_id": null,
+                        "purpose": "reference"
+                      }
+                    ]
+                  },
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                },
+                {
+                  "id": "v2",
+                  "name": "第二版",
+                  "prompt": "另版提示",
+                  "references": {
+                    "mode": "music",
+                    "reference_asset_id": null,
+                    "reference_asset_ids": [
+                      "saved-reference"
+                    ],
+                    "first_frame_asset_id": null,
+                    "last_frame_asset_id": null,
+                    "audio_asset_ids": [],
+                    "video_asset_ids": [],
+                    "design_references": [],
+                    "reference_subjects": null,
+                    "reference_order": null,
+                    "prompt_reference_names": {},
+                    "legacy_subject": "",
+                    "incoming_edges": [
+                      {
+                        "id": "saved-edge",
+                        "source_node_id": "source2",
+                        "target_node_id": "target",
+                        "binding": "final",
+                        "output_id": null,
+                        "purpose": "reference"
+                      }
+                    ]
+                  },
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                }
+              ],
+              "active_prompt_version_id": "v2",
+              "model_id": null,
+              "mode": "music",
+              "theme": "",
+              "style": "",
+              "duration": null,
+              "smart_duration": true,
+              "prompt_influence": 0.5,
+              "output_format": "mp3",
+              "reference_asset_ids": [
+                "saved-reference"
+              ]
+            }
+          },
+          {
+            "id": "source",
+            "title": "source",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "audio",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": null
+          },
+          {
+            "id": "source2",
+            "title": "source2",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "audio",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": null
+          }
+        ],
+        "edges": [
+          {
+            "id": "saved-edge",
+            "source_node_id": "source2",
+            "target_node_id": "target",
+            "binding": "final",
+            "output_id": null,
+            "purpose": "reference"
+          }
+        ],
+        "categories": null,
+        "groups": null,
+        "project_card_ids": null
+      }
+    },
+    {
+      "name": "audio departing legacy version captures old live input",
+      "input": {
+        "expected_revision": 0,
+        "nodes": [
+          {
+            "id": "target",
+            "kind": "audio",
+            "title": "target",
+            "position": {
+              "x": 0,
+              "y": 1
+            },
+            "generation_draft": {
+              "prompt": "另版提示",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "第一版",
+                  "prompt": "原始提示"
+                },
+                {
+                  "id": "v2",
+                  "name": "第二版",
+                  "prompt": "另版提示"
+                }
+              ],
+              "active_prompt_version_id": "v2",
+              "reference_asset_ids": [
+                "unsaved-new-input"
+              ]
+            }
+          },
+          {
+            "id": "source",
+            "kind": "audio",
+            "title": "source",
+            "position": {
+              "x": 0,
+              "y": 1
+            }
+          },
+          {
+            "id": "source2",
+            "kind": "audio",
+            "title": "source2",
+            "position": {
+              "x": 0,
+              "y": 1
+            }
+          }
+        ],
+        "edges": [
+          {
+            "id": "temporary-edge",
+            "source_node_id": "source",
+            "target_node_id": "target"
+          }
+        ]
+      },
+      "current": {
+        "nodes": [
+          {
+            "id": "target",
+            "title": "target",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "audio",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": {
+              "prompt": "原始提示",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "第一版",
+                  "prompt": "原始提示",
+                  "references": null,
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                },
+                {
+                  "id": "v2",
+                  "name": "第二版",
+                  "prompt": "另版提示",
+                  "references": null,
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                }
+              ],
+              "active_prompt_version_id": "v1",
+              "model_id": null,
+              "mode": "music",
+              "theme": "",
+              "style": "",
+              "duration": null,
+              "smart_duration": true,
+              "prompt_influence": 0.5,
+              "output_format": "mp3",
+              "reference_asset_ids": [
+                "old-reference"
+              ]
+            }
+          },
+          {
+            "id": "source",
+            "title": "source",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "audio",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": null
+          },
+          {
+            "id": "source2",
+            "title": "source2",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "audio",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": null
+          }
+        ],
+        "edges": [
+          {
+            "id": "old-edge",
+            "source_node_id": "source",
+            "target_node_id": "target",
+            "binding": "final",
+            "output_id": null,
+            "purpose": "reference"
+          }
+        ]
+      },
+      "valid": true,
+      "expected": {
+        "expected_revision": 0,
+        "nodes": [
+          {
+            "id": "target",
+            "title": "target",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "audio",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": {
+              "prompt": "另版提示",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "第一版",
+                  "prompt": "原始提示",
+                  "references": {
+                    "mode": "music",
+                    "reference_asset_id": null,
+                    "reference_asset_ids": [
+                      "old-reference"
+                    ],
+                    "first_frame_asset_id": null,
+                    "last_frame_asset_id": null,
+                    "audio_asset_ids": [],
+                    "video_asset_ids": [],
+                    "design_references": [],
+                    "reference_subjects": null,
+                    "reference_order": null,
+                    "prompt_reference_names": {},
+                    "legacy_subject": "",
+                    "incoming_edges": [
+                      {
+                        "id": "old-edge",
+                        "source_node_id": "source",
+                        "target_node_id": "target",
+                        "binding": "final",
+                        "output_id": null,
+                        "purpose": "reference"
+                      }
+                    ]
+                  },
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                },
+                {
+                  "id": "v2",
+                  "name": "第二版",
+                  "prompt": "另版提示",
+                  "references": {
+                    "mode": "music",
+                    "reference_asset_id": null,
+                    "reference_asset_ids": [
+                      "unsaved-new-input"
+                    ],
+                    "first_frame_asset_id": null,
+                    "last_frame_asset_id": null,
+                    "audio_asset_ids": [],
+                    "video_asset_ids": [],
+                    "design_references": [],
+                    "reference_subjects": null,
+                    "reference_order": null,
+                    "prompt_reference_names": {},
+                    "legacy_subject": "",
+                    "incoming_edges": [
+                      {
+                        "id": "temporary-edge",
+                        "source_node_id": "source",
+                        "target_node_id": "target",
+                        "binding": "final",
+                        "output_id": null,
+                        "purpose": "reference"
+                      }
+                    ]
+                  },
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                }
+              ],
+              "active_prompt_version_id": "v2",
+              "model_id": null,
+              "mode": "music",
+              "theme": "",
+              "style": "",
+              "duration": null,
+              "smart_duration": true,
+              "prompt_influence": 0.5,
+              "output_format": "mp3",
+              "reference_asset_ids": [
+                "unsaved-new-input"
+              ]
+            }
+          },
+          {
+            "id": "source",
+            "title": "source",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "audio",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": null
+          },
+          {
+            "id": "source2",
+            "title": "source2",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "audio",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": null
+          }
+        ],
+        "edges": [
+          {
+            "id": "temporary-edge",
+            "source_node_id": "source",
+            "target_node_id": "target",
+            "binding": "final",
+            "output_id": null,
+            "purpose": "reference"
+          }
+        ],
+        "categories": null,
+        "groups": null,
+        "project_card_ids": null
+      }
+    },
+    {
+      "name": "audio cannot restore another node input",
+      "input": {
+        "expected_revision": 0,
+        "nodes": [
+          {
+            "id": "target",
+            "kind": "audio",
+            "title": "target",
+            "position": {
+              "x": 0,
+              "y": 1
+            },
+            "generation_draft": {
+              "prompt": "另版提示",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "第一版",
+                  "prompt": "原始提示"
+                },
+                {
+                  "id": "v2",
+                  "name": "第二版",
+                  "prompt": "另版提示"
+                }
+              ],
+              "active_prompt_version_id": "v2",
+              "reference_asset_ids": [
+                "unsaved-new-input"
+              ]
+            }
+          },
+          {
+            "id": "source",
+            "kind": "audio",
+            "title": "source",
+            "position": {
+              "x": 0,
+              "y": 1
+            }
+          },
+          {
+            "id": "source2",
+            "kind": "audio",
+            "title": "source2",
+            "position": {
+              "x": 0,
+              "y": 1
+            }
+          }
+        ],
+        "edges": [
+          {
+            "id": "temporary-edge",
+            "source_node_id": "source",
+            "target_node_id": "target"
+          }
+        ]
+      },
+      "current": {
+        "nodes": [
+          {
+            "id": "target",
+            "title": "target",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "audio",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": {
+              "prompt": "原始提示",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "第一版",
+                  "prompt": "原始提示",
+                  "references": null,
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                },
+                {
+                  "id": "v2",
+                  "name": "第二版",
+                  "prompt": "另版提示",
+                  "references": {
+                    "mode": null,
+                    "reference_asset_id": null,
+                    "reference_asset_ids": [
+                      "saved-reference"
+                    ],
+                    "first_frame_asset_id": null,
+                    "last_frame_asset_id": null,
+                    "audio_asset_ids": [],
+                    "video_asset_ids": [],
+                    "design_references": [],
+                    "reference_subjects": null,
+                    "reference_order": null,
+                    "prompt_reference_names": {},
+                    "legacy_subject": "",
+                    "incoming_edges": [
+                      {
+                        "id": "foreign-target",
+                        "source_node_id": "source",
+                        "target_node_id": "source2",
+                        "binding": "final",
+                        "output_id": null,
+                        "purpose": "reference"
+                      }
+                    ]
+                  },
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                }
+              ],
+              "active_prompt_version_id": "v1",
+              "model_id": null,
+              "mode": "music",
+              "theme": "",
+              "style": "",
+              "duration": null,
+              "smart_duration": true,
+              "prompt_influence": 0.5,
+              "output_format": "mp3",
+              "reference_asset_ids": [
+                "old-reference"
+              ]
+            }
+          },
+          {
+            "id": "source",
+            "title": "source",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "audio",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": null
+          },
+          {
+            "id": "source2",
+            "title": "source2",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "audio",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": null
+          }
+        ],
+        "edges": [
+          {
+            "id": "old-edge",
+            "source_node_id": "source",
+            "target_node_id": "target",
+            "binding": "final",
+            "output_id": null,
+            "purpose": "reference"
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "audio restored edges still reject cycles",
+      "input": {
+        "expected_revision": 0,
+        "nodes": [
+          {
+            "id": "target",
+            "kind": "audio",
+            "title": "target",
+            "position": {
+              "x": 0,
+              "y": 1
+            },
+            "generation_draft": {
+              "prompt": "另版提示",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "第一版",
+                  "prompt": "原始提示"
+                },
+                {
+                  "id": "v2",
+                  "name": "第二版",
+                  "prompt": "另版提示"
+                }
+              ],
+              "active_prompt_version_id": "v2",
+              "reference_asset_ids": [
+                "unsaved-new-input"
+              ]
+            }
+          },
+          {
+            "id": "source",
+            "kind": "audio",
+            "title": "source",
+            "position": {
+              "x": 0,
+              "y": 1
+            }
+          },
+          {
+            "id": "source2",
+            "kind": "audio",
+            "title": "source2",
+            "position": {
+              "x": 0,
+              "y": 1
+            }
+          }
+        ],
+        "edges": [
+          {
+            "id": "back",
+            "source_node_id": "target",
+            "target_node_id": "source2"
+          }
+        ]
+      },
+      "current": {
+        "nodes": [
+          {
+            "id": "target",
+            "title": "target",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "audio",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": {
+              "prompt": "原始提示",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "第一版",
+                  "prompt": "原始提示",
+                  "references": null,
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                },
+                {
+                  "id": "v2",
+                  "name": "第二版",
+                  "prompt": "另版提示",
+                  "references": {
+                    "mode": null,
+                    "reference_asset_id": null,
+                    "reference_asset_ids": [
+                      "saved-reference"
+                    ],
+                    "first_frame_asset_id": null,
+                    "last_frame_asset_id": null,
+                    "audio_asset_ids": [],
+                    "video_asset_ids": [],
+                    "design_references": [],
+                    "reference_subjects": null,
+                    "reference_order": null,
+                    "prompt_reference_names": {},
+                    "legacy_subject": "",
+                    "incoming_edges": [
+                      {
+                        "id": "saved-edge",
+                        "source_node_id": "source2",
+                        "target_node_id": "target",
+                        "binding": "final",
+                        "output_id": null,
+                        "purpose": "reference"
+                      }
+                    ]
+                  },
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                }
+              ],
+              "active_prompt_version_id": "v1",
+              "model_id": null,
+              "mode": "music",
+              "theme": "",
+              "style": "",
+              "duration": null,
+              "smart_duration": true,
+              "prompt_influence": 0.5,
+              "output_format": "mp3",
+              "reference_asset_ids": [
+                "old-reference"
+              ]
+            }
+          },
+          {
+            "id": "source",
+            "title": "source",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "audio",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": null
+          },
+          {
+            "id": "source2",
+            "title": "source2",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "audio",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": null
+          }
+        ],
+        "edges": [
+          {
+            "id": "old-edge",
+            "source_node_id": "source",
+            "target_node_id": "target",
+            "binding": "final",
+            "output_id": null,
+            "purpose": "reference"
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "audio null saved mode preserves current draft mode",
+      "input": {
+        "expected_revision": 0,
+        "nodes": [
+          {
+            "id": "target",
+            "kind": "audio",
+            "title": "target",
+            "position": {
+              "x": 0,
+              "y": 1
+            },
+            "generation_draft": {
+              "prompt": "另版提示",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "第一版",
+                  "prompt": "原始提示"
+                },
+                {
+                  "id": "v2",
+                  "name": "第二版",
+                  "prompt": "另版提示"
+                }
+              ],
+              "active_prompt_version_id": "v2",
+              "reference_asset_ids": [
+                "unsaved-new-input"
+              ]
+            }
+          },
+          {
+            "id": "source",
+            "kind": "audio",
+            "title": "source",
+            "position": {
+              "x": 0,
+              "y": 1
+            }
+          },
+          {
+            "id": "source2",
+            "kind": "audio",
+            "title": "source2",
+            "position": {
+              "x": 0,
+              "y": 1
+            }
+          }
+        ],
+        "edges": [
+          {
+            "id": "temporary-edge",
+            "source_node_id": "source",
+            "target_node_id": "target"
+          }
+        ]
+      },
+      "current": {
+        "nodes": [
+          {
+            "id": "target",
+            "title": "target",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "audio",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": {
+              "prompt": "原始提示",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "第一版",
+                  "prompt": "原始提示",
+                  "references": null,
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                },
+                {
+                  "id": "v2",
+                  "name": "第二版",
+                  "prompt": "另版提示",
+                  "references": {
+                    "mode": null,
+                    "reference_asset_id": null,
+                    "reference_asset_ids": [
+                      "saved-reference"
+                    ],
+                    "first_frame_asset_id": null,
+                    "last_frame_asset_id": null,
+                    "audio_asset_ids": [],
+                    "video_asset_ids": [],
+                    "design_references": [],
+                    "reference_subjects": null,
+                    "reference_order": null,
+                    "prompt_reference_names": {},
+                    "legacy_subject": "",
+                    "incoming_edges": [
+                      {
+                        "id": "saved-edge",
+                        "source_node_id": "source2",
+                        "target_node_id": "target",
+                        "binding": "final",
+                        "output_id": null,
+                        "purpose": "reference"
+                      }
+                    ]
+                  },
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                }
+              ],
+              "active_prompt_version_id": "v1",
+              "model_id": null,
+              "mode": "music",
+              "theme": "",
+              "style": "",
+              "duration": null,
+              "smart_duration": true,
+              "prompt_influence": 0.5,
+              "output_format": "mp3",
+              "reference_asset_ids": [
+                "old-reference"
+              ]
+            }
+          },
+          {
+            "id": "source",
+            "title": "source",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "audio",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": null
+          },
+          {
+            "id": "source2",
+            "title": "source2",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "audio",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": null
+          }
+        ],
+        "edges": [
+          {
+            "id": "old-edge",
+            "source_node_id": "source",
+            "target_node_id": "target",
+            "binding": "final",
+            "output_id": null,
+            "purpose": "reference"
+          }
+        ]
+      },
+      "valid": true,
+      "expected": {
+        "expected_revision": 0,
+        "nodes": [
+          {
+            "id": "target",
+            "title": "target",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "audio",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": {
+              "prompt": "另版提示",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "第一版",
+                  "prompt": "原始提示",
+                  "references": {
+                    "mode": "music",
+                    "reference_asset_id": null,
+                    "reference_asset_ids": [
+                      "old-reference"
+                    ],
+                    "first_frame_asset_id": null,
+                    "last_frame_asset_id": null,
+                    "audio_asset_ids": [],
+                    "video_asset_ids": [],
+                    "design_references": [],
+                    "reference_subjects": null,
+                    "reference_order": null,
+                    "prompt_reference_names": {},
+                    "legacy_subject": "",
+                    "incoming_edges": [
+                      {
+                        "id": "old-edge",
+                        "source_node_id": "source",
+                        "target_node_id": "target",
+                        "binding": "final",
+                        "output_id": null,
+                        "purpose": "reference"
+                      }
+                    ]
+                  },
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                },
+                {
+                  "id": "v2",
+                  "name": "第二版",
+                  "prompt": "另版提示",
+                  "references": {
+                    "mode": "music",
+                    "reference_asset_id": null,
+                    "reference_asset_ids": [
+                      "saved-reference"
+                    ],
+                    "first_frame_asset_id": null,
+                    "last_frame_asset_id": null,
+                    "audio_asset_ids": [],
+                    "video_asset_ids": [],
+                    "design_references": [],
+                    "reference_subjects": null,
+                    "reference_order": null,
+                    "prompt_reference_names": {},
+                    "legacy_subject": "",
+                    "incoming_edges": [
+                      {
+                        "id": "saved-edge",
+                        "source_node_id": "source2",
+                        "target_node_id": "target",
+                        "binding": "final",
+                        "output_id": null,
+                        "purpose": "reference"
+                      }
+                    ]
+                  },
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                }
+              ],
+              "active_prompt_version_id": "v2",
+              "model_id": null,
+              "mode": "music",
+              "theme": "",
+              "style": "",
+              "duration": null,
+              "smart_duration": true,
+              "prompt_influence": 0.5,
+              "output_format": "mp3",
+              "reference_asset_ids": [
+                "saved-reference"
+              ]
+            }
+          },
+          {
+            "id": "source",
+            "title": "source",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "audio",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": null
+          },
+          {
+            "id": "source2",
+            "title": "source2",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "audio",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": null
+          }
+        ],
+        "edges": [
+          {
+            "id": "saved-edge",
+            "source_node_id": "source2",
+            "target_node_id": "target",
+            "binding": "final",
+            "output_id": null,
+            "purpose": "reference"
+          }
+        ],
+        "categories": null,
+        "groups": null,
+        "project_card_ids": null
+      }
+    },
+    {
+      "name": "text draft unaffected",
+      "input": {
+        "expected_revision": 0,
+        "nodes": [
+          {
+            "id": "target",
+            "kind": "text",
+            "title": "target",
+            "position": {
+              "x": 0,
+              "y": 1
+            }
+          }
+        ]
+      },
+      "current": {
+        "nodes": [],
+        "edges": []
+      },
+      "valid": true,
+      "expected": {
+        "expected_revision": 0,
+        "nodes": [
+          {
+            "id": "target",
+            "title": "target",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "text",
+            "text": ""
+          }
+        ],
+        "edges": [],
+        "categories": null,
+        "groups": null,
+        "project_card_ids": null
+      }
+    },
+    {
+      "name": "media to text context rejected",
+      "input": {
+        "expected_revision": 0,
+        "nodes": [
+          {
+            "id": "target",
+            "kind": "text",
+            "title": "target",
+            "position": {
+              "x": 0,
+              "y": 1
+            }
+          },
+          {
+            "id": "source",
+            "kind": "image",
+            "title": "source",
+            "position": {
+              "x": 0,
+              "y": 1
+            }
+          }
+        ],
+        "edges": [
+          {
+            "id": "bad-kind",
+            "source_node_id": "source",
+            "target_node_id": "target"
+          }
+        ]
+      },
+      "current": {
+        "nodes": [],
+        "edges": []
+      },
+      "valid": false
+    },
+    {
+      "name": "audio sfx rejects upstream audio",
+      "input": {
+        "expected_revision": 0,
+        "nodes": [
+          {
+            "id": "target",
+            "kind": "audio",
+            "title": "target",
+            "position": {
+              "x": 0,
+              "y": 1
+            },
+            "generation_draft": {
+              "mode": "sfx"
+            }
+          },
+          {
+            "id": "source",
+            "kind": "audio",
+            "title": "source",
+            "position": {
+              "x": 0,
+              "y": 1
+            }
+          }
+        ],
+        "edges": [
+          {
+            "id": "bad-audio",
+            "source_node_id": "source",
+            "target_node_id": "target"
+          }
+        ]
+      },
+      "current": {
+        "nodes": [],
+        "edges": []
+      },
+      "valid": false
+    },
+    {
+      "name": "audio sfx accepts text context",
+      "input": {
+        "expected_revision": 0,
+        "nodes": [
+          {
+            "id": "target",
+            "kind": "audio",
+            "title": "target",
+            "position": {
+              "x": 0,
+              "y": 1
+            },
+            "generation_draft": {
+              "mode": "sfx"
+            }
+          },
+          {
+            "id": "source",
+            "kind": "text",
+            "title": "source",
+            "position": {
+              "x": 0,
+              "y": 1
+            }
+          }
+        ],
+        "edges": [
+          {
+            "id": "text-context",
+            "source_node_id": "source",
+            "target_node_id": "target"
+          }
+        ]
+      },
+      "current": {
+        "nodes": [],
+        "edges": []
+      },
+      "valid": true,
+      "expected": {
+        "expected_revision": 0,
+        "nodes": [
+          {
+            "id": "target",
+            "title": "target",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "audio",
+            "asset_id": null,
+            "generation_task_id": null,
+            "generation_draft": {
+              "prompt": "",
+              "prompt_versions": [
+                {
+                  "id": "v1",
+                  "name": "v1",
+                  "prompt": "",
+                  "references": {
+                    "mode": "sfx",
+                    "reference_asset_id": null,
+                    "reference_asset_ids": [],
+                    "first_frame_asset_id": null,
+                    "last_frame_asset_id": null,
+                    "audio_asset_ids": [],
+                    "video_asset_ids": [],
+                    "design_references": [],
+                    "reference_subjects": null,
+                    "reference_order": null,
+                    "prompt_reference_names": {},
+                    "legacy_subject": "",
+                    "incoming_edges": [
+                      {
+                        "id": "text-context",
+                        "source_node_id": "source",
+                        "target_node_id": "target",
+                        "binding": "final",
+                        "output_id": null,
+                        "purpose": "reference"
+                      }
+                    ]
+                  },
+                  "derived_from_output_id": null,
+                  "derived_from_output_version": null
+                }
+              ],
+              "active_prompt_version_id": "v1",
+              "model_id": null,
+              "mode": "sfx",
+              "theme": "",
+              "style": "",
+              "duration": null,
+              "smart_duration": true,
+              "prompt_influence": 0.5,
+              "output_format": "mp3",
+              "reference_asset_ids": []
+            }
+          },
+          {
+            "id": "source",
+            "title": "source",
+            "position": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "category_id": null,
+            "group": null,
+            "tags": [],
+            "approved": false,
+            "output_sequence": null,
+            "final_output_id": null,
+            "final_version": null,
+            "kind": "text",
+            "text": ""
+          }
+        ],
+        "edges": [
+          {
+            "id": "text-context",
+            "source_node_id": "source",
+            "target_node_id": "target",
+            "binding": "final",
+            "output_id": null,
+            "purpose": "reference"
+          }
+        ],
+        "categories": null,
+        "groups": null,
+        "project_card_ids": null
+      }
+    }
+  ]
+}

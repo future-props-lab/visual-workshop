@@ -1,0 +1,610 @@
+{
+  "sources": {
+    "schemas/input_references.py": "b26a6a77974e716a1eed84638493e3a6cb68241938995767a07afe639d4247ac",
+    "input_versions.py": "cec8a8956b03012ece9a613cc32b634bc273e00b01cc09299221f4f80a963d05"
+  },
+  "normalization": [
+    {
+      "name": "defaults",
+      "input": {},
+      "valid": true,
+      "expected": {
+        "mode": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "first_frame_asset_id": null,
+        "last_frame_asset_id": null,
+        "audio_asset_ids": [],
+        "video_asset_ids": [],
+        "design_references": [],
+        "reference_subjects": null,
+        "reference_order": null,
+        "prompt_reference_names": {},
+        "legacy_subject": "",
+        "incoming_edges": []
+      }
+    },
+    {
+      "name": "unknown fields ignored",
+      "input": {
+        "not_an_input": "ignore"
+      },
+      "valid": true,
+      "expected": {
+        "mode": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "first_frame_asset_id": null,
+        "last_frame_asset_id": null,
+        "audio_asset_ids": [],
+        "video_asset_ids": [],
+        "design_references": [],
+        "reference_subjects": null,
+        "reference_order": null,
+        "prompt_reference_names": {},
+        "legacy_subject": "",
+        "incoming_edges": []
+      }
+    },
+    {
+      "name": "all reference kinds",
+      "input": {
+        "mode": "reference",
+        "reference_asset_id": "still",
+        "reference_asset_ids": [
+          "image"
+        ],
+        "first_frame_asset_id": "first",
+        "last_frame_asset_id": "last",
+        "audio_asset_ids": [
+          "audio"
+        ],
+        "video_asset_ids": [
+          "video"
+        ],
+        "design_references": [
+          {
+            "card_id": "card",
+            "card_revision": 2,
+            "asset_id": "image",
+            "title": "角色"
+          }
+        ],
+        "reference_subjects": {
+          "image": "character"
+        },
+        "reference_order": [
+          "image"
+        ],
+        "prompt_reference_names": {
+          "image": "参考"
+        }
+      },
+      "valid": true,
+      "expected": {
+        "mode": "reference",
+        "reference_asset_id": "still",
+        "reference_asset_ids": [
+          "image"
+        ],
+        "first_frame_asset_id": "first",
+        "last_frame_asset_id": "last",
+        "audio_asset_ids": [
+          "audio"
+        ],
+        "video_asset_ids": [
+          "video"
+        ],
+        "design_references": [
+          {
+            "card_id": "card",
+            "card_revision": 2,
+            "asset_id": "image",
+            "title": "角色"
+          }
+        ],
+        "reference_subjects": {
+          "image": "character"
+        },
+        "reference_order": [
+          "image"
+        ],
+        "prompt_reference_names": {
+          "image": "参考"
+        },
+        "legacy_subject": "",
+        "incoming_edges": []
+      }
+    },
+    {
+      "name": "duplicate reference_asset_ids",
+      "input": {
+        "reference_asset_ids": [
+          "same",
+          "same"
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "duplicate audio_asset_ids",
+      "input": {
+        "audio_asset_ids": [
+          "same",
+          "same"
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "duplicate video_asset_ids",
+      "input": {
+        "video_asset_ids": [
+          "same",
+          "same"
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "duplicate reference_order",
+      "input": {
+        "reference_order": [
+          "same",
+          "same"
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "dynamic edge",
+      "input": {
+        "incoming_edges": [
+          {
+            "id": "edge",
+            "source_node_id": "source",
+            "target_node_id": "target"
+          }
+        ]
+      },
+      "valid": true,
+      "expected": {
+        "mode": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "first_frame_asset_id": null,
+        "last_frame_asset_id": null,
+        "audio_asset_ids": [],
+        "video_asset_ids": [],
+        "design_references": [],
+        "reference_subjects": null,
+        "reference_order": null,
+        "prompt_reference_names": {},
+        "legacy_subject": "",
+        "incoming_edges": [
+          {
+            "id": "edge",
+            "source_node_id": "source",
+            "target_node_id": "target",
+            "binding": "final",
+            "output_id": null,
+            "purpose": "reference"
+          }
+        ]
+      }
+    },
+    {
+      "name": "fixed edge",
+      "input": {
+        "incoming_edges": [
+          {
+            "id": "edge",
+            "source_node_id": "source",
+            "target_node_id": "target",
+            "binding": "fixed",
+            "output_id": "output"
+          }
+        ]
+      },
+      "valid": true,
+      "expected": {
+        "mode": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "first_frame_asset_id": null,
+        "last_frame_asset_id": null,
+        "audio_asset_ids": [],
+        "video_asset_ids": [],
+        "design_references": [],
+        "reference_subjects": null,
+        "reference_order": null,
+        "prompt_reference_names": {},
+        "legacy_subject": "",
+        "incoming_edges": [
+          {
+            "id": "edge",
+            "source_node_id": "source",
+            "target_node_id": "target",
+            "binding": "fixed",
+            "output_id": "output",
+            "purpose": "reference"
+          }
+        ]
+      }
+    },
+    {
+      "name": "fixed missing output",
+      "input": {
+        "incoming_edges": [
+          {
+            "id": "edge",
+            "source_node_id": "source",
+            "target_node_id": "target",
+            "binding": "fixed"
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "dynamic cannot carry fixed output",
+      "input": {
+        "incoming_edges": [
+          {
+            "id": "edge",
+            "source_node_id": "source",
+            "target_node_id": "target",
+            "output_id": "output"
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "duplicate incoming edge",
+      "input": {
+        "incoming_edges": [
+          {
+            "id": "edge",
+            "source_node_id": "source",
+            "target_node_id": "target"
+          },
+          {
+            "id": "edge",
+            "source_node_id": "source",
+            "target_node_id": "target"
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "unknown mode",
+      "input": {
+        "mode": "unknown"
+      },
+      "valid": false
+    },
+    {
+      "name": "legacy subject length",
+      "input": {
+        "legacy_subject": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "valid": false
+    },
+    {
+      "name": "missing design revision",
+      "input": {
+        "design_references": [
+          {
+            "card_id": "card",
+            "asset_id": "image",
+            "title": "角色"
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "null optional fields",
+      "input": {
+        "mode": null,
+        "reference_subjects": null,
+        "reference_order": null
+      },
+      "valid": true,
+      "expected": {
+        "mode": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "first_frame_asset_id": null,
+        "last_frame_asset_id": null,
+        "audio_asset_ids": [],
+        "video_asset_ids": [],
+        "design_references": [],
+        "reference_subjects": null,
+        "reference_order": null,
+        "prompt_reference_names": {},
+        "legacy_subject": "",
+        "incoming_edges": []
+      }
+    }
+  ],
+  "capture": [
+    {
+      "name": "empty input",
+      "draft": {},
+      "edges": [],
+      "valid": true,
+      "expected": {
+        "mode": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "first_frame_asset_id": null,
+        "last_frame_asset_id": null,
+        "audio_asset_ids": [],
+        "video_asset_ids": [],
+        "design_references": [],
+        "reference_subjects": null,
+        "reference_order": null,
+        "prompt_reference_names": {},
+        "legacy_subject": "",
+        "incoming_edges": []
+      }
+    },
+    {
+      "name": "capture declared fields only",
+      "draft": {
+        "prompt": "not a binding",
+        "size": "1024x1024",
+        "reference_asset_ids": [
+          "first"
+        ]
+      },
+      "edges": [],
+      "valid": true,
+      "expected": {
+        "mode": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [
+          "first"
+        ],
+        "first_frame_asset_id": null,
+        "last_frame_asset_id": null,
+        "audio_asset_ids": [],
+        "video_asset_ids": [],
+        "design_references": [],
+        "reference_subjects": null,
+        "reference_order": null,
+        "prompt_reference_names": {},
+        "legacy_subject": "",
+        "incoming_edges": []
+      }
+    },
+    {
+      "name": "capture music",
+      "draft": {
+        "mode": "music",
+        "reference_asset_ids": [
+          "audio"
+        ]
+      },
+      "edges": [],
+      "valid": true,
+      "expected": {
+        "mode": "music",
+        "reference_asset_id": null,
+        "reference_asset_ids": [
+          "audio"
+        ],
+        "first_frame_asset_id": null,
+        "last_frame_asset_id": null,
+        "audio_asset_ids": [],
+        "video_asset_ids": [],
+        "design_references": [],
+        "reference_subjects": null,
+        "reference_order": null,
+        "prompt_reference_names": {},
+        "legacy_subject": "",
+        "incoming_edges": []
+      }
+    },
+    {
+      "name": "only incoming target",
+      "draft": {},
+      "edges": [
+        {
+          "id": "kept",
+          "source_node_id": "source",
+          "target_node_id": "target"
+        },
+        {
+          "id": "foreign",
+          "source_node_id": "source",
+          "target_node_id": "other"
+        }
+      ],
+      "valid": true,
+      "expected": {
+        "mode": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "first_frame_asset_id": null,
+        "last_frame_asset_id": null,
+        "audio_asset_ids": [],
+        "video_asset_ids": [],
+        "design_references": [],
+        "reference_subjects": null,
+        "reference_order": null,
+        "prompt_reference_names": {},
+        "legacy_subject": "",
+        "incoming_edges": [
+          {
+            "id": "kept",
+            "source_node_id": "source",
+            "target_node_id": "target",
+            "binding": "final",
+            "output_id": null,
+            "purpose": "reference"
+          }
+        ]
+      }
+    },
+    {
+      "name": "fixed and final stay distinct",
+      "draft": {},
+      "edges": [
+        {
+          "id": "dynamic",
+          "source_node_id": "source",
+          "target_node_id": "target"
+        },
+        {
+          "id": "fixed",
+          "source_node_id": "source",
+          "target_node_id": "target",
+          "binding": "fixed",
+          "output_id": "output"
+        }
+      ],
+      "valid": true,
+      "expected": {
+        "mode": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "first_frame_asset_id": null,
+        "last_frame_asset_id": null,
+        "audio_asset_ids": [],
+        "video_asset_ids": [],
+        "design_references": [],
+        "reference_subjects": null,
+        "reference_order": null,
+        "prompt_reference_names": {},
+        "legacy_subject": "",
+        "incoming_edges": [
+          {
+            "id": "dynamic",
+            "source_node_id": "source",
+            "target_node_id": "target",
+            "binding": "final",
+            "output_id": null,
+            "purpose": "reference"
+          },
+          {
+            "id": "fixed",
+            "source_node_id": "source",
+            "target_node_id": "target",
+            "binding": "fixed",
+            "output_id": "output",
+            "purpose": "reference"
+          }
+        ]
+      }
+    },
+    {
+      "name": "legacy workflow subject",
+      "draft": {
+        "workflow_parameters": {
+          "video_subject_to_replace": "原片人物"
+        }
+      },
+      "edges": [],
+      "valid": true,
+      "expected": {
+        "mode": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "first_frame_asset_id": null,
+        "last_frame_asset_id": null,
+        "audio_asset_ids": [],
+        "video_asset_ids": [],
+        "design_references": [],
+        "reference_subjects": null,
+        "reference_order": null,
+        "prompt_reference_names": {},
+        "legacy_subject": "原片人物",
+        "incoming_edges": []
+      }
+    },
+    {
+      "name": "null workflow subject",
+      "draft": {
+        "workflow_parameters": {
+          "video_subject_to_replace": null
+        }
+      },
+      "edges": [],
+      "valid": true,
+      "expected": {
+        "mode": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "first_frame_asset_id": null,
+        "last_frame_asset_id": null,
+        "audio_asset_ids": [],
+        "video_asset_ids": [],
+        "design_references": [],
+        "reference_subjects": null,
+        "reference_order": null,
+        "prompt_reference_names": {},
+        "legacy_subject": "",
+        "incoming_edges": []
+      }
+    },
+    {
+      "name": "saved versions are not copied",
+      "draft": {
+        "prompt_versions": [
+          {
+            "references": {
+              "audio_asset_ids": [
+                "not current"
+              ]
+            }
+          }
+        ]
+      },
+      "edges": [],
+      "valid": true,
+      "expected": {
+        "mode": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "first_frame_asset_id": null,
+        "last_frame_asset_id": null,
+        "audio_asset_ids": [],
+        "video_asset_ids": [],
+        "design_references": [],
+        "reference_subjects": null,
+        "reference_order": null,
+        "prompt_reference_names": {},
+        "legacy_subject": "",
+        "incoming_edges": []
+      }
+    },
+    {
+      "name": "duplicate input rejected",
+      "draft": {
+        "video_asset_ids": [
+          "same",
+          "same"
+        ]
+      },
+      "edges": [],
+      "valid": false
+    },
+    {
+      "name": "invalid incoming binding",
+      "draft": {},
+      "edges": [
+        {
+          "id": "edge",
+          "source_node_id": "source",
+          "target_node_id": "target",
+          "binding": "fixed"
+        }
+      ],
+      "valid": false
+    }
+  ]
+}

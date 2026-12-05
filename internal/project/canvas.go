@@ -46,6 +46,11 @@ func mediaCanvasUnavailable() error {
 // DecodeCanvas applies the provider's frozen structural declarations and the
 // pure graph constraints. Unsupported media edits fail before a pin or row write.
 func DecodeCanvas(raw json.RawMessage) (CanvasInput, error) {
+	return decodeCanvas(raw, false)
+}
+
+// Media parsing is internal until the complete retention writer is assembled.
+func decodeCanvas(raw json.RawMessage, allowMedia bool) (CanvasInput, error) {
 	var source map[string]json.RawMessage
 	if json.Unmarshal(raw, &source) != nil || source == nil {
 		return CanvasInput{}, canvasError("invalid_canvas", "需要画布对象")
@@ -74,14 +79,25 @@ func DecodeCanvas(raw json.RawMessage) (CanvasInput, error) {
 				setNode(node, key, textutil.Trim(value))
 			}
 		}
+
 		kind := nodeString(node, "kind")
-		if slices.Contains([]string{"image", "video", "audio"}, kind) {
-			return CanvasInput{}, mediaCanvasUnavailable()
-		}
 		if _, exists := supplied[entityedit.ID(node)]; exists {
 			return CanvasInput{}, canvasError("invalid_canvas", "画布节点 ID 不能重复")
 		}
-		supplied[entityedit.ID(node)] = node
+		supplied[entityedit.ID(node)] = entityedit.Clone([]entityedit.Item{node})[0]
+		if slices.Contains([]string{"image", "video", "audio"}, kind) {
+			if !allowMedia {
+				return CanvasInput{}, mediaCanvasUnavailable()
+			}
+			if draft := node["generation_draft"]; len(draft) > 0 && string(draft) != "null" {
+				normalized, err := NormalizeMediaDraft(kind, draft)
+				if err != nil {
+					return CanvasInput{}, err
+				}
+				node["generation_draft"] = normalized
+			}
+		}
+
 	}
 	for _, edge := range edges {
 		for _, key := range []string{"id", "source_node_id", "target_node_id"} {
@@ -115,6 +131,9 @@ func DecodeCanvas(raw json.RawMessage) (CanvasInput, error) {
 		return CanvasInput{}, err
 	}
 	normalized, err := contracts.Canvas(raw)
+	if allowMedia {
+		normalized, err = contracts.InputVersionCanvas(raw)
+	}
 	if err != nil {
 		return CanvasInput{}, err
 	}
@@ -153,6 +172,20 @@ func (in CanvasInput) validateGraph() error {
 		pair := [2]string{source, target}
 		if id == "" || source == target || edges[id] || pairs[pair] || nodes[source] == nil || nodes[target] == nil || fixed != hasOutput {
 			return invalid()
+		}
+
+		sourceKind, targetKind := nodeString(nodes[source], "kind"), nodeString(nodes[target], "kind")
+		if targetKind == "text" && sourceKind != "text" || targetKind == "image" && sourceKind != "image" && sourceKind != "text" || targetKind == "audio" && sourceKind != "audio" && sourceKind != "text" {
+			return invalid()
+		}
+		if targetKind == "audio" && sourceKind != "text" {
+			draft, err := canvasAssetObject(nodes[target]["generation_draft"])
+			if err != nil {
+				return err
+			}
+			if nodeString(draft, "mode") == "sfx" {
+				return invalid()
+			}
 		}
 		edges[id] = true
 		pairs[pair] = true

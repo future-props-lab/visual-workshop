@@ -1,0 +1,1522 @@
+{
+  "sources": {
+    "apps/visual_workshop/schemas/input_references.py": "b26a6a77974e716a1eed84638493e3a6cb68241938995767a07afe639d4247ac",
+    "apps/visual_workshop/schemas/prompts.py": "5e5bab488f4117c938ef5b36d80da4b3fc980cdf03c4f53f236f06fbfd0ef788",
+    "contracts/model_service/workflow_video.py": "a0120da5b9adeecf956dfc0df22a86d73f9dfbf058c91037f9b0ab2658d650ab",
+    "apps/visual_workshop/reference_subjects.py": "2ee652a006e96ef7ec237f3aaa5fc186d9113eedf9b1aee24691e60b59e10ac2",
+    "apps/visual_workshop/schemas/workshop.py": "3ed8fcc76519c5acdf9fd2f2e6da7f80e7a9395e44c5c8344476eb7d1aec2bce"
+  },
+  "cases": [
+    {
+      "kind": "image",
+      "name": "defaults",
+      "input": {},
+      "valid": true,
+      "expected": {
+        "prompt": "",
+        "prompt_versions": [
+          {
+            "id": "v1",
+            "name": "v1",
+            "prompt": "",
+            "references": null,
+            "derived_from_output_id": null,
+            "derived_from_output_version": null
+          }
+        ],
+        "active_prompt_version_id": "v1",
+        "model_id": null,
+        "size": "1024x1024",
+        "seed": null,
+        "image_count": 1,
+        "grid_size": null,
+        "grid_output": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "prompt_reference_names": {}
+      }
+    },
+    {
+      "kind": "image",
+      "name": "legacy prompt",
+      "input": {
+        "prompt": "原始提示词"
+      },
+      "valid": true,
+      "expected": {
+        "prompt": "原始提示词",
+        "prompt_versions": [
+          {
+            "id": "v1",
+            "name": "v1",
+            "prompt": "原始提示词",
+            "references": null,
+            "derived_from_output_id": null,
+            "derived_from_output_version": null
+          }
+        ],
+        "active_prompt_version_id": "v1",
+        "model_id": null,
+        "size": "1024x1024",
+        "seed": null,
+        "image_count": 1,
+        "grid_size": null,
+        "grid_output": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "prompt_reference_names": {}
+      }
+    },
+    {
+      "kind": "image",
+      "name": "explicit trimmed version",
+      "input": {
+        "prompt": "P",
+        "prompt_versions": [
+          {
+            "id": " v1 ",
+            "name": " 输入 ",
+            "prompt": "P"
+          }
+        ],
+        "active_prompt_version_id": "v1"
+      },
+      "valid": true,
+      "expected": {
+        "prompt": "P",
+        "prompt_versions": [
+          {
+            "id": "v1",
+            "name": "输入",
+            "prompt": "P",
+            "references": null,
+            "derived_from_output_id": null,
+            "derived_from_output_version": null
+          }
+        ],
+        "active_prompt_version_id": "v1",
+        "model_id": null,
+        "size": "1024x1024",
+        "seed": null,
+        "image_count": 1,
+        "grid_size": null,
+        "grid_output": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "prompt_reference_names": {}
+      }
+    },
+    {
+      "kind": "image",
+      "name": "only versions",
+      "input": {
+        "prompt_versions": [
+          {
+            "id": "v1",
+            "name": "v1"
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "kind": "image",
+      "name": "only active",
+      "input": {
+        "active_prompt_version_id": "v1"
+      },
+      "valid": false
+    },
+    {
+      "kind": "image",
+      "name": "active prompt mismatch",
+      "input": {
+        "prompt": "new",
+        "prompt_versions": [
+          {
+            "id": "v1",
+            "name": "v1",
+            "prompt": "old"
+          }
+        ],
+        "active_prompt_version_id": "v1"
+      },
+      "valid": false
+    },
+    {
+      "kind": "image",
+      "name": "duplicate trimmed version IDs",
+      "input": {
+        "prompt_versions": [
+          {
+            "id": "v1",
+            "name": "one"
+          },
+          {
+            "id": " v1 ",
+            "name": "two"
+          }
+        ],
+        "active_prompt_version_id": "v1"
+      },
+      "valid": false
+    },
+    {
+      "kind": "image",
+      "name": "empty trimmed version name",
+      "input": {
+        "prompt_versions": [
+          {
+            "id": "v1",
+            "name": "　"
+          }
+        ],
+        "active_prompt_version_id": "v1"
+      },
+      "valid": false
+    },
+    {
+      "kind": "image",
+      "name": "duplicate material",
+      "input": {
+        "reference_asset_ids": [
+          "same",
+          "same"
+        ]
+      },
+      "valid": true,
+      "expected": {
+        "prompt": "",
+        "prompt_versions": [
+          {
+            "id": "v1",
+            "name": "v1",
+            "prompt": "",
+            "references": null,
+            "derived_from_output_id": null,
+            "derived_from_output_version": null
+          }
+        ],
+        "active_prompt_version_id": "v1",
+        "model_id": null,
+        "size": "1024x1024",
+        "seed": null,
+        "image_count": 1,
+        "grid_size": null,
+        "grid_output": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [
+          "same",
+          "same"
+        ],
+        "prompt_reference_names": {}
+      }
+    },
+    {
+      "kind": "image",
+      "name": "unknown keys ignored",
+      "input": {
+        "unknown": "ignore"
+      },
+      "valid": true,
+      "expected": {
+        "prompt": "",
+        "prompt_versions": [
+          {
+            "id": "v1",
+            "name": "v1",
+            "prompt": "",
+            "references": null,
+            "derived_from_output_id": null,
+            "derived_from_output_version": null
+          }
+        ],
+        "active_prompt_version_id": "v1",
+        "model_id": null,
+        "size": "1024x1024",
+        "seed": null,
+        "image_count": 1,
+        "grid_size": null,
+        "grid_output": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "prompt_reference_names": {}
+      }
+    },
+    {
+      "kind": "image",
+      "name": "snapshot duplicate refs",
+      "input": {
+        "prompt_versions": [
+          {
+            "id": "v1",
+            "name": "v1",
+            "references": {
+              "audio_asset_ids": [
+                "same",
+                "same"
+              ]
+            }
+          }
+        ],
+        "active_prompt_version_id": "v1"
+      },
+      "valid": false
+    },
+    {
+      "kind": "video",
+      "name": "defaults",
+      "input": {},
+      "valid": true,
+      "expected": {
+        "prompt": "",
+        "prompt_versions": [
+          {
+            "id": "v1",
+            "name": "v1",
+            "prompt": "",
+            "references": null,
+            "derived_from_output_id": null,
+            "derived_from_output_version": null
+          }
+        ],
+        "active_prompt_version_id": "v1",
+        "model_id": null,
+        "mode": "text",
+        "duration": 5,
+        "resolution": "720p",
+        "ratio": "16:9",
+        "watermark": true,
+        "generate_audio": false,
+        "first_frame_asset_id": null,
+        "last_frame_asset_id": null,
+        "reference_asset_ids": [],
+        "design_references": [],
+        "reference_subjects": null,
+        "reference_order": null,
+        "audio_asset_ids": [],
+        "video_asset_ids": [],
+        "workflow_parameters": null,
+        "prompt_reference_names": {}
+      }
+    },
+    {
+      "kind": "video",
+      "name": "legacy prompt",
+      "input": {
+        "prompt": "原始提示词"
+      },
+      "valid": true,
+      "expected": {
+        "prompt": "原始提示词",
+        "prompt_versions": [
+          {
+            "id": "v1",
+            "name": "v1",
+            "prompt": "原始提示词",
+            "references": null,
+            "derived_from_output_id": null,
+            "derived_from_output_version": null
+          }
+        ],
+        "active_prompt_version_id": "v1",
+        "model_id": null,
+        "mode": "text",
+        "duration": 5,
+        "resolution": "720p",
+        "ratio": "16:9",
+        "watermark": true,
+        "generate_audio": false,
+        "first_frame_asset_id": null,
+        "last_frame_asset_id": null,
+        "reference_asset_ids": [],
+        "design_references": [],
+        "reference_subjects": null,
+        "reference_order": null,
+        "audio_asset_ids": [],
+        "video_asset_ids": [],
+        "workflow_parameters": null,
+        "prompt_reference_names": {}
+      }
+    },
+    {
+      "kind": "video",
+      "name": "explicit trimmed version",
+      "input": {
+        "prompt": "P",
+        "prompt_versions": [
+          {
+            "id": " v1 ",
+            "name": " 输入 ",
+            "prompt": "P"
+          }
+        ],
+        "active_prompt_version_id": "v1"
+      },
+      "valid": true,
+      "expected": {
+        "prompt": "P",
+        "prompt_versions": [
+          {
+            "id": "v1",
+            "name": "输入",
+            "prompt": "P",
+            "references": null,
+            "derived_from_output_id": null,
+            "derived_from_output_version": null
+          }
+        ],
+        "active_prompt_version_id": "v1",
+        "model_id": null,
+        "mode": "text",
+        "duration": 5,
+        "resolution": "720p",
+        "ratio": "16:9",
+        "watermark": true,
+        "generate_audio": false,
+        "first_frame_asset_id": null,
+        "last_frame_asset_id": null,
+        "reference_asset_ids": [],
+        "design_references": [],
+        "reference_subjects": null,
+        "reference_order": null,
+        "audio_asset_ids": [],
+        "video_asset_ids": [],
+        "workflow_parameters": null,
+        "prompt_reference_names": {}
+      }
+    },
+    {
+      "kind": "video",
+      "name": "only versions",
+      "input": {
+        "prompt_versions": [
+          {
+            "id": "v1",
+            "name": "v1"
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "kind": "video",
+      "name": "only active",
+      "input": {
+        "active_prompt_version_id": "v1"
+      },
+      "valid": false
+    },
+    {
+      "kind": "video",
+      "name": "active prompt mismatch",
+      "input": {
+        "prompt": "new",
+        "prompt_versions": [
+          {
+            "id": "v1",
+            "name": "v1",
+            "prompt": "old"
+          }
+        ],
+        "active_prompt_version_id": "v1"
+      },
+      "valid": false
+    },
+    {
+      "kind": "video",
+      "name": "duplicate trimmed version IDs",
+      "input": {
+        "prompt_versions": [
+          {
+            "id": "v1",
+            "name": "one"
+          },
+          {
+            "id": " v1 ",
+            "name": "two"
+          }
+        ],
+        "active_prompt_version_id": "v1"
+      },
+      "valid": false
+    },
+    {
+      "kind": "video",
+      "name": "empty trimmed version name",
+      "input": {
+        "prompt_versions": [
+          {
+            "id": "v1",
+            "name": "　"
+          }
+        ],
+        "active_prompt_version_id": "v1"
+      },
+      "valid": false
+    },
+    {
+      "kind": "video",
+      "name": "duplicate material",
+      "input": {
+        "reference_asset_ids": [
+          "same",
+          "same"
+        ]
+      },
+      "valid": false
+    },
+    {
+      "kind": "video",
+      "name": "unknown keys ignored",
+      "input": {
+        "unknown": "ignore"
+      },
+      "valid": true,
+      "expected": {
+        "prompt": "",
+        "prompt_versions": [
+          {
+            "id": "v1",
+            "name": "v1",
+            "prompt": "",
+            "references": null,
+            "derived_from_output_id": null,
+            "derived_from_output_version": null
+          }
+        ],
+        "active_prompt_version_id": "v1",
+        "model_id": null,
+        "mode": "text",
+        "duration": 5,
+        "resolution": "720p",
+        "ratio": "16:9",
+        "watermark": true,
+        "generate_audio": false,
+        "first_frame_asset_id": null,
+        "last_frame_asset_id": null,
+        "reference_asset_ids": [],
+        "design_references": [],
+        "reference_subjects": null,
+        "reference_order": null,
+        "audio_asset_ids": [],
+        "video_asset_ids": [],
+        "workflow_parameters": null,
+        "prompt_reference_names": {}
+      }
+    },
+    {
+      "kind": "video",
+      "name": "snapshot duplicate refs",
+      "input": {
+        "prompt_versions": [
+          {
+            "id": "v1",
+            "name": "v1",
+            "references": {
+              "audio_asset_ids": [
+                "same",
+                "same"
+              ]
+            }
+          }
+        ],
+        "active_prompt_version_id": "v1"
+      },
+      "valid": false
+    },
+    {
+      "kind": "audio",
+      "name": "defaults",
+      "input": {},
+      "valid": true,
+      "expected": {
+        "prompt": "",
+        "prompt_versions": [
+          {
+            "id": "v1",
+            "name": "v1",
+            "prompt": "",
+            "references": null,
+            "derived_from_output_id": null,
+            "derived_from_output_version": null
+          }
+        ],
+        "active_prompt_version_id": "v1",
+        "model_id": null,
+        "mode": "music",
+        "theme": "",
+        "style": "",
+        "duration": null,
+        "smart_duration": true,
+        "prompt_influence": 0.5,
+        "output_format": "mp3",
+        "reference_asset_ids": []
+      }
+    },
+    {
+      "kind": "audio",
+      "name": "legacy prompt",
+      "input": {
+        "prompt": "原始提示词"
+      },
+      "valid": true,
+      "expected": {
+        "prompt": "原始提示词",
+        "prompt_versions": [
+          {
+            "id": "v1",
+            "name": "v1",
+            "prompt": "原始提示词",
+            "references": null,
+            "derived_from_output_id": null,
+            "derived_from_output_version": null
+          }
+        ],
+        "active_prompt_version_id": "v1",
+        "model_id": null,
+        "mode": "music",
+        "theme": "",
+        "style": "",
+        "duration": null,
+        "smart_duration": true,
+        "prompt_influence": 0.5,
+        "output_format": "mp3",
+        "reference_asset_ids": []
+      }
+    },
+    {
+      "kind": "audio",
+      "name": "explicit trimmed version",
+      "input": {
+        "prompt": "P",
+        "prompt_versions": [
+          {
+            "id": " v1 ",
+            "name": " 输入 ",
+            "prompt": "P"
+          }
+        ],
+        "active_prompt_version_id": "v1"
+      },
+      "valid": true,
+      "expected": {
+        "prompt": "P",
+        "prompt_versions": [
+          {
+            "id": "v1",
+            "name": "输入",
+            "prompt": "P",
+            "references": null,
+            "derived_from_output_id": null,
+            "derived_from_output_version": null
+          }
+        ],
+        "active_prompt_version_id": "v1",
+        "model_id": null,
+        "mode": "music",
+        "theme": "",
+        "style": "",
+        "duration": null,
+        "smart_duration": true,
+        "prompt_influence": 0.5,
+        "output_format": "mp3",
+        "reference_asset_ids": []
+      }
+    },
+    {
+      "kind": "audio",
+      "name": "only versions",
+      "input": {
+        "prompt_versions": [
+          {
+            "id": "v1",
+            "name": "v1"
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "kind": "audio",
+      "name": "only active",
+      "input": {
+        "active_prompt_version_id": "v1"
+      },
+      "valid": false
+    },
+    {
+      "kind": "audio",
+      "name": "active prompt mismatch",
+      "input": {
+        "prompt": "new",
+        "prompt_versions": [
+          {
+            "id": "v1",
+            "name": "v1",
+            "prompt": "old"
+          }
+        ],
+        "active_prompt_version_id": "v1"
+      },
+      "valid": false
+    },
+    {
+      "kind": "audio",
+      "name": "duplicate trimmed version IDs",
+      "input": {
+        "prompt_versions": [
+          {
+            "id": "v1",
+            "name": "one"
+          },
+          {
+            "id": " v1 ",
+            "name": "two"
+          }
+        ],
+        "active_prompt_version_id": "v1"
+      },
+      "valid": false
+    },
+    {
+      "kind": "audio",
+      "name": "empty trimmed version name",
+      "input": {
+        "prompt_versions": [
+          {
+            "id": "v1",
+            "name": "　"
+          }
+        ],
+        "active_prompt_version_id": "v1"
+      },
+      "valid": false
+    },
+    {
+      "kind": "audio",
+      "name": "duplicate material",
+      "input": {
+        "reference_asset_ids": [
+          "same",
+          "same"
+        ]
+      },
+      "valid": false
+    },
+    {
+      "kind": "audio",
+      "name": "unknown keys ignored",
+      "input": {
+        "unknown": "ignore"
+      },
+      "valid": true,
+      "expected": {
+        "prompt": "",
+        "prompt_versions": [
+          {
+            "id": "v1",
+            "name": "v1",
+            "prompt": "",
+            "references": null,
+            "derived_from_output_id": null,
+            "derived_from_output_version": null
+          }
+        ],
+        "active_prompt_version_id": "v1",
+        "model_id": null,
+        "mode": "music",
+        "theme": "",
+        "style": "",
+        "duration": null,
+        "smart_duration": true,
+        "prompt_influence": 0.5,
+        "output_format": "mp3",
+        "reference_asset_ids": []
+      }
+    },
+    {
+      "kind": "audio",
+      "name": "snapshot duplicate refs",
+      "input": {
+        "prompt_versions": [
+          {
+            "id": "v1",
+            "name": "v1",
+            "references": {
+              "audio_asset_ids": [
+                "same",
+                "same"
+              ]
+            }
+          }
+        ],
+        "active_prompt_version_id": "v1"
+      },
+      "valid": false
+    },
+    {
+      "kind": "image",
+      "name": "reference name trimming",
+      "input": {
+        "prompt_reference_names": {
+          " image ": " 中文参考 "
+        }
+      },
+      "valid": true,
+      "expected": {
+        "prompt": "",
+        "prompt_versions": [
+          {
+            "id": "v1",
+            "name": "v1",
+            "prompt": "",
+            "references": null,
+            "derived_from_output_id": null,
+            "derived_from_output_version": null
+          }
+        ],
+        "active_prompt_version_id": "v1",
+        "model_id": null,
+        "size": "1024x1024",
+        "seed": null,
+        "image_count": 1,
+        "grid_size": null,
+        "grid_output": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "prompt_reference_names": {
+          "image": "中文参考"
+        }
+      }
+    },
+    {
+      "kind": "image",
+      "name": "trim collision last original key wins",
+      "input": {
+        "prompt_reference_names": {
+          " image ": "first",
+          "image": "last"
+        }
+      },
+      "valid": true,
+      "expected": {
+        "prompt": "",
+        "prompt_versions": [
+          {
+            "id": "v1",
+            "name": "v1",
+            "prompt": "",
+            "references": null,
+            "derived_from_output_id": null,
+            "derived_from_output_version": null
+          }
+        ],
+        "active_prompt_version_id": "v1",
+        "model_id": null,
+        "size": "1024x1024",
+        "seed": null,
+        "image_count": 1,
+        "grid_size": null,
+        "grid_output": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "prompt_reference_names": {
+          "image": "last"
+        }
+      }
+    },
+    {
+      "kind": "image",
+      "name": "trim collision reversed",
+      "input": {
+        "prompt_reference_names": {
+          "image": "first",
+          " image ": "last"
+        }
+      },
+      "valid": true,
+      "expected": {
+        "prompt": "",
+        "prompt_versions": [
+          {
+            "id": "v1",
+            "name": "v1",
+            "prompt": "",
+            "references": null,
+            "derived_from_output_id": null,
+            "derived_from_output_version": null
+          }
+        ],
+        "active_prompt_version_id": "v1",
+        "model_id": null,
+        "size": "1024x1024",
+        "seed": null,
+        "image_count": 1,
+        "grid_size": null,
+        "grid_output": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "prompt_reference_names": {
+          "image": "last"
+        }
+      }
+    },
+    {
+      "kind": "image",
+      "name": "blank reference name",
+      "input": {
+        "prompt_reference_names": {
+          "image": "　"
+        }
+      },
+      "valid": false
+    },
+    {
+      "kind": "image",
+      "name": "reference name bound",
+      "input": {
+        "prompt_reference_names": {
+          "image": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "valid": false
+    },
+    {
+      "kind": "video",
+      "name": "reference name trimming",
+      "input": {
+        "prompt_reference_names": {
+          " image ": " 中文参考 "
+        }
+      },
+      "valid": true,
+      "expected": {
+        "prompt": "",
+        "prompt_versions": [
+          {
+            "id": "v1",
+            "name": "v1",
+            "prompt": "",
+            "references": null,
+            "derived_from_output_id": null,
+            "derived_from_output_version": null
+          }
+        ],
+        "active_prompt_version_id": "v1",
+        "model_id": null,
+        "mode": "text",
+        "duration": 5,
+        "resolution": "720p",
+        "ratio": "16:9",
+        "watermark": true,
+        "generate_audio": false,
+        "first_frame_asset_id": null,
+        "last_frame_asset_id": null,
+        "reference_asset_ids": [],
+        "design_references": [],
+        "reference_subjects": null,
+        "reference_order": null,
+        "audio_asset_ids": [],
+        "video_asset_ids": [],
+        "workflow_parameters": null,
+        "prompt_reference_names": {
+          "image": "中文参考"
+        }
+      }
+    },
+    {
+      "kind": "video",
+      "name": "trim collision last original key wins",
+      "input": {
+        "prompt_reference_names": {
+          " image ": "first",
+          "image": "last"
+        }
+      },
+      "valid": true,
+      "expected": {
+        "prompt": "",
+        "prompt_versions": [
+          {
+            "id": "v1",
+            "name": "v1",
+            "prompt": "",
+            "references": null,
+            "derived_from_output_id": null,
+            "derived_from_output_version": null
+          }
+        ],
+        "active_prompt_version_id": "v1",
+        "model_id": null,
+        "mode": "text",
+        "duration": 5,
+        "resolution": "720p",
+        "ratio": "16:9",
+        "watermark": true,
+        "generate_audio": false,
+        "first_frame_asset_id": null,
+        "last_frame_asset_id": null,
+        "reference_asset_ids": [],
+        "design_references": [],
+        "reference_subjects": null,
+        "reference_order": null,
+        "audio_asset_ids": [],
+        "video_asset_ids": [],
+        "workflow_parameters": null,
+        "prompt_reference_names": {
+          "image": "last"
+        }
+      }
+    },
+    {
+      "kind": "video",
+      "name": "trim collision reversed",
+      "input": {
+        "prompt_reference_names": {
+          "image": "first",
+          " image ": "last"
+        }
+      },
+      "valid": true,
+      "expected": {
+        "prompt": "",
+        "prompt_versions": [
+          {
+            "id": "v1",
+            "name": "v1",
+            "prompt": "",
+            "references": null,
+            "derived_from_output_id": null,
+            "derived_from_output_version": null
+          }
+        ],
+        "active_prompt_version_id": "v1",
+        "model_id": null,
+        "mode": "text",
+        "duration": 5,
+        "resolution": "720p",
+        "ratio": "16:9",
+        "watermark": true,
+        "generate_audio": false,
+        "first_frame_asset_id": null,
+        "last_frame_asset_id": null,
+        "reference_asset_ids": [],
+        "design_references": [],
+        "reference_subjects": null,
+        "reference_order": null,
+        "audio_asset_ids": [],
+        "video_asset_ids": [],
+        "workflow_parameters": null,
+        "prompt_reference_names": {
+          "image": "last"
+        }
+      }
+    },
+    {
+      "kind": "video",
+      "name": "blank reference name",
+      "input": {
+        "prompt_reference_names": {
+          "image": "　"
+        }
+      },
+      "valid": false
+    },
+    {
+      "kind": "video",
+      "name": "reference name bound",
+      "input": {
+        "prompt_reference_names": {
+          "image": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "valid": false
+    },
+    {
+      "kind": "image",
+      "name": "image prompt too long",
+      "input": {
+        "prompt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "valid": false
+    },
+    {
+      "kind": "video",
+      "name": "long video prompt",
+      "input": {
+        "prompt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "valid": true,
+      "expected": {
+        "prompt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "prompt_versions": [
+          {
+            "id": "v1",
+            "name": "v1",
+            "prompt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "references": null,
+            "derived_from_output_id": null,
+            "derived_from_output_version": null
+          }
+        ],
+        "active_prompt_version_id": "v1",
+        "model_id": null,
+        "mode": "text",
+        "duration": 5,
+        "resolution": "720p",
+        "ratio": "16:9",
+        "watermark": true,
+        "generate_audio": false,
+        "first_frame_asset_id": null,
+        "last_frame_asset_id": null,
+        "reference_asset_ids": [],
+        "design_references": [],
+        "reference_subjects": null,
+        "reference_order": null,
+        "audio_asset_ids": [],
+        "video_asset_ids": [],
+        "workflow_parameters": null,
+        "prompt_reference_names": {}
+      }
+    },
+    {
+      "kind": "video",
+      "name": "subject normalized",
+      "input": {
+        "reference_subjects": {
+          "asset:image": " The original actor "
+        }
+      },
+      "valid": true,
+      "expected": {
+        "prompt": "",
+        "prompt_versions": [
+          {
+            "id": "v1",
+            "name": "v1",
+            "prompt": "",
+            "references": null,
+            "derived_from_output_id": null,
+            "derived_from_output_version": null
+          }
+        ],
+        "active_prompt_version_id": "v1",
+        "model_id": null,
+        "mode": "text",
+        "duration": 5,
+        "resolution": "720p",
+        "ratio": "16:9",
+        "watermark": true,
+        "generate_audio": false,
+        "first_frame_asset_id": null,
+        "last_frame_asset_id": null,
+        "reference_asset_ids": [],
+        "design_references": [],
+        "reference_subjects": {
+          "asset:image": "The original actor"
+        },
+        "reference_order": null,
+        "audio_asset_ids": [],
+        "video_asset_ids": [],
+        "workflow_parameters": null,
+        "prompt_reference_names": {}
+      }
+    },
+    {
+      "kind": "video",
+      "name": "subject punctuation",
+      "input": {
+        "reference_subjects": {
+          "asset:image": "Actor-one's coat"
+        }
+      },
+      "valid": true,
+      "expected": {
+        "prompt": "",
+        "prompt_versions": [
+          {
+            "id": "v1",
+            "name": "v1",
+            "prompt": "",
+            "references": null,
+            "derived_from_output_id": null,
+            "derived_from_output_version": null
+          }
+        ],
+        "active_prompt_version_id": "v1",
+        "model_id": null,
+        "mode": "text",
+        "duration": 5,
+        "resolution": "720p",
+        "ratio": "16:9",
+        "watermark": true,
+        "generate_audio": false,
+        "first_frame_asset_id": null,
+        "last_frame_asset_id": null,
+        "reference_asset_ids": [],
+        "design_references": [],
+        "reference_subjects": {
+          "asset:image": "Actor-one's coat"
+        },
+        "reference_order": null,
+        "audio_asset_ids": [],
+        "video_asset_ids": [],
+        "workflow_parameters": null,
+        "prompt_reference_names": {}
+      }
+    },
+    {
+      "kind": "video",
+      "name": "subject backslash forbidden",
+      "input": {
+        "reference_subjects": {
+          "asset:image": "actor\\name"
+        }
+      },
+      "valid": false
+    },
+    {
+      "kind": "video",
+      "name": "subject non-English",
+      "input": {
+        "reference_subjects": {
+          "asset:image": "人物"
+        }
+      },
+      "valid": false
+    },
+    {
+      "kind": "video",
+      "name": "subject without letter",
+      "input": {
+        "reference_subjects": {
+          "asset:image": "123"
+        }
+      },
+      "valid": false
+    },
+    {
+      "kind": "video",
+      "name": "subject malformed binding",
+      "input": {
+        "reference_subjects": {
+          "image": "actor"
+        }
+      },
+      "valid": false
+    },
+    {
+      "kind": "video",
+      "name": "reference order",
+      "input": {
+        "reference_order": [
+          "asset:image",
+          "edge:edge-1"
+        ]
+      },
+      "valid": true,
+      "expected": {
+        "prompt": "",
+        "prompt_versions": [
+          {
+            "id": "v1",
+            "name": "v1",
+            "prompt": "",
+            "references": null,
+            "derived_from_output_id": null,
+            "derived_from_output_version": null
+          }
+        ],
+        "active_prompt_version_id": "v1",
+        "model_id": null,
+        "mode": "text",
+        "duration": 5,
+        "resolution": "720p",
+        "ratio": "16:9",
+        "watermark": true,
+        "generate_audio": false,
+        "first_frame_asset_id": null,
+        "last_frame_asset_id": null,
+        "reference_asset_ids": [],
+        "design_references": [],
+        "reference_subjects": null,
+        "reference_order": [
+          "asset:image",
+          "edge:edge-1"
+        ],
+        "audio_asset_ids": [],
+        "video_asset_ids": [],
+        "workflow_parameters": null,
+        "prompt_reference_names": {}
+      }
+    },
+    {
+      "kind": "video",
+      "name": "duplicate order",
+      "input": {
+        "reference_order": [
+          "asset:image",
+          "asset:image"
+        ]
+      },
+      "valid": false
+    },
+    {
+      "kind": "video",
+      "name": "invalid order key",
+      "input": {
+        "reference_order": [
+          "image"
+        ]
+      },
+      "valid": false
+    },
+    {
+      "kind": "video",
+      "name": "design must be selected",
+      "input": {
+        "design_references": [
+          {
+            "card_id": "card",
+            "card_revision": 1,
+            "asset_id": "image",
+            "title": "角色"
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "kind": "video",
+      "name": "selected design",
+      "input": {
+        "reference_asset_ids": [
+          "image"
+        ],
+        "design_references": [
+          {
+            "card_id": "card",
+            "card_revision": 1,
+            "asset_id": "image",
+            "title": "角色"
+          }
+        ]
+      },
+      "valid": true,
+      "expected": {
+        "prompt": "",
+        "prompt_versions": [
+          {
+            "id": "v1",
+            "name": "v1",
+            "prompt": "",
+            "references": null,
+            "derived_from_output_id": null,
+            "derived_from_output_version": null
+          }
+        ],
+        "active_prompt_version_id": "v1",
+        "model_id": null,
+        "mode": "text",
+        "duration": 5,
+        "resolution": "720p",
+        "ratio": "16:9",
+        "watermark": true,
+        "generate_audio": false,
+        "first_frame_asset_id": null,
+        "last_frame_asset_id": null,
+        "reference_asset_ids": [
+          "image"
+        ],
+        "design_references": [
+          {
+            "card_id": "card",
+            "card_revision": 1,
+            "asset_id": "image",
+            "title": "角色"
+          }
+        ],
+        "reference_subjects": null,
+        "reference_order": null,
+        "audio_asset_ids": [],
+        "video_asset_ids": [],
+        "workflow_parameters": null,
+        "prompt_reference_names": {}
+      }
+    },
+    {
+      "kind": "video",
+      "name": "duplicate design",
+      "input": {
+        "reference_asset_ids": [
+          "image"
+        ],
+        "design_references": [
+          {
+            "card_id": "card",
+            "card_revision": 1,
+            "asset_id": "image",
+            "title": "角色"
+          },
+          {
+            "card_id": "card",
+            "card_revision": 1,
+            "asset_id": "image",
+            "title": "角色"
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "kind": "video",
+      "name": "same first last frame",
+      "input": {
+        "first_frame_asset_id": "same",
+        "last_frame_asset_id": "same"
+      },
+      "valid": false
+    },
+    {
+      "kind": "video",
+      "name": "empty first with null last",
+      "input": {
+        "first_frame_asset_id": ""
+      },
+      "valid": true,
+      "expected": {
+        "prompt": "",
+        "prompt_versions": [
+          {
+            "id": "v1",
+            "name": "v1",
+            "prompt": "",
+            "references": null,
+            "derived_from_output_id": null,
+            "derived_from_output_version": null
+          }
+        ],
+        "active_prompt_version_id": "v1",
+        "model_id": null,
+        "mode": "text",
+        "duration": 5,
+        "resolution": "720p",
+        "ratio": "16:9",
+        "watermark": true,
+        "generate_audio": false,
+        "first_frame_asset_id": "",
+        "last_frame_asset_id": null,
+        "reference_asset_ids": [],
+        "design_references": [],
+        "reference_subjects": null,
+        "reference_order": null,
+        "audio_asset_ids": [],
+        "video_asset_ids": [],
+        "workflow_parameters": null,
+        "prompt_reference_names": {}
+      }
+    },
+    {
+      "kind": "video",
+      "name": "workflow dimensions",
+      "input": {
+        "workflow_parameters": {
+          "width": 512,
+          "height": 768,
+          "megapixels": 0.5
+        }
+      },
+      "valid": true,
+      "expected": {
+        "prompt": "",
+        "prompt_versions": [
+          {
+            "id": "v1",
+            "name": "v1",
+            "prompt": "",
+            "references": null,
+            "derived_from_output_id": null,
+            "derived_from_output_version": null
+          }
+        ],
+        "active_prompt_version_id": "v1",
+        "model_id": null,
+        "mode": "text",
+        "duration": 5,
+        "resolution": "720p",
+        "ratio": "16:9",
+        "watermark": true,
+        "generate_audio": false,
+        "first_frame_asset_id": null,
+        "last_frame_asset_id": null,
+        "reference_asset_ids": [],
+        "design_references": [],
+        "reference_subjects": null,
+        "reference_order": null,
+        "audio_asset_ids": [],
+        "video_asset_ids": [],
+        "workflow_parameters": {
+          "megapixels": 0.5,
+          "upscale_factor": null,
+          "width": 512,
+          "height": 768,
+          "seed": null,
+          "video_subject_to_replace": null
+        },
+        "prompt_reference_names": {}
+      }
+    },
+    {
+      "kind": "video",
+      "name": "workflow invalid multiple",
+      "input": {
+        "workflow_parameters": {
+          "width": 513
+        }
+      },
+      "valid": false
+    },
+    {
+      "kind": "video",
+      "name": "workflow extra forbidden",
+      "input": {
+        "workflow_parameters": {
+          "not-a-parameter": 1
+        }
+      },
+      "valid": false
+    },
+    {
+      "kind": "image",
+      "name": "exact duplicate key preserves first position last value",
+      "input_raw": "{\"prompt_reference_names\":{\" image \":\"early\",\"image\":\"middle\",\" image \":\"last-first-key\"}}",
+      "valid": true,
+      "expected": {
+        "prompt": "",
+        "prompt_versions": [
+          {
+            "id": "v1",
+            "name": "v1",
+            "prompt": "",
+            "references": null,
+            "derived_from_output_id": null,
+            "derived_from_output_version": null
+          }
+        ],
+        "active_prompt_version_id": "v1",
+        "model_id": null,
+        "size": "1024x1024",
+        "seed": null,
+        "image_count": 1,
+        "grid_size": null,
+        "grid_output": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "prompt_reference_names": {
+          "image": "middle"
+        }
+      }
+    }
+  ]
+}
