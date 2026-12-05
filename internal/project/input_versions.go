@@ -143,6 +143,9 @@ func NormalizeInputVersions(raw json.RawMessage, current Canvas) (CanvasInput, e
 			if err != nil {
 				return CanvasInput{}, err
 			}
+			// Restoring a typed saved snapshot explicitly supplies its fields.
+			// Later legacy-client fallbacks must not reapply the departing input.
+			setNode(in.supplied[id], "generation_draft", draft)
 			kept := []entityedit.Item{}
 			for _, edge := range edges {
 				if nodeString(edge, "target_node_id") != id {

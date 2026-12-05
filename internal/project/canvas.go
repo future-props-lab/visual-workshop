@@ -23,13 +23,14 @@ type CanvasGroup struct {
 	Nodes []string `json:"node_ids"`
 }
 type CanvasInput struct {
-	Expected   jsonio.Integer64  `json:"expected_revision"`
-	Nodes      []entityedit.Item `json:"nodes"`
-	Edges      []entityedit.Item `json:"edges"`
-	Categories []Category        `json:"categories"`
-	Groups     []CanvasGroup     `json:"groups"`
-	Cards      []string          `json:"project_card_ids"`
-	supplied   map[string]map[string]json.RawMessage
+	Expected      jsonio.Integer64  `json:"expected_revision"`
+	Nodes         []entityedit.Item `json:"nodes"`
+	Edges         []entityedit.Item `json:"edges"`
+	Categories    []Category        `json:"categories"`
+	Groups        []CanvasGroup     `json:"groups"`
+	Cards         []string          `json:"project_card_ids"`
+	mediaPrepared bool
+	supplied      map[string]map[string]json.RawMessage
 }
 
 func canvasError(code, message string) error { return fault.New(422, code, message) }
@@ -142,6 +143,7 @@ func decodeCanvas(raw json.RawMessage, allowMedia bool) (CanvasInput, error) {
 		return input, err
 	}
 	input.supplied = supplied
+	input.mediaPrepared = allowMedia
 	if err := input.validateGraph(); err != nil {
 		return CanvasInput{}, err
 	}
@@ -255,119 +257,4 @@ func (in CanvasInput) validateGraph() error {
 		cards[id] = true
 	}
 	return nil
-}
-
-func designCategory(id, name string) bool {
-	return slices.Contains([]string{"character", "scene", "prop", "props"}, id) || slices.Contains([]string{"角色", "人设", "角色卡", "场景", "场景卡", "道具", "道具卡"}, textutil.Trim(name))
-}
-
-// Replacement preserves server-owned output selection and clears approval when
-// text changes. It does not reinterpret an existing media document as text.
-func (in CanvasInput) Replacement(current Canvas) (Canvas, error) {
-	old := []entityedit.Item{}
-	if json.Unmarshal(current.Nodes, &old) != nil {
-		return Canvas{}, canvasError("invalid_canvas", "原画布无效，禁止覆盖")
-	}
-	oldNodes := map[string]entityedit.Item{}
-	for _, node := range old {
-		if nodeString(node, "kind") != "text" {
-			return Canvas{}, mediaCanvasUnavailable()
-		}
-		oldNodes[entityedit.ID(node)] = node
-	}
-	categories := in.Categories
-	var oldCategories []Category
-	if json.Unmarshal(current.Categories, &oldCategories) != nil {
-		return Canvas{}, canvasError("invalid_canvas", "原分类无效")
-	}
-	if categories == nil {
-		categories = oldCategories
-	}
-	if len(categories) == 0 {
-		_ = json.Unmarshal(DefaultCategories(), &categories)
-	}
-	oldNames := map[string]string{}
-	for _, c := range oldCategories {
-		oldNames[c.ID] = c.Name
-	}
-	known := map[string]Category{}
-	for _, c := range categories {
-		if designCategory(c.ID, c.Name) && oldNames[c.ID] != c.Name {
-			return Canvas{}, canvasError("design_card_required", "设定分类由设定库提供")
-		}
-		known[c.ID] = c
-	}
-	nodes := entityedit.Clone(in.Nodes)
-	for _, node := range nodes {
-		previous := oldNodes[entityedit.ID(node)]
-		category, group := nodeString(node, "category_id"), nodeString(node, "group")
-		if category != "" {
-			if _, ok := known[category]; !ok {
-				return Canvas{}, canvasError("invalid_canvas", "节点分类不存在")
-			}
-		}
-		if group != "" && (category == "" || !slices.Contains(known[category].Groups, group)) {
-			return Canvas{}, canvasError("invalid_canvas", "节点分组不存在")
-		}
-		if designCategory(category, known[category].Name) && (nodeString(previous, "category_id") != category || nodeString(previous, "group") != group) {
-			return Canvas{}, canvasError("design_card_required", "请从设定库引入角色、场景或道具")
-		}
-		if _, ok := in.supplied[entityedit.ID(node)]["approved"]; !ok {
-			if prior, exists := previous["approved"]; exists {
-				node["approved"] = slices.Clone(prior)
-			}
-		}
-		if nodeString(node, "text") != nodeString(previous, "text") {
-			setNode(node, "approved", false)
-		}
-		for _, key := range []string{"output_sequence", "final_output_id", "final_version"} {
-			if prior, ok := previous[key]; ok {
-				node[key] = slices.Clone(prior)
-			} else {
-				var initial any
-				if key == "output_sequence" {
-					initial = 0
-				}
-				setNode(node, key, initial)
-			}
-		}
-	}
-	groups := in.Groups
-	if groups == nil {
-		var prior []CanvasGroup
-		if err := json.Unmarshal(current.Groups, &prior); err != nil {
-			return Canvas{}, err
-		}
-		groups = []CanvasGroup{}
-		present := map[string]bool{}
-		for _, n := range nodes {
-			present[entityedit.ID(n)] = true
-		}
-		for _, g := range prior {
-			members := []string{}
-			for _, id := range g.Nodes {
-				if present[id] {
-					members = append(members, id)
-				}
-			}
-			if len(members) >= 2 {
-				g.Nodes = members
-				groups = append(groups, g)
-			}
-		}
-	}
-	cards := in.Cards
-	if cards == nil {
-		cards = slices.Clone(current.Cards)
-	}
-	if cards == nil {
-		cards = []string{}
-	}
-	result := current
-	result.Nodes, _ = json.Marshal(nodes)
-	result.Edges, _ = json.Marshal(in.Edges)
-	result.Categories, _ = json.Marshal(categories)
-	result.Groups, _ = json.Marshal(groups)
-	result.Cards = cards
-	return result, nil
 }
