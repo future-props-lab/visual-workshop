@@ -22,6 +22,7 @@ import (
 type cancelAuthority struct {
 	apphost.Authority
 	session string
+	account string
 	revoked atomic.Bool
 }
 
@@ -30,7 +31,11 @@ func (a *cancelAuthority) Introspect(ctx context.Context, token string) (client.
 	if token != "cancel-current-token" || a.revoked.Load() {
 		return client.Session{}, errors.New("wrong actor")
 	}
-	return client.Session{ID: a.session, Kind: "browser", Audience: a.ApplicationID(), Expires: time.Now().Unix() + 3600, Account: protocol.Account{ID: "owner", Role: "user", Active: true}}, ctx.Err()
+	account := a.account
+	if account == "" {
+		account = "owner"
+	}
+	return client.Session{ID: a.session, Kind: "browser", Audience: a.ApplicationID(), Expires: time.Now().Unix() + 3600, Account: protocol.Account{ID: account, Role: "user", Active: true}}, ctx.Err()
 }
 
 type generationCancelFixture struct {

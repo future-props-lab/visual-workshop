@@ -43,6 +43,9 @@ func (a GenerationControls) Install(mux *http.ServeMux) {
 		}
 		out, err := a.Canceller.Cancel(r.Context(), generationrun.Subject{Owner: actor.OwnerID, Token: actor.Token, Actor: proof}, r.PathValue("task"), expected)
 		if err != nil {
+			if refreshErr := actor.Refresh(r.Context()); refreshErr != nil {
+				return refreshErr
+			}
 			return err
 		}
 		if err = actor.Refresh(r.Context()); err != nil {

@@ -10,7 +10,7 @@ import (
 
 	"github.com/future-props-lab/fpl-core/apphost"
 	"github.com/future-props-lab/fpl-core/apphost/dispatch"
-	"github.com/future-props-lab/fpl-core/protocol"
+	"github.com/future-props-lab/fpl-core/client"
 	"github.com/future-props-lab/fpl-kit/fault"
 	"github.com/future-props-lab/fpl-kit/sqlite"
 	"github.com/future-props-lab/visual-workshop/internal/generation"
@@ -18,7 +18,7 @@ import (
 )
 
 type QueuedGenerationCore interface {
-	CancelQueuedTask(context.Context, string, string) (protocol.Task, error)
+	CancelQueued(context.Context, string, string) (client.QueuedCancellation, error)
 }
 type GenerationCancels struct {
 	Intakes *GenerationIntakes
@@ -120,7 +120,7 @@ func (s *GenerationCancels) Cancel(ctx context.Context, subject generationrun.Su
 			return cancelSourceRow(ctx, tx, job, expected)
 		})
 	} else if job.Record.Status == "bound" && job.Record.TaskID != "" {
-		return nil, fault.New(503, "generation_queue_cancel_unavailable", "Core排队取消回执端口尚未连接")
+		err = s.cancelBound(ctx, subject, job, expected)
 	} else {
 		return nil, s.cancelConflict(ctx, subject.Owner, id)
 	}
@@ -130,7 +130,7 @@ func (s *GenerationCancels) Cancel(ctx context.Context, subject generationrun.Su
 			return nil, errors.Join(fault.New(503, "generation_cancel_unconfirmed", "本地取消提交结果尚未确认，请核对原任务"), err)
 		}
 		var problem *fault.Error
-		if errors.As(err, &problem) && problem.Status >= 500 {
+		if errors.As(err, &problem) && problem.Status != 409 {
 			return nil, err
 		}
 		return nil, s.cancelConflict(ctx, subject.Owner, id)
