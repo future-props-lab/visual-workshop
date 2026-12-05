@@ -14,15 +14,21 @@ import (
 // placement/pin facts; it does not interpret Visual documents or node history.
 type ReferencePolicy struct{}
 
-func (ReferencePolicy) ResourceKinds() []string { return []string{"canvas", "generation"} }
+func (ReferencePolicy) ResourceKinds() []string {
+	return []string{"canvas", "generation", "generation-input"}
+}
 func (p ReferencePolicy) Canonical(c assets.ReferenceChange) (assets.ReferenceChange, error) {
-	if c.Kind == "generation" {
+	if c.Kind == "generation" || c.Kind == "generation-input" {
 		// A new paid input requires fresh metadata for every original. Earlier
 		// canvas/history pins are retention evidence, never a new read grant.
 		if c.MetadataAssets == nil || c.CarriedAssets == nil || len(*c.CarriedAssets) != 0 {
 			return c, fault.New(422, "invalid_generation_references", "生成输入必须完整核对当前原件，不继承历史读取权限")
 		}
-		out, err := assets.CanonicalSelectedReference(c, p.ResourceKinds())
+		canonical := assets.CanonicalSelectedReference
+		if c.Kind == "generation-input" {
+			canonical = assets.CanonicalScopedSelectedReference
+		}
+		out, err := canonical(c, p.ResourceKinds())
 		if err != nil {
 			return out, err
 		}
@@ -40,10 +46,20 @@ func (p ReferencePolicy) Canonical(c assets.ReferenceChange) (assets.ReferenceCh
 	return assets.CanonicalSelectedReference(c, p.ResourceKinds())
 }
 func (ReferencePolicy) Parse(raw json.RawMessage) (assets.ReferenceChange, error) {
+	var kind struct {
+		Kind string `json:"resource_kind"`
+	}
+	if json.Unmarshal(raw, &kind) == nil && kind.Kind == "generation-input" {
+		return assets.ParseScopedSelectedReference(raw)
+	}
 	return assets.ParseSelectedReference(raw)
 }
 func (ReferencePolicy) ValidateAsset(c assets.ReferenceChange, a assets.Asset) error {
-	if a.GalgameProjectID.Valid || a.VideoProjectID.Valid || a.MotionProjectID.Valid || a.ProjectID.Valid && a.ProjectID.String != c.ResourceID {
+	projectID := c.ResourceID
+	if c.Kind == "generation-input" {
+		projectID = c.ScopeID
+	}
+	if projectID == "" || a.GalgameProjectID.Valid || a.VideoProjectID.Valid || a.MotionProjectID.Valid || a.ProjectID.Valid && a.ProjectID.String != projectID {
 		return canvasAssetScope()
 	}
 	return nil
@@ -58,7 +74,11 @@ func (p ReferencePolicy) ValidateSelectedAsset(ctx context.Context, facts assets
 	if a.ProjectID.Valid {
 		return nil
 	}
-	linked, err := facts.LinkedLibraryFile(ctx, c.ResourceID, a.ID)
+	projectID := c.ResourceID
+	if c.Kind == "generation-input" {
+		projectID = c.ScopeID
+	}
+	linked, err := facts.LinkedLibraryFile(ctx, projectID, a.ID)
 	if err != nil {
 		return err
 	}
