@@ -22,3 +22,53 @@ AST, using the pinned Source Python/Pydantic versions and synthetic in-memory
 facts. Regenerate/check with `scripts/export-go-core-generation.py [--check]`.
 No endpoint, credential, network request, paid task, dispatch permit, resource
 upload or business mutation is supplied by this package.
+
+## Scoped original uploads
+
+`Uploads` is a separate IO component; `PrepareExecution` remains pure. It uses
+only public chunk upload/status/finish and resource-find SDK methods, has no
+Submit method, and never starts a paid generation. `ValidateUploadSet` rejects
+more than 30 references, preserving the current public Core execution limit.
+Each original is at most the Source limit of 256 MiB and uses 1 MiB chunks.
+
+The provider supplies `UploadOriginals.Open/Check`. These must prove the owner,
+CURRENT project membership or current linked ordinary-library membership and
+exact revision; historical pins are not permission. A generic `Asset.ProjectID`
+check would incorrectly reject linked originals and is deliberately absent.
+The component checks the returned scoped facts, an anchored regular FD, full
+SHA256/length, and FD identity/mode/size/mtime/ctime before and after upload. It
+uses ReaderAt and does not move the original's file offset. No original path is
+stored in the journal or returned to a browser.
+
+`UploadJournal` belongs to the Visual business DB. Its stable key includes owner,
+asset, revision and complete SHA. Its payload additionally freezes project,
+application, original filename/MIME/size and the original browser JobAuthorization
+(without credentials). `Admit` returns created only after known successful
+COMMIT. `CompareAndSwap` must compare the complete previous record and sequence,
+write the next record in one transaction, require exactly one affected row, and
+report an uncertain COMMIT as an error. Unknown/imported schemas must fail closed;
+Read must not initialize a missing store or mint rights. All DTOs need detached
+copies. No SQL adapter, source migration or second task queue is provided here.
+
+`Prepare` mints a nonserializable process-local `UploadPermit` only from a newly
+committed prepared admission. Copies share a mutex. `UploadNew` writes a durable
+begin/append/finish fence before network IO. It never repeats an uncertain Begin
+or an uncertain append at the same offset. A live permit may query the exact
+pending end offset before continuing a later, not-yet-issued chunk. Repeating
+Prepare or reading a persisted record cannot recreate this permission.
+
+`Observe` never begins uploads or appends bytes. It can query an existing upload,
+find its exact complete resource, or Finish an existing upload positively known
+to have all bytes. Partial or missing receipts stay unconfirmed. It preserves
+complete receipts privately even on late revocation, but returns no resource to
+a revoked session. Authorization is refreshed around every Core RPC and before
+exposing a result; this version explicitly accepts original browser identities
+only, without borrowing a browser token for a plugin actor.
+
+The normal tests use actual loopback HTTP and the public SDK against a synthetic
+protocol fixture. `uploads_native_test.go` additionally supports an explicit
+`nativecoreproof` build tag and private `FPL_UPLOAD_NATIVE_PROOF` config to test
+an actual provider-CLI Core binary, ordinary-user SSO exchange, multi-chunk upload,
+read-only recovery, complete download SHA and revoked-session denial. The journal
+and scoped original ports in that test are synthetic; it does not claim Visual
+SQL/HTTP integration, paid execution, or formal installation.
