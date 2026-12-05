@@ -2,6 +2,7 @@ package storage
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"github.com/future-props-lab/fpl-core/apphost/assets"
 	"github.com/future-props-lab/fpl-core/apphost/retention"
@@ -14,7 +15,8 @@ import (
 	"testing"
 )
 
-func fixture(t *testing.T) *Projects {
+func fixture(t *testing.T) *Projects { s, _, _ := fixtureAssets(t); return s }
+func fixtureAssets(t *testing.T) (*Projects, *assets.Store, *sql.DB) {
 	t.Helper()
 	ctx := context.Background()
 	root, err := filepath.EvalSymlinks(t.TempDir())
@@ -44,7 +46,7 @@ func fixture(t *testing.T) *Projects {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return NewProjects(db, refs)
+	return NewProjects(db, refs), files, filesDB
 }
 func TestProjectAtomicCreateReplayCASAndOwnerIsolation(t *testing.T) {
 	s := fixture(t)

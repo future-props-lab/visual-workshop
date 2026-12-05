@@ -30,6 +30,7 @@ type CanvasInput struct {
 	Groups        []CanvasGroup     `json:"groups"`
 	Cards         []string          `json:"project_card_ids"`
 	mediaPrepared bool
+	rawRequest    json.RawMessage
 	supplied      map[string]map[string]json.RawMessage
 }
 
@@ -45,13 +46,15 @@ func mediaCanvasUnavailable() error {
 }
 
 // DecodeCanvas applies the provider's frozen structural declarations and the
-// pure graph constraints. Unsupported media edits fail before a pin or row write.
+// pure graph constraints. Current-row dependencies and retention are checked
+// by the provider-owned writer before any document transaction.
 func DecodeCanvas(raw json.RawMessage) (CanvasInput, error) {
-	return decodeCanvas(raw, false)
+	return decodeCanvas(raw, true)
 }
 
-// Media parsing is internal until the complete retention writer is assembled.
+// The internal flag also permits focused legacy/text-only compatibility checks.
 func decodeCanvas(raw json.RawMessage, allowMedia bool) (CanvasInput, error) {
+	original := slices.Clone(raw)
 	var source map[string]json.RawMessage
 	if json.Unmarshal(raw, &source) != nil || source == nil {
 		return CanvasInput{}, canvasError("invalid_canvas", "需要画布对象")
@@ -144,6 +147,7 @@ func decodeCanvas(raw json.RawMessage, allowMedia bool) (CanvasInput, error) {
 	}
 	input.supplied = supplied
 	input.mediaPrepared = allowMedia
+	input.rawRequest = original
 	if err := input.validateGraph(); err != nil {
 		return CanvasInput{}, err
 	}

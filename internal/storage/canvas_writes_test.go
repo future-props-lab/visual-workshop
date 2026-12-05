@@ -123,22 +123,22 @@ func TestConcurrentTextReplacementsPublishOneVersion(t *testing.T) {
 	}
 }
 
-func TestCanvasUnsupportedMediaHistoryIsPreserved(t *testing.T) {
+func TestCanvasTextSaveKeepsExistingOutputLedger(t *testing.T) {
 	s := fixture(t)
 	p := createCanvasProject(t, s)
 	ctx := context.Background()
 	if _, err := s.db.ExecContext(ctx, `INSERT INTO visual_node_outputs(id,project_id,node_id,version,kind,text,source,source_key,input_snapshot,is_final,created_at,input_revision) VALUES('historical-output',?,'text-1',1,'text','Original','uploaded','original','[]',0,?,NULL)`, p.ID, stamp()); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := s.PutCanvas(ctx, "owner", p.ID, textCanvasInput(t, 0, "must not overwrite"), func(context.Context) error { return nil }); err == nil {
-		t.Fatal("unported history policy bypassed")
+	if _, err := s.PutCanvas(ctx, "owner", p.ID, textCanvasInput(t, 0, "new live draft"), func(context.Context) error { return nil }); err != nil {
+		t.Fatal("existing history blocked a valid save", err)
 	}
 	var text string
 	if err := s.db.QueryRow(`SELECT text FROM visual_node_outputs WHERE id='historical-output'`).Scan(&text); err != nil || text != "Original" {
 		t.Fatal("history lost", err)
 	}
 	current, err := s.Canvas(ctx, "owner", p.ID)
-	if err != nil || current.Revision != 0 {
-		t.Fatal("history rejection wrote canvas", err)
+	if err != nil || current.Revision != 1 || !strings.Contains(string(current.Nodes), "new live draft") {
+		t.Fatal("live draft was not saved independently of historical text", err)
 	}
 }

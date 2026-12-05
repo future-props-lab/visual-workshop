@@ -2,13 +2,14 @@ package project
 
 import (
 	"encoding/json"
+	"slices"
 
 	"github.com/future-props-lab/fpl-kit/entityedit"
 	"github.com/future-props-lab/visual-workshop/internal/contracts"
 )
 
-// NormalizeInputVersions is a pure preparation step. Public DecodeCanvas and
-// the writer retain their media/history gate until retention is fully wired.
+// NormalizeInputVersions is a pure preparation step. The storage writer adds
+// current dependencies, Assets preparation and final transaction rechecks.
 // Current snapshots are read as stored; no paid request or output is recomputed.
 func NormalizeInputVersions(raw json.RawMessage, current Canvas) (CanvasInput, error) {
 	in, err := decodeCanvas(raw, true)
@@ -181,6 +182,7 @@ func NormalizeInputVersions(raw json.RawMessage, current Canvas) (CanvasInput, e
 		return CanvasInput{}, err
 	}
 	normalized.supplied = in.supplied
+	normalized.rawRequest = slices.Clone(raw)
 	return normalized, nil
 }
 func inputReferencesPresent(raw json.RawMessage) bool { return len(raw) > 0 && string(raw) != "null" }
@@ -217,4 +219,18 @@ func normalizeDraftMap(kind string, draft map[string]json.RawMessage) (map[strin
 		return nil, err
 	}
 	return canvasAssetObject(normalized)
+}
+
+// NormalizeForCurrent uses the original supplied-field mask, not a second
+// serialization with defaults that would turn omissions into explicit clears.
+func (in CanvasInput) NormalizeForCurrent(current Canvas) (CanvasInput, error) {
+	raw := in.rawRequest
+	if len(raw) == 0 {
+		var err error
+		raw, err = json.Marshal(in)
+		if err != nil {
+			return CanvasInput{}, err
+		}
+	}
+	return NormalizeInputVersions(raw, current)
 }

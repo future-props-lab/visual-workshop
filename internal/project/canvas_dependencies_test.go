@@ -96,8 +96,8 @@ func TestCanvasAdoptionKeepsExactHistoryButRejectsFabricatedInactiveReferences(t
 func TestPreparedMediaReplacementPreservesOutputsAndLegacyBindings(t *testing.T) {
 	current := dependencyCanvas(`[{"id":"image","kind":"image","title":"Image","asset_id":"asset","design_card_id":"card","design_card_revision":2,"approved":true,"output_sequence":4,"final_output_id":"out","final_version":4}]`, `[]`)
 	raw := json.RawMessage(`{"expected_revision":0,"nodes":[{"id":"image","kind":"image","title":"New","asset_id":"asset","position":{"x":0,"y":0},"output_sequence":99,"final_output_id":"forged","final_version":99}]}`)
-	if _, err := DecodeCanvas(raw); err == nil {
-		t.Fatal("public media gate unexpectedly opened")
+	if _, err := DecodeCanvas(raw); err != nil {
+		t.Fatal("public media structure rejected", err)
 	}
 	in, err := NormalizeInputVersions(raw, current)
 	if err != nil {

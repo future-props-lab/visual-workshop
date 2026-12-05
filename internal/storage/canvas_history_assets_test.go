@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"reflect"
 	"slices"
-	"strings"
 	"testing"
 )
 
@@ -92,9 +91,12 @@ func TestCanvasHistoryMaterialSnapshotKeepsOutputsAndActivePaidInputs(t *testing
 	if _, err = s.HistoryCanvasAssets(canceled, "owner", p.ID, nil, ""); err == nil {
 		t.Fatal("canceled history query continued")
 	}
-	// Media/history editing stays explicitly unavailable until the full writer
-	// can compare prepared references and normalize restored input versions.
-	if _, err = s.PutCanvas(ctx, "owner", p.ID, textCanvasInput(t, 0, "do not bypass"), func(context.Context) error { return nil }); err == nil || !strings.Contains(err.Error(), "canvas_history_editor_unavailable") {
-		t.Fatal("history gate was accidentally removed", err)
+	// A text edit can coexist with unrelated legacy output rows and active paid
+	// inputs. It neither rewrites their frozen JSON nor resubmits any task.
+	if _, err = s.PutCanvas(ctx, "owner", p.ID, textCanvasInput(t, 0, "live draft"), func(context.Context) error { return nil }); err != nil {
+		t.Fatal("existing paid-input facts blocked safe live edit", err)
+	}
+	if err = s.db.QueryRow(`SELECT input_revision FROM visual_node_outputs WHERE id='kept-output'`).Scan(&read); err != nil || read != bad {
+		t.Fatal("live edit rewrote unrelated history", err)
 	}
 }
