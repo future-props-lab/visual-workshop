@@ -55,13 +55,14 @@ type SourceBusinessPlan struct {
 	Blockers          []string `json:"blockers"`
 }
 type SourceBusinessReceipt struct {
-	Version        int                `json:"version"`
-	Plan           SourceBusinessPlan `json:"plan"`
-	TargetSHA256   string             `json:"target_sha256"`
-	TargetBytes    int64              `json:"target_bytes"`
-	RegistrySHA256 string             `json:"registry_sha256"`
-	Tables         map[string]int64   `json:"tables"`
-	State          string             `json:"state"` // preserved_only: deliberately never ready/published
+	DatabaseReferences *SourceBusinessReferenceProof `json:"database_references,omitempty"`
+	Version            int                           `json:"version"`
+	Plan               SourceBusinessPlan            `json:"plan"`
+	TargetSHA256       string                        `json:"target_sha256"`
+	TargetBytes        int64                         `json:"target_bytes"`
+	RegistrySHA256     string                        `json:"registry_sha256"`
+	Tables             map[string]int64              `json:"tables"`
+	State              string                        `json:"state"` // preserved_only: deliberately never ready/published
 }
 
 func sourcePlan(r SourceBusinessRequest) (SourceBusinessPlan, error) {
@@ -220,7 +221,11 @@ func StageSourceBusiness(ctx context.Context, r SourceBusinessRequest) (SourceBu
 	if e = syncDir(filepath.Dir(target)); e != nil {
 		return SourceBusinessReceipt{}, e
 	}
-	out := SourceBusinessReceipt{Version: 1, Plan: p, TargetSHA256: ev.SHA256, TargetBytes: ev.Bytes, RegistrySHA256: registryDigest(), Tables: tables, State: "preserved_only"}
+	proof, e := sourceReferenceProof(ctx, r)
+	if e != nil {
+		return SourceBusinessReceipt{}, e
+	}
+	out := SourceBusinessReceipt{Version: 2, DatabaseReferences: &proof, Plan: p, TargetSHA256: ev.SHA256, TargetBytes: ev.Bytes, RegistrySHA256: registryDigest(), Tables: tables, State: "preserved_only"}
 	if e = writeExclusive(r.StageRoot, "receipt.json", out); e != nil {
 		return SourceBusinessReceipt{}, e
 	}
@@ -260,7 +265,7 @@ func VerifySourceBusiness(ctx context.Context, r SourceBusinessRequest) (SourceB
 	want, _ := json.Marshal(p)
 	got, _ := json.Marshal(intent)
 	got2, _ := json.Marshal(out.Plan)
-	if string(want) != string(got) || string(want) != string(got2) || out.Version != 1 || out.State != "preserved_only" || out.RegistrySHA256 != registryDigest() || !digest(out.TargetSHA256) || out.TargetBytes <= 0 || out.TargetBytes > sourceBusinessLimit {
+	if string(want) != string(got) || string(want) != string(got2) || (out.Version != 1 && out.Version != 2) || out.State != "preserved_only" || out.RegistrySHA256 != registryDigest() || !digest(out.TargetSHA256) || out.TargetBytes <= 0 || out.TargetBytes > sourceBusinessLimit {
 		return SourceBusinessReceipt{}, ErrSourceBusiness
 	}
 	for _, ev := range []FileEvidence{{filepath.Join(r.StageRoot, "source.db"), r.Database.Bytes, r.Database.SHA256}, {filepath.Join(r.StageRoot, "visual", "service.db"), out.TargetBytes, out.TargetSHA256}} {
@@ -300,6 +305,14 @@ func VerifySourceBusiness(ctx context.Context, r SourceBusinessRequest) (SourceB
 		if i == 0 && len(tables) != len(out.Tables) {
 			return SourceBusinessReceipt{}, ErrSourceBusiness
 		}
+	}
+	if out.Version == 2 {
+		proof, err := sourceReferenceProof(ctx, r)
+		if err != nil || !sameSourceProof(out.DatabaseReferences, &proof) {
+			return SourceBusinessReceipt{}, ErrSourceBusiness
+		}
+	} else if out.DatabaseReferences != nil {
+		return SourceBusinessReceipt{}, ErrSourceBusiness
 	}
 	if e = root.check(); e != nil {
 		return SourceBusinessReceipt{}, e

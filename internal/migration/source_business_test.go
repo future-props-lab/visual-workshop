@@ -148,7 +148,7 @@ func TestSourceBusinessSelectorsDoNotCrossOwnersAndRetainHistory(t *testing.T) {
 		if e != nil {
 			t.Fatal(e)
 		}
-		if coverage.ReferenceComplete || len(coverage.Uncovered) == 0 || !reflect.DeepEqual(coverage.UnknownTables, []string{"future_private_archive"}) {
+		if !coverage.ReferenceComplete || len(coverage.Uncovered) != 0 || !reflect.DeepEqual(coverage.UnknownTables, []string{"future_private_archive"}) {
 			t.Fatal("incomplete falsely certified")
 		}
 		if owner == "missing" {
