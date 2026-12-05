@@ -235,6 +235,18 @@ func (s *GenerationResults) recordGenerationResult(ctx context.Context, job gene
 		if !sameResultJob(job, latest) {
 			return intakeConflict()
 		}
+		frozenInputs, err := latest.Intake.Plan.References()
+		if err != nil {
+			return err
+		}
+		if p.change.ScopeID != latest.Intake.Plan.ID() || p.change.ResourceID != latest.Intake.Plan.Project() || !slices.Equal(p.required, frozenInputs) {
+			return intakeConflict()
+		}
+		for _, id := range frozenInputs {
+			if !slices.Contains(p.change.Assets, id) || p.change.CarriedAssets == nil || !slices.Contains(*p.change.CarriedAssets, id) {
+				return intakeConflict()
+			}
+		}
 		current, err := loadCanvas(ctx, tx, req.Owner, req.Project)
 		if err != nil {
 			return err

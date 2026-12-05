@@ -159,7 +159,7 @@ func (s *GenerationResults) prepareGenerationOutput(ctx context.Context, job gen
 		return a
 	}
 	metadata, history := sorted(used), sorted(carried)
-	p.change = assets.ReferenceChange{RequestID: "generation-output-" + req.TaskID, Kind: "canvas", ResourceID: req.Project, Expected: p.current.Revision, Assets: sorted(files), MetadataAssets: &metadata, CarriedAssets: &history}
+	p.change = assets.ReferenceChange{RequestID: "generation-output-scope-v1-" + req.TaskID, Kind: "canvas", ResourceID: req.Project, ScopeID: job.Intake.Plan.ID(), Expected: p.current.Revision, Assets: sorted(files), MetadataAssets: &metadata, CarriedAssets: &history}
 	return p, tx.Rollback()
 }
 

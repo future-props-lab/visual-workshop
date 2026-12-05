@@ -86,7 +86,7 @@ func TestGenerationPublicationUnknownBusinessCommitRetainsPreparedEvidence(t *te
 		t.Fatal("not commit unknown", err)
 	}
 	var state string
-	if err = s.db.QueryRow(`SELECT state FROM visual_canvas_reference_mutations WHERE request_id=?`, "generation-output-"+jobs[0].Record.ID).Scan(&state); err != nil || state != "prepared" {
+	if err = s.db.QueryRow(`SELECT state FROM visual_canvas_reference_mutations WHERE request_id=?`, "generation-output-scope-v1-"+jobs[0].Record.ID).Scan(&state); err != nil || state != "prepared" {
 		t.Fatal("unknown evidence aborted", state, err)
 	}
 	if core.calls.Load() != 1 || countIntake(t, s, "visual_node_outputs") != 0 {
@@ -223,28 +223,50 @@ func TestGenerationPublicationLinkedInputAndLateUnlinkRetainExactInputSet(t *tes
 					t.Fatal(err)
 				}
 			}
-			err := r.Publish(ctx, subject, jobs[0], tasks[0])
-			if !unlink {
-				if err != nil {
-					t.Fatal(err)
-				}
-				return
-			}
-			if err == nil {
-				t.Fatal("input set silently became current canvas grant")
+			if err := r.Publish(ctx, subject, jobs[0], tasks[0]); err != nil {
+				t.Fatal(err)
 			}
 			state, _, _ := resultState(t, s, jobs[0])
-			if state != "processing" || countIntake(t, s, "visual_node_outputs") != 0 || core.calls.Load() != 1 {
-				t.Fatal("unlinked result not retained safely", state)
+			if state != "completed" || core.calls.Load() != 1 || countIntake(t, s, "visual_node_outputs") != 1 {
+				t.Fatal("result not completed exactly once", state)
 			}
-			var pins int
-			if err = db.QueryRow(`SELECT count(*) FROM asset_reference_pins WHERE owner_user_id='owner' AND asset_id=?`, ids[0]).Scan(&pins); err != nil || pins != 1 {
-				t.Fatal("input hold lost", pins, err)
+			var pins, sets int
+			if err := db.QueryRow(`SELECT count(*) FROM asset_reference_pins WHERE owner_user_id='owner' AND asset_id=?`, ids[0]).Scan(&pins); err != nil || pins != 2 {
+				t.Fatal("input set or canvas hold lost", pins, err)
 			}
-			job, err := r.Intakes.NativeGenerationJob(ctx, "owner", jobs[0].Record.ID)
-			if err != nil || len(job.Record.Envelope.Value) == 0 {
-				t.Fatal("confirmed receipt lost", err)
+			if err := db.QueryRow(`SELECT count(*) FROM asset_reference_sets WHERE owner_user_id='owner' AND service_id='visual' AND resource_kind='canvas' AND resource_id=?`, jobs[0].Intake.Plan.Project()).Scan(&sets); err != nil || sets != 1 {
+				t.Fatal("new parallel canvas set", sets, err)
 			}
+			materializer := r.Files.(generationresult.Materializer)
+			files := materializer.Originals.(generationresult.AssetOriginals).Store
+			if unlink {
+				if _, err := NewGenerationOriginals(s, files).Freeze(ctx, "owner", jobs[0].Intake.Plan.Project(), "new-generation", ids, intakeFresh); err == nil {
+					t.Fatal("retained historical input became readable for new generation")
+				}
+			}
+			canvas, err := s.Canvas(ctx, "owner", jobs[0].Intake.Plan.Project())
+			if err != nil {
+				t.Fatal(err)
+			}
+			fields := map[string]any{}
+			fields["expected_revision"] = canvas.Revision
+			fields["nodes"] = json.RawMessage(canvas.Nodes)
+			fields["edges"] = json.RawMessage(canvas.Edges)
+			fields["categories"] = json.RawMessage(canvas.Categories)
+			fields["groups"] = json.RawMessage(canvas.Groups)
+			fields["project_card_ids"] = canvas.Cards
+			raw, _ := json.Marshal(fields)
+			input, err := project.NormalizeInputVersions(raw, canvas)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err = s.PutCanvas(ctx, "owner", canvas.ProjectID, input, intakeFresh); err != nil {
+				t.Fatal("ordinary canvas save lost inherited history", err)
+			}
+			if err := db.QueryRow(`SELECT count(*) FROM asset_reference_pins WHERE owner_user_id='owner' AND asset_id=?`, ids[0]).Scan(&pins); err != nil || pins != 2 {
+				t.Fatal("ordinary save dropped input history", pins, err)
+			}
+
 		})
 	}
 }

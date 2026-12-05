@@ -43,13 +43,17 @@ func (p ReferencePolicy) Canonical(c assets.ReferenceChange) (assets.ReferenceCh
 	if c.MetadataAssets == nil || c.CarriedAssets == nil {
 		return c, fault.New(422, "invalid_reference_kind", "画布素材描述与历史保留范围须同时声明")
 	}
+	if c.Kind == "canvas" && c.ScopeID != "" {
+		return assets.CanonicalScopedSelectedReference(c, p.ResourceKinds())
+	}
 	return assets.CanonicalSelectedReference(c, p.ResourceKinds())
 }
 func (ReferencePolicy) Parse(raw json.RawMessage) (assets.ReferenceChange, error) {
 	var kind struct {
-		Kind string `json:"resource_kind"`
+		Kind    string `json:"resource_kind"`
+		ScopeID string `json:"scope_id"`
 	}
-	if json.Unmarshal(raw, &kind) == nil && kind.Kind == "generation-input" {
+	if json.Unmarshal(raw, &kind) == nil && (kind.Kind == "generation-input" || kind.Kind == "canvas" && kind.ScopeID != "") {
 		return assets.ParseScopedSelectedReference(raw)
 	}
 	return assets.ParseSelectedReference(raw)
@@ -92,6 +96,20 @@ func (p ReferencePolicy) ValidateSelectedAsset(ctx context.Context, facts assets
 		}
 		if inherited {
 			return nil
+		}
+		// ScopeID is the exact native plan proven by the provider's business
+		// transaction. Its committed input pins may continue as retention only;
+		// they cannot describe or reopen a newly unlinked input.
+		if c.ScopeID != "" && c.MetadataAssets != nil && !slices.Contains(*c.MetadataAssets, a.ID) {
+			if predecessor, ok := facts.(assets.CommittedReferenceFacts); ok {
+				inherited, err := predecessor.InheritedFrom(ctx, "generation-input", c.ScopeID, a.ID)
+				if err != nil {
+					return err
+				}
+				if inherited {
+					return nil
+				}
+			}
 		}
 	}
 	return canvasAssetScope()

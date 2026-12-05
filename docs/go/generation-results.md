@@ -22,6 +22,8 @@
 `project/generation_output_test.go` 覆盖。测试使用合成文件，无真实模型调用。
 
 尚未支持真实 composite 合图，入口应在生成准入前拒绝。独立 generation-input pins
-不能直接当作 canvas 当前权限：输入在生成期间解除链接且从未进入 canvas pins 时，当前
-版本保留完整结果与输入 pins，并返回待核对；不将 carried-unavailable 当作成功发布。
-恢复该保留关系需要提供方明确的 pin-set 承接事实端口，不能猜测历史为当前读取授权。
+通过显式可选事实端口承接到原 canvas 集合：本次 canvas 变更的 ScopeID 绑定该计划，
+业务事务复核原 plan/project/完整冻结输入集合，只允许已提交的本 owner/本 service 精确
+前序 pins 作为 carried 且非 metadata 的保留。该承接不授予原件读取或重新生成输入权限。
+后续普通画布保存可按原 canvas 历史 pins 保留这些输入。新准备使用独立 scope-v1 请求
+命名，已有已提交结果/outbox 仍按原保存的 request ID 续交付，不重写旧回执。
