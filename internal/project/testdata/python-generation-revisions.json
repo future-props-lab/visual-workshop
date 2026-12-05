@@ -1,0 +1,5309 @@
+{
+  "python": "3.13.15",
+  "pydantic": "2.14.4",
+  "source_sha256": {
+    "python/fpl_visual/workshop/outputs/input_revision.py": "186e0d8c0e5d672232108a6739f7665e5fbbb1c09f0ee4c9ed43357b5b17bf2c",
+    "python/fpl_visual/contracts/model_service/generation_tasks.py": "46c2f1bd15ab7baf8b9dbf5635f5b3aca23d396331269fed936a5ef6862d4b2f",
+    "internal/project/testdata/python-output-inputs.json": "f9f2265eba63f28cbe4f8c34020085089fe0a4622253af7bdd8164cce01f4e6f"
+  },
+  "cases": [
+    {
+      "name": "image empty/different",
+      "node": {
+        "id": "node",
+        "kind": "image"
+      },
+      "edges": [],
+      "resolved": [],
+      "arguments": {
+        "kind": "image",
+        "model_id": "model-fixture",
+        "prompt": "submitted request",
+        "size": "1024x1024",
+        "seed": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "image",
+        "status": "complete",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "submitted request",
+          "model_id": "model-fixture",
+          "size": "1024x1024",
+          "seed": null,
+          "image_count": 1,
+          "grid_size": null,
+          "grid_output": null,
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "prompt_reference_names": {}
+        },
+        "references": {
+          "mode": null,
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": []
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": []
+      }
+    },
+    {
+      "name": "image empty/same-trim",
+      "node": {
+        "id": "node",
+        "kind": "image"
+      },
+      "edges": [],
+      "resolved": [],
+      "arguments": {
+        "kind": "image",
+        "model_id": "model-fixture",
+        "prompt": "hello",
+        "size": "1024x1024",
+        "seed": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "image",
+        "status": "complete",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "hello",
+          "model_id": "model-fixture",
+          "size": "1024x1024",
+          "seed": null,
+          "image_count": 1,
+          "grid_size": null,
+          "grid_output": null,
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "prompt_reference_names": {}
+        },
+        "references": {
+          "mode": null,
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": []
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": []
+      }
+    },
+    {
+      "name": "image empty/unicode",
+      "node": {
+        "id": "node",
+        "kind": "image"
+      },
+      "edges": [],
+      "resolved": [],
+      "arguments": {
+        "kind": "image",
+        "model_id": "model-fixture",
+        "prompt": "中文　正文",
+        "size": "1024x1024",
+        "seed": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "image",
+        "status": "complete",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "中文　正文",
+          "model_id": "model-fixture",
+          "size": "1024x1024",
+          "seed": null,
+          "image_count": 1,
+          "grid_size": null,
+          "grid_output": null,
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "prompt_reference_names": {}
+        },
+        "references": {
+          "mode": null,
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": []
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": []
+      }
+    },
+    {
+      "name": "image selected version/different",
+      "node": {
+        "id": "node",
+        "kind": "image",
+        "generation_draft": {
+          "prompt": "原始提示",
+          "active_prompt_version_id": "v2",
+          "prompt_versions": [
+            {
+              "id": "v2",
+              "name": "输入二",
+              "prompt": "原始提示"
+            }
+          ],
+          "reference_asset_ids": [
+            "reference"
+          ]
+        }
+      },
+      "edges": [],
+      "resolved": [],
+      "arguments": {
+        "kind": "image",
+        "model_id": "model-fixture",
+        "prompt": "submitted request",
+        "size": "1024x1024",
+        "seed": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "image",
+        "status": "complete",
+        "prompt_version_id": "v2",
+        "prompt_version_name": "输入二",
+        "draft": {
+          "prompt": "submitted request",
+          "model_id": "model-fixture",
+          "size": "1024x1024",
+          "seed": null,
+          "image_count": 1,
+          "grid_size": null,
+          "grid_output": null,
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "prompt_reference_names": {}
+        },
+        "references": {
+          "mode": null,
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": []
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": []
+      }
+    },
+    {
+      "name": "image selected version/same-trim",
+      "node": {
+        "id": "node",
+        "kind": "image",
+        "generation_draft": {
+          "prompt": "原始提示",
+          "active_prompt_version_id": "v2",
+          "prompt_versions": [
+            {
+              "id": "v2",
+              "name": "输入二",
+              "prompt": "原始提示"
+            }
+          ],
+          "reference_asset_ids": [
+            "reference"
+          ]
+        }
+      },
+      "edges": [],
+      "resolved": [],
+      "arguments": {
+        "kind": "image",
+        "model_id": "model-fixture",
+        "prompt": "hello",
+        "size": "1024x1024",
+        "seed": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "image",
+        "status": "complete",
+        "prompt_version_id": "v2",
+        "prompt_version_name": "输入二",
+        "draft": {
+          "prompt": "hello",
+          "model_id": "model-fixture",
+          "size": "1024x1024",
+          "seed": null,
+          "image_count": 1,
+          "grid_size": null,
+          "grid_output": null,
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "prompt_reference_names": {}
+        },
+        "references": {
+          "mode": null,
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": []
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": []
+      }
+    },
+    {
+      "name": "image selected version/unicode",
+      "node": {
+        "id": "node",
+        "kind": "image",
+        "generation_draft": {
+          "prompt": "原始提示",
+          "active_prompt_version_id": "v2",
+          "prompt_versions": [
+            {
+              "id": "v2",
+              "name": "输入二",
+              "prompt": "原始提示"
+            }
+          ],
+          "reference_asset_ids": [
+            "reference"
+          ]
+        }
+      },
+      "edges": [],
+      "resolved": [],
+      "arguments": {
+        "kind": "image",
+        "model_id": "model-fixture",
+        "prompt": "中文　正文",
+        "size": "1024x1024",
+        "seed": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "image",
+        "status": "complete",
+        "prompt_version_id": "v2",
+        "prompt_version_name": "输入二",
+        "draft": {
+          "prompt": "中文　正文",
+          "model_id": "model-fixture",
+          "size": "1024x1024",
+          "seed": null,
+          "image_count": 1,
+          "grid_size": null,
+          "grid_output": null,
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "prompt_reference_names": {}
+        },
+        "references": {
+          "mode": null,
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": []
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": []
+      }
+    },
+    {
+      "name": "image resolved edge/different",
+      "node": {
+        "id": "node",
+        "kind": "image"
+      },
+      "edges": [
+        {
+          "id": "edge",
+          "source_node_id": "source",
+          "target_node_id": "node"
+        }
+      ],
+      "resolved": [
+        {
+          "edge_id": "edge",
+          "node_id": "source",
+          "output_id": "exact-output",
+          "asset_id": "original",
+          "text": "原正文",
+          "version": 2
+        }
+      ],
+      "arguments": {
+        "kind": "image",
+        "model_id": "model-fixture",
+        "prompt": "submitted request",
+        "size": "1024x1024",
+        "seed": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "image",
+        "status": "complete",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "submitted request",
+          "model_id": "model-fixture",
+          "size": "1024x1024",
+          "seed": null,
+          "image_count": 1,
+          "grid_size": null,
+          "grid_output": null,
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "prompt_reference_names": {}
+        },
+        "references": {
+          "mode": null,
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": [
+            {
+              "id": "edge",
+              "source_node_id": "source",
+              "target_node_id": "node",
+              "binding": "fixed",
+              "output_id": "exact-output",
+              "purpose": "reference"
+            }
+          ]
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": [
+          {
+            "edge_id": "edge",
+            "node_id": "source",
+            "output_id": "exact-output",
+            "asset_id": "original",
+            "text": "原正文",
+            "version": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "image resolved edge/same-trim",
+      "node": {
+        "id": "node",
+        "kind": "image"
+      },
+      "edges": [
+        {
+          "id": "edge",
+          "source_node_id": "source",
+          "target_node_id": "node"
+        }
+      ],
+      "resolved": [
+        {
+          "edge_id": "edge",
+          "node_id": "source",
+          "output_id": "exact-output",
+          "asset_id": "original",
+          "text": "原正文",
+          "version": 2
+        }
+      ],
+      "arguments": {
+        "kind": "image",
+        "model_id": "model-fixture",
+        "prompt": "hello",
+        "size": "1024x1024",
+        "seed": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "image",
+        "status": "complete",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "hello",
+          "model_id": "model-fixture",
+          "size": "1024x1024",
+          "seed": null,
+          "image_count": 1,
+          "grid_size": null,
+          "grid_output": null,
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "prompt_reference_names": {}
+        },
+        "references": {
+          "mode": null,
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": [
+            {
+              "id": "edge",
+              "source_node_id": "source",
+              "target_node_id": "node",
+              "binding": "fixed",
+              "output_id": "exact-output",
+              "purpose": "reference"
+            }
+          ]
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": [
+          {
+            "edge_id": "edge",
+            "node_id": "source",
+            "output_id": "exact-output",
+            "asset_id": "original",
+            "text": "原正文",
+            "version": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "image resolved edge/unicode",
+      "node": {
+        "id": "node",
+        "kind": "image"
+      },
+      "edges": [
+        {
+          "id": "edge",
+          "source_node_id": "source",
+          "target_node_id": "node"
+        }
+      ],
+      "resolved": [
+        {
+          "edge_id": "edge",
+          "node_id": "source",
+          "output_id": "exact-output",
+          "asset_id": "original",
+          "text": "原正文",
+          "version": 2
+        }
+      ],
+      "arguments": {
+        "kind": "image",
+        "model_id": "model-fixture",
+        "prompt": "中文　正文",
+        "size": "1024x1024",
+        "seed": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "image",
+        "status": "complete",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "中文　正文",
+          "model_id": "model-fixture",
+          "size": "1024x1024",
+          "seed": null,
+          "image_count": 1,
+          "grid_size": null,
+          "grid_output": null,
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "prompt_reference_names": {}
+        },
+        "references": {
+          "mode": null,
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": [
+            {
+              "id": "edge",
+              "source_node_id": "source",
+              "target_node_id": "node",
+              "binding": "fixed",
+              "output_id": "exact-output",
+              "purpose": "reference"
+            }
+          ]
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": [
+          {
+            "edge_id": "edge",
+            "node_id": "source",
+            "output_id": "exact-output",
+            "asset_id": "original",
+            "text": "原正文",
+            "version": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "image partial edge/different",
+      "node": {
+        "id": "node",
+        "kind": "image"
+      },
+      "edges": [
+        {
+          "id": "edge",
+          "source_node_id": "source",
+          "target_node_id": "node"
+        }
+      ],
+      "resolved": [
+        {
+          "edge_id": "edge",
+          "node_id": "source",
+          "output_id": null,
+          "asset_id": "original",
+          "text": "原正文",
+          "version": 2
+        }
+      ],
+      "arguments": {
+        "kind": "image",
+        "model_id": "model-fixture",
+        "prompt": "submitted request",
+        "size": "1024x1024",
+        "seed": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "image",
+        "status": "partial",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "submitted request",
+          "model_id": "model-fixture",
+          "size": "1024x1024",
+          "seed": null,
+          "image_count": 1,
+          "grid_size": null,
+          "grid_output": null,
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "prompt_reference_names": {}
+        },
+        "references": {
+          "mode": null,
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": [
+            {
+              "id": "edge",
+              "source_node_id": "source",
+              "target_node_id": "node",
+              "binding": "final",
+              "output_id": null,
+              "purpose": "reference"
+            }
+          ]
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": [
+          {
+            "edge_id": "edge",
+            "node_id": "source",
+            "output_id": null,
+            "asset_id": "original",
+            "text": "原正文",
+            "version": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "image partial edge/same-trim",
+      "node": {
+        "id": "node",
+        "kind": "image"
+      },
+      "edges": [
+        {
+          "id": "edge",
+          "source_node_id": "source",
+          "target_node_id": "node"
+        }
+      ],
+      "resolved": [
+        {
+          "edge_id": "edge",
+          "node_id": "source",
+          "output_id": null,
+          "asset_id": "original",
+          "text": "原正文",
+          "version": 2
+        }
+      ],
+      "arguments": {
+        "kind": "image",
+        "model_id": "model-fixture",
+        "prompt": "hello",
+        "size": "1024x1024",
+        "seed": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "image",
+        "status": "partial",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "hello",
+          "model_id": "model-fixture",
+          "size": "1024x1024",
+          "seed": null,
+          "image_count": 1,
+          "grid_size": null,
+          "grid_output": null,
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "prompt_reference_names": {}
+        },
+        "references": {
+          "mode": null,
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": [
+            {
+              "id": "edge",
+              "source_node_id": "source",
+              "target_node_id": "node",
+              "binding": "final",
+              "output_id": null,
+              "purpose": "reference"
+            }
+          ]
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": [
+          {
+            "edge_id": "edge",
+            "node_id": "source",
+            "output_id": null,
+            "asset_id": "original",
+            "text": "原正文",
+            "version": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "image partial edge/unicode",
+      "node": {
+        "id": "node",
+        "kind": "image"
+      },
+      "edges": [
+        {
+          "id": "edge",
+          "source_node_id": "source",
+          "target_node_id": "node"
+        }
+      ],
+      "resolved": [
+        {
+          "edge_id": "edge",
+          "node_id": "source",
+          "output_id": null,
+          "asset_id": "original",
+          "text": "原正文",
+          "version": 2
+        }
+      ],
+      "arguments": {
+        "kind": "image",
+        "model_id": "model-fixture",
+        "prompt": "中文　正文",
+        "size": "1024x1024",
+        "seed": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "image",
+        "status": "partial",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "中文　正文",
+          "model_id": "model-fixture",
+          "size": "1024x1024",
+          "seed": null,
+          "image_count": 1,
+          "grid_size": null,
+          "grid_output": null,
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "prompt_reference_names": {}
+        },
+        "references": {
+          "mode": null,
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": [
+            {
+              "id": "edge",
+              "source_node_id": "source",
+              "target_node_id": "node",
+              "binding": "final",
+              "output_id": null,
+              "purpose": "reference"
+            }
+          ]
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": [
+          {
+            "edge_id": "edge",
+            "node_id": "source",
+            "output_id": null,
+            "asset_id": "original",
+            "text": "原正文",
+            "version": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "image null options/different",
+      "node": {
+        "id": "node",
+        "kind": "image",
+        "generation_draft": {
+          "prompt": "原始提示",
+          "size": null
+        }
+      },
+      "edges": [],
+      "resolved": [],
+      "arguments": {
+        "kind": "image",
+        "model_id": "model-fixture",
+        "prompt": "submitted request",
+        "size": "1024x1024",
+        "seed": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "image",
+        "status": "complete",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "submitted request",
+          "model_id": "model-fixture",
+          "size": "1024x1024",
+          "seed": null,
+          "image_count": 1,
+          "grid_size": null,
+          "grid_output": null,
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "prompt_reference_names": {}
+        },
+        "references": {
+          "mode": null,
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": []
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": []
+      }
+    },
+    {
+      "name": "image null options/same-trim",
+      "node": {
+        "id": "node",
+        "kind": "image",
+        "generation_draft": {
+          "prompt": "原始提示",
+          "size": null
+        }
+      },
+      "edges": [],
+      "resolved": [],
+      "arguments": {
+        "kind": "image",
+        "model_id": "model-fixture",
+        "prompt": "hello",
+        "size": "1024x1024",
+        "seed": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "image",
+        "status": "complete",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "hello",
+          "model_id": "model-fixture",
+          "size": "1024x1024",
+          "seed": null,
+          "image_count": 1,
+          "grid_size": null,
+          "grid_output": null,
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "prompt_reference_names": {}
+        },
+        "references": {
+          "mode": null,
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": []
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": []
+      }
+    },
+    {
+      "name": "image null options/unicode",
+      "node": {
+        "id": "node",
+        "kind": "image",
+        "generation_draft": {
+          "prompt": "原始提示",
+          "size": null
+        }
+      },
+      "edges": [],
+      "resolved": [],
+      "arguments": {
+        "kind": "image",
+        "model_id": "model-fixture",
+        "prompt": "中文　正文",
+        "size": "1024x1024",
+        "seed": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "image",
+        "status": "complete",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "中文　正文",
+          "model_id": "model-fixture",
+          "size": "1024x1024",
+          "seed": null,
+          "image_count": 1,
+          "grid_size": null,
+          "grid_output": null,
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "prompt_reference_names": {}
+        },
+        "references": {
+          "mode": null,
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": []
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": []
+      }
+    },
+    {
+      "name": "image foreign edge/different",
+      "node": {
+        "id": "node",
+        "kind": "image"
+      },
+      "edges": [
+        {
+          "id": "edge",
+          "source_node_id": "source",
+          "target_node_id": "other"
+        }
+      ],
+      "resolved": [
+        {
+          "edge_id": "edge",
+          "node_id": "source",
+          "output_id": "exact-output",
+          "asset_id": "original",
+          "text": "原正文",
+          "version": 2
+        }
+      ],
+      "arguments": {
+        "kind": "image",
+        "model_id": "model-fixture",
+        "prompt": "submitted request",
+        "size": "1024x1024",
+        "seed": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "image",
+        "status": "complete",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "submitted request",
+          "model_id": "model-fixture",
+          "size": "1024x1024",
+          "seed": null,
+          "image_count": 1,
+          "grid_size": null,
+          "grid_output": null,
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "prompt_reference_names": {}
+        },
+        "references": {
+          "mode": null,
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": []
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": [
+          {
+            "edge_id": "edge",
+            "node_id": "source",
+            "output_id": "exact-output",
+            "asset_id": "original",
+            "text": "原正文",
+            "version": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "image foreign edge/same-trim",
+      "node": {
+        "id": "node",
+        "kind": "image"
+      },
+      "edges": [
+        {
+          "id": "edge",
+          "source_node_id": "source",
+          "target_node_id": "other"
+        }
+      ],
+      "resolved": [
+        {
+          "edge_id": "edge",
+          "node_id": "source",
+          "output_id": "exact-output",
+          "asset_id": "original",
+          "text": "原正文",
+          "version": 2
+        }
+      ],
+      "arguments": {
+        "kind": "image",
+        "model_id": "model-fixture",
+        "prompt": "hello",
+        "size": "1024x1024",
+        "seed": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "image",
+        "status": "complete",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "hello",
+          "model_id": "model-fixture",
+          "size": "1024x1024",
+          "seed": null,
+          "image_count": 1,
+          "grid_size": null,
+          "grid_output": null,
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "prompt_reference_names": {}
+        },
+        "references": {
+          "mode": null,
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": []
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": [
+          {
+            "edge_id": "edge",
+            "node_id": "source",
+            "output_id": "exact-output",
+            "asset_id": "original",
+            "text": "原正文",
+            "version": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "image foreign edge/unicode",
+      "node": {
+        "id": "node",
+        "kind": "image"
+      },
+      "edges": [
+        {
+          "id": "edge",
+          "source_node_id": "source",
+          "target_node_id": "other"
+        }
+      ],
+      "resolved": [
+        {
+          "edge_id": "edge",
+          "node_id": "source",
+          "output_id": "exact-output",
+          "asset_id": "original",
+          "text": "原正文",
+          "version": 2
+        }
+      ],
+      "arguments": {
+        "kind": "image",
+        "model_id": "model-fixture",
+        "prompt": "中文　正文",
+        "size": "1024x1024",
+        "seed": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "image",
+        "status": "complete",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "中文　正文",
+          "model_id": "model-fixture",
+          "size": "1024x1024",
+          "seed": null,
+          "image_count": 1,
+          "grid_size": null,
+          "grid_output": null,
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "prompt_reference_names": {}
+        },
+        "references": {
+          "mode": null,
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": []
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": [
+          {
+            "edge_id": "edge",
+            "node_id": "source",
+            "output_id": "exact-output",
+            "asset_id": "original",
+            "text": "原正文",
+            "version": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "image big integer extension/different",
+      "node": {
+        "id": "node",
+        "kind": "image"
+      },
+      "edges": [
+        {
+          "id": "edge",
+          "source_node_id": "source",
+          "target_node_id": "node"
+        }
+      ],
+      "resolved": [
+        {
+          "edge_id": "edge",
+          "node_id": "source",
+          "output_id": "exact-output",
+          "asset_id": "original",
+          "text": "原正文",
+          "version": 2,
+          "opaque_id": 9007199254740993
+        }
+      ],
+      "arguments": {
+        "kind": "image",
+        "model_id": "model-fixture",
+        "prompt": "submitted request",
+        "size": "1024x1024",
+        "seed": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "image",
+        "status": "complete",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "submitted request",
+          "model_id": "model-fixture",
+          "size": "1024x1024",
+          "seed": null,
+          "image_count": 1,
+          "grid_size": null,
+          "grid_output": null,
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "prompt_reference_names": {}
+        },
+        "references": {
+          "mode": null,
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": [
+            {
+              "id": "edge",
+              "source_node_id": "source",
+              "target_node_id": "node",
+              "binding": "fixed",
+              "output_id": "exact-output",
+              "purpose": "reference"
+            }
+          ]
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": [
+          {
+            "edge_id": "edge",
+            "node_id": "source",
+            "output_id": "exact-output",
+            "asset_id": "original",
+            "text": "原正文",
+            "version": 2,
+            "opaque_id": 9007199254740993
+          }
+        ]
+      }
+    },
+    {
+      "name": "image big integer extension/same-trim",
+      "node": {
+        "id": "node",
+        "kind": "image"
+      },
+      "edges": [
+        {
+          "id": "edge",
+          "source_node_id": "source",
+          "target_node_id": "node"
+        }
+      ],
+      "resolved": [
+        {
+          "edge_id": "edge",
+          "node_id": "source",
+          "output_id": "exact-output",
+          "asset_id": "original",
+          "text": "原正文",
+          "version": 2,
+          "opaque_id": 9007199254740993
+        }
+      ],
+      "arguments": {
+        "kind": "image",
+        "model_id": "model-fixture",
+        "prompt": "hello",
+        "size": "1024x1024",
+        "seed": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "image",
+        "status": "complete",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "hello",
+          "model_id": "model-fixture",
+          "size": "1024x1024",
+          "seed": null,
+          "image_count": 1,
+          "grid_size": null,
+          "grid_output": null,
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "prompt_reference_names": {}
+        },
+        "references": {
+          "mode": null,
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": [
+            {
+              "id": "edge",
+              "source_node_id": "source",
+              "target_node_id": "node",
+              "binding": "fixed",
+              "output_id": "exact-output",
+              "purpose": "reference"
+            }
+          ]
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": [
+          {
+            "edge_id": "edge",
+            "node_id": "source",
+            "output_id": "exact-output",
+            "asset_id": "original",
+            "text": "原正文",
+            "version": 2,
+            "opaque_id": 9007199254740993
+          }
+        ]
+      }
+    },
+    {
+      "name": "image big integer extension/unicode",
+      "node": {
+        "id": "node",
+        "kind": "image"
+      },
+      "edges": [
+        {
+          "id": "edge",
+          "source_node_id": "source",
+          "target_node_id": "node"
+        }
+      ],
+      "resolved": [
+        {
+          "edge_id": "edge",
+          "node_id": "source",
+          "output_id": "exact-output",
+          "asset_id": "original",
+          "text": "原正文",
+          "version": 2,
+          "opaque_id": 9007199254740993
+        }
+      ],
+      "arguments": {
+        "kind": "image",
+        "model_id": "model-fixture",
+        "prompt": "中文　正文",
+        "size": "1024x1024",
+        "seed": null,
+        "reference_asset_id": null,
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "image",
+        "status": "complete",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "中文　正文",
+          "model_id": "model-fixture",
+          "size": "1024x1024",
+          "seed": null,
+          "image_count": 1,
+          "grid_size": null,
+          "grid_output": null,
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "prompt_reference_names": {}
+        },
+        "references": {
+          "mode": null,
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": [
+            {
+              "id": "edge",
+              "source_node_id": "source",
+              "target_node_id": "node",
+              "binding": "fixed",
+              "output_id": "exact-output",
+              "purpose": "reference"
+            }
+          ]
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": [
+          {
+            "edge_id": "edge",
+            "node_id": "source",
+            "output_id": "exact-output",
+            "asset_id": "original",
+            "text": "原正文",
+            "version": 2,
+            "opaque_id": 9007199254740993
+          }
+        ]
+      }
+    },
+    {
+      "name": "video empty/different",
+      "node": {
+        "id": "node",
+        "kind": "video"
+      },
+      "edges": [],
+      "resolved": [],
+      "arguments": {
+        "kind": "video",
+        "model_id": "model-fixture",
+        "prompt": "submitted request",
+        "mode": "text",
+        "duration": 5,
+        "resolution": null,
+        "ratio": null,
+        "watermark": null,
+        "generate_audio": null,
+        "first_frame_asset_id": null,
+        "last_frame_asset_id": null,
+        "reference_asset_ids": [],
+        "audio_asset_ids": [],
+        "video_asset_ids": [],
+        "workflow_parameters": null,
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "video",
+        "status": "complete",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "submitted request",
+          "model_id": "model-fixture",
+          "mode": "text",
+          "duration": 5,
+          "resolution": "720p",
+          "ratio": "16:9",
+          "watermark": true,
+          "generate_audio": false,
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "reference_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "workflow_parameters": null,
+          "prompt_reference_names": {}
+        },
+        "references": {
+          "mode": "text",
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": []
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": []
+      }
+    },
+    {
+      "name": "video empty/same-trim",
+      "node": {
+        "id": "node",
+        "kind": "video"
+      },
+      "edges": [],
+      "resolved": [],
+      "arguments": {
+        "kind": "video",
+        "model_id": "model-fixture",
+        "prompt": "hello",
+        "mode": "text",
+        "duration": 5,
+        "resolution": null,
+        "ratio": null,
+        "watermark": null,
+        "generate_audio": null,
+        "first_frame_asset_id": null,
+        "last_frame_asset_id": null,
+        "reference_asset_ids": [],
+        "audio_asset_ids": [],
+        "video_asset_ids": [],
+        "workflow_parameters": null,
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "video",
+        "status": "complete",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "hello",
+          "model_id": "model-fixture",
+          "mode": "text",
+          "duration": 5,
+          "resolution": "720p",
+          "ratio": "16:9",
+          "watermark": true,
+          "generate_audio": false,
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "reference_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "workflow_parameters": null,
+          "prompt_reference_names": {}
+        },
+        "references": {
+          "mode": "text",
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": []
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": []
+      }
+    },
+    {
+      "name": "video empty/unicode",
+      "node": {
+        "id": "node",
+        "kind": "video"
+      },
+      "edges": [],
+      "resolved": [],
+      "arguments": {
+        "kind": "video",
+        "model_id": "model-fixture",
+        "prompt": "中文　正文",
+        "mode": "text",
+        "duration": 5,
+        "resolution": null,
+        "ratio": null,
+        "watermark": null,
+        "generate_audio": null,
+        "first_frame_asset_id": null,
+        "last_frame_asset_id": null,
+        "reference_asset_ids": [],
+        "audio_asset_ids": [],
+        "video_asset_ids": [],
+        "workflow_parameters": null,
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "video",
+        "status": "complete",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "中文　正文",
+          "model_id": "model-fixture",
+          "mode": "text",
+          "duration": 5,
+          "resolution": "720p",
+          "ratio": "16:9",
+          "watermark": true,
+          "generate_audio": false,
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "reference_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "workflow_parameters": null,
+          "prompt_reference_names": {}
+        },
+        "references": {
+          "mode": "text",
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": []
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": []
+      }
+    },
+    {
+      "name": "video selected version/different",
+      "node": {
+        "id": "node",
+        "kind": "video",
+        "generation_draft": {
+          "prompt": "原始提示",
+          "active_prompt_version_id": "v2",
+          "prompt_versions": [
+            {
+              "id": "v2",
+              "name": "输入二",
+              "prompt": "原始提示"
+            }
+          ],
+          "reference_asset_ids": [
+            "reference"
+          ]
+        }
+      },
+      "edges": [],
+      "resolved": [],
+      "arguments": {
+        "kind": "video",
+        "model_id": "model-fixture",
+        "prompt": "submitted request",
+        "mode": "text",
+        "duration": 5,
+        "resolution": null,
+        "ratio": null,
+        "watermark": null,
+        "generate_audio": null,
+        "first_frame_asset_id": null,
+        "last_frame_asset_id": null,
+        "reference_asset_ids": [],
+        "audio_asset_ids": [],
+        "video_asset_ids": [],
+        "workflow_parameters": null,
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "video",
+        "status": "complete",
+        "prompt_version_id": "v2",
+        "prompt_version_name": "输入二",
+        "draft": {
+          "prompt": "submitted request",
+          "model_id": "model-fixture",
+          "mode": "text",
+          "duration": 5,
+          "resolution": "720p",
+          "ratio": "16:9",
+          "watermark": true,
+          "generate_audio": false,
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "reference_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "workflow_parameters": null,
+          "prompt_reference_names": {}
+        },
+        "references": {
+          "mode": "text",
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": []
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": []
+      }
+    },
+    {
+      "name": "video selected version/same-trim",
+      "node": {
+        "id": "node",
+        "kind": "video",
+        "generation_draft": {
+          "prompt": "原始提示",
+          "active_prompt_version_id": "v2",
+          "prompt_versions": [
+            {
+              "id": "v2",
+              "name": "输入二",
+              "prompt": "原始提示"
+            }
+          ],
+          "reference_asset_ids": [
+            "reference"
+          ]
+        }
+      },
+      "edges": [],
+      "resolved": [],
+      "arguments": {
+        "kind": "video",
+        "model_id": "model-fixture",
+        "prompt": "hello",
+        "mode": "text",
+        "duration": 5,
+        "resolution": null,
+        "ratio": null,
+        "watermark": null,
+        "generate_audio": null,
+        "first_frame_asset_id": null,
+        "last_frame_asset_id": null,
+        "reference_asset_ids": [],
+        "audio_asset_ids": [],
+        "video_asset_ids": [],
+        "workflow_parameters": null,
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "video",
+        "status": "complete",
+        "prompt_version_id": "v2",
+        "prompt_version_name": "输入二",
+        "draft": {
+          "prompt": "hello",
+          "model_id": "model-fixture",
+          "mode": "text",
+          "duration": 5,
+          "resolution": "720p",
+          "ratio": "16:9",
+          "watermark": true,
+          "generate_audio": false,
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "reference_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "workflow_parameters": null,
+          "prompt_reference_names": {}
+        },
+        "references": {
+          "mode": "text",
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": []
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": []
+      }
+    },
+    {
+      "name": "video selected version/unicode",
+      "node": {
+        "id": "node",
+        "kind": "video",
+        "generation_draft": {
+          "prompt": "原始提示",
+          "active_prompt_version_id": "v2",
+          "prompt_versions": [
+            {
+              "id": "v2",
+              "name": "输入二",
+              "prompt": "原始提示"
+            }
+          ],
+          "reference_asset_ids": [
+            "reference"
+          ]
+        }
+      },
+      "edges": [],
+      "resolved": [],
+      "arguments": {
+        "kind": "video",
+        "model_id": "model-fixture",
+        "prompt": "中文　正文",
+        "mode": "text",
+        "duration": 5,
+        "resolution": null,
+        "ratio": null,
+        "watermark": null,
+        "generate_audio": null,
+        "first_frame_asset_id": null,
+        "last_frame_asset_id": null,
+        "reference_asset_ids": [],
+        "audio_asset_ids": [],
+        "video_asset_ids": [],
+        "workflow_parameters": null,
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "video",
+        "status": "complete",
+        "prompt_version_id": "v2",
+        "prompt_version_name": "输入二",
+        "draft": {
+          "prompt": "中文　正文",
+          "model_id": "model-fixture",
+          "mode": "text",
+          "duration": 5,
+          "resolution": "720p",
+          "ratio": "16:9",
+          "watermark": true,
+          "generate_audio": false,
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "reference_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "workflow_parameters": null,
+          "prompt_reference_names": {}
+        },
+        "references": {
+          "mode": "text",
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": []
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": []
+      }
+    },
+    {
+      "name": "video resolved edge/different",
+      "node": {
+        "id": "node",
+        "kind": "video"
+      },
+      "edges": [
+        {
+          "id": "edge",
+          "source_node_id": "source",
+          "target_node_id": "node"
+        }
+      ],
+      "resolved": [
+        {
+          "edge_id": "edge",
+          "node_id": "source",
+          "output_id": "exact-output",
+          "asset_id": "original",
+          "text": "原正文",
+          "version": 2
+        }
+      ],
+      "arguments": {
+        "kind": "video",
+        "model_id": "model-fixture",
+        "prompt": "submitted request",
+        "mode": "text",
+        "duration": 5,
+        "resolution": null,
+        "ratio": null,
+        "watermark": null,
+        "generate_audio": null,
+        "first_frame_asset_id": null,
+        "last_frame_asset_id": null,
+        "reference_asset_ids": [],
+        "audio_asset_ids": [],
+        "video_asset_ids": [],
+        "workflow_parameters": null,
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "video",
+        "status": "complete",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "submitted request",
+          "model_id": "model-fixture",
+          "mode": "text",
+          "duration": 5,
+          "resolution": "720p",
+          "ratio": "16:9",
+          "watermark": true,
+          "generate_audio": false,
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "reference_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "workflow_parameters": null,
+          "prompt_reference_names": {}
+        },
+        "references": {
+          "mode": "text",
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": [
+            {
+              "id": "edge",
+              "source_node_id": "source",
+              "target_node_id": "node",
+              "binding": "fixed",
+              "output_id": "exact-output",
+              "purpose": "reference"
+            }
+          ]
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": [
+          {
+            "edge_id": "edge",
+            "node_id": "source",
+            "output_id": "exact-output",
+            "asset_id": "original",
+            "text": "原正文",
+            "version": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "video resolved edge/same-trim",
+      "node": {
+        "id": "node",
+        "kind": "video"
+      },
+      "edges": [
+        {
+          "id": "edge",
+          "source_node_id": "source",
+          "target_node_id": "node"
+        }
+      ],
+      "resolved": [
+        {
+          "edge_id": "edge",
+          "node_id": "source",
+          "output_id": "exact-output",
+          "asset_id": "original",
+          "text": "原正文",
+          "version": 2
+        }
+      ],
+      "arguments": {
+        "kind": "video",
+        "model_id": "model-fixture",
+        "prompt": "hello",
+        "mode": "text",
+        "duration": 5,
+        "resolution": null,
+        "ratio": null,
+        "watermark": null,
+        "generate_audio": null,
+        "first_frame_asset_id": null,
+        "last_frame_asset_id": null,
+        "reference_asset_ids": [],
+        "audio_asset_ids": [],
+        "video_asset_ids": [],
+        "workflow_parameters": null,
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "video",
+        "status": "complete",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "hello",
+          "model_id": "model-fixture",
+          "mode": "text",
+          "duration": 5,
+          "resolution": "720p",
+          "ratio": "16:9",
+          "watermark": true,
+          "generate_audio": false,
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "reference_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "workflow_parameters": null,
+          "prompt_reference_names": {}
+        },
+        "references": {
+          "mode": "text",
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": [
+            {
+              "id": "edge",
+              "source_node_id": "source",
+              "target_node_id": "node",
+              "binding": "fixed",
+              "output_id": "exact-output",
+              "purpose": "reference"
+            }
+          ]
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": [
+          {
+            "edge_id": "edge",
+            "node_id": "source",
+            "output_id": "exact-output",
+            "asset_id": "original",
+            "text": "原正文",
+            "version": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "video resolved edge/unicode",
+      "node": {
+        "id": "node",
+        "kind": "video"
+      },
+      "edges": [
+        {
+          "id": "edge",
+          "source_node_id": "source",
+          "target_node_id": "node"
+        }
+      ],
+      "resolved": [
+        {
+          "edge_id": "edge",
+          "node_id": "source",
+          "output_id": "exact-output",
+          "asset_id": "original",
+          "text": "原正文",
+          "version": 2
+        }
+      ],
+      "arguments": {
+        "kind": "video",
+        "model_id": "model-fixture",
+        "prompt": "中文　正文",
+        "mode": "text",
+        "duration": 5,
+        "resolution": null,
+        "ratio": null,
+        "watermark": null,
+        "generate_audio": null,
+        "first_frame_asset_id": null,
+        "last_frame_asset_id": null,
+        "reference_asset_ids": [],
+        "audio_asset_ids": [],
+        "video_asset_ids": [],
+        "workflow_parameters": null,
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "video",
+        "status": "complete",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "中文　正文",
+          "model_id": "model-fixture",
+          "mode": "text",
+          "duration": 5,
+          "resolution": "720p",
+          "ratio": "16:9",
+          "watermark": true,
+          "generate_audio": false,
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "reference_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "workflow_parameters": null,
+          "prompt_reference_names": {}
+        },
+        "references": {
+          "mode": "text",
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": [
+            {
+              "id": "edge",
+              "source_node_id": "source",
+              "target_node_id": "node",
+              "binding": "fixed",
+              "output_id": "exact-output",
+              "purpose": "reference"
+            }
+          ]
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": [
+          {
+            "edge_id": "edge",
+            "node_id": "source",
+            "output_id": "exact-output",
+            "asset_id": "original",
+            "text": "原正文",
+            "version": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "video partial edge/different",
+      "node": {
+        "id": "node",
+        "kind": "video"
+      },
+      "edges": [
+        {
+          "id": "edge",
+          "source_node_id": "source",
+          "target_node_id": "node"
+        }
+      ],
+      "resolved": [
+        {
+          "edge_id": "edge",
+          "node_id": "source",
+          "output_id": null,
+          "asset_id": "original",
+          "text": "原正文",
+          "version": 2
+        }
+      ],
+      "arguments": {
+        "kind": "video",
+        "model_id": "model-fixture",
+        "prompt": "submitted request",
+        "mode": "text",
+        "duration": 5,
+        "resolution": null,
+        "ratio": null,
+        "watermark": null,
+        "generate_audio": null,
+        "first_frame_asset_id": null,
+        "last_frame_asset_id": null,
+        "reference_asset_ids": [],
+        "audio_asset_ids": [],
+        "video_asset_ids": [],
+        "workflow_parameters": null,
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "video",
+        "status": "partial",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "submitted request",
+          "model_id": "model-fixture",
+          "mode": "text",
+          "duration": 5,
+          "resolution": "720p",
+          "ratio": "16:9",
+          "watermark": true,
+          "generate_audio": false,
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "reference_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "workflow_parameters": null,
+          "prompt_reference_names": {}
+        },
+        "references": {
+          "mode": "text",
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": [
+            {
+              "id": "edge",
+              "source_node_id": "source",
+              "target_node_id": "node",
+              "binding": "final",
+              "output_id": null,
+              "purpose": "reference"
+            }
+          ]
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": [
+          {
+            "edge_id": "edge",
+            "node_id": "source",
+            "output_id": null,
+            "asset_id": "original",
+            "text": "原正文",
+            "version": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "video partial edge/same-trim",
+      "node": {
+        "id": "node",
+        "kind": "video"
+      },
+      "edges": [
+        {
+          "id": "edge",
+          "source_node_id": "source",
+          "target_node_id": "node"
+        }
+      ],
+      "resolved": [
+        {
+          "edge_id": "edge",
+          "node_id": "source",
+          "output_id": null,
+          "asset_id": "original",
+          "text": "原正文",
+          "version": 2
+        }
+      ],
+      "arguments": {
+        "kind": "video",
+        "model_id": "model-fixture",
+        "prompt": "hello",
+        "mode": "text",
+        "duration": 5,
+        "resolution": null,
+        "ratio": null,
+        "watermark": null,
+        "generate_audio": null,
+        "first_frame_asset_id": null,
+        "last_frame_asset_id": null,
+        "reference_asset_ids": [],
+        "audio_asset_ids": [],
+        "video_asset_ids": [],
+        "workflow_parameters": null,
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "video",
+        "status": "partial",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "hello",
+          "model_id": "model-fixture",
+          "mode": "text",
+          "duration": 5,
+          "resolution": "720p",
+          "ratio": "16:9",
+          "watermark": true,
+          "generate_audio": false,
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "reference_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "workflow_parameters": null,
+          "prompt_reference_names": {}
+        },
+        "references": {
+          "mode": "text",
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": [
+            {
+              "id": "edge",
+              "source_node_id": "source",
+              "target_node_id": "node",
+              "binding": "final",
+              "output_id": null,
+              "purpose": "reference"
+            }
+          ]
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": [
+          {
+            "edge_id": "edge",
+            "node_id": "source",
+            "output_id": null,
+            "asset_id": "original",
+            "text": "原正文",
+            "version": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "video partial edge/unicode",
+      "node": {
+        "id": "node",
+        "kind": "video"
+      },
+      "edges": [
+        {
+          "id": "edge",
+          "source_node_id": "source",
+          "target_node_id": "node"
+        }
+      ],
+      "resolved": [
+        {
+          "edge_id": "edge",
+          "node_id": "source",
+          "output_id": null,
+          "asset_id": "original",
+          "text": "原正文",
+          "version": 2
+        }
+      ],
+      "arguments": {
+        "kind": "video",
+        "model_id": "model-fixture",
+        "prompt": "中文　正文",
+        "mode": "text",
+        "duration": 5,
+        "resolution": null,
+        "ratio": null,
+        "watermark": null,
+        "generate_audio": null,
+        "first_frame_asset_id": null,
+        "last_frame_asset_id": null,
+        "reference_asset_ids": [],
+        "audio_asset_ids": [],
+        "video_asset_ids": [],
+        "workflow_parameters": null,
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "video",
+        "status": "partial",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "中文　正文",
+          "model_id": "model-fixture",
+          "mode": "text",
+          "duration": 5,
+          "resolution": "720p",
+          "ratio": "16:9",
+          "watermark": true,
+          "generate_audio": false,
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "reference_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "workflow_parameters": null,
+          "prompt_reference_names": {}
+        },
+        "references": {
+          "mode": "text",
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": [
+            {
+              "id": "edge",
+              "source_node_id": "source",
+              "target_node_id": "node",
+              "binding": "final",
+              "output_id": null,
+              "purpose": "reference"
+            }
+          ]
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": [
+          {
+            "edge_id": "edge",
+            "node_id": "source",
+            "output_id": null,
+            "asset_id": "original",
+            "text": "原正文",
+            "version": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "video null options/different",
+      "node": {
+        "id": "node",
+        "kind": "video",
+        "generation_draft": {
+          "prompt": "原始提示",
+          "duration": null
+        }
+      },
+      "edges": [],
+      "resolved": [],
+      "arguments": {
+        "kind": "video",
+        "model_id": "model-fixture",
+        "prompt": "submitted request",
+        "mode": "text",
+        "duration": 5,
+        "resolution": null,
+        "ratio": null,
+        "watermark": null,
+        "generate_audio": null,
+        "first_frame_asset_id": null,
+        "last_frame_asset_id": null,
+        "reference_asset_ids": [],
+        "audio_asset_ids": [],
+        "video_asset_ids": [],
+        "workflow_parameters": null,
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "video",
+        "status": "complete",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "submitted request",
+          "model_id": "model-fixture",
+          "mode": "text",
+          "duration": 5,
+          "resolution": "720p",
+          "ratio": "16:9",
+          "watermark": true,
+          "generate_audio": false,
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "reference_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "workflow_parameters": null,
+          "prompt_reference_names": {}
+        },
+        "references": {
+          "mode": "text",
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": []
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": []
+      }
+    },
+    {
+      "name": "video null options/same-trim",
+      "node": {
+        "id": "node",
+        "kind": "video",
+        "generation_draft": {
+          "prompt": "原始提示",
+          "duration": null
+        }
+      },
+      "edges": [],
+      "resolved": [],
+      "arguments": {
+        "kind": "video",
+        "model_id": "model-fixture",
+        "prompt": "hello",
+        "mode": "text",
+        "duration": 5,
+        "resolution": null,
+        "ratio": null,
+        "watermark": null,
+        "generate_audio": null,
+        "first_frame_asset_id": null,
+        "last_frame_asset_id": null,
+        "reference_asset_ids": [],
+        "audio_asset_ids": [],
+        "video_asset_ids": [],
+        "workflow_parameters": null,
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "video",
+        "status": "complete",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "hello",
+          "model_id": "model-fixture",
+          "mode": "text",
+          "duration": 5,
+          "resolution": "720p",
+          "ratio": "16:9",
+          "watermark": true,
+          "generate_audio": false,
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "reference_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "workflow_parameters": null,
+          "prompt_reference_names": {}
+        },
+        "references": {
+          "mode": "text",
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": []
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": []
+      }
+    },
+    {
+      "name": "video null options/unicode",
+      "node": {
+        "id": "node",
+        "kind": "video",
+        "generation_draft": {
+          "prompt": "原始提示",
+          "duration": null
+        }
+      },
+      "edges": [],
+      "resolved": [],
+      "arguments": {
+        "kind": "video",
+        "model_id": "model-fixture",
+        "prompt": "中文　正文",
+        "mode": "text",
+        "duration": 5,
+        "resolution": null,
+        "ratio": null,
+        "watermark": null,
+        "generate_audio": null,
+        "first_frame_asset_id": null,
+        "last_frame_asset_id": null,
+        "reference_asset_ids": [],
+        "audio_asset_ids": [],
+        "video_asset_ids": [],
+        "workflow_parameters": null,
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "video",
+        "status": "complete",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "中文　正文",
+          "model_id": "model-fixture",
+          "mode": "text",
+          "duration": 5,
+          "resolution": "720p",
+          "ratio": "16:9",
+          "watermark": true,
+          "generate_audio": false,
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "reference_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "workflow_parameters": null,
+          "prompt_reference_names": {}
+        },
+        "references": {
+          "mode": "text",
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": []
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": []
+      }
+    },
+    {
+      "name": "video foreign edge/different",
+      "node": {
+        "id": "node",
+        "kind": "video"
+      },
+      "edges": [
+        {
+          "id": "edge",
+          "source_node_id": "source",
+          "target_node_id": "other"
+        }
+      ],
+      "resolved": [
+        {
+          "edge_id": "edge",
+          "node_id": "source",
+          "output_id": "exact-output",
+          "asset_id": "original",
+          "text": "原正文",
+          "version": 2
+        }
+      ],
+      "arguments": {
+        "kind": "video",
+        "model_id": "model-fixture",
+        "prompt": "submitted request",
+        "mode": "text",
+        "duration": 5,
+        "resolution": null,
+        "ratio": null,
+        "watermark": null,
+        "generate_audio": null,
+        "first_frame_asset_id": null,
+        "last_frame_asset_id": null,
+        "reference_asset_ids": [],
+        "audio_asset_ids": [],
+        "video_asset_ids": [],
+        "workflow_parameters": null,
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "video",
+        "status": "complete",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "submitted request",
+          "model_id": "model-fixture",
+          "mode": "text",
+          "duration": 5,
+          "resolution": "720p",
+          "ratio": "16:9",
+          "watermark": true,
+          "generate_audio": false,
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "reference_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "workflow_parameters": null,
+          "prompt_reference_names": {}
+        },
+        "references": {
+          "mode": "text",
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": []
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": [
+          {
+            "edge_id": "edge",
+            "node_id": "source",
+            "output_id": "exact-output",
+            "asset_id": "original",
+            "text": "原正文",
+            "version": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "video foreign edge/same-trim",
+      "node": {
+        "id": "node",
+        "kind": "video"
+      },
+      "edges": [
+        {
+          "id": "edge",
+          "source_node_id": "source",
+          "target_node_id": "other"
+        }
+      ],
+      "resolved": [
+        {
+          "edge_id": "edge",
+          "node_id": "source",
+          "output_id": "exact-output",
+          "asset_id": "original",
+          "text": "原正文",
+          "version": 2
+        }
+      ],
+      "arguments": {
+        "kind": "video",
+        "model_id": "model-fixture",
+        "prompt": "hello",
+        "mode": "text",
+        "duration": 5,
+        "resolution": null,
+        "ratio": null,
+        "watermark": null,
+        "generate_audio": null,
+        "first_frame_asset_id": null,
+        "last_frame_asset_id": null,
+        "reference_asset_ids": [],
+        "audio_asset_ids": [],
+        "video_asset_ids": [],
+        "workflow_parameters": null,
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "video",
+        "status": "complete",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "hello",
+          "model_id": "model-fixture",
+          "mode": "text",
+          "duration": 5,
+          "resolution": "720p",
+          "ratio": "16:9",
+          "watermark": true,
+          "generate_audio": false,
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "reference_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "workflow_parameters": null,
+          "prompt_reference_names": {}
+        },
+        "references": {
+          "mode": "text",
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": []
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": [
+          {
+            "edge_id": "edge",
+            "node_id": "source",
+            "output_id": "exact-output",
+            "asset_id": "original",
+            "text": "原正文",
+            "version": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "video foreign edge/unicode",
+      "node": {
+        "id": "node",
+        "kind": "video"
+      },
+      "edges": [
+        {
+          "id": "edge",
+          "source_node_id": "source",
+          "target_node_id": "other"
+        }
+      ],
+      "resolved": [
+        {
+          "edge_id": "edge",
+          "node_id": "source",
+          "output_id": "exact-output",
+          "asset_id": "original",
+          "text": "原正文",
+          "version": 2
+        }
+      ],
+      "arguments": {
+        "kind": "video",
+        "model_id": "model-fixture",
+        "prompt": "中文　正文",
+        "mode": "text",
+        "duration": 5,
+        "resolution": null,
+        "ratio": null,
+        "watermark": null,
+        "generate_audio": null,
+        "first_frame_asset_id": null,
+        "last_frame_asset_id": null,
+        "reference_asset_ids": [],
+        "audio_asset_ids": [],
+        "video_asset_ids": [],
+        "workflow_parameters": null,
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "video",
+        "status": "complete",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "中文　正文",
+          "model_id": "model-fixture",
+          "mode": "text",
+          "duration": 5,
+          "resolution": "720p",
+          "ratio": "16:9",
+          "watermark": true,
+          "generate_audio": false,
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "reference_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "workflow_parameters": null,
+          "prompt_reference_names": {}
+        },
+        "references": {
+          "mode": "text",
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": []
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": [
+          {
+            "edge_id": "edge",
+            "node_id": "source",
+            "output_id": "exact-output",
+            "asset_id": "original",
+            "text": "原正文",
+            "version": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "video big integer extension/different",
+      "node": {
+        "id": "node",
+        "kind": "video"
+      },
+      "edges": [
+        {
+          "id": "edge",
+          "source_node_id": "source",
+          "target_node_id": "node"
+        }
+      ],
+      "resolved": [
+        {
+          "edge_id": "edge",
+          "node_id": "source",
+          "output_id": "exact-output",
+          "asset_id": "original",
+          "text": "原正文",
+          "version": 2,
+          "opaque_id": 9007199254740993
+        }
+      ],
+      "arguments": {
+        "kind": "video",
+        "model_id": "model-fixture",
+        "prompt": "submitted request",
+        "mode": "text",
+        "duration": 5,
+        "resolution": null,
+        "ratio": null,
+        "watermark": null,
+        "generate_audio": null,
+        "first_frame_asset_id": null,
+        "last_frame_asset_id": null,
+        "reference_asset_ids": [],
+        "audio_asset_ids": [],
+        "video_asset_ids": [],
+        "workflow_parameters": null,
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "video",
+        "status": "complete",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "submitted request",
+          "model_id": "model-fixture",
+          "mode": "text",
+          "duration": 5,
+          "resolution": "720p",
+          "ratio": "16:9",
+          "watermark": true,
+          "generate_audio": false,
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "reference_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "workflow_parameters": null,
+          "prompt_reference_names": {}
+        },
+        "references": {
+          "mode": "text",
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": [
+            {
+              "id": "edge",
+              "source_node_id": "source",
+              "target_node_id": "node",
+              "binding": "fixed",
+              "output_id": "exact-output",
+              "purpose": "reference"
+            }
+          ]
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": [
+          {
+            "edge_id": "edge",
+            "node_id": "source",
+            "output_id": "exact-output",
+            "asset_id": "original",
+            "text": "原正文",
+            "version": 2,
+            "opaque_id": 9007199254740993
+          }
+        ]
+      }
+    },
+    {
+      "name": "video big integer extension/same-trim",
+      "node": {
+        "id": "node",
+        "kind": "video"
+      },
+      "edges": [
+        {
+          "id": "edge",
+          "source_node_id": "source",
+          "target_node_id": "node"
+        }
+      ],
+      "resolved": [
+        {
+          "edge_id": "edge",
+          "node_id": "source",
+          "output_id": "exact-output",
+          "asset_id": "original",
+          "text": "原正文",
+          "version": 2,
+          "opaque_id": 9007199254740993
+        }
+      ],
+      "arguments": {
+        "kind": "video",
+        "model_id": "model-fixture",
+        "prompt": "hello",
+        "mode": "text",
+        "duration": 5,
+        "resolution": null,
+        "ratio": null,
+        "watermark": null,
+        "generate_audio": null,
+        "first_frame_asset_id": null,
+        "last_frame_asset_id": null,
+        "reference_asset_ids": [],
+        "audio_asset_ids": [],
+        "video_asset_ids": [],
+        "workflow_parameters": null,
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "video",
+        "status": "complete",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "hello",
+          "model_id": "model-fixture",
+          "mode": "text",
+          "duration": 5,
+          "resolution": "720p",
+          "ratio": "16:9",
+          "watermark": true,
+          "generate_audio": false,
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "reference_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "workflow_parameters": null,
+          "prompt_reference_names": {}
+        },
+        "references": {
+          "mode": "text",
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": [
+            {
+              "id": "edge",
+              "source_node_id": "source",
+              "target_node_id": "node",
+              "binding": "fixed",
+              "output_id": "exact-output",
+              "purpose": "reference"
+            }
+          ]
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": [
+          {
+            "edge_id": "edge",
+            "node_id": "source",
+            "output_id": "exact-output",
+            "asset_id": "original",
+            "text": "原正文",
+            "version": 2,
+            "opaque_id": 9007199254740993
+          }
+        ]
+      }
+    },
+    {
+      "name": "video big integer extension/unicode",
+      "node": {
+        "id": "node",
+        "kind": "video"
+      },
+      "edges": [
+        {
+          "id": "edge",
+          "source_node_id": "source",
+          "target_node_id": "node"
+        }
+      ],
+      "resolved": [
+        {
+          "edge_id": "edge",
+          "node_id": "source",
+          "output_id": "exact-output",
+          "asset_id": "original",
+          "text": "原正文",
+          "version": 2,
+          "opaque_id": 9007199254740993
+        }
+      ],
+      "arguments": {
+        "kind": "video",
+        "model_id": "model-fixture",
+        "prompt": "中文　正文",
+        "mode": "text",
+        "duration": 5,
+        "resolution": null,
+        "ratio": null,
+        "watermark": null,
+        "generate_audio": null,
+        "first_frame_asset_id": null,
+        "last_frame_asset_id": null,
+        "reference_asset_ids": [],
+        "audio_asset_ids": [],
+        "video_asset_ids": [],
+        "workflow_parameters": null,
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "video",
+        "status": "complete",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "中文　正文",
+          "model_id": "model-fixture",
+          "mode": "text",
+          "duration": 5,
+          "resolution": "720p",
+          "ratio": "16:9",
+          "watermark": true,
+          "generate_audio": false,
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "reference_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "workflow_parameters": null,
+          "prompt_reference_names": {}
+        },
+        "references": {
+          "mode": "text",
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": [
+            {
+              "id": "edge",
+              "source_node_id": "source",
+              "target_node_id": "node",
+              "binding": "fixed",
+              "output_id": "exact-output",
+              "purpose": "reference"
+            }
+          ]
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": [
+          {
+            "edge_id": "edge",
+            "node_id": "source",
+            "output_id": "exact-output",
+            "asset_id": "original",
+            "text": "原正文",
+            "version": 2,
+            "opaque_id": 9007199254740993
+          }
+        ]
+      }
+    },
+    {
+      "name": "audio empty/different",
+      "node": {
+        "id": "node",
+        "kind": "audio"
+      },
+      "edges": [],
+      "resolved": [],
+      "arguments": {
+        "kind": "audio",
+        "model_id": "model-fixture",
+        "mode": "music",
+        "prompt": "submitted request",
+        "theme": "",
+        "style": "",
+        "duration": null,
+        "smart_duration": true,
+        "prompt_influence": 0.5,
+        "output_format": "mp3",
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "audio",
+        "status": "complete",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "submitted request",
+          "model_id": "model-fixture",
+          "mode": "music",
+          "theme": "",
+          "style": "",
+          "duration": null,
+          "smart_duration": true,
+          "prompt_influence": 0.5,
+          "output_format": "mp3",
+          "reference_asset_ids": []
+        },
+        "references": {
+          "mode": "music",
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": []
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": []
+      }
+    },
+    {
+      "name": "audio empty/same-trim",
+      "node": {
+        "id": "node",
+        "kind": "audio"
+      },
+      "edges": [],
+      "resolved": [],
+      "arguments": {
+        "kind": "audio",
+        "model_id": "model-fixture",
+        "mode": "music",
+        "prompt": "hello",
+        "theme": "",
+        "style": "",
+        "duration": null,
+        "smart_duration": true,
+        "prompt_influence": 0.5,
+        "output_format": "mp3",
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "audio",
+        "status": "complete",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "hello",
+          "model_id": "model-fixture",
+          "mode": "music",
+          "theme": "",
+          "style": "",
+          "duration": null,
+          "smart_duration": true,
+          "prompt_influence": 0.5,
+          "output_format": "mp3",
+          "reference_asset_ids": []
+        },
+        "references": {
+          "mode": "music",
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": []
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": []
+      }
+    },
+    {
+      "name": "audio empty/unicode",
+      "node": {
+        "id": "node",
+        "kind": "audio"
+      },
+      "edges": [],
+      "resolved": [],
+      "arguments": {
+        "kind": "audio",
+        "model_id": "model-fixture",
+        "mode": "music",
+        "prompt": "中文　正文",
+        "theme": "",
+        "style": "",
+        "duration": null,
+        "smart_duration": true,
+        "prompt_influence": 0.5,
+        "output_format": "mp3",
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "audio",
+        "status": "complete",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "中文　正文",
+          "model_id": "model-fixture",
+          "mode": "music",
+          "theme": "",
+          "style": "",
+          "duration": null,
+          "smart_duration": true,
+          "prompt_influence": 0.5,
+          "output_format": "mp3",
+          "reference_asset_ids": []
+        },
+        "references": {
+          "mode": "music",
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": []
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": []
+      }
+    },
+    {
+      "name": "audio selected version/different",
+      "node": {
+        "id": "node",
+        "kind": "audio",
+        "generation_draft": {
+          "prompt": "原始提示",
+          "active_prompt_version_id": "v2",
+          "prompt_versions": [
+            {
+              "id": "v2",
+              "name": "输入二",
+              "prompt": "原始提示"
+            }
+          ],
+          "reference_asset_ids": [
+            "reference"
+          ]
+        }
+      },
+      "edges": [],
+      "resolved": [],
+      "arguments": {
+        "kind": "audio",
+        "model_id": "model-fixture",
+        "mode": "music",
+        "prompt": "submitted request",
+        "theme": "",
+        "style": "",
+        "duration": null,
+        "smart_duration": true,
+        "prompt_influence": 0.5,
+        "output_format": "mp3",
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "audio",
+        "status": "complete",
+        "prompt_version_id": "v2",
+        "prompt_version_name": "输入二",
+        "draft": {
+          "prompt": "submitted request",
+          "model_id": "model-fixture",
+          "mode": "music",
+          "theme": "",
+          "style": "",
+          "duration": null,
+          "smart_duration": true,
+          "prompt_influence": 0.5,
+          "output_format": "mp3",
+          "reference_asset_ids": []
+        },
+        "references": {
+          "mode": "music",
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": []
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": []
+      }
+    },
+    {
+      "name": "audio selected version/same-trim",
+      "node": {
+        "id": "node",
+        "kind": "audio",
+        "generation_draft": {
+          "prompt": "原始提示",
+          "active_prompt_version_id": "v2",
+          "prompt_versions": [
+            {
+              "id": "v2",
+              "name": "输入二",
+              "prompt": "原始提示"
+            }
+          ],
+          "reference_asset_ids": [
+            "reference"
+          ]
+        }
+      },
+      "edges": [],
+      "resolved": [],
+      "arguments": {
+        "kind": "audio",
+        "model_id": "model-fixture",
+        "mode": "music",
+        "prompt": "hello",
+        "theme": "",
+        "style": "",
+        "duration": null,
+        "smart_duration": true,
+        "prompt_influence": 0.5,
+        "output_format": "mp3",
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "audio",
+        "status": "complete",
+        "prompt_version_id": "v2",
+        "prompt_version_name": "输入二",
+        "draft": {
+          "prompt": "hello",
+          "model_id": "model-fixture",
+          "mode": "music",
+          "theme": "",
+          "style": "",
+          "duration": null,
+          "smart_duration": true,
+          "prompt_influence": 0.5,
+          "output_format": "mp3",
+          "reference_asset_ids": []
+        },
+        "references": {
+          "mode": "music",
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": []
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": []
+      }
+    },
+    {
+      "name": "audio selected version/unicode",
+      "node": {
+        "id": "node",
+        "kind": "audio",
+        "generation_draft": {
+          "prompt": "原始提示",
+          "active_prompt_version_id": "v2",
+          "prompt_versions": [
+            {
+              "id": "v2",
+              "name": "输入二",
+              "prompt": "原始提示"
+            }
+          ],
+          "reference_asset_ids": [
+            "reference"
+          ]
+        }
+      },
+      "edges": [],
+      "resolved": [],
+      "arguments": {
+        "kind": "audio",
+        "model_id": "model-fixture",
+        "mode": "music",
+        "prompt": "中文　正文",
+        "theme": "",
+        "style": "",
+        "duration": null,
+        "smart_duration": true,
+        "prompt_influence": 0.5,
+        "output_format": "mp3",
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "audio",
+        "status": "complete",
+        "prompt_version_id": "v2",
+        "prompt_version_name": "输入二",
+        "draft": {
+          "prompt": "中文　正文",
+          "model_id": "model-fixture",
+          "mode": "music",
+          "theme": "",
+          "style": "",
+          "duration": null,
+          "smart_duration": true,
+          "prompt_influence": 0.5,
+          "output_format": "mp3",
+          "reference_asset_ids": []
+        },
+        "references": {
+          "mode": "music",
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": []
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": []
+      }
+    },
+    {
+      "name": "audio resolved edge/different",
+      "node": {
+        "id": "node",
+        "kind": "audio"
+      },
+      "edges": [
+        {
+          "id": "edge",
+          "source_node_id": "source",
+          "target_node_id": "node"
+        }
+      ],
+      "resolved": [
+        {
+          "edge_id": "edge",
+          "node_id": "source",
+          "output_id": "exact-output",
+          "asset_id": "original",
+          "text": "原正文",
+          "version": 2
+        }
+      ],
+      "arguments": {
+        "kind": "audio",
+        "model_id": "model-fixture",
+        "mode": "music",
+        "prompt": "submitted request",
+        "theme": "",
+        "style": "",
+        "duration": null,
+        "smart_duration": true,
+        "prompt_influence": 0.5,
+        "output_format": "mp3",
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "audio",
+        "status": "complete",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "submitted request",
+          "model_id": "model-fixture",
+          "mode": "music",
+          "theme": "",
+          "style": "",
+          "duration": null,
+          "smart_duration": true,
+          "prompt_influence": 0.5,
+          "output_format": "mp3",
+          "reference_asset_ids": []
+        },
+        "references": {
+          "mode": "music",
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": [
+            {
+              "id": "edge",
+              "source_node_id": "source",
+              "target_node_id": "node",
+              "binding": "fixed",
+              "output_id": "exact-output",
+              "purpose": "reference"
+            }
+          ]
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": [
+          {
+            "edge_id": "edge",
+            "node_id": "source",
+            "output_id": "exact-output",
+            "asset_id": "original",
+            "text": "原正文",
+            "version": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "audio resolved edge/same-trim",
+      "node": {
+        "id": "node",
+        "kind": "audio"
+      },
+      "edges": [
+        {
+          "id": "edge",
+          "source_node_id": "source",
+          "target_node_id": "node"
+        }
+      ],
+      "resolved": [
+        {
+          "edge_id": "edge",
+          "node_id": "source",
+          "output_id": "exact-output",
+          "asset_id": "original",
+          "text": "原正文",
+          "version": 2
+        }
+      ],
+      "arguments": {
+        "kind": "audio",
+        "model_id": "model-fixture",
+        "mode": "music",
+        "prompt": "hello",
+        "theme": "",
+        "style": "",
+        "duration": null,
+        "smart_duration": true,
+        "prompt_influence": 0.5,
+        "output_format": "mp3",
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "audio",
+        "status": "complete",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "hello",
+          "model_id": "model-fixture",
+          "mode": "music",
+          "theme": "",
+          "style": "",
+          "duration": null,
+          "smart_duration": true,
+          "prompt_influence": 0.5,
+          "output_format": "mp3",
+          "reference_asset_ids": []
+        },
+        "references": {
+          "mode": "music",
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": [
+            {
+              "id": "edge",
+              "source_node_id": "source",
+              "target_node_id": "node",
+              "binding": "fixed",
+              "output_id": "exact-output",
+              "purpose": "reference"
+            }
+          ]
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": [
+          {
+            "edge_id": "edge",
+            "node_id": "source",
+            "output_id": "exact-output",
+            "asset_id": "original",
+            "text": "原正文",
+            "version": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "audio resolved edge/unicode",
+      "node": {
+        "id": "node",
+        "kind": "audio"
+      },
+      "edges": [
+        {
+          "id": "edge",
+          "source_node_id": "source",
+          "target_node_id": "node"
+        }
+      ],
+      "resolved": [
+        {
+          "edge_id": "edge",
+          "node_id": "source",
+          "output_id": "exact-output",
+          "asset_id": "original",
+          "text": "原正文",
+          "version": 2
+        }
+      ],
+      "arguments": {
+        "kind": "audio",
+        "model_id": "model-fixture",
+        "mode": "music",
+        "prompt": "中文　正文",
+        "theme": "",
+        "style": "",
+        "duration": null,
+        "smart_duration": true,
+        "prompt_influence": 0.5,
+        "output_format": "mp3",
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "audio",
+        "status": "complete",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "中文　正文",
+          "model_id": "model-fixture",
+          "mode": "music",
+          "theme": "",
+          "style": "",
+          "duration": null,
+          "smart_duration": true,
+          "prompt_influence": 0.5,
+          "output_format": "mp3",
+          "reference_asset_ids": []
+        },
+        "references": {
+          "mode": "music",
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": [
+            {
+              "id": "edge",
+              "source_node_id": "source",
+              "target_node_id": "node",
+              "binding": "fixed",
+              "output_id": "exact-output",
+              "purpose": "reference"
+            }
+          ]
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": [
+          {
+            "edge_id": "edge",
+            "node_id": "source",
+            "output_id": "exact-output",
+            "asset_id": "original",
+            "text": "原正文",
+            "version": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "audio partial edge/different",
+      "node": {
+        "id": "node",
+        "kind": "audio"
+      },
+      "edges": [
+        {
+          "id": "edge",
+          "source_node_id": "source",
+          "target_node_id": "node"
+        }
+      ],
+      "resolved": [
+        {
+          "edge_id": "edge",
+          "node_id": "source",
+          "output_id": null,
+          "asset_id": "original",
+          "text": "原正文",
+          "version": 2
+        }
+      ],
+      "arguments": {
+        "kind": "audio",
+        "model_id": "model-fixture",
+        "mode": "music",
+        "prompt": "submitted request",
+        "theme": "",
+        "style": "",
+        "duration": null,
+        "smart_duration": true,
+        "prompt_influence": 0.5,
+        "output_format": "mp3",
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "audio",
+        "status": "partial",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "submitted request",
+          "model_id": "model-fixture",
+          "mode": "music",
+          "theme": "",
+          "style": "",
+          "duration": null,
+          "smart_duration": true,
+          "prompt_influence": 0.5,
+          "output_format": "mp3",
+          "reference_asset_ids": []
+        },
+        "references": {
+          "mode": "music",
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": [
+            {
+              "id": "edge",
+              "source_node_id": "source",
+              "target_node_id": "node",
+              "binding": "final",
+              "output_id": null,
+              "purpose": "reference"
+            }
+          ]
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": [
+          {
+            "edge_id": "edge",
+            "node_id": "source",
+            "output_id": null,
+            "asset_id": "original",
+            "text": "原正文",
+            "version": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "audio partial edge/same-trim",
+      "node": {
+        "id": "node",
+        "kind": "audio"
+      },
+      "edges": [
+        {
+          "id": "edge",
+          "source_node_id": "source",
+          "target_node_id": "node"
+        }
+      ],
+      "resolved": [
+        {
+          "edge_id": "edge",
+          "node_id": "source",
+          "output_id": null,
+          "asset_id": "original",
+          "text": "原正文",
+          "version": 2
+        }
+      ],
+      "arguments": {
+        "kind": "audio",
+        "model_id": "model-fixture",
+        "mode": "music",
+        "prompt": "hello",
+        "theme": "",
+        "style": "",
+        "duration": null,
+        "smart_duration": true,
+        "prompt_influence": 0.5,
+        "output_format": "mp3",
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "audio",
+        "status": "partial",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "hello",
+          "model_id": "model-fixture",
+          "mode": "music",
+          "theme": "",
+          "style": "",
+          "duration": null,
+          "smart_duration": true,
+          "prompt_influence": 0.5,
+          "output_format": "mp3",
+          "reference_asset_ids": []
+        },
+        "references": {
+          "mode": "music",
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": [
+            {
+              "id": "edge",
+              "source_node_id": "source",
+              "target_node_id": "node",
+              "binding": "final",
+              "output_id": null,
+              "purpose": "reference"
+            }
+          ]
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": [
+          {
+            "edge_id": "edge",
+            "node_id": "source",
+            "output_id": null,
+            "asset_id": "original",
+            "text": "原正文",
+            "version": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "audio partial edge/unicode",
+      "node": {
+        "id": "node",
+        "kind": "audio"
+      },
+      "edges": [
+        {
+          "id": "edge",
+          "source_node_id": "source",
+          "target_node_id": "node"
+        }
+      ],
+      "resolved": [
+        {
+          "edge_id": "edge",
+          "node_id": "source",
+          "output_id": null,
+          "asset_id": "original",
+          "text": "原正文",
+          "version": 2
+        }
+      ],
+      "arguments": {
+        "kind": "audio",
+        "model_id": "model-fixture",
+        "mode": "music",
+        "prompt": "中文　正文",
+        "theme": "",
+        "style": "",
+        "duration": null,
+        "smart_duration": true,
+        "prompt_influence": 0.5,
+        "output_format": "mp3",
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "audio",
+        "status": "partial",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "中文　正文",
+          "model_id": "model-fixture",
+          "mode": "music",
+          "theme": "",
+          "style": "",
+          "duration": null,
+          "smart_duration": true,
+          "prompt_influence": 0.5,
+          "output_format": "mp3",
+          "reference_asset_ids": []
+        },
+        "references": {
+          "mode": "music",
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": [
+            {
+              "id": "edge",
+              "source_node_id": "source",
+              "target_node_id": "node",
+              "binding": "final",
+              "output_id": null,
+              "purpose": "reference"
+            }
+          ]
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": [
+          {
+            "edge_id": "edge",
+            "node_id": "source",
+            "output_id": null,
+            "asset_id": "original",
+            "text": "原正文",
+            "version": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "audio null options/different",
+      "node": {
+        "id": "node",
+        "kind": "audio",
+        "generation_draft": {
+          "prompt": "原始提示",
+          "prompt_influence": null
+        }
+      },
+      "edges": [],
+      "resolved": [],
+      "arguments": {
+        "kind": "audio",
+        "model_id": "model-fixture",
+        "mode": "music",
+        "prompt": "submitted request",
+        "theme": "",
+        "style": "",
+        "duration": null,
+        "smart_duration": true,
+        "prompt_influence": 0.5,
+        "output_format": "mp3",
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "audio",
+        "status": "complete",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "submitted request",
+          "model_id": "model-fixture",
+          "mode": "music",
+          "theme": "",
+          "style": "",
+          "duration": null,
+          "smart_duration": true,
+          "prompt_influence": 0.5,
+          "output_format": "mp3",
+          "reference_asset_ids": []
+        },
+        "references": {
+          "mode": "music",
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": []
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": []
+      }
+    },
+    {
+      "name": "audio null options/same-trim",
+      "node": {
+        "id": "node",
+        "kind": "audio",
+        "generation_draft": {
+          "prompt": "原始提示",
+          "prompt_influence": null
+        }
+      },
+      "edges": [],
+      "resolved": [],
+      "arguments": {
+        "kind": "audio",
+        "model_id": "model-fixture",
+        "mode": "music",
+        "prompt": "hello",
+        "theme": "",
+        "style": "",
+        "duration": null,
+        "smart_duration": true,
+        "prompt_influence": 0.5,
+        "output_format": "mp3",
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "audio",
+        "status": "complete",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "hello",
+          "model_id": "model-fixture",
+          "mode": "music",
+          "theme": "",
+          "style": "",
+          "duration": null,
+          "smart_duration": true,
+          "prompt_influence": 0.5,
+          "output_format": "mp3",
+          "reference_asset_ids": []
+        },
+        "references": {
+          "mode": "music",
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": []
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": []
+      }
+    },
+    {
+      "name": "audio null options/unicode",
+      "node": {
+        "id": "node",
+        "kind": "audio",
+        "generation_draft": {
+          "prompt": "原始提示",
+          "prompt_influence": null
+        }
+      },
+      "edges": [],
+      "resolved": [],
+      "arguments": {
+        "kind": "audio",
+        "model_id": "model-fixture",
+        "mode": "music",
+        "prompt": "中文　正文",
+        "theme": "",
+        "style": "",
+        "duration": null,
+        "smart_duration": true,
+        "prompt_influence": 0.5,
+        "output_format": "mp3",
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "audio",
+        "status": "complete",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "中文　正文",
+          "model_id": "model-fixture",
+          "mode": "music",
+          "theme": "",
+          "style": "",
+          "duration": null,
+          "smart_duration": true,
+          "prompt_influence": 0.5,
+          "output_format": "mp3",
+          "reference_asset_ids": []
+        },
+        "references": {
+          "mode": "music",
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": []
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": []
+      }
+    },
+    {
+      "name": "audio foreign edge/different",
+      "node": {
+        "id": "node",
+        "kind": "audio"
+      },
+      "edges": [
+        {
+          "id": "edge",
+          "source_node_id": "source",
+          "target_node_id": "other"
+        }
+      ],
+      "resolved": [
+        {
+          "edge_id": "edge",
+          "node_id": "source",
+          "output_id": "exact-output",
+          "asset_id": "original",
+          "text": "原正文",
+          "version": 2
+        }
+      ],
+      "arguments": {
+        "kind": "audio",
+        "model_id": "model-fixture",
+        "mode": "music",
+        "prompt": "submitted request",
+        "theme": "",
+        "style": "",
+        "duration": null,
+        "smart_duration": true,
+        "prompt_influence": 0.5,
+        "output_format": "mp3",
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "audio",
+        "status": "complete",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "submitted request",
+          "model_id": "model-fixture",
+          "mode": "music",
+          "theme": "",
+          "style": "",
+          "duration": null,
+          "smart_duration": true,
+          "prompt_influence": 0.5,
+          "output_format": "mp3",
+          "reference_asset_ids": []
+        },
+        "references": {
+          "mode": "music",
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": []
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": [
+          {
+            "edge_id": "edge",
+            "node_id": "source",
+            "output_id": "exact-output",
+            "asset_id": "original",
+            "text": "原正文",
+            "version": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "audio foreign edge/same-trim",
+      "node": {
+        "id": "node",
+        "kind": "audio"
+      },
+      "edges": [
+        {
+          "id": "edge",
+          "source_node_id": "source",
+          "target_node_id": "other"
+        }
+      ],
+      "resolved": [
+        {
+          "edge_id": "edge",
+          "node_id": "source",
+          "output_id": "exact-output",
+          "asset_id": "original",
+          "text": "原正文",
+          "version": 2
+        }
+      ],
+      "arguments": {
+        "kind": "audio",
+        "model_id": "model-fixture",
+        "mode": "music",
+        "prompt": "hello",
+        "theme": "",
+        "style": "",
+        "duration": null,
+        "smart_duration": true,
+        "prompt_influence": 0.5,
+        "output_format": "mp3",
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "audio",
+        "status": "complete",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "hello",
+          "model_id": "model-fixture",
+          "mode": "music",
+          "theme": "",
+          "style": "",
+          "duration": null,
+          "smart_duration": true,
+          "prompt_influence": 0.5,
+          "output_format": "mp3",
+          "reference_asset_ids": []
+        },
+        "references": {
+          "mode": "music",
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": []
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": [
+          {
+            "edge_id": "edge",
+            "node_id": "source",
+            "output_id": "exact-output",
+            "asset_id": "original",
+            "text": "原正文",
+            "version": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "audio foreign edge/unicode",
+      "node": {
+        "id": "node",
+        "kind": "audio"
+      },
+      "edges": [
+        {
+          "id": "edge",
+          "source_node_id": "source",
+          "target_node_id": "other"
+        }
+      ],
+      "resolved": [
+        {
+          "edge_id": "edge",
+          "node_id": "source",
+          "output_id": "exact-output",
+          "asset_id": "original",
+          "text": "原正文",
+          "version": 2
+        }
+      ],
+      "arguments": {
+        "kind": "audio",
+        "model_id": "model-fixture",
+        "mode": "music",
+        "prompt": "中文　正文",
+        "theme": "",
+        "style": "",
+        "duration": null,
+        "smart_duration": true,
+        "prompt_influence": 0.5,
+        "output_format": "mp3",
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "audio",
+        "status": "complete",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "中文　正文",
+          "model_id": "model-fixture",
+          "mode": "music",
+          "theme": "",
+          "style": "",
+          "duration": null,
+          "smart_duration": true,
+          "prompt_influence": 0.5,
+          "output_format": "mp3",
+          "reference_asset_ids": []
+        },
+        "references": {
+          "mode": "music",
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": []
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": [
+          {
+            "edge_id": "edge",
+            "node_id": "source",
+            "output_id": "exact-output",
+            "asset_id": "original",
+            "text": "原正文",
+            "version": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "audio big integer extension/different",
+      "node": {
+        "id": "node",
+        "kind": "audio"
+      },
+      "edges": [
+        {
+          "id": "edge",
+          "source_node_id": "source",
+          "target_node_id": "node"
+        }
+      ],
+      "resolved": [
+        {
+          "edge_id": "edge",
+          "node_id": "source",
+          "output_id": "exact-output",
+          "asset_id": "original",
+          "text": "原正文",
+          "version": 2,
+          "opaque_id": 9007199254740993
+        }
+      ],
+      "arguments": {
+        "kind": "audio",
+        "model_id": "model-fixture",
+        "mode": "music",
+        "prompt": "submitted request",
+        "theme": "",
+        "style": "",
+        "duration": null,
+        "smart_duration": true,
+        "prompt_influence": 0.5,
+        "output_format": "mp3",
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "audio",
+        "status": "complete",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "submitted request",
+          "model_id": "model-fixture",
+          "mode": "music",
+          "theme": "",
+          "style": "",
+          "duration": null,
+          "smart_duration": true,
+          "prompt_influence": 0.5,
+          "output_format": "mp3",
+          "reference_asset_ids": []
+        },
+        "references": {
+          "mode": "music",
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": [
+            {
+              "id": "edge",
+              "source_node_id": "source",
+              "target_node_id": "node",
+              "binding": "fixed",
+              "output_id": "exact-output",
+              "purpose": "reference"
+            }
+          ]
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": [
+          {
+            "edge_id": "edge",
+            "node_id": "source",
+            "output_id": "exact-output",
+            "asset_id": "original",
+            "text": "原正文",
+            "version": 2,
+            "opaque_id": 9007199254740993
+          }
+        ]
+      }
+    },
+    {
+      "name": "audio big integer extension/same-trim",
+      "node": {
+        "id": "node",
+        "kind": "audio"
+      },
+      "edges": [
+        {
+          "id": "edge",
+          "source_node_id": "source",
+          "target_node_id": "node"
+        }
+      ],
+      "resolved": [
+        {
+          "edge_id": "edge",
+          "node_id": "source",
+          "output_id": "exact-output",
+          "asset_id": "original",
+          "text": "原正文",
+          "version": 2,
+          "opaque_id": 9007199254740993
+        }
+      ],
+      "arguments": {
+        "kind": "audio",
+        "model_id": "model-fixture",
+        "mode": "music",
+        "prompt": "hello",
+        "theme": "",
+        "style": "",
+        "duration": null,
+        "smart_duration": true,
+        "prompt_influence": 0.5,
+        "output_format": "mp3",
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "audio",
+        "status": "complete",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "hello",
+          "model_id": "model-fixture",
+          "mode": "music",
+          "theme": "",
+          "style": "",
+          "duration": null,
+          "smart_duration": true,
+          "prompt_influence": 0.5,
+          "output_format": "mp3",
+          "reference_asset_ids": []
+        },
+        "references": {
+          "mode": "music",
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": [
+            {
+              "id": "edge",
+              "source_node_id": "source",
+              "target_node_id": "node",
+              "binding": "fixed",
+              "output_id": "exact-output",
+              "purpose": "reference"
+            }
+          ]
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": [
+          {
+            "edge_id": "edge",
+            "node_id": "source",
+            "output_id": "exact-output",
+            "asset_id": "original",
+            "text": "原正文",
+            "version": 2,
+            "opaque_id": 9007199254740993
+          }
+        ]
+      }
+    },
+    {
+      "name": "audio big integer extension/unicode",
+      "node": {
+        "id": "node",
+        "kind": "audio"
+      },
+      "edges": [
+        {
+          "id": "edge",
+          "source_node_id": "source",
+          "target_node_id": "node"
+        }
+      ],
+      "resolved": [
+        {
+          "edge_id": "edge",
+          "node_id": "source",
+          "output_id": "exact-output",
+          "asset_id": "original",
+          "text": "原正文",
+          "version": 2,
+          "opaque_id": 9007199254740993
+        }
+      ],
+      "arguments": {
+        "kind": "audio",
+        "model_id": "model-fixture",
+        "mode": "music",
+        "prompt": "中文　正文",
+        "theme": "",
+        "style": "",
+        "duration": null,
+        "smart_duration": true,
+        "prompt_influence": 0.5,
+        "output_format": "mp3",
+        "reference_asset_ids": [],
+        "canvas_node_id": null,
+        "expected_canvas_revision": null
+      },
+      "valid": true,
+      "expected": {
+        "id": "frozen-input",
+        "kind": "audio",
+        "status": "complete",
+        "prompt_version_id": null,
+        "prompt_version_name": null,
+        "draft": {
+          "prompt": "中文　正文",
+          "model_id": "model-fixture",
+          "mode": "music",
+          "theme": "",
+          "style": "",
+          "duration": null,
+          "smart_duration": true,
+          "prompt_influence": 0.5,
+          "output_format": "mp3",
+          "reference_asset_ids": []
+        },
+        "references": {
+          "mode": "music",
+          "reference_asset_id": null,
+          "reference_asset_ids": [],
+          "first_frame_asset_id": null,
+          "last_frame_asset_id": null,
+          "audio_asset_ids": [],
+          "video_asset_ids": [],
+          "design_references": [],
+          "reference_subjects": null,
+          "reference_order": null,
+          "prompt_reference_names": {},
+          "legacy_subject": "",
+          "incoming_edges": [
+            {
+              "id": "edge",
+              "source_node_id": "source",
+              "target_node_id": "node",
+              "binding": "fixed",
+              "output_id": "exact-output",
+              "purpose": "reference"
+            }
+          ]
+        },
+        "submitted_prompt": "",
+        "resolved_inputs": [
+          {
+            "edge_id": "edge",
+            "node_id": "source",
+            "output_id": "exact-output",
+            "asset_id": "original",
+            "text": "原正文",
+            "version": 2,
+            "opaque_id": 9007199254740993
+          }
+        ]
+      }
+    }
+  ]
+}

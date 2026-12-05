@@ -62,3 +62,56 @@ func TestFrozenUploadInputsMatchOriginalImmutableOutputContract(t *testing.T) {
 		})
 	}
 }
+
+func TestFrozenGenerationInputsMatchSourceRequestRevision(t *testing.T) {
+	raw, err := os.ReadFile("testdata/python-generation-revisions.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fixture struct {
+		Cases []struct {
+			Name            string
+			Node            entityedit.Item
+			Edges, Resolved []entityedit.Item
+			Arguments       json.RawMessage
+			Valid           bool
+			Expected        json.RawMessage
+		}
+	}
+	if err = json.Unmarshal(raw, &fixture); err != nil || len(fixture.Cases) != 63 {
+		t.Fatal("generation revision oracle", err)
+	}
+	for _, test := range fixture.Cases {
+		t.Run(test.Name, func(t *testing.T) {
+			before, _ := json.Marshal([]any{test.Node, test.Edges, test.Resolved, test.Arguments})
+			got, err := FreezeGenerationInput(test.Node, test.Edges, test.Resolved, test.Arguments)
+			if (err == nil) != test.Valid {
+				t.Fatal("generation revision validity", err)
+			}
+			if err != nil {
+				return
+			}
+			decode := func(raw []byte) map[string]any {
+				d := json.NewDecoder(bytes.NewReader(raw))
+				d.UseNumber()
+				var out map[string]any
+				if err := d.Decode(&out); err != nil {
+					t.Fatal(err)
+				}
+				return out
+			}
+			actual, expected := decode(got), decode(test.Expected)
+			if actual["id"] == "" {
+				t.Fatal("missing revision identity")
+			}
+			actual["id"] = "frozen-input"
+			if !reflect.DeepEqual(actual, expected) {
+				t.Fatalf("submitted input differs\ngot %s\nwant %s", got, test.Expected)
+			}
+			after, _ := json.Marshal([]any{test.Node, test.Edges, test.Resolved, test.Arguments})
+			if !bytes.Equal(before, after) {
+				t.Fatal("request or current canvas mutated")
+			}
+		})
+	}
+}

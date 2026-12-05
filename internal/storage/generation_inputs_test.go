@@ -138,3 +138,46 @@ func TestGenerationSnapshotDoesNotReadForeignOutputOrSilentlyUseLiveAsset(t *tes
 		t.Fatal("foreign output resolved or replaced by legacy asset", err)
 	}
 }
+
+func TestSubmittedGenerationSnapshotSeparatesEditorPromptAndResolvedPayload(t *testing.T) {
+	s, id := generationCanvasFixture(t)
+	if _, err := s.db.Exec(`UPDATE visual_canvas_documents SET nodes=json_set(nodes,'$[2].generation_draft',json(?)) WHERE project_id=?`, `{"prompt":"  主体  "}`, id); err != nil {
+		t.Fatal(err)
+	}
+	out, err := s.PrepareGenerationSnapshot(context.Background(), "owner", id, generationRequest(t, 0), generationinput.DefaultRules())
+	if err != nil {
+		t.Fatal(err)
+	}
+	var revision struct {
+		Draft           struct{ Prompt string }
+		SubmittedPrompt string           `json:"submitted_prompt"`
+		Inputs          []map[string]any `json:"resolved_inputs"`
+		References      struct {
+			Edges []map[string]any `json:"incoming_edges"`
+		}
+	}
+	if err = json.Unmarshal(out.InputRevision, &revision); err != nil {
+		t.Fatal(err)
+	}
+	if revision.Draft.Prompt != "  主体  " || revision.SubmittedPrompt != "主体\n\n【说明】\n持久文本" || len(revision.Inputs) != 3 || len(revision.References.Edges) != 3 {
+		t.Fatal(string(out.InputRevision))
+	}
+	for _, edge := range revision.References.Edges {
+		if edge["binding"] != "fixed" || edge["output_id"] == "" {
+			t.Fatal("lost immutable upstream output", edge)
+		}
+	}
+	if _, err = s.PrepareGenerationSnapshot(context.Background(), "other", id, generationRequest(t, 0), generationinput.DefaultRules()); err == nil {
+		t.Fatal("foreign editor input read")
+	}
+	if _, err := s.db.Exec(`UPDATE visual_canvas_documents SET revision=revision+1 WHERE project_id=?`, id); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = s.PrepareGenerationSnapshot(context.Background(), "owner", id, generationRequest(t, 0), generationinput.DefaultRules()); err == nil {
+		t.Fatal("stale editor revision accepted")
+	}
+	var count int
+	if err = s.db.QueryRow(`SELECT count(*) FROM visual_generation_tasks`).Scan(&count); err != nil || count != 0 {
+		t.Fatal("read created model task", count, err)
+	}
+}

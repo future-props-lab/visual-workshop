@@ -4,9 +4,47 @@ import (
 	"encoding/json"
 
 	"github.com/future-props-lab/fpl-kit/entityedit"
+	"github.com/future-props-lab/fpl-kit/textutil"
 	"github.com/future-props-lab/visual-workshop/internal/contracts"
 	"github.com/google/uuid"
 )
+
+// FreezeGenerationInput records the editor input submitted by this request,
+// before resolved upstream text is appended to the supplier prompt. It does not
+// replace the normalized paid payload or read a later canvas at completion.
+func FreezeGenerationInput(node entityedit.Item, edges, resolved []entityedit.Item, arguments json.RawMessage) (json.RawMessage, error) {
+	if node == nil || !slicesMediaKind(nodeString(node, "kind")) || entityedit.ID(node) == "" {
+		return nil, canvasError("invalid_input_version", "生成输入节点无效")
+	}
+	cloned := entityedit.Clone([]entityedit.Item{node})[0]
+	draft, err := canvasAssetObject(cloned["generation_draft"])
+	if err != nil {
+		return nil, err
+	}
+	if draft == nil {
+		draft = map[string]json.RawMessage{}
+	}
+	requested, err := canvasAssetObject(arguments)
+	if err != nil || requested == nil {
+		return nil, canvasError("invalid_input_version", "提交的生成输入无效")
+	}
+	if nodeString(requested, "kind") != nodeString(node, "kind") {
+		return nil, canvasError("canvas_kind_mismatch", "生成输入与节点类型不匹配")
+	}
+	originalPrompt, suppliedPrompt := draft["prompt"], nodeString(requested, "prompt")
+	var originalText string
+	hasOriginal := len(originalPrompt) > 0 && string(originalPrompt) != "null" && json.Unmarshal(originalPrompt, &originalText) == nil
+	for key, value := range requested {
+		if key != "kind" && key != "canvas_node_id" && key != "expected_canvas_revision" {
+			draft[key] = append(json.RawMessage{}, value...)
+		}
+	}
+	if hasOriginal && textutil.Trim(originalText) == textutil.Trim(suppliedPrompt) {
+		draft["prompt"] = originalPrompt
+	}
+	setNode(cloned, "generation_draft", draft)
+	return FreezeCanvasOutputInput(cloned, edges, resolved)
+}
 
 // FreezeCanvasOutputInput preserves the actual input at upload registration.
 // Resolved upstream facts must come from the provider's current SQL transaction,
