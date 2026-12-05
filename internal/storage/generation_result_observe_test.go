@@ -17,17 +17,22 @@ import (
 
 type resultAuthority struct {
 	apphost.Authority
-	calls    atomic.Int32
-	revokeAt atomic.Int32
+	calls     atomic.Int32
+	revokeAt  atomic.Int32
+	acceptNew atomic.Bool
 }
 
 func (*resultAuthority) ApplicationID() string { return "dsh-visual-workshop" }
 func (a *resultAuthority) Introspect(ctx context.Context, token string) (client.Session, error) {
 	n := a.calls.Add(1)
-	if token != "private-token" || a.revokeAt.Load() > 0 && n >= a.revokeAt.Load() {
+	if token != "private-token" && !(token == "new-token" && a.acceptNew.Load()) || a.revokeAt.Load() > 0 && n >= a.revokeAt.Load() {
 		return client.Session{}, errors.New("revoked private-token")
 	}
-	return client.Session{ID: "session", Kind: "browser", Audience: "dsh-visual-workshop", Expires: time.Now().Unix() + 3600, Account: protocol.Account{ID: "owner", Role: "user", Active: true}}, ctx.Err()
+	id := "session"
+	if token == "new-token" {
+		id = "new-session"
+	}
+	return client.Session{ID: id, Kind: "browser", Audience: "dsh-visual-workshop", Expires: time.Now().Unix() + 3600, Account: protocol.Account{ID: "owner", Role: "user", Active: true}}, ctx.Err()
 }
 func generationResultProjectionFixture(t *testing.T) (*Projects, *GenerationResults, generation.Job, protocol.Task, generationrun.Subject, *resultAuthority) {
 	t.Helper()

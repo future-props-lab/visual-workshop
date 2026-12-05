@@ -20,22 +20,59 @@ import (
 type GenerationResults struct {
 	Intakes *GenerationIntakes
 	Jobs    *apphost.BackgroundJobs
+	Files   GenerationResultFiles
 }
 
-func (s *GenerationResults) resultFresh(subject generationrun.Subject, job generation.Job) (func(context.Context) error, error) {
-	if s == nil || s.Intakes == nil || s.Jobs == nil || subject.Owner != job.Record.Owner || !subject.Actor.MatchesIdentity(subject.Owner, "dsh-visual-workshop") {
+func (s *GenerationResults) resultFresh(ctx context.Context, subject generationrun.Subject, job generation.Job) (func(context.Context) error, error) {
+	base, err := s.currentResultFresh(subject, job)
+	if err != nil {
+		return nil, err
+	}
+	stored, err := s.Intakes.NativeGenerationJob(ctx, job.Record.Owner, job.Record.ID)
+	if err != nil || !sameResultJob(job, stored) {
 		return nil, intakeConflict()
 	}
-	wanted, err := job.Intake.Actor.PrivateJSON()
+	wanted, err := stored.Intake.Actor.PrivateJSON()
 	if err != nil {
 		return nil, err
 	}
 	actual, err := subject.Actor.PrivateJSON()
-	if err != nil || !bytes.Equal(wanted, actual) {
-		return nil, intakeConflict()
+	if err != nil {
+		return nil, err
 	}
-	return func(ctx context.Context) error { return subject.Actor.Refresh(ctx, s.Jobs, subject.Token) }, nil
+	if bytes.Equal(wanted, actual) {
+		return base, nil
+	}
+	check := func(ctx context.Context) error {
+		current, err := s.Intakes.NativeGenerationJob(ctx, job.Record.Owner, job.Record.ID)
+		if err != nil || !sameResultJob(job, current) {
+			return intakeConflict()
+		}
+		task, err := savedResultTask(current)
+		if err != nil {
+			return err
+		}
+		req, err := savedGenerationResult(current, task)
+		if err != nil {
+			return err
+		}
+		a, err := resultDispatchAssertion(ctx, s.Intakes.projects.db, current, req)
+		if err != nil || !bytes.Equal(a.RecoveryActor, actual) {
+			return intakeConflict()
+		}
+		return nil
+	}
+	if err = check(ctx); err != nil {
+		return nil, err
+	}
+	return func(ctx context.Context) error {
+		if err := base(ctx); err != nil {
+			return err
+		}
+		return check(ctx)
+	}, nil
 }
+
 func sameResultJob(old, current generation.Job) bool {
 	return old.Record.ID == current.Record.ID && old.Record.Owner == current.Record.Owner && old.Record.Fingerprint == current.Record.Fingerprint && old.Intake.Plan.Digest() == current.Intake.Plan.Digest() && old.Intake.RequestID == current.Intake.RequestID
 }
@@ -53,7 +90,7 @@ func terminalGeneration(status string) bool {
 // remains unknown. Confirmed receipts must first be stored by the Manager in
 // dispatch.Value; a read status or network exception is never completion proof.
 func (s *GenerationResults) Observe(ctx context.Context, subject generationrun.Subject, job generation.Job, task protocol.Task) error {
-	fresh, err := s.resultFresh(subject, job)
+	fresh, err := s.resultFresh(ctx, subject, job)
 	if err != nil {
 		return err
 	}
@@ -77,6 +114,15 @@ func (s *GenerationResults) Observe(ctx context.Context, subject generationrun.S
 	}
 	if !sameResultJob(job, current) {
 		return intakeConflict()
+	}
+	if confirmed, err = generation.CheckTaskReceipt(current.Record, task); err != nil {
+		return err
+	}
+	if current.Record.Status == "completed" && !confirmed {
+		// A later uncertain read cannot erase a previously saved confirmation.
+		if _, err := savedResultTask(current); err == nil {
+			return fresh(ctx)
+		}
 	}
 	if confirmed {
 		if current.Record.Status != "completed" {
