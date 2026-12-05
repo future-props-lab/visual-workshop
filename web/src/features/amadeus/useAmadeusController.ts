@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAmadeusBridge } from "./PageContext";
 import type { AccountSessionContext } from "@features/accounts";
-import { decideAmadeusApproval } from "./approval";
+import { decideAmadeusApproval, approvalTransport } from "./approval";
+import { useAssistantActionExecution } from "@fpl/core-ui/assistant-ui";
 import { submitAmadeusAnswer } from "./answerQuestion";
 import { conversationActions } from "./conversationActions";
 import { useAmadeusData } from "./useAmadeusData";
@@ -28,7 +29,6 @@ export function useAmadeusController(
   const [historyOpen, setHistoryOpen] = useState(true);
   const [search, setSearch] = useState("");
   const [error, setError] = useState("");
-  const [scriptOutput, setScriptOutput] = useState("");
   const [renameItem, setRenameItem] = useState<Conversation | null>(null);
   const [renameTitle, setRenameTitle] = useState("");
   const [deleteItem, setDeleteItem] = useState<Conversation | null>(null);
@@ -36,14 +36,15 @@ export function useAmadeusController(
     null,
   );
   const [avatarState, setAvatarState] = useState<AvatarState>("idle");
-  const activeActionRef = useRef<{
-    conversationId: string;
-    actionId: string;
-  } | null>(null);
+  const approvalExecution = useAssistantActionExecution(
+    owner,
+    approvalTransport,
+  );
+  const activeActionRef = approvalExecution.activeActionRef;
   const avatarTimerRef = useRef<number | undefined>(undefined);
   const isExecutingAction = useCallback(
     (id: string) => activeActionRef.current?.actionId === id,
-    [],
+    [activeActionRef],
   );
   const onPickFinished = useCallback(() => {
     setAvatarState((current) => (current === "listening" ? "idle" : current));
@@ -218,12 +219,11 @@ export function useAmadeusController(
       contexts,
       session,
       bridge,
-      activeActionRef,
+      execution: approvalExecution,
       isCurrent,
       signal: data.selectionSignal(),
       acceptDetail: (snapshot) => updateDetail(isCurrent, () => snapshot),
       setError,
-      setScriptOutput,
     });
     if (!withdrawn) throw new Error("撤回旧审批失败");
     if (!isCurrent()) return;
@@ -249,12 +249,11 @@ export function useAmadeusController(
       contexts,
       session,
       bridge,
-      activeActionRef,
+      execution: approvalExecution,
       isCurrent,
       signal: data.selectionSignal(),
       acceptDetail: (snapshot) => updateDetail(isCurrent, () => snapshot),
       setError,
-      setScriptOutput,
     });
     if (handled && isCurrent())
       await continueRun(
@@ -310,7 +309,17 @@ export function useAmadeusController(
     saving: false,
     error,
     setError,
-    scriptOutput,
+    actionExecution: approvalExecution.state,
+    cancelApproval: async (actionId: string) => {
+      const current = getDetail();
+      const action = current?.actions.find((item) => item.id === actionId);
+      if (current && action)
+        await approvalExecution.cancel({
+          conversationId: current.conversation.id,
+          actionId,
+          toolName: action.tool_name,
+        });
+    },
     renameItem,
     setRenameItem,
     renameTitle,
