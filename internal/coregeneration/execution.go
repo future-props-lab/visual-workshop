@@ -1,5 +1,6 @@
-// Package coregeneration adapts this application's frozen inputs to the public
-// Core protocol. It owns no model driver, task queue, authorization or network IO.
+// Package coregeneration adapts frozen inputs and controls reference uploads
+// through the public Core protocol. It owns no model driver or paid task queue;
+// current resource permissions and durable business facts belong to its ports.
 package coregeneration
 
 import (
