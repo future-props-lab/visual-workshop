@@ -1,0 +1,1550 @@
+{
+  "sources": {
+    "input_versions.py": "cec8a8956b03012ece9a613cc32b634bc273e00b01cc09299221f4f80a963d05",
+    "canvas_asset_values.py": "2d103a87b00a111078c872098386af37aaf61df9a58b5045c80122a897458750"
+  },
+  "cases": [
+    {
+      "name": "image bare",
+      "nodes": [
+        {
+          "kind": "image",
+          "asset_id": "7077488a-d6b2-5f0f-a37d-7c006585a581"
+        }
+      ],
+      "expected": [
+        {
+          "id": "7077488a-d6b2-5f0f-a37d-7c006585a581",
+          "kind": "image"
+        }
+      ],
+      "existing": [
+        "7077488a-d6b2-5f0f-a37d-7c006585a581"
+      ]
+    },
+    {
+      "name": "image reference_asset_id active",
+      "nodes": [
+        {
+          "kind": "image",
+          "generation_draft": {
+            "reference_asset_id": "e4141b63-b622-58c9-a256-fc55fc2747b2"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "id": "e4141b63-b622-58c9-a256-fc55fc2747b2",
+          "kind": "image"
+        }
+      ],
+      "existing": [
+        "e4141b63-b622-58c9-a256-fc55fc2747b2"
+      ]
+    },
+    {
+      "name": "image reference_asset_id inactive",
+      "nodes": [
+        {
+          "kind": "image",
+          "generation_draft": {
+            "prompt_versions": [
+              {
+                "id": "old",
+                "references": {
+                  "reference_asset_id": "e4141b63-b622-58c9-a256-fc55fc2747b2"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "id": "e4141b63-b622-58c9-a256-fc55fc2747b2",
+          "kind": "image"
+        }
+      ],
+      "existing": [
+        "e4141b63-b622-58c9-a256-fc55fc2747b2"
+      ]
+    },
+    {
+      "name": "image first_frame_asset_id active",
+      "nodes": [
+        {
+          "kind": "image",
+          "generation_draft": {
+            "first_frame_asset_id": "d28cfe82-f571-53ee-a4d3-07efe85a80d0"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "id": "d28cfe82-f571-53ee-a4d3-07efe85a80d0",
+          "kind": "image"
+        }
+      ],
+      "existing": [
+        "d28cfe82-f571-53ee-a4d3-07efe85a80d0"
+      ]
+    },
+    {
+      "name": "image first_frame_asset_id inactive",
+      "nodes": [
+        {
+          "kind": "image",
+          "generation_draft": {
+            "prompt_versions": [
+              {
+                "id": "old",
+                "references": {
+                  "first_frame_asset_id": "d28cfe82-f571-53ee-a4d3-07efe85a80d0"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "id": "d28cfe82-f571-53ee-a4d3-07efe85a80d0",
+          "kind": "image"
+        }
+      ],
+      "existing": [
+        "d28cfe82-f571-53ee-a4d3-07efe85a80d0"
+      ]
+    },
+    {
+      "name": "image last_frame_asset_id active",
+      "nodes": [
+        {
+          "kind": "image",
+          "generation_draft": {
+            "last_frame_asset_id": "a2101648-09cd-5cb9-ac47-4a65cb91422c"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "id": "a2101648-09cd-5cb9-ac47-4a65cb91422c",
+          "kind": "image"
+        }
+      ],
+      "existing": [
+        "a2101648-09cd-5cb9-ac47-4a65cb91422c"
+      ]
+    },
+    {
+      "name": "image last_frame_asset_id inactive",
+      "nodes": [
+        {
+          "kind": "image",
+          "generation_draft": {
+            "prompt_versions": [
+              {
+                "id": "old",
+                "references": {
+                  "last_frame_asset_id": "a2101648-09cd-5cb9-ac47-4a65cb91422c"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "id": "a2101648-09cd-5cb9-ac47-4a65cb91422c",
+          "kind": "image"
+        }
+      ],
+      "existing": [
+        "a2101648-09cd-5cb9-ac47-4a65cb91422c"
+      ]
+    },
+    {
+      "name": "image reference_asset_ids active",
+      "nodes": [
+        {
+          "kind": "image",
+          "generation_draft": {
+            "reference_asset_ids": [
+              "15dbc827-0e75-5a77-bc1a-2e3be83a6a5d",
+              "47e11dae-5129-5a80-93ce-9008d5abb7f8"
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "id": "15dbc827-0e75-5a77-bc1a-2e3be83a6a5d",
+          "kind": "image"
+        },
+        {
+          "id": "47e11dae-5129-5a80-93ce-9008d5abb7f8",
+          "kind": "image"
+        }
+      ],
+      "existing": [
+        "15dbc827-0e75-5a77-bc1a-2e3be83a6a5d",
+        "47e11dae-5129-5a80-93ce-9008d5abb7f8"
+      ]
+    },
+    {
+      "name": "image reference_asset_ids inactive",
+      "nodes": [
+        {
+          "kind": "image",
+          "generation_draft": {
+            "prompt_versions": [
+              {
+                "id": "old",
+                "references": {
+                  "reference_asset_ids": [
+                    "15dbc827-0e75-5a77-bc1a-2e3be83a6a5d",
+                    "47e11dae-5129-5a80-93ce-9008d5abb7f8"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "id": "15dbc827-0e75-5a77-bc1a-2e3be83a6a5d",
+          "kind": "image"
+        },
+        {
+          "id": "47e11dae-5129-5a80-93ce-9008d5abb7f8",
+          "kind": "image"
+        }
+      ],
+      "existing": [
+        "15dbc827-0e75-5a77-bc1a-2e3be83a6a5d",
+        "47e11dae-5129-5a80-93ce-9008d5abb7f8"
+      ]
+    },
+    {
+      "name": "image audio_asset_ids active",
+      "nodes": [
+        {
+          "kind": "image",
+          "generation_draft": {
+            "audio_asset_ids": [
+              "6e762df2-b175-511b-b498-12345ab2ce38",
+              "61d888d4-272b-59df-ba23-599d00ed1de7"
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "id": "6e762df2-b175-511b-b498-12345ab2ce38",
+          "kind": "audio"
+        },
+        {
+          "id": "61d888d4-272b-59df-ba23-599d00ed1de7",
+          "kind": "audio"
+        }
+      ],
+      "existing": [
+        "61d888d4-272b-59df-ba23-599d00ed1de7",
+        "6e762df2-b175-511b-b498-12345ab2ce38"
+      ]
+    },
+    {
+      "name": "image audio_asset_ids inactive",
+      "nodes": [
+        {
+          "kind": "image",
+          "generation_draft": {
+            "prompt_versions": [
+              {
+                "id": "old",
+                "references": {
+                  "audio_asset_ids": [
+                    "6e762df2-b175-511b-b498-12345ab2ce38",
+                    "61d888d4-272b-59df-ba23-599d00ed1de7"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "id": "6e762df2-b175-511b-b498-12345ab2ce38",
+          "kind": "audio"
+        },
+        {
+          "id": "61d888d4-272b-59df-ba23-599d00ed1de7",
+          "kind": "audio"
+        }
+      ],
+      "existing": [
+        "61d888d4-272b-59df-ba23-599d00ed1de7",
+        "6e762df2-b175-511b-b498-12345ab2ce38"
+      ]
+    },
+    {
+      "name": "image video_asset_ids active",
+      "nodes": [
+        {
+          "kind": "image",
+          "generation_draft": {
+            "video_asset_ids": [
+              "5818712d-2b51-521d-bbae-69c4825995c3",
+              "5acd1e26-31a8-57bd-91ed-7b079897cfa6"
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "id": "5818712d-2b51-521d-bbae-69c4825995c3",
+          "kind": "video"
+        },
+        {
+          "id": "5acd1e26-31a8-57bd-91ed-7b079897cfa6",
+          "kind": "video"
+        }
+      ],
+      "existing": [
+        "5818712d-2b51-521d-bbae-69c4825995c3",
+        "5acd1e26-31a8-57bd-91ed-7b079897cfa6"
+      ]
+    },
+    {
+      "name": "image video_asset_ids inactive",
+      "nodes": [
+        {
+          "kind": "image",
+          "generation_draft": {
+            "prompt_versions": [
+              {
+                "id": "old",
+                "references": {
+                  "video_asset_ids": [
+                    "5818712d-2b51-521d-bbae-69c4825995c3",
+                    "5acd1e26-31a8-57bd-91ed-7b079897cfa6"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "id": "5818712d-2b51-521d-bbae-69c4825995c3",
+          "kind": "video"
+        },
+        {
+          "id": "5acd1e26-31a8-57bd-91ed-7b079897cfa6",
+          "kind": "video"
+        }
+      ],
+      "existing": [
+        "5818712d-2b51-521d-bbae-69c4825995c3",
+        "5acd1e26-31a8-57bd-91ed-7b079897cfa6"
+      ]
+    },
+    {
+      "name": "image overlapping all versions",
+      "nodes": [
+        {
+          "kind": "image",
+          "asset_id": "abe41c31-6214-5241-a14d-869e4cbbaccc",
+          "generation_draft": {
+            "reference_asset_id": "e4141b63-b622-58c9-a256-fc55fc2747b2",
+            "first_frame_asset_id": "d28cfe82-f571-53ee-a4d3-07efe85a80d0",
+            "last_frame_asset_id": "a2101648-09cd-5cb9-ac47-4a65cb91422c",
+            "reference_asset_ids": [
+              "15dbc827-0e75-5a77-bc1a-2e3be83a6a5d",
+              "abe41c31-6214-5241-a14d-869e4cbbaccc"
+            ],
+            "audio_asset_ids": [
+              "6e762df2-b175-511b-b498-12345ab2ce38",
+              "abe41c31-6214-5241-a14d-869e4cbbaccc"
+            ],
+            "video_asset_ids": [
+              "5818712d-2b51-521d-bbae-69c4825995c3",
+              "abe41c31-6214-5241-a14d-869e4cbbaccc"
+            ],
+            "prompt_versions": [
+              {
+                "references": {
+                  "reference_asset_id": "e4141b63-b622-58c9-a256-fc55fc2747b2",
+                  "first_frame_asset_id": "d28cfe82-f571-53ee-a4d3-07efe85a80d0",
+                  "last_frame_asset_id": "a2101648-09cd-5cb9-ac47-4a65cb91422c",
+                  "reference_asset_ids": [
+                    "15dbc827-0e75-5a77-bc1a-2e3be83a6a5d",
+                    "abe41c31-6214-5241-a14d-869e4cbbaccc"
+                  ],
+                  "audio_asset_ids": [
+                    "6e762df2-b175-511b-b498-12345ab2ce38",
+                    "abe41c31-6214-5241-a14d-869e4cbbaccc"
+                  ],
+                  "video_asset_ids": [
+                    "5818712d-2b51-521d-bbae-69c4825995c3",
+                    "abe41c31-6214-5241-a14d-869e4cbbaccc"
+                  ]
+                }
+              },
+              {
+                "references": null
+              },
+              {}
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "id": "abe41c31-6214-5241-a14d-869e4cbbaccc",
+          "kind": "image"
+        },
+        {
+          "id": "e4141b63-b622-58c9-a256-fc55fc2747b2",
+          "kind": "image"
+        },
+        {
+          "id": "d28cfe82-f571-53ee-a4d3-07efe85a80d0",
+          "kind": "image"
+        },
+        {
+          "id": "a2101648-09cd-5cb9-ac47-4a65cb91422c",
+          "kind": "image"
+        },
+        {
+          "id": "15dbc827-0e75-5a77-bc1a-2e3be83a6a5d",
+          "kind": "image"
+        },
+        {
+          "id": "abe41c31-6214-5241-a14d-869e4cbbaccc",
+          "kind": "image"
+        },
+        {
+          "id": "6e762df2-b175-511b-b498-12345ab2ce38",
+          "kind": "audio"
+        },
+        {
+          "id": "abe41c31-6214-5241-a14d-869e4cbbaccc",
+          "kind": "audio"
+        },
+        {
+          "id": "5818712d-2b51-521d-bbae-69c4825995c3",
+          "kind": "video"
+        },
+        {
+          "id": "abe41c31-6214-5241-a14d-869e4cbbaccc",
+          "kind": "video"
+        },
+        {
+          "id": "e4141b63-b622-58c9-a256-fc55fc2747b2",
+          "kind": "image"
+        },
+        {
+          "id": "d28cfe82-f571-53ee-a4d3-07efe85a80d0",
+          "kind": "image"
+        },
+        {
+          "id": "a2101648-09cd-5cb9-ac47-4a65cb91422c",
+          "kind": "image"
+        },
+        {
+          "id": "15dbc827-0e75-5a77-bc1a-2e3be83a6a5d",
+          "kind": "image"
+        },
+        {
+          "id": "abe41c31-6214-5241-a14d-869e4cbbaccc",
+          "kind": "image"
+        },
+        {
+          "id": "6e762df2-b175-511b-b498-12345ab2ce38",
+          "kind": "audio"
+        },
+        {
+          "id": "abe41c31-6214-5241-a14d-869e4cbbaccc",
+          "kind": "audio"
+        },
+        {
+          "id": "5818712d-2b51-521d-bbae-69c4825995c3",
+          "kind": "video"
+        },
+        {
+          "id": "abe41c31-6214-5241-a14d-869e4cbbaccc",
+          "kind": "video"
+        }
+      ],
+      "existing": [
+        "15dbc827-0e75-5a77-bc1a-2e3be83a6a5d",
+        "5818712d-2b51-521d-bbae-69c4825995c3",
+        "6e762df2-b175-511b-b498-12345ab2ce38",
+        "a2101648-09cd-5cb9-ac47-4a65cb91422c",
+        "abe41c31-6214-5241-a14d-869e4cbbaccc",
+        "d28cfe82-f571-53ee-a4d3-07efe85a80d0",
+        "e4141b63-b622-58c9-a256-fc55fc2747b2"
+      ]
+    },
+    {
+      "name": "video bare",
+      "nodes": [
+        {
+          "kind": "video",
+          "asset_id": "7077488a-d6b2-5f0f-a37d-7c006585a581"
+        }
+      ],
+      "expected": [
+        {
+          "id": "7077488a-d6b2-5f0f-a37d-7c006585a581",
+          "kind": "video"
+        }
+      ],
+      "existing": [
+        "7077488a-d6b2-5f0f-a37d-7c006585a581"
+      ]
+    },
+    {
+      "name": "video reference_asset_id active",
+      "nodes": [
+        {
+          "kind": "video",
+          "generation_draft": {
+            "reference_asset_id": "e4141b63-b622-58c9-a256-fc55fc2747b2"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "id": "e4141b63-b622-58c9-a256-fc55fc2747b2",
+          "kind": "image"
+        }
+      ],
+      "existing": [
+        "e4141b63-b622-58c9-a256-fc55fc2747b2"
+      ]
+    },
+    {
+      "name": "video reference_asset_id inactive",
+      "nodes": [
+        {
+          "kind": "video",
+          "generation_draft": {
+            "prompt_versions": [
+              {
+                "id": "old",
+                "references": {
+                  "reference_asset_id": "e4141b63-b622-58c9-a256-fc55fc2747b2"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "id": "e4141b63-b622-58c9-a256-fc55fc2747b2",
+          "kind": "image"
+        }
+      ],
+      "existing": [
+        "e4141b63-b622-58c9-a256-fc55fc2747b2"
+      ]
+    },
+    {
+      "name": "video first_frame_asset_id active",
+      "nodes": [
+        {
+          "kind": "video",
+          "generation_draft": {
+            "first_frame_asset_id": "d28cfe82-f571-53ee-a4d3-07efe85a80d0"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "id": "d28cfe82-f571-53ee-a4d3-07efe85a80d0",
+          "kind": "image"
+        }
+      ],
+      "existing": [
+        "d28cfe82-f571-53ee-a4d3-07efe85a80d0"
+      ]
+    },
+    {
+      "name": "video first_frame_asset_id inactive",
+      "nodes": [
+        {
+          "kind": "video",
+          "generation_draft": {
+            "prompt_versions": [
+              {
+                "id": "old",
+                "references": {
+                  "first_frame_asset_id": "d28cfe82-f571-53ee-a4d3-07efe85a80d0"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "id": "d28cfe82-f571-53ee-a4d3-07efe85a80d0",
+          "kind": "image"
+        }
+      ],
+      "existing": [
+        "d28cfe82-f571-53ee-a4d3-07efe85a80d0"
+      ]
+    },
+    {
+      "name": "video last_frame_asset_id active",
+      "nodes": [
+        {
+          "kind": "video",
+          "generation_draft": {
+            "last_frame_asset_id": "a2101648-09cd-5cb9-ac47-4a65cb91422c"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "id": "a2101648-09cd-5cb9-ac47-4a65cb91422c",
+          "kind": "image"
+        }
+      ],
+      "existing": [
+        "a2101648-09cd-5cb9-ac47-4a65cb91422c"
+      ]
+    },
+    {
+      "name": "video last_frame_asset_id inactive",
+      "nodes": [
+        {
+          "kind": "video",
+          "generation_draft": {
+            "prompt_versions": [
+              {
+                "id": "old",
+                "references": {
+                  "last_frame_asset_id": "a2101648-09cd-5cb9-ac47-4a65cb91422c"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "id": "a2101648-09cd-5cb9-ac47-4a65cb91422c",
+          "kind": "image"
+        }
+      ],
+      "existing": [
+        "a2101648-09cd-5cb9-ac47-4a65cb91422c"
+      ]
+    },
+    {
+      "name": "video reference_asset_ids active",
+      "nodes": [
+        {
+          "kind": "video",
+          "generation_draft": {
+            "reference_asset_ids": [
+              "15dbc827-0e75-5a77-bc1a-2e3be83a6a5d",
+              "47e11dae-5129-5a80-93ce-9008d5abb7f8"
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "id": "15dbc827-0e75-5a77-bc1a-2e3be83a6a5d",
+          "kind": "image"
+        },
+        {
+          "id": "47e11dae-5129-5a80-93ce-9008d5abb7f8",
+          "kind": "image"
+        }
+      ],
+      "existing": [
+        "15dbc827-0e75-5a77-bc1a-2e3be83a6a5d",
+        "47e11dae-5129-5a80-93ce-9008d5abb7f8"
+      ]
+    },
+    {
+      "name": "video reference_asset_ids inactive",
+      "nodes": [
+        {
+          "kind": "video",
+          "generation_draft": {
+            "prompt_versions": [
+              {
+                "id": "old",
+                "references": {
+                  "reference_asset_ids": [
+                    "15dbc827-0e75-5a77-bc1a-2e3be83a6a5d",
+                    "47e11dae-5129-5a80-93ce-9008d5abb7f8"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "id": "15dbc827-0e75-5a77-bc1a-2e3be83a6a5d",
+          "kind": "image"
+        },
+        {
+          "id": "47e11dae-5129-5a80-93ce-9008d5abb7f8",
+          "kind": "image"
+        }
+      ],
+      "existing": [
+        "15dbc827-0e75-5a77-bc1a-2e3be83a6a5d",
+        "47e11dae-5129-5a80-93ce-9008d5abb7f8"
+      ]
+    },
+    {
+      "name": "video audio_asset_ids active",
+      "nodes": [
+        {
+          "kind": "video",
+          "generation_draft": {
+            "audio_asset_ids": [
+              "6e762df2-b175-511b-b498-12345ab2ce38",
+              "61d888d4-272b-59df-ba23-599d00ed1de7"
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "id": "6e762df2-b175-511b-b498-12345ab2ce38",
+          "kind": "audio"
+        },
+        {
+          "id": "61d888d4-272b-59df-ba23-599d00ed1de7",
+          "kind": "audio"
+        }
+      ],
+      "existing": [
+        "61d888d4-272b-59df-ba23-599d00ed1de7",
+        "6e762df2-b175-511b-b498-12345ab2ce38"
+      ]
+    },
+    {
+      "name": "video audio_asset_ids inactive",
+      "nodes": [
+        {
+          "kind": "video",
+          "generation_draft": {
+            "prompt_versions": [
+              {
+                "id": "old",
+                "references": {
+                  "audio_asset_ids": [
+                    "6e762df2-b175-511b-b498-12345ab2ce38",
+                    "61d888d4-272b-59df-ba23-599d00ed1de7"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "id": "6e762df2-b175-511b-b498-12345ab2ce38",
+          "kind": "audio"
+        },
+        {
+          "id": "61d888d4-272b-59df-ba23-599d00ed1de7",
+          "kind": "audio"
+        }
+      ],
+      "existing": [
+        "61d888d4-272b-59df-ba23-599d00ed1de7",
+        "6e762df2-b175-511b-b498-12345ab2ce38"
+      ]
+    },
+    {
+      "name": "video video_asset_ids active",
+      "nodes": [
+        {
+          "kind": "video",
+          "generation_draft": {
+            "video_asset_ids": [
+              "5818712d-2b51-521d-bbae-69c4825995c3",
+              "5acd1e26-31a8-57bd-91ed-7b079897cfa6"
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "id": "5818712d-2b51-521d-bbae-69c4825995c3",
+          "kind": "video"
+        },
+        {
+          "id": "5acd1e26-31a8-57bd-91ed-7b079897cfa6",
+          "kind": "video"
+        }
+      ],
+      "existing": [
+        "5818712d-2b51-521d-bbae-69c4825995c3",
+        "5acd1e26-31a8-57bd-91ed-7b079897cfa6"
+      ]
+    },
+    {
+      "name": "video video_asset_ids inactive",
+      "nodes": [
+        {
+          "kind": "video",
+          "generation_draft": {
+            "prompt_versions": [
+              {
+                "id": "old",
+                "references": {
+                  "video_asset_ids": [
+                    "5818712d-2b51-521d-bbae-69c4825995c3",
+                    "5acd1e26-31a8-57bd-91ed-7b079897cfa6"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "id": "5818712d-2b51-521d-bbae-69c4825995c3",
+          "kind": "video"
+        },
+        {
+          "id": "5acd1e26-31a8-57bd-91ed-7b079897cfa6",
+          "kind": "video"
+        }
+      ],
+      "existing": [
+        "5818712d-2b51-521d-bbae-69c4825995c3",
+        "5acd1e26-31a8-57bd-91ed-7b079897cfa6"
+      ]
+    },
+    {
+      "name": "video overlapping all versions",
+      "nodes": [
+        {
+          "kind": "video",
+          "asset_id": "abe41c31-6214-5241-a14d-869e4cbbaccc",
+          "generation_draft": {
+            "reference_asset_id": "e4141b63-b622-58c9-a256-fc55fc2747b2",
+            "first_frame_asset_id": "d28cfe82-f571-53ee-a4d3-07efe85a80d0",
+            "last_frame_asset_id": "a2101648-09cd-5cb9-ac47-4a65cb91422c",
+            "reference_asset_ids": [
+              "15dbc827-0e75-5a77-bc1a-2e3be83a6a5d",
+              "abe41c31-6214-5241-a14d-869e4cbbaccc"
+            ],
+            "audio_asset_ids": [
+              "6e762df2-b175-511b-b498-12345ab2ce38",
+              "abe41c31-6214-5241-a14d-869e4cbbaccc"
+            ],
+            "video_asset_ids": [
+              "5818712d-2b51-521d-bbae-69c4825995c3",
+              "abe41c31-6214-5241-a14d-869e4cbbaccc"
+            ],
+            "prompt_versions": [
+              {
+                "references": {
+                  "reference_asset_id": "e4141b63-b622-58c9-a256-fc55fc2747b2",
+                  "first_frame_asset_id": "d28cfe82-f571-53ee-a4d3-07efe85a80d0",
+                  "last_frame_asset_id": "a2101648-09cd-5cb9-ac47-4a65cb91422c",
+                  "reference_asset_ids": [
+                    "15dbc827-0e75-5a77-bc1a-2e3be83a6a5d",
+                    "abe41c31-6214-5241-a14d-869e4cbbaccc"
+                  ],
+                  "audio_asset_ids": [
+                    "6e762df2-b175-511b-b498-12345ab2ce38",
+                    "abe41c31-6214-5241-a14d-869e4cbbaccc"
+                  ],
+                  "video_asset_ids": [
+                    "5818712d-2b51-521d-bbae-69c4825995c3",
+                    "abe41c31-6214-5241-a14d-869e4cbbaccc"
+                  ]
+                }
+              },
+              {
+                "references": null
+              },
+              {}
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "id": "abe41c31-6214-5241-a14d-869e4cbbaccc",
+          "kind": "video"
+        },
+        {
+          "id": "e4141b63-b622-58c9-a256-fc55fc2747b2",
+          "kind": "image"
+        },
+        {
+          "id": "d28cfe82-f571-53ee-a4d3-07efe85a80d0",
+          "kind": "image"
+        },
+        {
+          "id": "a2101648-09cd-5cb9-ac47-4a65cb91422c",
+          "kind": "image"
+        },
+        {
+          "id": "15dbc827-0e75-5a77-bc1a-2e3be83a6a5d",
+          "kind": "image"
+        },
+        {
+          "id": "abe41c31-6214-5241-a14d-869e4cbbaccc",
+          "kind": "image"
+        },
+        {
+          "id": "6e762df2-b175-511b-b498-12345ab2ce38",
+          "kind": "audio"
+        },
+        {
+          "id": "abe41c31-6214-5241-a14d-869e4cbbaccc",
+          "kind": "audio"
+        },
+        {
+          "id": "5818712d-2b51-521d-bbae-69c4825995c3",
+          "kind": "video"
+        },
+        {
+          "id": "abe41c31-6214-5241-a14d-869e4cbbaccc",
+          "kind": "video"
+        },
+        {
+          "id": "e4141b63-b622-58c9-a256-fc55fc2747b2",
+          "kind": "image"
+        },
+        {
+          "id": "d28cfe82-f571-53ee-a4d3-07efe85a80d0",
+          "kind": "image"
+        },
+        {
+          "id": "a2101648-09cd-5cb9-ac47-4a65cb91422c",
+          "kind": "image"
+        },
+        {
+          "id": "15dbc827-0e75-5a77-bc1a-2e3be83a6a5d",
+          "kind": "image"
+        },
+        {
+          "id": "abe41c31-6214-5241-a14d-869e4cbbaccc",
+          "kind": "image"
+        },
+        {
+          "id": "6e762df2-b175-511b-b498-12345ab2ce38",
+          "kind": "audio"
+        },
+        {
+          "id": "abe41c31-6214-5241-a14d-869e4cbbaccc",
+          "kind": "audio"
+        },
+        {
+          "id": "5818712d-2b51-521d-bbae-69c4825995c3",
+          "kind": "video"
+        },
+        {
+          "id": "abe41c31-6214-5241-a14d-869e4cbbaccc",
+          "kind": "video"
+        }
+      ],
+      "existing": [
+        "15dbc827-0e75-5a77-bc1a-2e3be83a6a5d",
+        "5818712d-2b51-521d-bbae-69c4825995c3",
+        "6e762df2-b175-511b-b498-12345ab2ce38",
+        "a2101648-09cd-5cb9-ac47-4a65cb91422c",
+        "abe41c31-6214-5241-a14d-869e4cbbaccc",
+        "d28cfe82-f571-53ee-a4d3-07efe85a80d0",
+        "e4141b63-b622-58c9-a256-fc55fc2747b2"
+      ]
+    },
+    {
+      "name": "audio bare",
+      "nodes": [
+        {
+          "kind": "audio",
+          "asset_id": "7077488a-d6b2-5f0f-a37d-7c006585a581"
+        }
+      ],
+      "expected": [
+        {
+          "id": "7077488a-d6b2-5f0f-a37d-7c006585a581",
+          "kind": "audio"
+        }
+      ],
+      "existing": [
+        "7077488a-d6b2-5f0f-a37d-7c006585a581"
+      ]
+    },
+    {
+      "name": "audio reference_asset_id active",
+      "nodes": [
+        {
+          "kind": "audio",
+          "generation_draft": {
+            "reference_asset_id": "e4141b63-b622-58c9-a256-fc55fc2747b2"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "id": "e4141b63-b622-58c9-a256-fc55fc2747b2",
+          "kind": "image"
+        }
+      ],
+      "existing": [
+        "e4141b63-b622-58c9-a256-fc55fc2747b2"
+      ]
+    },
+    {
+      "name": "audio reference_asset_id inactive",
+      "nodes": [
+        {
+          "kind": "audio",
+          "generation_draft": {
+            "prompt_versions": [
+              {
+                "id": "old",
+                "references": {
+                  "reference_asset_id": "e4141b63-b622-58c9-a256-fc55fc2747b2"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "id": "e4141b63-b622-58c9-a256-fc55fc2747b2",
+          "kind": "image"
+        }
+      ],
+      "existing": [
+        "e4141b63-b622-58c9-a256-fc55fc2747b2"
+      ]
+    },
+    {
+      "name": "audio first_frame_asset_id active",
+      "nodes": [
+        {
+          "kind": "audio",
+          "generation_draft": {
+            "first_frame_asset_id": "d28cfe82-f571-53ee-a4d3-07efe85a80d0"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "id": "d28cfe82-f571-53ee-a4d3-07efe85a80d0",
+          "kind": "image"
+        }
+      ],
+      "existing": [
+        "d28cfe82-f571-53ee-a4d3-07efe85a80d0"
+      ]
+    },
+    {
+      "name": "audio first_frame_asset_id inactive",
+      "nodes": [
+        {
+          "kind": "audio",
+          "generation_draft": {
+            "prompt_versions": [
+              {
+                "id": "old",
+                "references": {
+                  "first_frame_asset_id": "d28cfe82-f571-53ee-a4d3-07efe85a80d0"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "id": "d28cfe82-f571-53ee-a4d3-07efe85a80d0",
+          "kind": "image"
+        }
+      ],
+      "existing": [
+        "d28cfe82-f571-53ee-a4d3-07efe85a80d0"
+      ]
+    },
+    {
+      "name": "audio last_frame_asset_id active",
+      "nodes": [
+        {
+          "kind": "audio",
+          "generation_draft": {
+            "last_frame_asset_id": "a2101648-09cd-5cb9-ac47-4a65cb91422c"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "id": "a2101648-09cd-5cb9-ac47-4a65cb91422c",
+          "kind": "image"
+        }
+      ],
+      "existing": [
+        "a2101648-09cd-5cb9-ac47-4a65cb91422c"
+      ]
+    },
+    {
+      "name": "audio last_frame_asset_id inactive",
+      "nodes": [
+        {
+          "kind": "audio",
+          "generation_draft": {
+            "prompt_versions": [
+              {
+                "id": "old",
+                "references": {
+                  "last_frame_asset_id": "a2101648-09cd-5cb9-ac47-4a65cb91422c"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "id": "a2101648-09cd-5cb9-ac47-4a65cb91422c",
+          "kind": "image"
+        }
+      ],
+      "existing": [
+        "a2101648-09cd-5cb9-ac47-4a65cb91422c"
+      ]
+    },
+    {
+      "name": "audio reference_asset_ids active",
+      "nodes": [
+        {
+          "kind": "audio",
+          "generation_draft": {
+            "reference_asset_ids": [
+              "15dbc827-0e75-5a77-bc1a-2e3be83a6a5d",
+              "47e11dae-5129-5a80-93ce-9008d5abb7f8"
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "id": "15dbc827-0e75-5a77-bc1a-2e3be83a6a5d",
+          "kind": "audio"
+        },
+        {
+          "id": "47e11dae-5129-5a80-93ce-9008d5abb7f8",
+          "kind": "audio"
+        }
+      ],
+      "existing": [
+        "15dbc827-0e75-5a77-bc1a-2e3be83a6a5d",
+        "47e11dae-5129-5a80-93ce-9008d5abb7f8"
+      ]
+    },
+    {
+      "name": "audio reference_asset_ids inactive",
+      "nodes": [
+        {
+          "kind": "audio",
+          "generation_draft": {
+            "prompt_versions": [
+              {
+                "id": "old",
+                "references": {
+                  "reference_asset_ids": [
+                    "15dbc827-0e75-5a77-bc1a-2e3be83a6a5d",
+                    "47e11dae-5129-5a80-93ce-9008d5abb7f8"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "id": "15dbc827-0e75-5a77-bc1a-2e3be83a6a5d",
+          "kind": "audio"
+        },
+        {
+          "id": "47e11dae-5129-5a80-93ce-9008d5abb7f8",
+          "kind": "audio"
+        }
+      ],
+      "existing": [
+        "15dbc827-0e75-5a77-bc1a-2e3be83a6a5d",
+        "47e11dae-5129-5a80-93ce-9008d5abb7f8"
+      ]
+    },
+    {
+      "name": "audio audio_asset_ids active",
+      "nodes": [
+        {
+          "kind": "audio",
+          "generation_draft": {
+            "audio_asset_ids": [
+              "6e762df2-b175-511b-b498-12345ab2ce38",
+              "61d888d4-272b-59df-ba23-599d00ed1de7"
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "id": "6e762df2-b175-511b-b498-12345ab2ce38",
+          "kind": "audio"
+        },
+        {
+          "id": "61d888d4-272b-59df-ba23-599d00ed1de7",
+          "kind": "audio"
+        }
+      ],
+      "existing": [
+        "61d888d4-272b-59df-ba23-599d00ed1de7",
+        "6e762df2-b175-511b-b498-12345ab2ce38"
+      ]
+    },
+    {
+      "name": "audio audio_asset_ids inactive",
+      "nodes": [
+        {
+          "kind": "audio",
+          "generation_draft": {
+            "prompt_versions": [
+              {
+                "id": "old",
+                "references": {
+                  "audio_asset_ids": [
+                    "6e762df2-b175-511b-b498-12345ab2ce38",
+                    "61d888d4-272b-59df-ba23-599d00ed1de7"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "id": "6e762df2-b175-511b-b498-12345ab2ce38",
+          "kind": "audio"
+        },
+        {
+          "id": "61d888d4-272b-59df-ba23-599d00ed1de7",
+          "kind": "audio"
+        }
+      ],
+      "existing": [
+        "61d888d4-272b-59df-ba23-599d00ed1de7",
+        "6e762df2-b175-511b-b498-12345ab2ce38"
+      ]
+    },
+    {
+      "name": "audio video_asset_ids active",
+      "nodes": [
+        {
+          "kind": "audio",
+          "generation_draft": {
+            "video_asset_ids": [
+              "5818712d-2b51-521d-bbae-69c4825995c3",
+              "5acd1e26-31a8-57bd-91ed-7b079897cfa6"
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "id": "5818712d-2b51-521d-bbae-69c4825995c3",
+          "kind": "video"
+        },
+        {
+          "id": "5acd1e26-31a8-57bd-91ed-7b079897cfa6",
+          "kind": "video"
+        }
+      ],
+      "existing": [
+        "5818712d-2b51-521d-bbae-69c4825995c3",
+        "5acd1e26-31a8-57bd-91ed-7b079897cfa6"
+      ]
+    },
+    {
+      "name": "audio video_asset_ids inactive",
+      "nodes": [
+        {
+          "kind": "audio",
+          "generation_draft": {
+            "prompt_versions": [
+              {
+                "id": "old",
+                "references": {
+                  "video_asset_ids": [
+                    "5818712d-2b51-521d-bbae-69c4825995c3",
+                    "5acd1e26-31a8-57bd-91ed-7b079897cfa6"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "id": "5818712d-2b51-521d-bbae-69c4825995c3",
+          "kind": "video"
+        },
+        {
+          "id": "5acd1e26-31a8-57bd-91ed-7b079897cfa6",
+          "kind": "video"
+        }
+      ],
+      "existing": [
+        "5818712d-2b51-521d-bbae-69c4825995c3",
+        "5acd1e26-31a8-57bd-91ed-7b079897cfa6"
+      ]
+    },
+    {
+      "name": "audio overlapping all versions",
+      "nodes": [
+        {
+          "kind": "audio",
+          "asset_id": "abe41c31-6214-5241-a14d-869e4cbbaccc",
+          "generation_draft": {
+            "reference_asset_id": "e4141b63-b622-58c9-a256-fc55fc2747b2",
+            "first_frame_asset_id": "d28cfe82-f571-53ee-a4d3-07efe85a80d0",
+            "last_frame_asset_id": "a2101648-09cd-5cb9-ac47-4a65cb91422c",
+            "reference_asset_ids": [
+              "15dbc827-0e75-5a77-bc1a-2e3be83a6a5d",
+              "abe41c31-6214-5241-a14d-869e4cbbaccc"
+            ],
+            "audio_asset_ids": [
+              "6e762df2-b175-511b-b498-12345ab2ce38",
+              "abe41c31-6214-5241-a14d-869e4cbbaccc"
+            ],
+            "video_asset_ids": [
+              "5818712d-2b51-521d-bbae-69c4825995c3",
+              "abe41c31-6214-5241-a14d-869e4cbbaccc"
+            ],
+            "prompt_versions": [
+              {
+                "references": {
+                  "reference_asset_id": "e4141b63-b622-58c9-a256-fc55fc2747b2",
+                  "first_frame_asset_id": "d28cfe82-f571-53ee-a4d3-07efe85a80d0",
+                  "last_frame_asset_id": "a2101648-09cd-5cb9-ac47-4a65cb91422c",
+                  "reference_asset_ids": [
+                    "15dbc827-0e75-5a77-bc1a-2e3be83a6a5d",
+                    "abe41c31-6214-5241-a14d-869e4cbbaccc"
+                  ],
+                  "audio_asset_ids": [
+                    "6e762df2-b175-511b-b498-12345ab2ce38",
+                    "abe41c31-6214-5241-a14d-869e4cbbaccc"
+                  ],
+                  "video_asset_ids": [
+                    "5818712d-2b51-521d-bbae-69c4825995c3",
+                    "abe41c31-6214-5241-a14d-869e4cbbaccc"
+                  ]
+                }
+              },
+              {
+                "references": null
+              },
+              {}
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "id": "abe41c31-6214-5241-a14d-869e4cbbaccc",
+          "kind": "audio"
+        },
+        {
+          "id": "e4141b63-b622-58c9-a256-fc55fc2747b2",
+          "kind": "image"
+        },
+        {
+          "id": "d28cfe82-f571-53ee-a4d3-07efe85a80d0",
+          "kind": "image"
+        },
+        {
+          "id": "a2101648-09cd-5cb9-ac47-4a65cb91422c",
+          "kind": "image"
+        },
+        {
+          "id": "15dbc827-0e75-5a77-bc1a-2e3be83a6a5d",
+          "kind": "audio"
+        },
+        {
+          "id": "abe41c31-6214-5241-a14d-869e4cbbaccc",
+          "kind": "audio"
+        },
+        {
+          "id": "6e762df2-b175-511b-b498-12345ab2ce38",
+          "kind": "audio"
+        },
+        {
+          "id": "abe41c31-6214-5241-a14d-869e4cbbaccc",
+          "kind": "audio"
+        },
+        {
+          "id": "5818712d-2b51-521d-bbae-69c4825995c3",
+          "kind": "video"
+        },
+        {
+          "id": "abe41c31-6214-5241-a14d-869e4cbbaccc",
+          "kind": "video"
+        },
+        {
+          "id": "e4141b63-b622-58c9-a256-fc55fc2747b2",
+          "kind": "image"
+        },
+        {
+          "id": "d28cfe82-f571-53ee-a4d3-07efe85a80d0",
+          "kind": "image"
+        },
+        {
+          "id": "a2101648-09cd-5cb9-ac47-4a65cb91422c",
+          "kind": "image"
+        },
+        {
+          "id": "15dbc827-0e75-5a77-bc1a-2e3be83a6a5d",
+          "kind": "audio"
+        },
+        {
+          "id": "abe41c31-6214-5241-a14d-869e4cbbaccc",
+          "kind": "audio"
+        },
+        {
+          "id": "6e762df2-b175-511b-b498-12345ab2ce38",
+          "kind": "audio"
+        },
+        {
+          "id": "abe41c31-6214-5241-a14d-869e4cbbaccc",
+          "kind": "audio"
+        },
+        {
+          "id": "5818712d-2b51-521d-bbae-69c4825995c3",
+          "kind": "video"
+        },
+        {
+          "id": "abe41c31-6214-5241-a14d-869e4cbbaccc",
+          "kind": "video"
+        }
+      ],
+      "existing": [
+        "15dbc827-0e75-5a77-bc1a-2e3be83a6a5d",
+        "5818712d-2b51-521d-bbae-69c4825995c3",
+        "6e762df2-b175-511b-b498-12345ab2ce38",
+        "a2101648-09cd-5cb9-ac47-4a65cb91422c",
+        "abe41c31-6214-5241-a14d-869e4cbbaccc",
+        "d28cfe82-f571-53ee-a4d3-07efe85a80d0",
+        "e4141b63-b622-58c9-a256-fc55fc2747b2"
+      ]
+    },
+    {
+      "name": "text ignores expected media but stored union preserves it",
+      "nodes": [
+        {
+          "kind": "text",
+          "asset_id": "49aebaae-e5f3-52d5-9b2f-c71de291ee53",
+          "generation_draft": {
+            "audio_asset_ids": [
+              "ff286cdf-07b0-5587-a7eb-d1497e41df99"
+            ]
+          }
+        }
+      ],
+      "expected": [],
+      "existing": [
+        "49aebaae-e5f3-52d5-9b2f-c71de291ee53",
+        "ff286cdf-07b0-5587-a7eb-d1497e41df99"
+      ]
+    },
+    {
+      "name": "multiple nodes stable duplicates",
+      "nodes": [
+        {
+          "kind": "image",
+          "asset_id": "39009c50-dc21-5838-a81c-92d8fecf3bc9"
+        },
+        {
+          "kind": "video",
+          "asset_id": "39009c50-dc21-5838-a81c-92d8fecf3bc9"
+        },
+        {
+          "kind": "text"
+        }
+      ],
+      "expected": [
+        {
+          "id": "39009c50-dc21-5838-a81c-92d8fecf3bc9",
+          "kind": "image"
+        },
+        {
+          "id": "39009c50-dc21-5838-a81c-92d8fecf3bc9",
+          "kind": "video"
+        }
+      ],
+      "existing": [
+        "39009c50-dc21-5838-a81c-92d8fecf3bc9"
+      ]
+    },
+    {
+      "name": "null references and empty lists",
+      "nodes": [
+        {
+          "kind": "audio",
+          "asset_id": null,
+          "generation_draft": {
+            "reference_asset_id": null,
+            "reference_asset_ids": [],
+            "audio_asset_ids": null,
+            "prompt_versions": [
+              {
+                "references": null
+              },
+              {
+                "references": []
+              },
+              {
+                "references": "legacy"
+              },
+              {
+                "references": {}
+              }
+            ]
+          }
+        }
+      ],
+      "expected": [],
+      "existing": []
+    },
+    {
+      "name": "no nodes",
+      "nodes": [],
+      "expected": [],
+      "existing": []
+    }
+  ]
+}
