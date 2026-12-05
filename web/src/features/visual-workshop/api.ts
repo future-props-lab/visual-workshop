@@ -1,4 +1,6 @@
 import { type TransferOptions } from "@platform/api/transfer";
+import { getMe } from "@features/accounts/api";
+import { ProjectUploadRecovery } from "@features/files/projectUploadRecovery";
 import type { components } from "@generated/api";
 import {
   api,
@@ -452,13 +454,15 @@ export type MaterialUploadDestination = Pick<
   "category_id" | "group"
 >;
 
+const materialUploads = new ProjectUploadRecovery<VisualCanvasDocument>();
+
 export async function uploadMaterialNode(
   projectId: string,
   file: File,
   revision: number,
   position: { x: number; y: number },
   destination?: MaterialUploadDestination,
-  transfer: TransferOptions & Pick<RequestInit, "signal"> = {},
+  transfer: TransferOptions & Pick<RequestInit, "signal"> & { requestId?: string } = {},
   previs?: {
     request_id: string;
     scene_id: string;
@@ -477,10 +481,30 @@ export async function uploadMaterialNode(
   if (destination?.category_id)
     form.append("category_id", destination.category_id);
   if (destination?.group) form.append("group", destination.group);
-  return fetchApiJson<VisualCanvasDocument>(
-    `/v1/visual-workshop/projects/${encodeURIComponent(projectId)}/node-uploads`,
-    { ...transfer, method: "POST", body: form },
-  );
+  const owner = (await getMe()).user.id;
+  const scope = JSON.stringify([
+    String(import.meta.env.VITE_API_BASE || window.location.origin), owner,
+    projectId, revision, position, destination ?? null, previs ?? null,
+  ]);
+  const path = `/v1/visual-workshop/projects/${encodeURIComponent(projectId)}/node-uploads`;
+  const { requestId, ...options } = transfer;
+  return materialUploads.run({
+    file, scope, requestId,
+    post: (id) => fetchApiJson<VisualCanvasDocument>(path, {
+      ...options, method: "POST", body: form,
+      headers: { "X-FPL-Operation-ID": id },
+    }),
+    receipt: async (id) => {
+      const result = await fetchApiJson<{
+        request_id: string; state: "pending" | "completed"; canvas?: VisualCanvasDocument;
+      }>(`${path}/${encodeURIComponent(id)}`, { signal: options.signal });
+      return { request_id: result.request_id, state: result.state, file: result.canvas };
+    },
+    verifyScope: async () => {
+      if ((await getMe()).user.id !== owner)
+        throw new Error("上传期间账号已切换，请在原账号核对画布上传回执。");
+    },
+  });
 }
 
 export async function cancelGenerationTask(

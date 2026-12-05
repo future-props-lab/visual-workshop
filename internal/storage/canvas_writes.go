@@ -1,6 +1,7 @@
 package storage
 
 import (
+	"bytes"
 	"context"
 	"database/sql"
 	"encoding/json"
@@ -26,6 +27,12 @@ func canvasAdmission(ctx context.Context, q query, owner, id string) error {
 }
 
 func (s *Projects) PutCanvas(ctx context.Context, owner, id string, input project.CanvasInput, fresh func(context.Context) error) (project.Canvas, error) {
+	return s.putCanvas(ctx, owner, id, input, fresh, nil)
+}
+
+// complete joins a provider-owned operation receipt to the canvas/output/ref
+// transaction. It cannot publish a receipt for a canvas that rolled back.
+func (s *Projects) putCanvas(ctx context.Context, owner, id string, input project.CanvasInput, fresh func(context.Context) error, complete func(context.Context, *sql.Tx, project.Canvas, string) error) (project.Canvas, error) {
 	plan, err := s.prepareCanvas(ctx, owner, id, input)
 	if err != nil {
 		return project.Canvas{}, err
@@ -101,6 +108,20 @@ func (s *Projects) PutCanvas(ctx context.Context, owner, id string, input projec
 		}
 		if err := s.References.Record(ctx, tx, prepared, candidate.Revision, false); err != nil {
 			return err
+		}
+		if complete != nil {
+			if err := complete(ctx, tx, candidate, prepared.RequestID); err != nil {
+				return err
+			}
+		}
+		actual, err := loadCanvas(ctx, tx, owner, id)
+		if err != nil {
+			return err
+		}
+		expectedJSON, _ := json.Marshal(candidate)
+		actualJSON, _ := json.Marshal(actual)
+		if !bytes.Equal(expectedJSON, actualJSON) {
+			return fault.New(503, "canvas_write_unconfirmed", "画布写入与回读不一致；未确认完成")
 		}
 		result = candidate
 		return nil

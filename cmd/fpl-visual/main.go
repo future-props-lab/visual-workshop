@@ -99,10 +99,13 @@ func definition() apphost.Definition {
 		(httpapi.FileBrowser{Store: store}).Install(mux)
 		(httpapi.Canvas{Writer: store}).Install(mux)
 		(httpapi.Reads{Records: store}).Install(mux)
+		(httpapi.MaterialIdentity{Records: store}).Install(mux)
 		(httpapi.GenerationOptions{Catalog: runtime.Core}).Install(mux)
 		(httpapi.GenerationWrites{Intake: intake, Scheduler: jobs, Requests: intakes}).Install(mux)
 		(httpapi.GenerationRecovery{Runner: jobs, Records: store}).Install(mux)
-		(assetapi.Library{Store: files, Projects: &storage.ProjectFiles{DB: filesDB, Projects: store, Originals: files, StagingRoot: runtime.Root}}).Install(mux)
+		projectFiles := &storage.ProjectFiles{DB: filesDB, Projects: store, Originals: files, StagingRoot: runtime.Root}
+		(assetapi.Library{Store: files, Projects: projectFiles, IdentityScope: assets.VisualProject}).Install(mux)
+		(httpapi.NodeUploads{Service: &storage.NodeUploads{Files: projectFiles, Projects: store}}).Install(mux)
 		imageEngine := mediarender.PythonEngine{Python: os.Getenv("FPL_MEDIA_ENGINE_PYTHON"), Script: os.Getenv("FPL_MEDIA_ENGINE_SCRIPT")}
 		(assetapi.Content{Store: files, Renderer: mediarender.NewWithVideo(imageEngine, mediarender.VideoEngine{FFmpeg: filepath.Join(os.Getenv("FPL_MEDIA_ENGINE_TOOL_DIRECTORY"), "ffmpeg"), Encoder: imageEngine})}).Install(mux)
 		if err := httpapi.InstallAssistantOperations(mux, runtime.Peers); err != nil {
