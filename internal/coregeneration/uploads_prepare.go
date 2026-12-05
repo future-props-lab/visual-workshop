@@ -78,29 +78,57 @@ func (u *Uploads) check(ctx context.Context, in UploadInput, file *os.File, vers
 	return nil
 }
 func verifyUploadFile(ctx context.Context, file *os.File, before os.FileInfo, in UploadInput) error {
+	digest, err := fingerprintOriginal(ctx, file, before, in.Bytes)
+	if err != nil {
+		return err
+	}
+	if digest != in.SHA256 {
+		return uploadConflict()
+	}
+	return nil
+}
+
+// FingerprintOriginal hashes an already authorized, held regular FD without
+// changing its offset. It grants no asset scope and retains no path or handle.
+// The caller must separately recheck current metadata and original authority.
+func FingerprintOriginal(ctx context.Context, file *os.File, size int64) (string, error) {
+	if file == nil || size < 1 || size > MaxOriginalBytes {
+		return "", uploadConflict()
+	}
+	before, err := file.Stat()
+	if err != nil {
+		return "", err
+	}
+	if !before.Mode().IsRegular() || before.Size() != size {
+		return "", uploadConflict()
+	}
+	return fingerprintOriginal(ctx, file, before, size)
+}
+
+func fingerprintOriginal(ctx context.Context, file *os.File, before os.FileInfo, size int64) (string, error) {
 	hash := sha256.New()
 	buffer := make([]byte, UploadChunkBytes)
 	var offset int64
-	for offset < in.Bytes {
+	for offset < size {
 		if err := ctx.Err(); err != nil {
-			return err
+			return "", err
 		}
-		n, err := file.ReadAt(buffer[:min(int64(len(buffer)), in.Bytes-offset)], offset)
+		n, err := file.ReadAt(buffer[:min(int64(len(buffer)), size-offset)], offset)
 		if err != nil && err != io.EOF {
-			return err
+			return "", err
 		}
 		if n == 0 {
-			return uploadConflict()
+			return "", uploadConflict()
 		}
 		hash.Write(buffer[:n])
 		offset += int64(n)
 	}
 	now, err := file.Stat()
 	if err != nil {
-		return err
+		return "", err
 	}
-	if !sameUploadVersion(before, now) || hex.EncodeToString(hash.Sum(nil)) != in.SHA256 {
-		return uploadConflict()
+	if !sameUploadVersion(before, now) {
+		return "", uploadConflict()
 	}
-	return nil
+	return hex.EncodeToString(hash.Sum(nil)), ctx.Err()
 }

@@ -42,6 +42,7 @@ type planDocument struct {
 	References  []string                 `json:"references"`
 	InputSHA256 string                   `json:"input_sha256"`
 	Original    generationinput.Request  `json:"original"`
+	Originals   []Original               `json:"originals,omitempty"`
 }
 type Plan struct {
 	raw    json.RawMessage
@@ -50,7 +51,8 @@ type Plan struct {
 
 // Native storage also retains immutable editor provenance, unlike the smaller
 // Source peer transport plan. Bound its private record independently.
-const maxPrivatePlanBytes = 16 << 20
+const MaxPrivatePlanBytes = 16 << 20
+const maxPrivatePlanBytes = MaxPrivatePlanBytes
 
 var identifier = regexp.MustCompile(`^[A-Za-z0-9_-]{1,128}$`)
 

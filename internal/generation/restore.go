@@ -39,6 +39,9 @@ func RestorePlan(raw json.RawMessage, expected string) (Plan, error) {
 	if err != nil || len(inputHash) != 32 || hex.EncodeToString(inputHash) != d.InputSHA256 || d.Model.ModelID == "" || d.Model.ProviderID == "" || d.Model.ProviderKind == "" || d.Model.ModelSlug == "" {
 		return Plan{}, invalid()
 	}
+	if len(d.Originals) > 0 && !originalSet(d, d.Originals) {
+		return Plan{}, invalid()
+	}
 	seen := map[string]bool{d.ID: true}
 	revisions := map[string]bool{}
 	for i, id := range d.References {
