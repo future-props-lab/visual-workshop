@@ -1,0 +1,980 @@
+{
+  "python": "3.13.15",
+  "pydantic": "2.14.4",
+  "source_sha256": {
+    "python/fpl_visual/workshop/generation/generation_intake.py": "13359884241243d57a42ebdc610a3b8723af229d7118ad19cf9370d14669a309",
+    "python/fpl_visual/contracts/visual_workshop/visual_generation_plan.py": "30a3bde687b273b5d7a2055b48d1be25ecf348cc48326ea604a61d11c3150858",
+    "python/fpl_visual/contracts/model_service/generation_tasks.py": "46c2f1bd15ab7baf8b9dbf5635f5b3aca23d396331269fed936a5ef6862d4b2f"
+  },
+  "cases": [
+    {
+      "input": {
+        "kind": "image",
+        "model_id": "model",
+        "prompt": "  Original 中文  ",
+        "reference_asset_ids": [
+          "asset-b",
+          "asset-a"
+        ]
+      },
+      "count": 1,
+      "tasks": [
+        {
+          "arguments": {
+            "kind": "image",
+            "model_id": "model",
+            "prompt": "Original 中文",
+            "size": "1024x1024",
+            "seed": null,
+            "reference_asset_id": null,
+            "reference_asset_ids": [
+              "asset-b",
+              "asset-a"
+            ],
+            "canvas_node_id": null,
+            "expected_canvas_revision": null
+          },
+          "explicit_fields": [
+            "kind",
+            "model_id",
+            "prompt",
+            "reference_asset_ids"
+          ],
+          "titles": {
+            "asset-a": "A",
+            "asset-b": "B"
+          },
+          "inputs": []
+        }
+      ],
+      "references": [
+        "asset-a",
+        "asset-b"
+      ]
+    },
+    {
+      "input": {
+        "kind": "image",
+        "model_id": "model",
+        "prompt": "  Original 中文  ",
+        "reference_asset_ids": [
+          "asset-b",
+          "asset-a"
+        ]
+      },
+      "count": 4,
+      "tasks": [
+        {
+          "arguments": {
+            "kind": "image",
+            "model_id": "model",
+            "prompt": "Original 中文",
+            "size": "1024x1024",
+            "seed": null,
+            "reference_asset_id": null,
+            "reference_asset_ids": [
+              "asset-b",
+              "asset-a"
+            ],
+            "canvas_node_id": null,
+            "expected_canvas_revision": null
+          },
+          "explicit_fields": [
+            "kind",
+            "model_id",
+            "prompt",
+            "reference_asset_ids"
+          ],
+          "titles": {},
+          "inputs": []
+        },
+        {
+          "arguments": {
+            "kind": "image",
+            "model_id": "model",
+            "prompt": "Original 中文",
+            "size": "1024x1024",
+            "seed": null,
+            "reference_asset_id": null,
+            "reference_asset_ids": [
+              "asset-b",
+              "asset-a"
+            ],
+            "canvas_node_id": null,
+            "expected_canvas_revision": null
+          },
+          "explicit_fields": [
+            "kind",
+            "model_id",
+            "prompt",
+            "reference_asset_ids"
+          ],
+          "titles": {},
+          "inputs": []
+        },
+        {
+          "arguments": {
+            "kind": "image",
+            "model_id": "model",
+            "prompt": "Original 中文",
+            "size": "1024x1024",
+            "seed": null,
+            "reference_asset_id": null,
+            "reference_asset_ids": [
+              "asset-b",
+              "asset-a"
+            ],
+            "canvas_node_id": null,
+            "expected_canvas_revision": null
+          },
+          "explicit_fields": [
+            "kind",
+            "model_id",
+            "prompt",
+            "reference_asset_ids"
+          ],
+          "titles": {},
+          "inputs": []
+        },
+        {
+          "arguments": {
+            "kind": "image",
+            "model_id": "model",
+            "prompt": "Original 中文",
+            "size": "1024x1024",
+            "seed": null,
+            "reference_asset_id": null,
+            "reference_asset_ids": [
+              "asset-b",
+              "asset-a"
+            ],
+            "canvas_node_id": null,
+            "expected_canvas_revision": null
+          },
+          "explicit_fields": [
+            "kind",
+            "model_id",
+            "prompt",
+            "reference_asset_ids"
+          ],
+          "titles": {},
+          "inputs": []
+        }
+      ],
+      "references": [
+        "asset-a",
+        "asset-b"
+      ]
+    },
+    {
+      "input": {
+        "kind": "image",
+        "model_id": "model",
+        "prompt": "  Original 中文  ",
+        "reference_asset_ids": [
+          "asset-b",
+          "asset-a"
+        ]
+      },
+      "count": 9,
+      "tasks": [
+        {
+          "arguments": {
+            "kind": "image",
+            "model_id": "model",
+            "prompt": "Original 中文",
+            "size": "1024x1024",
+            "seed": null,
+            "reference_asset_id": null,
+            "reference_asset_ids": [
+              "asset-b",
+              "asset-a"
+            ],
+            "canvas_node_id": null,
+            "expected_canvas_revision": null
+          },
+          "explicit_fields": [
+            "kind",
+            "model_id",
+            "prompt",
+            "reference_asset_ids"
+          ],
+          "titles": {},
+          "inputs": []
+        },
+        {
+          "arguments": {
+            "kind": "image",
+            "model_id": "model",
+            "prompt": "Original 中文",
+            "size": "1024x1024",
+            "seed": null,
+            "reference_asset_id": null,
+            "reference_asset_ids": [
+              "asset-b",
+              "asset-a"
+            ],
+            "canvas_node_id": null,
+            "expected_canvas_revision": null
+          },
+          "explicit_fields": [
+            "kind",
+            "model_id",
+            "prompt",
+            "reference_asset_ids"
+          ],
+          "titles": {},
+          "inputs": []
+        },
+        {
+          "arguments": {
+            "kind": "image",
+            "model_id": "model",
+            "prompt": "Original 中文",
+            "size": "1024x1024",
+            "seed": null,
+            "reference_asset_id": null,
+            "reference_asset_ids": [
+              "asset-b",
+              "asset-a"
+            ],
+            "canvas_node_id": null,
+            "expected_canvas_revision": null
+          },
+          "explicit_fields": [
+            "kind",
+            "model_id",
+            "prompt",
+            "reference_asset_ids"
+          ],
+          "titles": {},
+          "inputs": []
+        },
+        {
+          "arguments": {
+            "kind": "image",
+            "model_id": "model",
+            "prompt": "Original 中文",
+            "size": "1024x1024",
+            "seed": null,
+            "reference_asset_id": null,
+            "reference_asset_ids": [
+              "asset-b",
+              "asset-a"
+            ],
+            "canvas_node_id": null,
+            "expected_canvas_revision": null
+          },
+          "explicit_fields": [
+            "kind",
+            "model_id",
+            "prompt",
+            "reference_asset_ids"
+          ],
+          "titles": {},
+          "inputs": []
+        },
+        {
+          "arguments": {
+            "kind": "image",
+            "model_id": "model",
+            "prompt": "Original 中文",
+            "size": "1024x1024",
+            "seed": null,
+            "reference_asset_id": null,
+            "reference_asset_ids": [
+              "asset-b",
+              "asset-a"
+            ],
+            "canvas_node_id": null,
+            "expected_canvas_revision": null
+          },
+          "explicit_fields": [
+            "kind",
+            "model_id",
+            "prompt",
+            "reference_asset_ids"
+          ],
+          "titles": {},
+          "inputs": []
+        },
+        {
+          "arguments": {
+            "kind": "image",
+            "model_id": "model",
+            "prompt": "Original 中文",
+            "size": "1024x1024",
+            "seed": null,
+            "reference_asset_id": null,
+            "reference_asset_ids": [
+              "asset-b",
+              "asset-a"
+            ],
+            "canvas_node_id": null,
+            "expected_canvas_revision": null
+          },
+          "explicit_fields": [
+            "kind",
+            "model_id",
+            "prompt",
+            "reference_asset_ids"
+          ],
+          "titles": {},
+          "inputs": []
+        },
+        {
+          "arguments": {
+            "kind": "image",
+            "model_id": "model",
+            "prompt": "Original 中文",
+            "size": "1024x1024",
+            "seed": null,
+            "reference_asset_id": null,
+            "reference_asset_ids": [
+              "asset-b",
+              "asset-a"
+            ],
+            "canvas_node_id": null,
+            "expected_canvas_revision": null
+          },
+          "explicit_fields": [
+            "kind",
+            "model_id",
+            "prompt",
+            "reference_asset_ids"
+          ],
+          "titles": {},
+          "inputs": []
+        },
+        {
+          "arguments": {
+            "kind": "image",
+            "model_id": "model",
+            "prompt": "Original 中文",
+            "size": "1024x1024",
+            "seed": null,
+            "reference_asset_id": null,
+            "reference_asset_ids": [
+              "asset-b",
+              "asset-a"
+            ],
+            "canvas_node_id": null,
+            "expected_canvas_revision": null
+          },
+          "explicit_fields": [
+            "kind",
+            "model_id",
+            "prompt",
+            "reference_asset_ids"
+          ],
+          "titles": {},
+          "inputs": []
+        },
+        {
+          "arguments": {
+            "kind": "image",
+            "model_id": "model",
+            "prompt": "Original 中文",
+            "size": "1024x1024",
+            "seed": null,
+            "reference_asset_id": null,
+            "reference_asset_ids": [
+              "asset-b",
+              "asset-a"
+            ],
+            "canvas_node_id": null,
+            "expected_canvas_revision": null
+          },
+          "explicit_fields": [
+            "kind",
+            "model_id",
+            "prompt",
+            "reference_asset_ids"
+          ],
+          "titles": {},
+          "inputs": []
+        }
+      ],
+      "references": [
+        "asset-a",
+        "asset-b"
+      ]
+    },
+    {
+      "input": {
+        "kind": "image",
+        "model_id": "model",
+        "prompt": "Original",
+        "seed": 9007199254740993,
+        "reference_asset_id": "asset-a"
+      },
+      "count": 1,
+      "tasks": [
+        {
+          "arguments": {
+            "kind": "image",
+            "model_id": "model",
+            "prompt": "Original",
+            "size": "1024x1024",
+            "seed": 9007199254740993,
+            "reference_asset_id": "asset-a",
+            "reference_asset_ids": [],
+            "canvas_node_id": null,
+            "expected_canvas_revision": null
+          },
+          "explicit_fields": [
+            "kind",
+            "model_id",
+            "prompt",
+            "reference_asset_id",
+            "seed"
+          ],
+          "titles": {
+            "asset-a": "A"
+          },
+          "inputs": []
+        }
+      ],
+      "references": [
+        "asset-a"
+      ]
+    },
+    {
+      "input": {
+        "kind": "image",
+        "model_id": "model",
+        "prompt": "Original",
+        "seed": 9007199254740993,
+        "reference_asset_id": "asset-a"
+      },
+      "count": 4,
+      "tasks": [
+        {
+          "arguments": {
+            "kind": "image",
+            "model_id": "model",
+            "prompt": "Original",
+            "size": "1024x1024",
+            "seed": 9007199254740993,
+            "reference_asset_id": "asset-a",
+            "reference_asset_ids": [],
+            "canvas_node_id": null,
+            "expected_canvas_revision": null
+          },
+          "explicit_fields": [
+            "kind",
+            "model_id",
+            "prompt",
+            "reference_asset_id",
+            "seed"
+          ],
+          "titles": {},
+          "inputs": []
+        },
+        {
+          "arguments": {
+            "kind": "image",
+            "model_id": "model",
+            "prompt": "Original",
+            "size": "1024x1024",
+            "seed": 9007199254740994,
+            "reference_asset_id": "asset-a",
+            "reference_asset_ids": [],
+            "canvas_node_id": null,
+            "expected_canvas_revision": null
+          },
+          "explicit_fields": [
+            "kind",
+            "model_id",
+            "prompt",
+            "reference_asset_id",
+            "seed"
+          ],
+          "titles": {},
+          "inputs": []
+        },
+        {
+          "arguments": {
+            "kind": "image",
+            "model_id": "model",
+            "prompt": "Original",
+            "size": "1024x1024",
+            "seed": 9007199254740995,
+            "reference_asset_id": "asset-a",
+            "reference_asset_ids": [],
+            "canvas_node_id": null,
+            "expected_canvas_revision": null
+          },
+          "explicit_fields": [
+            "kind",
+            "model_id",
+            "prompt",
+            "reference_asset_id",
+            "seed"
+          ],
+          "titles": {},
+          "inputs": []
+        },
+        {
+          "arguments": {
+            "kind": "image",
+            "model_id": "model",
+            "prompt": "Original",
+            "size": "1024x1024",
+            "seed": 9007199254740996,
+            "reference_asset_id": "asset-a",
+            "reference_asset_ids": [],
+            "canvas_node_id": null,
+            "expected_canvas_revision": null
+          },
+          "explicit_fields": [
+            "kind",
+            "model_id",
+            "prompt",
+            "reference_asset_id",
+            "seed"
+          ],
+          "titles": {},
+          "inputs": []
+        }
+      ],
+      "references": [
+        "asset-a"
+      ]
+    },
+    {
+      "input": {
+        "kind": "image",
+        "model_id": "model",
+        "prompt": "Original",
+        "seed": 9007199254740993,
+        "reference_asset_id": "asset-a"
+      },
+      "count": 9,
+      "tasks": [
+        {
+          "arguments": {
+            "kind": "image",
+            "model_id": "model",
+            "prompt": "Original",
+            "size": "1024x1024",
+            "seed": 9007199254740993,
+            "reference_asset_id": "asset-a",
+            "reference_asset_ids": [],
+            "canvas_node_id": null,
+            "expected_canvas_revision": null
+          },
+          "explicit_fields": [
+            "kind",
+            "model_id",
+            "prompt",
+            "reference_asset_id",
+            "seed"
+          ],
+          "titles": {},
+          "inputs": []
+        },
+        {
+          "arguments": {
+            "kind": "image",
+            "model_id": "model",
+            "prompt": "Original",
+            "size": "1024x1024",
+            "seed": 9007199254740994,
+            "reference_asset_id": "asset-a",
+            "reference_asset_ids": [],
+            "canvas_node_id": null,
+            "expected_canvas_revision": null
+          },
+          "explicit_fields": [
+            "kind",
+            "model_id",
+            "prompt",
+            "reference_asset_id",
+            "seed"
+          ],
+          "titles": {},
+          "inputs": []
+        },
+        {
+          "arguments": {
+            "kind": "image",
+            "model_id": "model",
+            "prompt": "Original",
+            "size": "1024x1024",
+            "seed": 9007199254740995,
+            "reference_asset_id": "asset-a",
+            "reference_asset_ids": [],
+            "canvas_node_id": null,
+            "expected_canvas_revision": null
+          },
+          "explicit_fields": [
+            "kind",
+            "model_id",
+            "prompt",
+            "reference_asset_id",
+            "seed"
+          ],
+          "titles": {},
+          "inputs": []
+        },
+        {
+          "arguments": {
+            "kind": "image",
+            "model_id": "model",
+            "prompt": "Original",
+            "size": "1024x1024",
+            "seed": 9007199254740996,
+            "reference_asset_id": "asset-a",
+            "reference_asset_ids": [],
+            "canvas_node_id": null,
+            "expected_canvas_revision": null
+          },
+          "explicit_fields": [
+            "kind",
+            "model_id",
+            "prompt",
+            "reference_asset_id",
+            "seed"
+          ],
+          "titles": {},
+          "inputs": []
+        },
+        {
+          "arguments": {
+            "kind": "image",
+            "model_id": "model",
+            "prompt": "Original",
+            "size": "1024x1024",
+            "seed": 9007199254740997,
+            "reference_asset_id": "asset-a",
+            "reference_asset_ids": [],
+            "canvas_node_id": null,
+            "expected_canvas_revision": null
+          },
+          "explicit_fields": [
+            "kind",
+            "model_id",
+            "prompt",
+            "reference_asset_id",
+            "seed"
+          ],
+          "titles": {},
+          "inputs": []
+        },
+        {
+          "arguments": {
+            "kind": "image",
+            "model_id": "model",
+            "prompt": "Original",
+            "size": "1024x1024",
+            "seed": 9007199254740998,
+            "reference_asset_id": "asset-a",
+            "reference_asset_ids": [],
+            "canvas_node_id": null,
+            "expected_canvas_revision": null
+          },
+          "explicit_fields": [
+            "kind",
+            "model_id",
+            "prompt",
+            "reference_asset_id",
+            "seed"
+          ],
+          "titles": {},
+          "inputs": []
+        },
+        {
+          "arguments": {
+            "kind": "image",
+            "model_id": "model",
+            "prompt": "Original",
+            "size": "1024x1024",
+            "seed": 9007199254740999,
+            "reference_asset_id": "asset-a",
+            "reference_asset_ids": [],
+            "canvas_node_id": null,
+            "expected_canvas_revision": null
+          },
+          "explicit_fields": [
+            "kind",
+            "model_id",
+            "prompt",
+            "reference_asset_id",
+            "seed"
+          ],
+          "titles": {},
+          "inputs": []
+        },
+        {
+          "arguments": {
+            "kind": "image",
+            "model_id": "model",
+            "prompt": "Original",
+            "size": "1024x1024",
+            "seed": 9007199254741000,
+            "reference_asset_id": "asset-a",
+            "reference_asset_ids": [],
+            "canvas_node_id": null,
+            "expected_canvas_revision": null
+          },
+          "explicit_fields": [
+            "kind",
+            "model_id",
+            "prompt",
+            "reference_asset_id",
+            "seed"
+          ],
+          "titles": {},
+          "inputs": []
+        },
+        {
+          "arguments": {
+            "kind": "image",
+            "model_id": "model",
+            "prompt": "Original",
+            "size": "1024x1024",
+            "seed": 9007199254741001,
+            "reference_asset_id": "asset-a",
+            "reference_asset_ids": [],
+            "canvas_node_id": null,
+            "expected_canvas_revision": null
+          },
+          "explicit_fields": [
+            "kind",
+            "model_id",
+            "prompt",
+            "reference_asset_id",
+            "seed"
+          ],
+          "titles": {},
+          "inputs": []
+        }
+      ],
+      "references": [
+        "asset-a"
+      ]
+    },
+    {
+      "input": {
+        "kind": "video",
+        "model_id": "model",
+        "prompt": "  Video  ",
+        "mode": "frames",
+        "first_frame_asset_id": "asset-a",
+        "last_frame_asset_id": "asset-b",
+        "workflow_parameters": {
+          "seed": 1125899906842624
+        }
+      },
+      "count": 1,
+      "tasks": [
+        {
+          "arguments": {
+            "kind": "video",
+            "model_id": "model",
+            "prompt": "Video",
+            "mode": "frames",
+            "duration": 5,
+            "resolution": null,
+            "ratio": null,
+            "watermark": null,
+            "generate_audio": null,
+            "first_frame_asset_id": "asset-a",
+            "last_frame_asset_id": "asset-b",
+            "reference_asset_ids": [],
+            "audio_asset_ids": [],
+            "video_asset_ids": [],
+            "workflow_parameters": {
+              "megapixels": null,
+              "upscale_factor": null,
+              "width": null,
+              "height": null,
+              "seed": 1125899906842624,
+              "video_subject_to_replace": null
+            },
+            "canvas_node_id": null,
+            "expected_canvas_revision": null
+          },
+          "explicit_fields": [
+            "first_frame_asset_id",
+            "kind",
+            "last_frame_asset_id",
+            "mode",
+            "model_id",
+            "prompt",
+            "workflow_parameters"
+          ],
+          "titles": {
+            "asset-a": "A",
+            "asset-b": "B"
+          },
+          "inputs": []
+        }
+      ],
+      "references": [
+        "asset-a",
+        "asset-b"
+      ]
+    },
+    {
+      "input": {
+        "kind": "video",
+        "model_id": "model",
+        "prompt": "Video",
+        "mode": "reference",
+        "reference_asset_ids": [
+          "asset-b",
+          "asset-a"
+        ],
+        "audio_asset_ids": [
+          "audio-a"
+        ],
+        "video_asset_ids": [
+          "video-a"
+        ]
+      },
+      "count": 1,
+      "tasks": [
+        {
+          "arguments": {
+            "kind": "video",
+            "model_id": "model",
+            "prompt": "Video",
+            "mode": "reference",
+            "duration": 5,
+            "resolution": null,
+            "ratio": null,
+            "watermark": null,
+            "generate_audio": null,
+            "first_frame_asset_id": null,
+            "last_frame_asset_id": null,
+            "reference_asset_ids": [
+              "asset-b",
+              "asset-a"
+            ],
+            "audio_asset_ids": [
+              "audio-a"
+            ],
+            "video_asset_ids": [
+              "video-a"
+            ],
+            "workflow_parameters": null,
+            "canvas_node_id": null,
+            "expected_canvas_revision": null
+          },
+          "explicit_fields": [
+            "audio_asset_ids",
+            "kind",
+            "mode",
+            "model_id",
+            "prompt",
+            "reference_asset_ids",
+            "video_asset_ids"
+          ],
+          "titles": {
+            "asset-a": "A",
+            "asset-b": "B"
+          },
+          "inputs": []
+        }
+      ],
+      "references": [
+        "asset-a",
+        "asset-b",
+        "audio-a",
+        "video-a"
+      ]
+    },
+    {
+      "input": {
+        "kind": "audio",
+        "model_id": "model",
+        "prompt": "Sfx",
+        "mode": "sfx",
+        "duration": 5,
+        "smart_duration": false
+      },
+      "count": 1,
+      "tasks": [
+        {
+          "arguments": {
+            "kind": "audio",
+            "model_id": "model",
+            "mode": "sfx",
+            "prompt": "Sfx",
+            "theme": "",
+            "style": "",
+            "duration": 5,
+            "smart_duration": false,
+            "prompt_influence": 0.5,
+            "output_format": "mp3",
+            "reference_asset_ids": [],
+            "canvas_node_id": null,
+            "expected_canvas_revision": null
+          },
+          "explicit_fields": [
+            "duration",
+            "kind",
+            "mode",
+            "model_id",
+            "prompt",
+            "smart_duration"
+          ],
+          "titles": {},
+          "inputs": []
+        }
+      ],
+      "references": []
+    },
+    {
+      "input": {
+        "kind": "audio",
+        "model_id": "model",
+        "prompt": "Music",
+        "theme": "theme",
+        "style": "style",
+        "output_format": "wav",
+        "reference_asset_ids": [
+          "audio-a"
+        ]
+      },
+      "count": 1,
+      "tasks": [
+        {
+          "arguments": {
+            "kind": "audio",
+            "model_id": "model",
+            "mode": "music",
+            "prompt": "Music",
+            "theme": "theme",
+            "style": "style",
+            "duration": null,
+            "smart_duration": true,
+            "prompt_influence": 0.5,
+            "output_format": "wav",
+            "reference_asset_ids": [
+              "audio-a"
+            ],
+            "canvas_node_id": null,
+            "expected_canvas_revision": null
+          },
+          "explicit_fields": [
+            "kind",
+            "model_id",
+            "output_format",
+            "prompt",
+            "reference_asset_ids",
+            "style",
+            "theme"
+          ],
+          "titles": {},
+          "inputs": []
+        }
+      ],
+      "references": [
+        "audio-a"
+      ]
+    }
+  ]
+}

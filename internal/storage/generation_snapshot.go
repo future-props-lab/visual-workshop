@@ -7,6 +7,7 @@ import (
 
 	"github.com/future-props-lab/fpl-kit/entityedit"
 	"github.com/future-props-lab/fpl-kit/fault"
+	"github.com/future-props-lab/visual-workshop/internal/generation"
 	"github.com/future-props-lab/visual-workshop/internal/generationinput"
 	"github.com/future-props-lab/visual-workshop/internal/project"
 )
@@ -14,10 +15,7 @@ import (
 // GenerationSnapshot keeps editor provenance separate from the resolved model
 // payload. Both are read in the same owner-scoped SQL snapshot. This read grants
 // neither a canvas reservation nor permission to issue a Core model request.
-type GenerationSnapshot struct {
-	Resolved      generationinput.Resolved
-	InputRevision json.RawMessage
-}
+type GenerationSnapshot = generation.Snapshot
 
 func (s *Projects) PrepareGenerationSnapshot(ctx context.Context, owner, id string, raw json.RawMessage, rules generationinput.ReferenceRules) (out GenerationSnapshot, resultErr error) {
 	request, err := generationinput.Normalize(raw)
@@ -40,6 +38,8 @@ func (s *Projects) PrepareGenerationSnapshot(ctx context.Context, owner, id stri
 }
 
 func prepareGenerationSnapshot(ctx context.Context, q canvasHistoryQuery, owner, id string, request generationinput.Request, rules generationinput.ReferenceRules) (out GenerationSnapshot, err error) {
+	out.OwnerID = owner
+	out.ProjectID = id
 	out.Resolved, err = resolveGenerationInput(ctx, q, owner, id, request, rules)
 	if err != nil {
 		return out, err
