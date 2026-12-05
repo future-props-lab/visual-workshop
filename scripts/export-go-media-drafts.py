@@ -14,6 +14,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--input-versions", action="store_true")
+    parser.add_argument("--output-inputs", action="store_true")
     args = parser.parse_args()
     studio = args.source / "backend/studio"
     root = studio / "apps/visual_workshop"
@@ -51,7 +52,7 @@ def main():
 
         class RemovePreloadedImport(ast.NodeTransformer):
             def visit_ImportFrom(self, node):
-                if node.module == "studio.apps.visual_workshop.reference_subjects":
+                if node.module == "studio.apps.visual_workshop.reference_subjects" or args.output_inputs and node.module == "studio.apps.visual_workshop.schemas.workshop":
                     return None
                 return node
 
@@ -71,6 +72,15 @@ def main():
     for model in list(namespace.values()):
         if isinstance(model, type) and model is not namespace["BaseModel"] and issubclass(model, namespace["BaseModel"]):
             model.model_rebuild(_types_namespace=namespace, force=True)
+    if args.output_inputs:
+        namespace["REFERENCE_FIELDS"] = tuple(key for key in namespace["VisualInputReferenceSnapshot"].model_fields if key not in {"incoming_edges", "legacy_subject"})
+        namespace["new_id"] = lambda: "frozen-input"
+        load(root / "input_versions.py", {"capture_references"})
+        load(root / "schemas/output_inputs.py", {"VisualOutputInputRevision"})
+        load(root / "outputs/input_revision.py", {"freeze_input"})
+        namespace["VisualOutputInputRevision"].model_rebuild(_types_namespace=namespace, force=True)
+        export_output_inputs(namespace, sources)
+        return
     if args.input_versions:
         load(root / "schemas/workshop.py", {"VisualCanvasPosition", "VisualCanvasNodeBase", "VisualCanvasTextNode",
             "VisualCanvasImageNode", "VisualCanvasVideoNode", "VisualCanvasAudioNode", "VisualCanvasNode", "VisualCanvasEdge",
@@ -199,6 +209,31 @@ def export_input_versions(namespace, sources):
     target = Path(__file__).resolve().parents[1] / "internal/project/testdata/python-input-versions.json"
     target.write_text(json.dumps({"sources": sources, "cases": cases}, ensure_ascii=False, indent=2) + "\n")
     print(json.dumps({"input_version_cases": len(cases), "source_files": len(sources)}))
+
+
+def export_output_inputs(namespace, sources):
+    cases = []
+    for kind in ("image", "video", "audio"):
+        for mode in ("empty", "selected version", "resolved edge", "partial edge", "null options", "foreign edge", "big integer extension"):
+            node = {"id": "node", "kind": kind}
+            edges, resolved = [], []
+            if mode == "selected version":
+                node["generation_draft"] = {"prompt": "原始提示", "active_prompt_version_id": "v2", "prompt_versions": [{"id": "v2", "name": "输入二", "prompt": "原始提示"}], "reference_asset_ids": ["reference"]}
+            if mode in {"resolved edge", "partial edge", "foreign edge", "big integer extension"}:
+                edges = [{"id": "edge", "source_node_id": "source", "target_node_id": "node" if mode != "foreign edge" else "other"}]
+                resolved = [{"edge_id": "edge", "node_id": "source", "output_id": "exact-output" if mode != "partial edge" else None, "asset_id": "original", "text": "原正文", "version": 2}]
+                if mode == "big integer extension":
+                    resolved[0]["opaque_id"] = 9007199254740993
+            if mode == "null options":
+                node["generation_draft"] = {"prompt": "原始提示", **({"duration": None} if kind == "video" else {"prompt_influence": None} if kind == "audio" else {"size": None})}
+            try:
+                result = namespace["freeze_input"](deepcopy(node), deepcopy(edges), resolved_inputs=deepcopy(resolved))
+                cases.append(dict(name=kind + " " + mode, node=node, edges=edges, resolved=resolved, valid=True, expected=result))
+            except ValueError:
+                cases.append(dict(name=kind + " " + mode, node=node, edges=edges, resolved=resolved, valid=False))
+    target = Path(__file__).resolve().parents[1] / "internal/project/testdata/python-output-inputs.json"
+    target.write_text(json.dumps(dict(sources=sources, cases=cases), ensure_ascii=False, indent=2) + "\n")
+    print(json.dumps(dict(output_input_cases=len(cases), source_files=len(sources))))
 
 
 if __name__ == "__main__":
