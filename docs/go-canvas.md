@@ -14,3 +14,10 @@
 `project.ExpectedCanvasAssets` 与 `ExistingCanvasAssets` 现按本应用原纯规则提取素材：直接媒体、参考图/首尾帧、参考音频/视频，以及所有非活动 prompt version 的 references；顺序和重复项保留到引用适配器求并集，旧文本节点的遗留素材只进入原件保留集合。坏的历史引用结构报错，不通过丢字段或改写原画布来继续保存。
 
 维护脚本 `scripts/export-go-canvas-assets.py --source <冻结源码根>` 只执行指定纯函数 AST，不导入旧服务、SQL 或用户配置。46 组源函数对照及 SHA 已固定在 testdata，覆盖三种媒体、活动/非活动版本、重叠素材、空引用和旧文本状态；重新生成无差异，project 全包 race 通过。该组件尚未解除媒体/历史写保护；输入版本恢复、历史/活动任务素材保留与引用事务装配完成后再开放对应编辑。
+
+
+## 历史输出与进行中任务的引用快照
+
+`Projects.HistoryCanvasAssets` 在本应用一个只读事务内先核对项目 owner，再读取保留节点的输出原件/检查图/输入快照、不可变 input_revision，以及 queued/submitting/pending/processing 任务和 queued/processing 合成批次的原输入。排除某输出不会排除其他活动任务仍需的素材，不以最新画布草稿重新构造已付费请求。未活动、其他种类和其他 owner 的批次/任务不混入集合。
+
+不可变 input_revision 另有 12 组原 input_asset_ids 函数对照，包含设定引用、已解析上游素材、空值与重复引用；仅采集冻结输入，不采集 revision.draft 中更新后的材料。实际原表 SQLite 测试覆盖全部四种活动状态、两种活动合成状态、节点范围、精确输出排除、账号隔离、损坏 JSON 原样保留和取消；project/storage 全包 race 通过，46+12 组重新生成无差异。查询不修改画布、不发任务、不解开既有历史写保护；完整媒体保存尚须接输入版本恢复与提交前引用快照复核。

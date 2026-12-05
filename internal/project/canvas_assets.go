@@ -114,32 +114,44 @@ func draftCanvasAssets(kind string, raw json.RawMessage) ([]CanvasAsset, error) 
 	}
 	out := []CanvasAsset{}
 	for _, refs := range versions {
-		for _, field := range []string{"reference_asset_id", "first_frame_asset_id", "last_frame_asset_id"} {
-			id, err := canvasAssetID(refs[field])
-			if err != nil {
-				return nil, err
-			}
-			if id != "" {
-				out = append(out, CanvasAsset{ID: id, Kind: "image"})
-			}
+		values, err := canvasDirectReferences(kind, refs)
+		if err != nil {
+			return nil, err
 		}
-		for _, field := range []struct{ name, media string }{{"reference_asset_ids", "image"}, {"audio_asset_ids", "audio"}, {"video_asset_ids", "video"}} {
-			media := field.media
-			if field.name == "reference_asset_ids" && kind == "audio" {
-				media = "audio"
-			}
-			raw := refs[field.name]
-			if len(raw) == 0 || bytes.Equal(bytes.TrimSpace(raw), []byte("null")) {
-				continue
-			}
-			var ids []string
-			if json.Unmarshal(raw, &ids) != nil {
-				return nil, canvasError("invalid_canvas_asset", "原画布输入素材列表无效")
-			}
-			for _, id := range ids {
-				out = append(out, CanvasAsset{ID: id, Kind: media})
-			}
+		out = append(out, values...)
+	}
+
+	return out, nil
+}
+
+func canvasDirectReferences(kind string, refs map[string]json.RawMessage) ([]CanvasAsset, error) {
+	out := []CanvasAsset{}
+	for _, field := range []string{"reference_asset_id", "first_frame_asset_id", "last_frame_asset_id"} {
+		id, err := canvasAssetID(refs[field])
+		if err != nil {
+			return nil, err
+		}
+		if id != "" {
+			out = append(out, CanvasAsset{ID: id, Kind: "image"})
 		}
 	}
+	for _, field := range []struct{ name, media string }{{"reference_asset_ids", "image"}, {"audio_asset_ids", "audio"}, {"video_asset_ids", "video"}} {
+		media := field.media
+		if field.name == "reference_asset_ids" && kind == "audio" {
+			media = "audio"
+		}
+		raw := refs[field.name]
+		if len(raw) == 0 || bytes.Equal(bytes.TrimSpace(raw), []byte("null")) {
+			continue
+		}
+		var ids []string
+		if json.Unmarshal(raw, &ids) != nil {
+			return nil, canvasError("invalid_canvas_asset", "原画布输入素材列表无效")
+		}
+		for _, id := range ids {
+			out = append(out, CanvasAsset{ID: id, Kind: media})
+		}
+	}
+
 	return out, nil
 }

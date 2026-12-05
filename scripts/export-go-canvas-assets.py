@@ -21,6 +21,7 @@ def main():
     selected = {
         "input_versions.py": {"reference_versions"},
         "canvas_asset_values.py": {"reference_assets", "expected_assets", "existing_assets"},
+        "outputs/input_revision.py": {"input_asset_ids"},
     }
     namespace = {"VisualCanvasNode": SimpleNamespace}
     fingerprints = {}
@@ -75,9 +76,27 @@ def main():
         "generation_draft": {"reference_asset_id": None, "reference_asset_ids": [], "audio_asset_ids": None,
         "prompt_versions": [{"references": None}, {"references": []}, {"references": "legacy"}, {"references": {}}]}}])
     add("no nodes", [])
+    revisions = []
+
+    def add_revision(name, value):
+        revisions.append({"name": name, "input": value, "assets": sorted(namespace["input_asset_ids"](value))})
+
+    add_revision("null revision", None)
+    add_revision("empty revision", {})
+    for field in singles + arrays:
+        value = identity(field) if field in singles else [identity(field), identity("duplicate")]
+        add_revision(field, {"references": {field: value}})
+    add_revision("design and resolved inputs", {"references": {"design_references": [{"asset_id": identity("design")}, {}]},
+        "resolved_inputs": [{"asset_id": identity("upstream")}, {"text": "上下文"}, {"asset_id": None}]})
+    add_revision("overlapping immutable inputs", {"references": {"reference_asset_ids": [identity("same")],
+        "design_references": [{"asset_id": identity("same")}]}, "resolved_inputs": [{"asset_id": identity("same")}]})
+    add_revision("flat draft never replaces revision references", {"draft": {"reference_asset_id": identity("wrong")},
+        "references": {"reference_asset_id": identity("frozen")}})
+    add_revision("empty and null materials", {"references": {"reference_asset_id": "", "audio_asset_ids": None},
+        "resolved_inputs": []})
     target = Path(__file__).resolve().parents[1] / "internal/project/testdata/python-canvas-assets.json"
-    target.write_text(json.dumps({"sources": fingerprints, "cases": cases}, ensure_ascii=False, indent=2) + "\n")
-    print(json.dumps({"cases": len(cases), "source_files": len(fingerprints)}))
+    target.write_text(json.dumps({"sources": fingerprints, "cases": cases, "revisions": revisions}, ensure_ascii=False, indent=2) + "\n")
+    print(json.dumps({"cases": len(cases), "revision_cases": len(revisions), "source_files": len(fingerprints)}))
 
 
 if __name__ == "__main__":

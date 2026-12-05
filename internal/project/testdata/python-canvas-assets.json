@@ -1,7 +1,8 @@
 {
   "sources": {
     "input_versions.py": "cec8a8956b03012ece9a613cc32b634bc273e00b01cc09299221f4f80a963d05",
-    "canvas_asset_values.py": "2d103a87b00a111078c872098386af37aaf61df9a58b5045c80122a897458750"
+    "canvas_asset_values.py": "2d103a87b00a111078c872098386af37aaf61df9a58b5045c80122a897458750",
+    "outputs/input_revision.py": "6e430dceb3840e45d125769bbc1308b17835ec49bf53c7d7e0cdc7f4a2b22764"
   },
   "cases": [
     {
@@ -1545,6 +1546,172 @@
       "nodes": [],
       "expected": [],
       "existing": []
+    }
+  ],
+  "revisions": [
+    {
+      "name": "null revision",
+      "input": null,
+      "assets": []
+    },
+    {
+      "name": "empty revision",
+      "input": {},
+      "assets": []
+    },
+    {
+      "name": "reference_asset_id",
+      "input": {
+        "references": {
+          "reference_asset_id": "e4141b63-b622-58c9-a256-fc55fc2747b2"
+        }
+      },
+      "assets": [
+        "e4141b63-b622-58c9-a256-fc55fc2747b2"
+      ]
+    },
+    {
+      "name": "first_frame_asset_id",
+      "input": {
+        "references": {
+          "first_frame_asset_id": "d28cfe82-f571-53ee-a4d3-07efe85a80d0"
+        }
+      },
+      "assets": [
+        "d28cfe82-f571-53ee-a4d3-07efe85a80d0"
+      ]
+    },
+    {
+      "name": "last_frame_asset_id",
+      "input": {
+        "references": {
+          "last_frame_asset_id": "a2101648-09cd-5cb9-ac47-4a65cb91422c"
+        }
+      },
+      "assets": [
+        "a2101648-09cd-5cb9-ac47-4a65cb91422c"
+      ]
+    },
+    {
+      "name": "reference_asset_ids",
+      "input": {
+        "references": {
+          "reference_asset_ids": [
+            "15dbc827-0e75-5a77-bc1a-2e3be83a6a5d",
+            "abe41c31-6214-5241-a14d-869e4cbbaccc"
+          ]
+        }
+      },
+      "assets": [
+        "15dbc827-0e75-5a77-bc1a-2e3be83a6a5d",
+        "abe41c31-6214-5241-a14d-869e4cbbaccc"
+      ]
+    },
+    {
+      "name": "audio_asset_ids",
+      "input": {
+        "references": {
+          "audio_asset_ids": [
+            "6e762df2-b175-511b-b498-12345ab2ce38",
+            "abe41c31-6214-5241-a14d-869e4cbbaccc"
+          ]
+        }
+      },
+      "assets": [
+        "6e762df2-b175-511b-b498-12345ab2ce38",
+        "abe41c31-6214-5241-a14d-869e4cbbaccc"
+      ]
+    },
+    {
+      "name": "video_asset_ids",
+      "input": {
+        "references": {
+          "video_asset_ids": [
+            "5818712d-2b51-521d-bbae-69c4825995c3",
+            "abe41c31-6214-5241-a14d-869e4cbbaccc"
+          ]
+        }
+      },
+      "assets": [
+        "5818712d-2b51-521d-bbae-69c4825995c3",
+        "abe41c31-6214-5241-a14d-869e4cbbaccc"
+      ]
+    },
+    {
+      "name": "design and resolved inputs",
+      "input": {
+        "references": {
+          "design_references": [
+            {
+              "asset_id": "e111da32-6bfb-58a5-b417-099e0b81492f"
+            },
+            {}
+          ]
+        },
+        "resolved_inputs": [
+          {
+            "asset_id": "fdcbb854-7b52-51e2-823c-9dfb3752b1ab"
+          },
+          {
+            "text": "上下文"
+          },
+          {
+            "asset_id": null
+          }
+        ]
+      },
+      "assets": [
+        "e111da32-6bfb-58a5-b417-099e0b81492f",
+        "fdcbb854-7b52-51e2-823c-9dfb3752b1ab"
+      ]
+    },
+    {
+      "name": "overlapping immutable inputs",
+      "input": {
+        "references": {
+          "reference_asset_ids": [
+            "39009c50-dc21-5838-a81c-92d8fecf3bc9"
+          ],
+          "design_references": [
+            {
+              "asset_id": "39009c50-dc21-5838-a81c-92d8fecf3bc9"
+            }
+          ]
+        },
+        "resolved_inputs": [
+          {
+            "asset_id": "39009c50-dc21-5838-a81c-92d8fecf3bc9"
+          }
+        ]
+      },
+      "assets": [
+        "39009c50-dc21-5838-a81c-92d8fecf3bc9"
+      ]
+    },
+    {
+      "name": "flat draft never replaces revision references",
+      "input": {
+        "draft": {
+          "reference_asset_id": "7ceac841-ffd2-50cb-bbf1-d4e9628814be"
+        },
+        "references": {
+          "reference_asset_id": "f2b9fe19-c750-54a0-b1c9-3d79d6d7802a"
+        }
+      },
+      "assets": [
+        "f2b9fe19-c750-54a0-b1c9-3d79d6d7802a"
+      ]
+    },
+    {
+      "name": "empty and null materials",
+      "input": {
+        "references": {
+          "reference_asset_id": "",
+          "audio_asset_ids": null
+        },
+        "resolved_inputs": []
+      },
+      "assets": []
     }
   ]
 }

@@ -26,7 +26,7 @@ func TestCanvasAssetFactsMatchFrozenPythonIncludingInactiveInputs(t *testing.T) 
 	if err = json.Unmarshal(raw, &oracle); err != nil {
 		t.Fatal(err)
 	}
-	if len(oracle.Cases) != 46 || len(oracle.Sources) != 2 {
+	if len(oracle.Cases) != 46 || len(oracle.Sources) != 3 {
 		t.Fatal("reference oracle incomplete")
 	}
 	for _, test := range oracle.Cases {
