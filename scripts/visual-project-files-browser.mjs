@@ -37,7 +37,7 @@ const shot=async name=>{const path=resolve(output,name+'.png');await page.screen
 const sha=b=>createHash('sha256').update(b).digest('hex');
 try {
  if(phase==='restart'){
-  const prior=JSON.parse(await readFile(priorPath,'utf8'));await navigate(()=>page.goto(f.origin+prior.path));await expect(page.locator('.visual-canvas')).toBeVisible();
+  const prior=JSON.parse(await readFile(priorPath,'utf8'));report.project=prior.project;report.asset=prior.asset;report.directAsset=prior.directAsset;report.directNode=prior.directNode;await navigate(()=>page.goto(f.origin+prior.path));await expect(page.locator('.visual-canvas')).toBeVisible();
   const list=await context.request.get(`${f.origin}/v1/files?project_id=${prior.project}`);expect(list.status()).toBe(200);expect((await list.json()).items.some(a=>a.id===prior.asset)).toBe(true);
   const canvas=await context.request.get(`${f.origin}/v1/visual-workshop/projects/${prior.project}/canvas`);expect(canvas.status()).toBe(200);expect((await canvas.json()).nodes.some(n=>n.asset_id===prior.asset)).toBe(true);
   expect((await (await context.request.get(`${f.origin}/v1/visual-workshop/projects/${prior.project}/canvas`)).json()).nodes.some(n=>n.id===prior.directNode&&n.asset_id===prior.directAsset)).toBe(true);
