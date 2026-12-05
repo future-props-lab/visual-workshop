@@ -116,14 +116,20 @@ func (f *uploadHTTPFixture) serve(w http.ResponseWriter, r *http.Request) {
 			w.Write([]byte(`{"code":"unauthorized","detail":"revoked"}`))
 			return
 		}
-		json.NewEncoder(w).Encode(client.Session{Account: protocol.Account{ID: "owner", Role: "user", Active: true}, ID: "browser-session", Expires: time.Now().Add(time.Hour).Unix()})
+		var identity struct{ Session string }
+		json.NewDecoder(r.Body).Decode(&identity)
+		sessionID := "browser-session"
+		if identity.Session == "replacement-token" {
+			sessionID = "replacement-session"
+		}
+		json.NewEncoder(w).Encode(client.Session{Account: protocol.Account{ID: "owner", Role: "user", Active: true}, ID: sessionID, Expires: time.Now().Add(time.Hour).Unix()})
 		return
 	}
 	var request struct {
 		Session, Method string
 		Params          json.RawMessage
 	}
-	if json.NewDecoder(r.Body).Decode(&request) != nil || request.Session != "browser-token" {
+	if json.NewDecoder(r.Body).Decode(&request) != nil || (request.Session != "browser-token" && request.Session != "replacement-token") {
 		w.WriteHeader(400)
 		return
 	}
@@ -428,5 +434,116 @@ func TestUploadSetScopeAndCurrentCoreLimit(t *testing.T) {
 	in.Bytes = MaxOriginalBytes + 1
 	if ValidateUploadSet([]UploadInput{in}) == nil {
 		t.Fatal("oversize original accepted")
+	}
+}
+
+func TestNewProjectOrBrowserScopeUsesIndependentAttemptAndReadonlyContentReuse(t *testing.T) {
+	u, in, _, j, server, originals := uploadsFixture(t)
+	ctx := context.Background()
+	_, first, err := u.Prepare(ctx, "browser-token", in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	completed, err := u.UploadNew(ctx, "browser-token", first)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, kind := range []string{"browser", "project"} {
+		t.Run(kind, func(t *testing.T) {
+			next := in
+			token := "browser-token"
+			if kind == "browser" {
+				next.Authorization.SessionID = "replacement-session"
+				token = "replacement-token"
+			} else {
+				next.Project = "linked-project"
+				originals.fact.Project = next.Project
+			}
+			if next.Key() == in.Key() {
+				t.Fatal("attempt scope aliased content identity")
+			}
+			if got, err := u.UploadNew(ctx, token, first); kind == "browser" && (err == nil || got.Resource != nil) {
+				t.Fatal("new browser borrowed old permit")
+			}
+			_, permit, err := u.Prepare(ctx, token, next)
+			if err != nil || permit == nil {
+				t.Fatal("fresh scope unable to admit", err)
+			}
+			record, err := u.UploadNew(ctx, token, permit)
+			if err != nil || record.Resource == nil || *record.Resource != *completed.Resource {
+				t.Fatal("fresh scoped receipt reuse failed", record, err)
+			}
+			if server.begins != 1 || server.appends != 3 || server.finishes != 1 {
+				t.Fatal("confirmed content uploaded again")
+			}
+			old, err := j.Read(ctx, in.Key())
+			if err != nil || old.Input != in {
+				t.Fatal("new scope changed old attempt", err)
+			}
+			originals.fact.Project = in.Project
+		})
+	}
+}
+
+func TestUnknownUploadDoesNotLendItsPermitOrUploadIDToNewScope(t *testing.T) {
+	u, in, _, j, server, _ := uploadsFixture(t)
+	ctx := context.Background()
+	_, old, err := u.Prepare(ctx, "browser-token", in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	server.loseAppend = true
+	if _, err := u.UploadNew(ctx, "browser-token", old); err == nil {
+		t.Fatal("lost ack accepted")
+	}
+	next := in
+	next.Authorization.SessionID = "replacement-session"
+	if got, err := u.UploadNew(ctx, "replacement-token", old); err == nil || got.Resource != nil {
+		t.Fatal("unknown old permit accepted new browser")
+	}
+	record, permit, err := u.Prepare(ctx, "replacement-token", next)
+	if err != nil || permit == nil || record.Phase != "prepared" || record.UploadID != "" || record.Offset != 0 {
+		t.Fatal("new scope inherited unknown IO", record, err)
+	}
+	oldRecord, err := j.Read(ctx, in.Key())
+	if err != nil || oldRecord.Phase != "appending" || oldRecord.PendingEnd != UploadChunkBytes {
+		t.Fatal("old unknown evidence changed", oldRecord, err)
+	}
+	if server.begins != 1 || server.appends != 1 {
+		t.Fatal("preparation replayed old work")
+	}
+}
+
+func TestJournalValidationNeverTreatsUnknownOrScopeChangesAsKnownTransitions(t *testing.T) {
+	_, in, _, _, _, _ := uploadsFixture(t)
+	before := UploadRecord{Input: in, Phase: "prepared"}
+	if ValidateUploadRecord(before) != nil {
+		t.Fatal("prepared fact invalid")
+	}
+	after := before
+	after.Sequence = 1
+	after.Phase = "beginning"
+	if ValidateUploadTransition(before, after) != nil {
+		t.Fatal("begin fence invalid")
+	}
+	for _, change := range []func(*UploadRecord){func(r *UploadRecord) { r.Input.Project = "other" }, func(r *UploadRecord) { r.Sequence = 4 }, func(r *UploadRecord) { r.Phase = "unknown-v2" }, func(r *UploadRecord) { r.Phase = "uploading"; r.UploadID = "unowned" }} {
+		invalid := after
+		change(&invalid)
+		if ValidateUploadTransition(before, invalid) == nil {
+			t.Fatal("unknown transition accepted", invalid)
+		}
+	}
+	phase := UploadRecord{Input: in, Sequence: 2, Phase: "appending", UploadID: "upload", Offset: 0, PendingEnd: UploadChunkBytes}
+	after = phase
+	after.Sequence++
+	after.Phase = "uploading"
+	after.PendingEnd = 0
+	after.Offset = UploadChunkBytes
+	if ValidateUploadTransition(phase, after) != nil {
+		t.Fatal("confirmed append status invalid")
+	}
+	after.Offset = 1
+	if ValidateUploadTransition(phase, after) == nil {
+		t.Fatal("partial unconfirmed append released fence")
 	}
 }

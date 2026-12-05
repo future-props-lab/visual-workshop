@@ -50,6 +50,36 @@ func (u *Uploads) UploadNew(ctx context.Context, token string, permit *UploadPer
 			}
 			return record, nil
 		case "prepared":
+			// Content receipts can be reused across independently authorized
+			// attempts. Never reuse the former attempt's phase or live permit.
+			resource, callErr := u.Core.FindResource(ctx, token, in.Name, in.MIME, in.SHA256, in.Bytes)
+			var observedErr error
+			if callErr == nil && resource != nil {
+				if !matchesResource(in, *resource) {
+					observedErr = uploadConflict()
+				} else {
+					next := record
+					next.Phase = "completed"
+					next.Offset = in.Bytes
+					next.Resource = resource
+					record, observedErr = u.save(ctx, record, next)
+				}
+			}
+			if err := u.fresh(ctx, token, in); err != nil {
+				return UploadRecord{}, err
+			}
+			if callErr != nil {
+				return record, callErr
+			}
+			if observedErr != nil {
+				return record, observedErr
+			}
+			if record.Phase == "completed" {
+				continue
+			}
+			if err := u.check(ctx, in, file, version); err != nil {
+				return record, err
+			}
 			next := record
 			next.Phase = "beginning"
 			record, err = u.save(ctx, record, next)

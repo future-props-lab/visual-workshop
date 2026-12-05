@@ -40,9 +40,10 @@ SHA256/length, and FD identity/mode/size/mtime/ctime before and after upload. It
 uses ReaderAt and does not move the original's file offset. No original path is
 stored in the journal or returned to a browser.
 
-`UploadJournal` belongs to the Visual business DB. Its stable key includes owner,
-asset, revision and complete SHA. Its payload additionally freezes project,
-application, original filename/MIME/size and the original browser JobAuthorization
+`UploadJournal` belongs to the Visual business DB. Its stable attempt key includes owner,
+asset, revision, complete SHA, application, project and the complete original
+browser JobAuthorization. Its payload additionally freezes original filename/MIME/size
+and the original browser JobAuthorization
 (without credentials). `Admit` returns created only after known successful
 COMMIT. `CompareAndSwap` must compare the complete previous record and sequence,
 write the next record in one transaction, require exactly one affected row, and
@@ -55,7 +56,10 @@ committed prepared admission. Copies share a mutex. `UploadNew` writes a durable
 begin/append/finish fence before network IO. It never repeats an uncertain Begin
 or an uncertain append at the same offset. A live permit may query the exact
 pending end offset before continuing a later, not-yet-issued chunk. Repeating
-Prepare or reading a persisted record cannot recreate this permission.
+Prepare or reading a persisted record cannot recreate this permission. Changing
+project or original browser identity creates an independent authorized attempt;
+it cannot inherit old phase/offset/permit. Before Begin, an exact read-only
+FindResource can reuse already confirmed content under the current scope.
 
 `Observe` never begins uploads or appends bytes. It can query an existing upload,
 find its exact complete resource, or Finish an existing upload positively known
@@ -72,3 +76,9 @@ an actual provider-CLI Core binary, ordinary-user SSO exchange, multi-chunk uplo
 read-only recovery, complete download SHA and revoked-session denial. The journal
 and scoped original ports in that test are synthetic; it does not claim Visual
 SQL/HTTP integration, paid execution, or formal installation.
+
+The SQL adapter can call `ValidateUploadRecord` and
+`ValidateUploadTransition(before, after)` to share the exact understood phases,
+immutable input binding, sequence increment, fixed upload identity and confirmed
+pending-end rules. These pure validators confer no authority and cannot mint a
+permit or convert an imported/unknown attempt into executable work.

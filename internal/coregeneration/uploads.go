@@ -30,7 +30,7 @@ type UploadInput struct {
 }
 
 func (in UploadInput) Key() string {
-	raw, _ := json.Marshal([]any{in.Owner, in.AssetID, in.Revision, in.SHA256})
+	raw, _ := json.Marshal([]any{in.Owner, in.AssetID, in.Revision, in.SHA256, in.Application, in.Project, in.Authorization})
 	sum := sha256.Sum256(raw)
 	return hex.EncodeToString(sum[:])
 }
@@ -152,7 +152,7 @@ func recordValid(r UploadRecord, in UploadInput) bool {
 	case "finishing":
 		return identity.MatchString(r.UploadID) && r.Offset == in.Bytes && r.PendingEnd == 0 && r.Resource == nil
 	case "completed":
-		return r.Resource != nil && matchesResource(in, *r.Resource) && r.PendingEnd == 0
+		return r.Resource != nil && matchesResource(in, *r.Resource) && r.PendingEnd == 0 && r.Offset == in.Bytes && (r.UploadID == "" || identity.MatchString(r.UploadID))
 	default:
 		return false
 	}
@@ -162,11 +162,67 @@ func matchesResource(in UploadInput, r protocol.Resource) bool {
 }
 func (u *Uploads) save(ctx context.Context, before UploadRecord, after UploadRecord) (UploadRecord, error) {
 	after.Sequence = before.Sequence + 1
-	if !recordValid(after, before.Input) {
-		return before, uploadConflict()
+	if err := ValidateUploadTransition(before, after); err != nil {
+		return before, err
 	}
 	if err := u.Journal.CompareAndSwap(ctx, before, after); err != nil {
 		return before, err
 	}
 	return after, nil
+}
+
+// ValidateUploadRecord validates only understood journal facts. It establishes
+// neither current source access nor an execution permit.
+func ValidateUploadRecord(record UploadRecord) error {
+	if !record.Input.valid() || !recordValid(record, record.Input) {
+		return uploadConflict()
+	}
+	return nil
+}
+
+// ValidateUploadTransition is the common pure CAS rule for the SQL adapter.
+// Passing it is not authority: the live uploader or read-only observer must
+// still own the operation and have positively observed the corresponding fact.
+func ValidateUploadTransition(before, after UploadRecord) error {
+	if ValidateUploadRecord(before) != nil || ValidateUploadRecord(after) != nil || before.Input != after.Input || after.Sequence != before.Sequence+1 {
+		return uploadConflict()
+	}
+	if before.Phase == "completed" {
+		return uploadConflict()
+	}
+	if before.UploadID != "" && after.UploadID != before.UploadID {
+		return uploadConflict()
+	}
+	if after.Phase == "completed" {
+		return nil
+	}
+	switch before.Phase {
+	case "prepared":
+		if after.Phase == "beginning" {
+			return nil
+		}
+	case "beginning":
+		if after.Phase == "uploading" && after.Offset == 0 {
+			return nil
+		}
+	case "uploading":
+		if after.Phase == "uploading" && after.Offset >= before.Offset {
+			return nil
+		}
+		if after.Phase == "appending" && after.Offset == before.Offset {
+			return nil
+		}
+		if after.Phase == "finishing" && before.Offset == before.Input.Bytes {
+			return nil
+		}
+	case "appending":
+		if after.Phase == "uploading" && after.Offset == before.PendingEnd {
+			return nil
+		}
+	case "finishing":
+		if after.Phase == "uploading" && after.Offset == before.Input.Bytes {
+			return nil
+		}
+	}
+	return uploadConflict()
 }

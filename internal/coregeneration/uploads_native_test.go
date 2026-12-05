@@ -28,7 +28,7 @@ func TestUploadNativeCore(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var config struct{ Origin, Credential, Code, Report string }
+	var config struct{ Origin, Credential, Code, SecondCode, Report string }
 	if json.Unmarshal(raw, &config) != nil || config.Report == "" {
 		t.Fatal("invalid private proof configuration")
 	}
@@ -80,6 +80,44 @@ func TestUploadNativeCore(t *testing.T) {
 	if err != nil || observed.Resource == nil || *observed.Resource != *result.Resource {
 		t.Fatal("native readonly receipt mismatch", err)
 	}
+	// A second actual browser SSO identity may reuse confirmed content, but
+	// receives a separate admission/permit under its own immutable scope.
+	replacement, err := sdk.Exchange(ctx, config.SecondCode)
+	if err != nil {
+		t.Fatal(err)
+	}
+	otherSession, err := sdk.Introspect(ctx, replacement.Token)
+	if err != nil || otherSession.ID == session.ID {
+		t.Fatal("independent SSO session missing", err)
+	}
+	next := in
+	next.Authorization.SessionID = otherSession.ID
+	if next.Key() == in.Key() {
+		t.Fatal("browser scopes share an attempt key")
+	}
+	if result, err := u.UploadNew(ctx, replacement.Token, permit); err == nil || result.Resource != nil {
+		t.Fatal("replacement browser inherited old permit")
+	}
+	_, newPermit, err := u.Prepare(ctx, replacement.Token, next)
+	if err != nil || newPermit == nil {
+		t.Fatal("second scope admission", err)
+	}
+	reused, err := u.UploadNew(ctx, replacement.Token, newPermit)
+	if err != nil || reused.Resource == nil || *reused.Resource != *result.Resource {
+		t.Fatal("second scope failed readonly content reuse", err)
+	}
+	// A provider-authorized linked project is an independent project attempt.
+	next.Project = "native-linked-project"
+	originals.fact.Project = next.Project
+	_, linkedPermit, err := u.Prepare(ctx, replacement.Token, next)
+	if err != nil || linkedPermit == nil {
+		t.Fatal("current linked scope admission", err)
+	}
+	reused, err = u.UploadNew(ctx, replacement.Token, linkedPermit)
+	if err != nil || reused.Resource == nil || *reused.Resource != *result.Resource {
+		t.Fatal("current linked scope content reuse", err)
+	}
+	originals.fact.Project = in.Project
 	if err := sdk.Revoke(ctx, credentials.Token); err != nil {
 		t.Fatal(err)
 	}
@@ -87,7 +125,10 @@ func TestUploadNativeCore(t *testing.T) {
 	if err == nil || revoked.Resource != nil {
 		t.Fatal("native revoked browser read result")
 	}
-	report := map[string]any{"passed": true, "checks": 7, "role": "user", "bytes": len(data), "sha256": in.SHA256, "model_calls": 0, "journal": "in-memory-test-port", "originals": "provider-scoped-test-port", "core": "actual-native-public-http"}
+	if err := sdk.Revoke(ctx, replacement.Token); err != nil {
+		t.Fatal(err)
+	}
+	report := map[string]any{"passed": true, "checks": 10, "role": "user", "bytes": len(data), "sha256": in.SHA256, "model_calls": 0, "journal": "in-memory-test-port", "originals": "provider-scoped-test-port", "core": "actual-native-public-http"}
 	proof, _ := json.MarshalIndent(report, "", "  ")
 	if err := os.WriteFile(config.Report, proof, 0600); err != nil {
 		t.Fatal(err)
