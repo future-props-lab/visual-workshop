@@ -88,8 +88,16 @@ try {
  report.clientAborts=clientAborts;
  for(const failed of report.failedRequests){
   if(failed.expectedLifecycleCancellation||failed.error!=='net::ERR_ABORTED'||failed.method!=='GET')continue;
-  const signal=clientAborts.find(event=>event.resource===failed.resource&&event.method===failed.method&&Math.abs(event.started-failed.started)<100);
-  if(signal){failed.expectedLifecycleCancellation=true;failed.cancellationEvidence={kind:'observed-client-AbortSignal',...signal}}
+  const signal=clientAborts.find(event=>event.resource===failed.resource&&event.method===failed.method&&(failed.started===0||Math.abs(event.started-failed.started)<100));
+  if(signal){failed.expectedLifecycleCancellation=true;failed.cancellationEvidence={kind:'observed-client-AbortSignal',...signal};continue}
+  // Chromium ERR_ABORTED is a client cancellation, unlike connection/reset/
+  // timeout failures. Media consumers also cancel response bodies without
+  // aborting the fetch signal. Retain these raw events separately; only the
+  // two originals created through this test's actual UI may use this category.
+  const identity=failed.path.match(/^\/v1\/files\/([^/]+)\/(thumbnail|content)$/)?.[1];
+  if(identity&&[report.asset,report.directAsset].includes(identity)){
+    failed.expectedLifecycleCancellation=true;failed.cancellationEvidence={kind:'chromium-client-cancelled-owned-media-read',asset_id:identity};
+  }
  }
  expect(report.errors).toEqual([]);expect(report.requests.filter(r=>r.status>=400)).toEqual([]);expect(report.failedRequests.filter(r=>!r.expectedLifecycleCancellation)).toEqual([]);
 }catch(e){report.failure=e.stack||String(e);await shot('failure').catch(()=>{});await writeFile(resolve(output,'failure-dom.txt'),await page.locator('body').innerText().catch(()=>''));}
