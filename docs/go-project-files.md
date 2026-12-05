@@ -17,3 +17,7 @@
 上传调用者应保留显式操作号以恢复丢失响应；未发送操作号且整个响应丢失时，服务无法替客户端恢复该随机号。此批不增项目文件夹创建、素材 PATCH/DELETE 或任意项目链接操作。
 
 验证：`go test -race ./internal/storage ./internal/httpapi`；真实合成 MP4 的定向用例另设 `FPL_TEST_MEDIA_TOOL_DIRECTORY` 为受控 FFmpeg 目录。覆盖 >1 MiB PNG/实际 MP4 HTTP 上传和原件 SHA、项目/普通库隔离、链接元数据、目录、并发单原件、staged 重启只读、CSRF/撤权、SQL IGNORE、坏文件和限额。没有付费请求；不据此宣告真实浏览器、83 秒用户素材或完整历史迁入通过。
+
+上传重试通过只读 `GET /v1/file-uploads/{request}?project_id=...` 核对；writing/staged 返回 pending，published 复核实际原件后返回 completed/file，无意图返回 404 也不表示可自动重发。前端以服务/当前账号/项目/目录/显示名和显式用户尝试隔离，保留同一 File 对象的尝试号，已有 UploadJob.requestId 优先；未知响应再次调用只查询回执，不重新 POST。它不按文件内容去重，不在重载后自动恢复上传。
+
+本批前端 pin 从 81e9425 升到 f29faf8，修复已提交助手消费者与旧公共 UI 出口不匹配；这项构建修复不是后端或真实页面验收的证明。

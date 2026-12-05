@@ -430,3 +430,50 @@ func TestProjectFilesInterruptedStageReopenAndInputLimits(t *testing.T) {
 		}
 	}
 }
+
+func TestProjectFilesReceiptLookupIsScopedReadOnlyAndSHAValidated(t *testing.T) {
+	s, p, data := projectFilesFixture(t)
+	ctx := context.Background()
+	in := projectInput(data, "status")
+	file, e := s.UploadProject(ctx, "owner", p, in, projectFresh)
+	if e != nil {
+		t.Fatal(e)
+	}
+	status, e := s.ProjectUploadReceipt(ctx, "owner", p, "status", projectFresh)
+	if e != nil || status.State != "completed" || status.File == nil || status.File.ID != file.ID {
+		t.Fatal(status, e)
+	}
+	if _, e = s.ProjectUploadReceipt(ctx, "other", p, "status", projectFresh); e == nil {
+		t.Fatal("foreign receipt")
+	}
+	another, e := s.Projects.Create(ctx, "owner", "other-status-project", project.CreateInput{Title: "other", Kind: "canvas"}, projectFresh)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if _, e = s.ProjectUploadReceipt(ctx, "owner", another.ID, "status", projectFresh); e == nil {
+		t.Fatal("project mismatch receipt")
+	}
+	sha := sha256.Sum256(data)
+	scope := projectUploadScope{Owner: "owner", Project: p, RequestID: "unknown-status", Filename: in.Filename, MIME: in.MIME, Kind: "image", Name: "上传样本", SHA256: hex.EncodeToString(sha[:]), Bytes: int64(len(data))}
+	if _, created, e := s.claimUpload(ctx, scope); e != nil || !created {
+		t.Fatal(e)
+	}
+	status, e = s.ProjectUploadReceipt(ctx, "owner", p, "unknown-status", projectFresh)
+	if e != nil || status.State != "pending" || status.File != nil {
+		t.Fatal(status, e)
+	}
+	h, _ := projectFilesHTTP(t, s)
+	w := projectHTTPCall(h, "GET", "/v1/file-uploads/status?project_id="+p, "", "", nil, false)
+	if w.Code != 200 || strings.Contains(w.Body.String(), "StorageKey") || !strings.Contains(w.Body.String(), `"state":"completed"`) {
+		t.Fatal(w.Code, w.Body.String())
+	}
+	w = projectHTTPCall(h, "GET", "/v1/file-uploads/not-sent?project_id="+p, "", "", nil, false)
+	if w.Code != 404 {
+		t.Fatal("missing falsely declared complete", w.Code)
+	}
+	var count int
+	s.DB.QueryRow(`SELECT COUNT(*) FROM visual_assets`).Scan(&count)
+	if count != 1 {
+		t.Fatal("read lookup published", count)
+	}
+}

@@ -175,6 +175,7 @@ export function useReferenceUploads({
         latest.current.validate(referenceFileKind(job.file));
         job.uploaded ??= await transfer.run((onProgress) =>
           uploadManagedFile(job.file, projectId, undefined, undefined, {
+            requestId: job.requestId,
             onProgress,
           }),
         );

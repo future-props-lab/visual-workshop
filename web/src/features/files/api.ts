@@ -1,3 +1,5 @@
+import { getMe } from "@features/accounts/api";
+import { ProjectUploadRecovery, type ProjectUploadReceipt } from "./projectUploadRecovery";
 import { createUploadTransfer } from "@platform/api/transfer";
 import { type TransferOptions } from "@platform/api/transfer";
 import type { components } from "@generated/api";
@@ -103,35 +105,54 @@ export async function getFiles(options: {
   );
 }
 
+const projectUploads = new ProjectUploadRecovery<ManagedFile>();
+
 export async function uploadManagedFile(
   file: File,
   projectId?: string,
   folderId?: string,
   displayName?: string,
-  transfer: TransferOptions = {},
+  transfer: TransferOptions & { requestId?: string } = {},
 ) {
-  const uploadTransfer = createUploadTransfer(transfer.onProgress);
-
-  return unwrap(
-    await api.POST("/v1/files", {
-      fetch: uploadTransfer.fetch,
-      body: {
-        upload: file as unknown as string,
-        project_id: projectId,
-        folder_id: folderId,
-        display_name: displayName,
-      },
-      bodySerializer(body) {
-        const form = new FormData();
-        form.set("upload", file);
-        if (body.project_id) form.set("project_id", body.project_id);
-        if (body.folder_id) form.set("folder_id", body.folder_id);
-        if (body.display_name?.trim())
-          form.set("display_name", body.display_name.trim());
-        return uploadTransfer.capture(form);
-      },
-    }),
-  );
+  const post = async (requestId: string) => {
+    const uploadTransfer = createUploadTransfer(transfer.onProgress);
+    return unwrap(
+      await api.POST("/v1/files", {
+        fetch: uploadTransfer.fetch,
+        headers: { "X-FPL-Operation-ID": requestId },
+        body: {
+          upload: file as unknown as string,
+          project_id: projectId,
+          folder_id: folderId,
+          display_name: displayName,
+        },
+        bodySerializer(body) {
+          const form = new FormData();
+          form.set("upload", file);
+          if (body.project_id) form.set("project_id", body.project_id);
+          if (body.folder_id) form.set("folder_id", body.folder_id);
+          if (body.display_name?.trim())
+            form.set("display_name", body.display_name.trim());
+          return uploadTransfer.capture(form);
+        },
+      }),
+    );
+  };
+  if (!projectId) return post(transfer.requestId || crypto.randomUUID());
+  const current = await getMe();
+  const owner = current.user.id;
+  const base = String(import.meta.env.VITE_API_BASE || window.location.origin);
+  const scope = JSON.stringify([base, owner, projectId, folderId ?? null, displayName ?? null]);
+  return projectUploads.run({
+    file, scope, requestId: transfer.requestId, post,
+    receipt: (id) => fetchApiJson<ProjectUploadReceipt<ManagedFile>>(
+      `/v1/file-uploads/${encodeURIComponent(id)}?project_id=${encodeURIComponent(projectId)}`,
+    ),
+    verifyScope: async () => {
+      if ((await getMe()).user.id !== owner)
+        throw new Error("上传期间账号已切换，请在原账号核对上传回执。");
+    },
+  });
 }
 
 export async function patchManagedFile(
