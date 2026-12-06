@@ -2,11 +2,11 @@ import {createRequire} from 'node:module';import {execFile} from 'node:child_pro
 const repo=fileURLToPath(new URL('../',import.meta.url)),workspace=resolve(repo,'../..'),{test,expect}=createRequire(resolve(repo,'web/package.json'))('@playwright/test'),execute=promisify(execFile),sha=b=>createHash('sha256').update(b).digest('hex');
 test('normal Go entry carries preview engines and decodes the originals that failed in production',async({page,context},info)=>{
  info.annotations.push({type:'twp',description:'previews.runtime'});
- const source=JSON.parse(await readFile(resolve(repo,'.runtime/local-source.json'),'utf8')),probeRoot=resolve(repo,'.local/image-read-debug'),probe=JSON.parse(await readFile(resolve(probeRoot,'probe.json'),'utf8'));
+ const source=JSON.parse(await readFile(resolve(repo,'.runtime/local-source.json'),'utf8')),probeRoot=resolve(repo,'.local/image-read-debug'),probe=JSON.parse(await readFile(process.env.FPL_VISUAL_PREVIEW_PROBE||resolve(probeRoot,'probe.json'),'utf8'));
  const originals=probe.requests.filter(r=>r.route==='content'&&r.status===200);expect(originals.length).toBeGreaterThanOrEqual(3);
  const folder=resolve(repo,'.local/preview-runtime',`${Date.now()}-${process.pid}`);await mkdir(folder,{recursive:true,mode:0o700});
- const root=resolve(folder,'visual'),binary=resolve(workspace,'.runtime/login-ui/bin/fpl-visual'),port=18571,base=`http://127.0.0.1:${port}`;
- const q={version:2,visual_binary:binary,visual_root:root,visual_port:port,web_root:source.web_root,media_python:source.media_python,media_script:source.media_script,media_tools:source.media_tools,resource_root:source.resource_root};const manifest=resolve(folder,'runtime.json');await writeFile(manifest,JSON.stringify(q),{mode:0o600});
+ const root=resolve(folder,'visual'),binary=source.visual_binary,port=18571,base=`http://127.0.0.1:${port}`;
+ const q={version:2,visual_binary:binary,visual_root:root,visual_port:port,web_root:process.env.FPL_VISUAL_PREVIEW_WEB_ROOT||source.web_root,media_python:source.media_python,media_script:source.media_script,media_tools:source.media_tools,resource_root:source.resource_root};const manifest=resolve(folder,'runtime.json');await writeFile(manifest,JSON.stringify(q),{mode:0o600});
  const cli=async action=>JSON.parse((await execute(process.execPath,[resolve(repo,'scripts/application.mjs'),action,'--runtime',manifest],{timeout:120000,maxBuffer:1<<20})).stdout);
  const report={scope:'actual failed original bytes in an isolated candidate; production project unchanged',binarySHA256:sha(await readFile(binary)),checks:[],assets:[],modelsCalled:0};let active=false;
  const close=async()=>{if(new URL(page.url()).origin!==base)return;await page.evaluate(async()=>{const r=await fetch('/v1/auth/me');if(!r.ok)return;const me=await r.json(),q={scope:JSON.stringify(['dsh-visual-workshop',me.user.id]),pending:[]};window.dispatchEvent(new CustomEvent('fpl:close-editor-session',{detail:q}));await Promise.all(q.pending)});await page.goto('about:blank')};
@@ -15,7 +15,7 @@ test('normal Go entry carries preview engines and decodes the originals that fai
   await test.step('An incomplete direct launch fails; normal application entry loads its explicit Go and engine configuration',async()=>{
    await execute(binary,['init','--data-root',root,'--port',String(port)]);
    const bare={...process.env};for(const key of ['FPL_MEDIA_ENGINE_PYTHON','FPL_MEDIA_ENGINE_SCRIPT','FPL_MEDIA_ENGINE_TOOL_DIRECTORY'])delete bare[key];
-   await expect(execute(binary,['start','--data-root',root,'--port',String(port),'--web-root',source.web_root],{env:bare,timeout:45000})).rejects.toThrow();
+   await expect(execute(binary,['start','--data-root',root,'--port',String(port),'--web-root',q.web_root],{env:bare,timeout:45000})).rejects.toThrow();
    const stopped=JSON.parse((await execute(binary,['status','--data-root',root])).stdout);expect(stopped.running).toBe(false);
    expect((await cli('start')).ready).toBe(true);active=true;await page.goto(base+'/__desktop/entry');await page.getByRole('button',{name:'本地进入',exact:true}).click();await expect(page.getByRole('heading',{name:'我的创作项目',exact:true})).toBeVisible();report.checks.push('normal application entry selects Go and explicit preview dependencies; incomplete launch cannot claim ready');
   });
