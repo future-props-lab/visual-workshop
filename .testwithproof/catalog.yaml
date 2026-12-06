@@ -3,6 +3,18 @@ features:
   - id: originals
     title: 原账号全部项目与素材读取闭包
     criteria:
+      - id: originals.live-ui
+        title: 当前原账号采用图、参考编辑器与视频播放无意外写入
+        expected: 正常本地进入原账号；实际设定库Kimi、椎名真由理与APT采用图解码，打开原项目G001看板参考编辑器四张图片解码、视频真实推进播放时间；实际删除预览可读并取消，原项目保留；允许独立编辑窗口正常提升版本，验收窗口阻止并报告任何业务写入；仅本应用一个监听端口、不连接独立Core、零模型调用。
+        tests: [{executor: sourceOriginalLiveUI, id: originals.live-ui}]
+        evidence: [steps, screenshot, trace, file]
+        reviewRequired: true
+      - id: originals.live-projects
+        title: 并行创作期间增量核对原件、当前引用与全部媒体读取
+        expected: 保留迁入时10份数据库摘要证明与原账号、模型目录及43Skills；原项目与已有卡片保留、保存版本单调前进；循环观察当前文档和素材索引，完整读取全部发布原件及观察到的新增素材，核对原件SHA、Chrome封面解码和每个视频真实格式信息；直到最新观察的引用和素材均覆盖，最多8轮不收敛则拒绝；验收本身零业务写入与零模型调用，所有媒体失败保留，不冻结或覆盖并行创作内容。
+        tests: [{executor: sourceOriginalLive, id: originals.live-projects}]
+        evidence: [steps, screenshot, trace, file]
+        reviewRequired: true
       - id: originals.all-projects
         title: 全部已发布原件及当前项目素材可读、图片视频封面可解码
         expected: 原账号显式迁入后本地进入；与切换前的全部当前项目画布、设定卡、模型目录和43Skills一致；5749已发布原件及当前新增素材逐项通过应用原件接口完整读取，原件全SHA匹配，所有图片及视频缩略图经实际Chrome解码，所有视频格式信息经真实原件读取；零模型调用；实际设定库和原G001画面及单业务端口由独立UI项验证。

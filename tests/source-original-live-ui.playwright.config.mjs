@@ -1,0 +1,1 @@
+export default {testDir:'.',testMatch:'source-original-live-ui.spec.mjs',outputDir:'../.local/source-original-live-ui',workers:1,timeout:300000,use:{browserName:'chromium',channel:'chrome',headless:true,viewport:{width:1440,height:1000},actionTimeout:20000,trace:'on',screenshot:'on'}};

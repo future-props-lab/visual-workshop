@@ -2,6 +2,8 @@ export default {
   name: "visual-workshop",
   root: '.',
   executors: {
+    sourceOriginalLiveUI: {type:"playwright",command:"node",args:["web/node_modules/@playwright/test/cli.js","test","--config","tests/source-original-live-ui.playwright.config.mjs"],dependencies:"real",timeoutMs:360000},
+    sourceOriginalLive: {type:"playwright",command:"node",args:["web/node_modules/@playwright/test/cli.js","test","--config","tests/source-original-live.playwright.config.mjs"],dependencies:"real",timeoutMs:5500000},
     sourceOriginalUI: {type:"playwright",command:"node",args:["web/node_modules/@playwright/test/cli.js","test","--config","tests/source-original-ui.playwright.config.mjs"],dependencies:"real",timeoutMs:360000},
     sourceOriginalCoverage: {type:"playwright",command:"node",args:["web/node_modules/@playwright/test/cli.js","test","--config","tests/source-original-coverage.playwright.config.mjs"],dependencies:"real",timeoutMs:5500000},
     sourceDevelopment: {type:"playwright",command:"node",args:["web/node_modules/@playwright/test/cli.js","test","--config","tests/source-development.playwright.config.mjs"],dependencies:"real",timeoutMs:420000},
