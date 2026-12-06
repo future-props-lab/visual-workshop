@@ -39,6 +39,7 @@ type SourceOriginalImportItem struct {
 	// and verifies the provider's RowID/Cells digest and custody evidence.
 	SourceRow            []byte
 	SourceAssetRowSHA256 string
+	SourcePlanSHA256     string `json:",omitempty"`
 	Original             SourceOriginalAssetSnapshot
 	Projection           SourceOriginalAssetSnapshot
 	Binding              sourceassets.Binding
@@ -77,7 +78,7 @@ func sourceOriginalOriginValid(o SourceOriginalImportOrigin) bool {
 
 func validateSourceOriginalItem(item SourceOriginalImportItem) error {
 	b, p, original := item.Binding, item.Projection, item.Original
-	if len(item.SourceRow) == 0 || len(item.SourceRow) > 1<<20 || !json.Valid(item.SourceRow) || !strings.HasPrefix(strings.TrimSpace(string(item.SourceRow)), "{") || !sourceOriginalHashValid(item.SourceAssetRowSHA256) ||
+	if len(item.SourceRow) == 0 || len(item.SourceRow) > 1<<20 || !json.Valid(item.SourceRow) || !strings.HasPrefix(strings.TrimSpace(string(item.SourceRow)), "{") || !sourceOriginalHashValid(item.SourceAssetRowSHA256) || (item.SourcePlanSHA256 != "" && !sourceOriginalHashValid(item.SourcePlanSHA256)) ||
 		b.Schema != 1 || b.Owner == "" || b.Owner != p.OwnerID || b.AssetID != p.ID || b.Application != "dsh-visual-workshop" || !sourceOriginalHashValid(b.SourceFingerprint) || b.Locator != "source-"+b.SourceFingerprint || !sourceOriginalHashValid(b.SHA256) ||
 		p.StorageVersion != assets.ImportedStorageVersion || p.StorageKey != b.Locator || p.OriginalFilename != b.Filename || p.Kind != b.Kind || p.Kind == "" || p.MIMEType != b.MIME || p.ByteSize != b.ByteSize || p.Revision < 0 || p.CreatedAt == "" || p.UpdatedAt == "" ||
 		original.ID != b.AssetID || original.OwnerID != b.Owner || original.OriginalFilename != b.Filename || original.ByteSize != b.ByteSize || original.StorageKey == "" || (original.StorageVersion != 1 && original.StorageVersion != 2) {

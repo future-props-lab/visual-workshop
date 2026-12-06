@@ -13,6 +13,7 @@ import (
 	"testing"
 
 	"github.com/future-props-lab/fpl-core/apphost/assets"
+	coreoriginals "github.com/future-props-lab/fpl-core/maintenance/originals"
 	"github.com/future-props-lab/fpl-kit/sqlite"
 	"github.com/future-props-lab/visual-workshop/internal/sourceassets"
 	"github.com/google/uuid"
@@ -309,5 +310,40 @@ func TestSourceOriginalBindingsFrozenCallbackInputsBatchLimitsAndReadNeverImport
 	}
 	if sourceOriginalCount(t, db, "visual_assets") != 1 {
 		t.Fatal("oversized batch partially imported")
+	}
+}
+
+func TestSourceOriginalProjectionVerifierReadsCommittedPlanAndFullBinding(t *testing.T) {
+	_, _, db := fixtureAssets(t)
+	store := SourceOriginalBindings{DB: db}
+	input := sourceOriginalInput(1)
+	input.Items[0].SourcePlanSHA256 = strings.Repeat("c", 64)
+	item := input.Items[0]
+	p := coreoriginals.Projection{Owner: item.Binding.Owner, Application: item.Binding.Application, AssetID: item.Binding.AssetID, ProviderReceiptSHA256: input.Origin.ProviderReceiptSHA256, PlanSHA256: item.SourcePlanSHA256, ManifestSHA256: input.Origin.ManifestSHA256, SourceAssetRowSHA256: item.SourceAssetRowSHA256, SourceFingerprint: item.Binding.SourceFingerprint, ContentSHA256: item.Binding.SHA256, ByteSize: item.Binding.ByteSize}
+	ctx := context.Background()
+	if store.VerifyImportedOriginal(ctx, input.Origin, p) == nil {
+		t.Fatal("uncommitted projection accepted")
+	}
+	if _, err := store.ImportSourceOriginals(ctx, input, sourceOriginalChecks(db)); err != nil {
+		t.Fatal(err)
+	}
+	if err := store.VerifyImportedOriginal(ctx, input.Origin, p); err != nil {
+		t.Fatal("actual committed projection rejected", err)
+	}
+	wrong := p
+	wrong.PlanSHA256 = strings.Repeat("f", 64)
+	if store.VerifyImportedOriginal(ctx, input.Origin, wrong) == nil {
+		t.Fatal("wrong source plan accepted")
+	}
+	wrong = p
+	wrong.SourceFingerprint = strings.Repeat("f", 64)
+	if store.VerifyImportedOriginal(ctx, input.Origin, wrong) == nil {
+		t.Fatal("wrong source alias accepted")
+	}
+	if _, err := db.Exec(`UPDATE visual_assets SET byte_size=byte_size+1 WHERE id=?`, p.AssetID); err != nil {
+		t.Fatal(err)
+	}
+	if store.VerifyImportedOriginal(ctx, input.Origin, p) == nil {
+		t.Fatal("changed physical projection still attested")
 	}
 }

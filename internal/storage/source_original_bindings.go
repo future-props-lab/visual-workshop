@@ -11,12 +11,33 @@ import (
 	"io"
 
 	"github.com/future-props-lab/fpl-core/apphost/assets"
+	coreoriginals "github.com/future-props-lab/fpl-core/maintenance/originals"
 	"github.com/future-props-lab/fpl-kit/fault"
 	"github.com/future-props-lab/fpl-kit/sqlite"
 	"github.com/future-props-lab/visual-workshop/internal/sourceassets"
 )
 
 type SourceOriginalBindings struct{ DB *sql.DB }
+
+// VerifyImportedOriginal checks the actual committed, immutable provider
+// receipt. A locator, UUID, DTO or successful source validation alone is never
+// proof of a committed Visual projection.
+func (s SourceOriginalBindings) VerifyImportedOriginal(ctx context.Context, origin SourceOriginalImportOrigin, p coreoriginals.Projection) error {
+	if s.DB == nil || !sourceOriginalOriginValid(origin) || p.Application != "dsh-visual-workshop" || p.ProviderReceiptSHA256 != origin.ProviderReceiptSHA256 || p.ManifestSHA256 != origin.ManifestSHA256 {
+		return sourceOriginalConflict()
+	}
+	if err := assets.Check(ctx, s.DB); err != nil {
+		return err
+	}
+	r, err := loadSourceOriginal(ctx, s.DB, p.Owner, p.AssetID)
+	if err != nil {
+		return err
+	}
+	if r == nil || r.Origin != origin || r.Item.SourceAssetRowSHA256 != p.SourceAssetRowSHA256 || r.Item.SourcePlanSHA256 != p.PlanSHA256 || r.Item.Binding.SourceFingerprint != p.SourceFingerprint || r.Item.Binding.SHA256 != p.ContentSHA256 || r.Item.Binding.ByteSize != p.ByteSize {
+		return sourceOriginalConflict()
+	}
+	return nil
+}
 
 var _ sourceassets.SourceBindings = SourceOriginalBindings{}
 
@@ -229,4 +250,21 @@ func (s SourceOriginalBindings) ImportSourceOriginals(ctx context.Context, input
 		return SourceOriginalImportResult{}, err
 	}
 	return result, nil
+}
+
+// SourceOriginalPublication returns only the exact baseline binding derived
+// from this provider's actual committed receipt and its current physical row.
+func (s SourceOriginalBindings) SourceOriginalPublication(ctx context.Context, owner, id string) (coreoriginals.Projection, error) {
+	if s.DB == nil {
+		return coreoriginals.Projection{}, sourceOriginalConflict()
+	}
+	r, err := loadSourceOriginal(ctx, s.DB, owner, id)
+	if err != nil {
+		return coreoriginals.Projection{}, err
+	}
+	if r == nil || r.Item.SourcePlanSHA256 == "" {
+		return coreoriginals.Projection{}, sourceOriginalConflict()
+	}
+	b := r.Item.Binding
+	return coreoriginals.Projection{Owner: owner, Application: b.Application, AssetID: id, ProviderReceiptSHA256: r.Origin.ProviderReceiptSHA256, PlanSHA256: r.Item.SourcePlanSHA256, ManifestSHA256: r.Origin.ManifestSHA256, SourceAssetRowSHA256: r.Item.SourceAssetRowSHA256, SourceFingerprint: b.SourceFingerprint, ContentSHA256: b.SHA256, ByteSize: b.ByteSize}, nil
 }
