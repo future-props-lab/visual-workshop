@@ -9,13 +9,13 @@ test('CSS hot updates preserve an open draft and backend reload waits for the re
  const manifest=resolve(dir,'runtime.json');await writeFile(manifest,JSON.stringify(q),{mode:0o600});
  const env={...process.env,FPL_MEDIA_ENGINE_PYTHON:q.media_python,FPL_MEDIA_ENGINE_SCRIPT:q.media_script,FPL_MEDIA_ENGINE_TOOL_DIRECTORY:q.media_tools};
  await execute(q.visual_binary,['init','--data-root',q.visual_root,'--port',String(q.visual_port)],{env});
- const logs=[],models=[],errors=[],consoleErrors=[],failedResponses=[];let dev;const fixture=resolve(repo,'web/src/app',`hot-proof-${process.pid}.css`),url=`http://127.0.0.1:19861`;
+ const logs=[],models=[],errors=[],consoleErrors=[],failedResponses=[];let dev;const goFixture=resolve(repo,'cmd/fpl-visual',`hot_proof_${process.pid}.go`),fixture=resolve(repo,'web/src/app',`hot-proof-${process.pid}.css`),url=`http://127.0.0.1:19861`;
  const status=async()=>{const runtime=JSON.parse(await readFile(manifest,'utf8'));return JSON.parse((await execute(runtime.visual_binary,['status','--data-root',runtime.visual_root])).stdout)};
  page.on('response',r=>{if(new URL(r.url()).pathname.startsWith('/v1/')&&r.status()>=400)failedResponses.push({status:r.status(),path:new URL(r.url()).pathname})});page.on('console',m=>{if(m.type()==='error')consoleErrors.push(m.text())});page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(r.method()==='POST'&&/generation-batches|image-generations|video-generations/.test(r.url()))models.push(r.url())});
  await writeFile(fixture,':root{--fpl-hot-proof: first}');
  try{
   await test.step('Launch a real independent Go instance and its source frontend with the normal local entry',async()=>{
-   dev=await startSourceDevelopment({manifest,port:19861,watchBackend:false,go:resolve(workspace,'.runtime/toolchains/go1.27.4/go/bin/go'),goEnv:{GOPROXY:'off',GOTOOLCHAIN:'local',GOMODCACHE:resolve(workspace,'.runtime/go-mod-cache'),GOCACHE:resolve(workspace,'.runtime/go-build-cache')},log:t=>logs.push(t)});
+   dev=await startSourceDevelopment({manifest,port:19861,go:resolve(workspace,'.runtime/toolchains/go1.27.4/go/bin/go'),goEnv:{GOPROXY:'off',GOTOOLCHAIN:'local',GOMODCACHE:resolve(workspace,'.runtime/go-mod-cache'),GOCACHE:resolve(workspace,'.runtime/go-build-cache')},log:t=>logs.push(t)});
    await page.goto(url+'/__desktop/entry');await page.getByRole('button',{name:'本地进入',exact:true}).click();await expect(page.getByRole('heading',{name:'我的创作项目',exact:true})).toBeVisible({timeout:60000});
    const created=page.waitForResponse(r=>r.request().method()==='POST'&&new URL(r.url()).pathname==='/v1/visual-workshop/projects');await page.getByRole('button',{name:'新建项目',exact:true}).click();expect((await created).status()).toBe(200);await expect(page.locator('.visual-canvas')).toBeVisible({timeout:60000});
   });
@@ -31,7 +31,7 @@ test('CSS hot updates preserve an open draft and backend reload waits for the re
    before=await status();await info.attach('hmr-preserved-draft',{body:await page.screenshot({fullPage:true}),contentType:'image/png'});
   });
   await test.step('A real unsaved dialog refuses backend replacement and leaves the old boot running',async()=>{
-   await dev.reload();expect(logs.some(s=>s.includes('waiting'))).toBe(true);expect((await status()).boot_id).toBe(before.boot_id);await expect(page.getByRole('dialog',{name:'上传素材',exact:true})).toBeVisible();await expect(page.getByLabel('待上传文件',{exact:true})).toContainText('待保存素材.png');
+   await writeFile(goFixture,'package main\nconst hotProofRevision = "native-source-watch"\n');await expect.poll(()=>logs.some(s=>s.includes('waiting')),{timeout:180000}).toBe(true);expect((await status()).boot_id).toBe(before.boot_id);await expect(page.getByRole('dialog',{name:'上传素材',exact:true})).toBeVisible();await expect(page.getByLabel('待上传文件',{exact:true})).toContainText('待保存素材.png');
    await info.attach('blocked-update-preserves-draft',{body:await page.screenshot({fullPage:true}),contentType:'image/png'});
   });
   await test.step('Save through the actual UI, then let the queued update restart only this backend and preserve identity/content',async()=>{
@@ -39,11 +39,12 @@ test('CSS hot updates preserve an open draft and backend reload waits for the re
    await expect.poll(async()=>{const s=await status();return s.ready&&s.boot_id!==before.boot_id},{timeout:180000}).toBe(true);
    await expect(page.locator('.project-header-title')).toContainText('热更新验收 · 保留当前输入');
    const ready=await context.request.get(url+'/ready');expect((await ready.json()).capabilities).toContain('embedded-core');
+   await expect.poll(()=>page.locator('.canvas-node img').evaluateAll(images=>images.length>0&&images.every(i=>i.complete&&i.naturalWidth>0)),{timeout:30000}).toBe(true);await expect(page.getByText('图片暂时无法读取',{exact:true})).toHaveCount(0);
    expect((await context.request.get(url+'/v1/auth/me')).status()).toBe(200);await info.attach('saved-reloaded-project',{body:await page.screenshot({fullPage:true}),contentType:'image/png'});
   });
   expect(models).toEqual([]);expect(errors).toEqual([]);expect(failedResponses.filter(r=>r.status!==503||r.path!=='/v1/app/editor-session')).toEqual([]);
  }catch(e){await info.attach('development-failure-page',{body:await page.screenshot({fullPage:true}),contentType:'image/png'});throw e}finally{
   await page.evaluate(async()=>{const r=await fetch('/v1/auth/me');if(!r.ok)return;const me=await r.json(),q={scope:JSON.stringify(['dsh-visual-workshop',me.user.id]),pending:[]};window.dispatchEvent(new CustomEvent('fpl:close-editor-session',{detail:q}));if(!q.pending.length)throw Error('No close handler');await Promise.all(q.pending)}).catch(e=>logs.push('cleanup: '+e.message));await page.goto('about:blank');
-  let closeError;try{if(dev)await dev.close({stopBackend:true})}catch(e){closeError=e;logs.push('close error: '+e.message)}await unlink(fixture).catch(()=>{});await info.attach('source-development-summary',{body:Buffer.from(JSON.stringify({logs,modelsCalled:models.length,pageErrors:errors,consoleErrors,failedResponses},null,2)),contentType:'application/json'});if(closeError)throw closeError;
+  let closeError;try{if(dev)await dev.close({stopBackend:true})}catch(e){closeError=e;logs.push('close error: '+e.message)}await unlink(fixture).catch(()=>{});await unlink(goFixture).catch(()=>{});await info.attach('source-development-summary',{body:Buffer.from(JSON.stringify({logs,modelsCalled:models.length,pageErrors:errors,consoleErrors,failedResponses},null,2)),contentType:'application/json'});if(closeError)throw closeError;
  }
 });

@@ -54,6 +54,15 @@ export function ImagePreview({
     observer.observe(target);
     return () => observer.disconnect();
   }, [eager]);
+  useEffect(() => {
+    if (!decodeFailure) return;
+    const retryDecode = () => {
+      setDecodeFailure(undefined);
+      setRetry((value) => value + 1);
+    };
+    window.addEventListener("fpl:media-source-ready", retryDecode);
+    return () => window.removeEventListener("fpl:media-source-ready", retryDecode);
+  }, [decodeFailure]);
   const url = isApi ? media.url : visible ? source : undefined;
   const failed = media.error || (decodeFailure === url && url);
   return (

@@ -22,14 +22,30 @@ export function useApiBlobUrl(
   fallbackMimeType?: string,
 ): ApiBlobUrlState {
   const requestId = useRef(0);
+  const [readyEpoch, setReadyEpoch] = useState(0);
+  const readiness = useRef(0);
   const [record, setRecord] = useState<{
     path: string | null | undefined;
     fallbackMimeType?: string;
     value: ApiBlobUrlState;
   }>({ path: null, value: EMPTY_STATE });
 
+  const latest = useRef(record.value);
+  latest.current = record.value;
+  useEffect(() => {
+    const retryFailedRead = () => {
+      // A completed source update retries failed reads only. Healthy audio/video
+      // keep their object URLs and playback position; no writes are repeated.
+      const generation = ++readiness.current;
+      if (latest.current.error) setReadyEpoch(generation);
+    };
+    window.addEventListener("fpl:media-source-ready", retryFailedRead);
+    return () => window.removeEventListener("fpl:media-source-ready", retryFailedRead);
+  }, []);
+
   useEffect(() => {
     const currentRequest = ++requestId.current;
+    const startedReadiness = readiness.current;
     const setState = (value: ApiBlobUrlState) =>
       setRecord({ path, fallbackMimeType, value });
     if (!path) {
@@ -70,6 +86,12 @@ export function useApiBlobUrl(
       .catch((caught: unknown) => {
         if (controller.signal.aborted || requestId.current !== currentRequest)
           return;
+        // A failure may settle after the readiness event. Retry that old
+        // request once in the newly confirmed generation, never in a loop.
+        if (readiness.current !== startedReadiness) {
+          setReadyEpoch(readiness.current);
+          return;
+        }
         setState({
           url: "",
           loading: false,
@@ -82,7 +104,7 @@ export function useApiBlobUrl(
       controller.abort();
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [path, fallbackMimeType]);
+  }, [path, fallbackMimeType, readyEpoch]);
 
   return record.path === path && record.fallbackMimeType === fallbackMimeType
     ? record.value

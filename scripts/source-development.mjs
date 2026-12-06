@@ -122,7 +122,16 @@ export async function startSourceDevelopment(options={}){
     proxy:Object.fromEntries(['/v1','/__desktop','/ready','/health','/app-icon.svg','/brand','/core-assets','/providers'].map(p=>[p,proxy]))},
   });
   await server.listen();server.watcher.add([resolve(core,'web/src'),resolve(core,'packages/js'),resolve(core,'apphost'),resolve(core,'client'),resolve(core,'embedded'),resolve(core,'internal'),resolve(core,'protocol'),resolve(core,'packages/go'),resolve(repo,'cmd'),resolve(repo,'internal'),resolve(repo,'go.mod'),resolve(core,'go.mod')]);
-  if(options.watchBackend!==false)server.watcher.on('all',(_event,file)=>{if(goSourceFile(file)){requested++;clearTimeout(timer);timer=setTimeout(reload,600)}});
+  if(options.watchBackend!==false){
+   // Initial subscriptions discover existing files. Only new or changed bytes
+   // request an update; opening development never restarts an unchanged app.
+   const seed=await captureSources({visual:repo,core});
+   const known=new Map(seed.files.map(f=>{const [component,...parts]=f.name.split('/');return [resolve(component==='visual'?repo:core,...parts),hash(f.raw)]}));
+   server.watcher.on('all',(event,file)=>{if(!goSourceFile(file))return;void(async()=>{
+    const previous=known.get(file);if(event==='unlink')known.delete(file);else{const current=hash(await readFile(file));known.set(file,current);if(current===previous)return}
+    if(closed||closeRequested)return;requested++;clearTimeout(timer);timer=setTimeout(reload,600);
+   })().catch(e=>publish('watch-error',e.message))});
+  }
   if(options.desktop)await openDesktop();log(`视觉创作工坊热开发：${origin}/__desktop/entry`);
   return {url:origin+'/__desktop/entry',close,openDesktop,reload:()=>{requested++;return reload()},get closed(){return closed},get backendRunning(){return !startupUnconfirmed},get desktopRunning(){return Boolean(desktop&&desktop.exitCode===null)},canClose:async()=>working?'busy':'idle',ensureStarted:async next=>{await normalStart();if(next.desktop)await openDesktop()}};
  }catch(error){await close().catch(()=>{});throw error}
@@ -130,7 +139,7 @@ export async function startSourceDevelopment(options={}){
 function developmentClient(){return `
 let reloading=false;
 const message=text=>{let p=document.getElementById('fpl-source-update');if(!p){p=document.createElement('p');p.id='fpl-source-update';p.setAttribute('role','status');Object.assign(p.style,{position:'fixed',bottom:'16px',left:'16px',zIndex:'100000',padding:'12px 16px',borderRadius:'12px',background:'var(--surface,#fff)',color:'var(--text,#333)',boxShadow:'0 4px 24px #0002'});document.body.append(p)}p.textContent=text;};
-import.meta.hot?.on('fpl:backend-update',s=>{if(s.state==='updated'){message('已更新，当前内容已保留');setTimeout(()=>document.getElementById('fpl-source-update')?.remove(),3000)}else if(['waiting','start-unconfirmed','build-failed'].includes(s.state))message('更新尚未完成，当前页面继续保留');else if(s.state==='saving')message('正在保存并更新，请稍候…')});
+import.meta.hot?.on('fpl:backend-update',s=>{if(s.state==='updated'){window.dispatchEvent(new Event('fpl:media-source-ready'));message('已更新，当前内容已保留');setTimeout(()=>document.getElementById('fpl-source-update')?.remove(),3000)}else if(['waiting','start-unconfirmed','build-failed'].includes(s.state))message('更新尚未完成，当前页面继续保留');else if(s.state==='saving')message('正在保存并更新，请稍候…')});
 import.meta.hot?.on('fpl:saved-reload',async()=>{if(reloading)return;reloading=true;try{const r=await fetch('/v1/auth/me');if(r.status===401){location.reload();return}if(!r.ok)throw Error('账号暂不可核对');const me=await r.json(),q={scope:JSON.stringify(['dsh-visual-workshop',me.user.id]),pending:[]};window.dispatchEvent(new CustomEvent('fpl:close-editor-session',{detail:q}));if(!q.pending.length)throw Error('没有可确认的保存入口');await Promise.all(q.pending);location.reload()}catch{reloading=false;message('新界面已就绪，请先完成当前编辑再刷新')}});
 `}
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
