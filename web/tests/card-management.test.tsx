@@ -55,6 +55,17 @@ it("offers three status views and selects only visible results, clearing selecti
 it("omits management actions in read-only mode", async () => {
   await mount(<AssetCards readOnly />); expect(host.textContent).not.toContain("批量管理"); expect(host.querySelector('[aria-label="归档active"]')).toBeNull();
 });
+it("shows a failed cleanup queue read and retries without discarding its pending records", async () => {
+  api.pending.mockRejectedValueOnce(new Error("unavailable"));
+  await mount(<AssetCards />);
+  expect(host.textContent).toContain("清理进度暂时无法读取，未完成记录仍保留。");
+  api.pending.mockResolvedValue([{request_id:"retained-request",deleted_count:1,pending_files:2,pending_reference_updates:1}]);
+  await press("重新读取清理进度");
+  expect(host.textContent).not.toContain("清理进度暂时无法读取");
+  expect(host.textContent).toContain("2 份文件 · 1 项引用同步");
+  expect(api.remove).not.toHaveBeenCalled();
+  expect(api.retry).not.toHaveBeenCalled();
+});
 it("blocks referenced cards and defaults to retaining files", async () => {
   api.preview.mockResolvedValue({ confirmation: "token", cards: [item(library[1]), item(card("blocked", { archived: true }), { blocked_reason: "仍被项目使用", uses: [{ project_id: "p", project_title: "项目甲", location: "剧本" }] })], files: [], files_error: "" });
   await mount(<CardCleanupDialog cards={[library[1], card("blocked")]} onClose={close} onDeleted={deleted} />);

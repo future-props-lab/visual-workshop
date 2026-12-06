@@ -278,6 +278,7 @@ export function AssetCards({
         </div>
       </header>
       {!readOnly && unconfirmed.length > 0 && <div className="card-cleanup-pending" role="status"><span>有删除结果尚未确认</span>{unconfirmed.map(input => <button key={input.request_id} onClick={() => setDeleting({ requestId: input.request_id, pendingInput: input })}>核对上次删除（{input.card_ids.length} 张卡片）</button>)}</div>}
+      {!readOnly && pending.isError && <div className="card-cleanup-pending" role="alert"><span>清理进度暂时无法读取，未完成记录仍保留。</span><button type="button" disabled={pending.isFetching} onClick={() => void pending.refetch()}>重新读取清理进度</button></div>}
       {!readOnly && !!pending.data?.length && <div className="card-cleanup-pending" role="status"><span>有未完成的卡片清理</span>{pending.data.map(item => <button type="button" key={item.request_id} onClick={() => setDeleting({ requestId: item.request_id })}>查看进度（{item.pending_files} 份文件{(item.pending_reference_updates ?? 0) > 0 ? ` · ${item.pending_reference_updates} 项引用同步` : ""}待确认）</button>)}</div>}
       {!readOnly && managing && <div className="card-library-batch" aria-label="批量卡片操作">
         <button type="button" disabled={busy || !visibleCards.length} onClick={() => setSelected(new Set(visibleCards.map(card => card.id)))}>全选当前结果</button>

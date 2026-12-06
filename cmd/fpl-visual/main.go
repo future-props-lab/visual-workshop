@@ -117,6 +117,7 @@ func definition() apphost.Definition {
 		(httpapi.Reads{Records: store}).Install(mux)
 		(httpapi.CreativeDetails{Records: store}).Install(mux)
 		(httpapi.CreativeWrites{Writer: store}).Install(mux)
+		(httpapi.CardCleanups{Records: &storage.CardCleanups{Projects: store, Files: files, References: refs}}).Install(mux)
 		(httpapi.MaterialIdentity{Records: store}).Install(mux)
 		(httpapi.GenerationOptions{Catalog: runtime.Core}).Install(mux)
 		(httpapi.GenerationWrites{Intake: intake, Scheduler: jobs, Requests: intakes}).Install(mux)
