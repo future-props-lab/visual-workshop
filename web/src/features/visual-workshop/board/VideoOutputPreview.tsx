@@ -1,5 +1,5 @@
 import { LoadingState } from "@shared/ui/LoadingState";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useApiBlobUrl } from "@platform/api/useApiBlobUrl";
 import { CustomColorPicker } from "@shared/ui/CustomColorPicker";
@@ -30,6 +30,19 @@ function MediaInfo({
     staleTime: 60_000,
     retry: false,
   });
+  const [readyGeneration, setReadyGeneration] = useState(0);
+  const retriedGeneration = useRef(0);
+  useEffect(() => {
+    const ready = () => setReadyGeneration((value) => value + 1);
+    window.addEventListener("fpl:media-source-ready", ready);
+    return () => window.removeEventListener("fpl:media-source-ready", ready);
+  }, []);
+  useEffect(() => {
+    if (info.isError && readyGeneration > retriedGeneration.current) {
+      retriedGeneration.current = readyGeneration;
+      void info.refetch();
+    }
+  }, [info.isError, info.refetch, readyGeneration]);
   if (!assetId) return null;
   const data = info.data;
   return (
