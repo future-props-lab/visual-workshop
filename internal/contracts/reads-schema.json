@@ -1,17 +1,22 @@
 {
   "x-fpl-source-sha256": {
     "python/fpl_visual/contracts/model_service/task_execution.py": "39755a0540c89e9c344d9aa449985354b8c5a42114b36da4698a15a2b3043b6e",
+    "python/fpl_visual/workshop/creation_links/schemas.py": "162aac09e2e7a4a867ed43df834f3e2973db5c1cb4cb4728c258948be3c7ef33",
+    "python/fpl_visual/workshop/outputs/input_revision.py": "186e0d8c0e5d672232108a6739f7665e5fbbb1c09f0ee4c9ed43357b5b17bf2c",
+    "python/fpl_visual/workshop/outputs/schemas.py": "495828fb7b196ef07cb662a987072e8a3dea500186b4204b00a75833350d93fb",
+    "python/fpl_visual/workshop/previs_scenes.py": "1093694be7d14dc64f423d09ddf0a4aef98552a05cf53ec92dd153876224a908",
     "python/fpl_visual/workshop/schemas/creative_workflow.py": "626e820bcca60557d924cf98b0c29b6295242cb13f6691e36486ab0231f5503a",
     "python/fpl_visual/workshop/schemas/generation.py": "fce33a633c1055b686f62b2f36cce26dabcc1f7e793d3b74f9c0b53e1ffc4f4f",
+    "python/fpl_visual/workshop/schemas/input_references.py": "920da46fa167d75b04847eea1bfba0a9e7f2fd0a88df90c29c9041fbebfee9f2",
     "python/fpl_visual/workshop/schemas/project_settings.py": "0efc5248912923b9f45d8df45fa67a74e852d2aa20508cfaa327b8957f5f42e1",
     "python/fpl_visual/workshop/schemas/workshop.py": "54e7586426d9d4827a1e026698c55814fcb3d5859ccd3483c6077ccb3b34c278",
     "python/fpl_visual/workshop/storyboard/schemas.py": "95499e094f391b3629831ea350327fd3c569c8f372b71fc64bcadda20c94261b"
   },
-  "x-fpl-generator-sha256": "54830ff08554972bb33362e476ccf0b60e14bbbd2eb45d585d3a73686aa7f15d",
+  "x-fpl-generator-sha256": "98fcb6923fb5bee0b379e1fcaa023aab60609c9d44477ddf1af7af76ca32b16b",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Visual public read projection structural contract",
   "x-fpl-source": "python-baseline-2026-12-03; provider schema declarations only",
-  "x-fpl-static-factories": 16,
+  "x-fpl-static-factories": 26,
   "$defs": {
     "ScriptSource": {
       "additionalProperties": false,
@@ -205,6 +210,88 @@
         "revision"
       ],
       "title": "CardOut",
+      "type": "object"
+    },
+    "ObjectBinding": {
+      "additionalProperties": false,
+      "properties": {
+        "previs_scene_id": {
+          "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+          "title": "Previs Scene Id",
+          "type": "string"
+        },
+        "object_id": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Object Id",
+          "type": "string"
+        },
+        "card_id": {
+          "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+          "title": "Card Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "previs_scene_id",
+        "object_id",
+        "card_id"
+      ],
+      "title": "ObjectBinding",
+      "type": "object"
+    },
+    "SceneBinding": {
+      "additionalProperties": false,
+      "properties": {
+        "card_id": {
+          "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+          "title": "Card Id",
+          "type": "string"
+        },
+        "previs_scene_id": {
+          "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+          "title": "Previs Scene Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "card_id",
+        "previs_scene_id"
+      ],
+      "title": "SceneBinding",
+      "type": "object"
+    },
+    "CreationLinksOut": {
+      "additionalProperties": false,
+      "properties": {
+        "scenes": {
+          "items": {
+            "$ref": "#/$defs/SceneBinding"
+          },
+          "maxItems": 500,
+          "title": "Scenes",
+          "type": "array",
+          "default": []
+        },
+        "objects": {
+          "items": {
+            "$ref": "#/$defs/ObjectBinding"
+          },
+          "maxItems": 2000,
+          "title": "Objects",
+          "type": "array",
+          "default": []
+        },
+        "revision": {
+          "minimum": 0,
+          "title": "Revision",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "revision"
+      ],
+      "title": "CreationLinksOut",
       "type": "object"
     },
     "GenerationBatchOut": {
@@ -728,6 +815,89 @@
         "total"
       ],
       "title": "GenerationTaskListOut",
+      "type": "object",
+      "x-fpl-extra": "ignore"
+    },
+    "PrevisSceneOut": {
+      "additionalProperties": false,
+      "properties": {
+        "format_version": {
+          "const": 1,
+          "title": "Format Version",
+          "type": "integer"
+        },
+        "document": {
+          "additionalProperties": true,
+          "title": "Document",
+          "type": "object"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "script_source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ScriptSource"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "revision": {
+          "title": "Revision",
+          "type": "integer"
+        },
+        "updated_at": {
+          "format": "date-time",
+          "title": "Updated At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "format_version",
+        "document",
+        "title",
+        "id",
+        "revision",
+        "updated_at"
+      ],
+      "title": "PrevisSceneOut",
+      "type": "object"
+    },
+    "PrevisSceneSummary": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "revision": {
+          "title": "Revision",
+          "type": "integer"
+        },
+        "updated_at": {
+          "format": "date-time",
+          "title": "Updated At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "revision",
+        "updated_at"
+      ],
+      "title": "PrevisSceneSummary",
       "type": "object",
       "x-fpl-extra": "ignore"
     },
@@ -1414,6 +1584,489 @@
       ],
       "title": "StoryboardOut",
       "type": "object"
+    },
+    "VisualInputDesignReference": {
+      "properties": {
+        "card_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Card Id",
+          "type": "string"
+        },
+        "card_revision": {
+          "minimum": 0,
+          "title": "Card Revision",
+          "type": "integer"
+        },
+        "asset_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "card_id",
+        "card_revision",
+        "asset_id",
+        "title"
+      ],
+      "title": "VisualInputDesignReference",
+      "type": "object",
+      "x-fpl-extra": "ignore"
+    },
+    "VisualInputEdge": {
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "source_node_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Source Node Id",
+          "type": "string"
+        },
+        "target_node_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Target Node Id",
+          "type": "string"
+        },
+        "binding": {
+          "default": "final",
+          "enum": [
+            "final",
+            "fixed"
+          ],
+          "title": "Binding",
+          "type": "string"
+        },
+        "output_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Id"
+        },
+        "purpose": {
+          "default": "reference",
+          "enum": [
+            "reference",
+            "context",
+            "first_frame",
+            "last_frame"
+          ],
+          "title": "Purpose",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "source_node_id",
+        "target_node_id"
+      ],
+      "title": "VisualInputEdge",
+      "type": "object",
+      "x-fpl-extra": "ignore"
+    },
+    "VisualInputReferenceSnapshot": {
+      "properties": {
+        "mode": {
+          "anyOf": [
+            {
+              "enum": [
+                "text",
+                "image",
+                "frames",
+                "reference",
+                "music",
+                "sfx"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mode"
+        },
+        "reference_asset_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reference Asset Id"
+        },
+        "reference_asset_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 30,
+          "title": "Reference Asset Ids",
+          "type": "array",
+          "default": []
+        },
+        "first_frame_asset_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "First Frame Asset Id"
+        },
+        "last_frame_asset_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Frame Asset Id"
+        },
+        "audio_asset_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 10,
+          "title": "Audio Asset Ids",
+          "type": "array",
+          "default": []
+        },
+        "video_asset_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 10,
+          "title": "Video Asset Ids",
+          "type": "array",
+          "default": []
+        },
+        "design_references": {
+          "items": {
+            "$ref": "#/$defs/VisualInputDesignReference"
+          },
+          "maxItems": 30,
+          "title": "Design References",
+          "type": "array",
+          "default": []
+        },
+        "reference_subjects": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "maxProperties": 60,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reference Subjects"
+        },
+        "reference_order": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 60,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reference Order"
+        },
+        "prompt_reference_names": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "maxProperties": 50,
+          "title": "Prompt Reference Names",
+          "type": "object",
+          "default": {}
+        },
+        "legacy_subject": {
+          "default": "",
+          "maxLength": 6000,
+          "title": "Legacy Subject",
+          "type": "string"
+        },
+        "incoming_edges": {
+          "items": {
+            "$ref": "#/$defs/VisualInputEdge"
+          },
+          "maxItems": 2000,
+          "title": "Incoming Edges",
+          "type": "array",
+          "default": []
+        }
+      },
+      "title": "VisualInputReferenceSnapshot",
+      "type": "object",
+      "x-fpl-extra": "ignore"
+    },
+    "VisualNodeOutputOut": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "node_id": {
+          "title": "Node Id",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "integer"
+        },
+        "kind": {
+          "enum": [
+            "text",
+            "image",
+            "video",
+            "audio"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "asset_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Asset Id"
+        },
+        "inspection_asset_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Inspection Asset Id"
+        },
+        "text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Text"
+        },
+        "source": {
+          "enum": [
+            "generated",
+            "uploaded",
+            "text",
+            "legacy"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "generation_task_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Generation Task Id"
+        },
+        "input_snapshot": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Input Snapshot",
+          "type": "array"
+        },
+        "input_revision": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VisualOutputInputRevision"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "is_final": {
+          "title": "Is Final",
+          "type": "boolean"
+        },
+        "created_at": {
+          "title": "Created At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "node_id",
+        "version",
+        "kind",
+        "asset_id",
+        "text",
+        "source",
+        "generation_task_id",
+        "input_snapshot",
+        "is_final",
+        "created_at"
+      ],
+      "title": "VisualNodeOutputOut",
+      "type": "object",
+      "x-fpl-extra": "ignore"
+    },
+    "VisualOutputInputRevision": {
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "image",
+            "video",
+            "audio"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "status": {
+          "default": "complete",
+          "enum": [
+            "complete",
+            "recovered",
+            "partial"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "prompt_version_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompt Version Id"
+        },
+        "prompt_version_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompt Version Name"
+        },
+        "draft": {
+          "additionalProperties": true,
+          "title": "Draft",
+          "type": "object",
+          "default": {}
+        },
+        "references": {
+          "$ref": "#/$defs/VisualInputReferenceSnapshot"
+        },
+        "submitted_prompt": {
+          "default": "",
+          "title": "Submitted Prompt",
+          "type": "string"
+        },
+        "resolved_inputs": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Resolved Inputs",
+          "type": "array",
+          "default": []
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "references"
+      ],
+      "title": "VisualOutputInputRevision",
+      "type": "object",
+      "x-fpl-extra": "ignore"
+    },
+    "VisualNodeOutputListOut": {
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/$defs/VisualNodeOutputOut"
+          },
+          "title": "Items",
+          "type": "array"
+        },
+        "total": {
+          "title": "Total",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "items",
+        "total"
+      ],
+      "title": "VisualNodeOutputListOut",
+      "type": "object",
+      "x-fpl-extra": "ignore"
     }
   }
 }

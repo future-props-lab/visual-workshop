@@ -5,7 +5,7 @@
     "python/fpl_visual/workshop/schemas/prompts.py": "5e5bab488f4117c938ef5b36d80da4b3fc980cdf03c4f53f236f06fbfd0ef788",
     "python/fpl_visual/workshop/schemas/workshop.py": "54e7586426d9d4827a1e026698c55814fcb3d5859ccd3483c6077ccb3b34c278"
   },
-  "x-fpl-generator-sha256": "54830ff08554972bb33362e476ccf0b60e14bbbd2eb45d585d3a73686aa7f15d",
+  "x-fpl-generator-sha256": "98fcb6923fb5bee0b379e1fcaa023aab60609c9d44477ddf1af7af76ca32b16b",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Visual canvas write structural contract",
   "x-fpl-source": "python-baseline-2026-12-03; provider schema declarations only",

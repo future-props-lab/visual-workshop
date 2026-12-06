@@ -1,5 +1,10 @@
 import { startBootLoading } from "./bootLoading";
 
+if (import.meta.env.VITE_FPL_LOCAL_BRAND === "1") {
+  const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+  if (icon) icon.href = "/brand/visual-workshop-mark.png";
+}
+
 // Keep refresh feedback independent of React and feature downloads.
 const stopBootLoading = startBootLoading();
 void (location.pathname.startsWith("/core/") ? import("./entries/core") : import("./entries/visual")).then(stopBootLoading).catch(() => {

@@ -67,6 +67,11 @@ func definition() apphost.Definition {
 			return nil, nil, err
 		}
 		store := storage.NewProjects(db, refs)
+		deletions := &storage.ProjectDeletion{Projects: store, Files: files}
+		if err := deletions.Recover(ctx); err != nil {
+			cleanup()
+			return nil, nil, err
+		}
 		intakes, err := storage.NewGenerationIntakes(ctx, store)
 		if err != nil {
 			cleanup()
@@ -101,12 +106,15 @@ func definition() apphost.Definition {
 		runtime.Editors.Configure(httpapi.EditorFlush, (storage.StopChecks{Business: db, Files: filesDB, Rendering: renderDB, References: refs}).Blockers)
 		mux := http.NewServeMux()
 		(httpapi.Projects{Service: project.Service{Repository: store}}).Install(mux)
+		(httpapi.ProjectDeletion{Repository: deletions}).Install(mux)
 		(httpapi.FileBrowser{Store: store}).Install(mux)
 		(httpapi.Canvas{Writer: store}).Install(mux)
 		(httpapi.Reads{Records: store}).Install(mux)
+		(httpapi.CreativeDetails{Records: store}).Install(mux)
 		(httpapi.MaterialIdentity{Records: store}).Install(mux)
 		(httpapi.GenerationOptions{Catalog: runtime.Core}).Install(mux)
 		(httpapi.GenerationWrites{Intake: intake, Scheduler: jobs, Requests: intakes}).Install(mux)
+		(httpapi.GenerationControls{Canceller: &storage.GenerationCancels{Intakes: intakes, Jobs: runtime.Jobs, Core: runtime.Core}}).Install(mux)
 		(httpapi.GenerationRecovery{Runner: jobs, Records: store}).Install(mux)
 		projectFiles := &storage.ProjectFiles{DB: filesDB, Projects: store, Originals: files, StagingRoot: runtime.Root}
 		(assetapi.Library{Store: files, Projects: projectFiles, IdentityScope: assets.VisualProject}).Install(mux)

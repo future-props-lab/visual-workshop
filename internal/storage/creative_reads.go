@@ -87,28 +87,36 @@ func (s *Projects) Cards(ctx context.Context, owner, id string) ([]json.RawMessa
 		if id != "" && !slices.Contains(selected, text(row["id"])) {
 			continue
 		}
-		data, ok := row["data"].(map[string]any)
-		if !ok {
-			return nil, fault.New(409, "card_invalid", "原设定卡结构无效，请保留原件后核对")
-		}
-		delete(data, "facts")
-		delete(data, "proposed_design")
-		data["id"] = row["id"]
-		data["revision"] = row["revision"]
-		data["source_project_id"] = row["project_id"]
-		data["media_projects"] = row["media_projects"]
-		if data["media_projects"] == nil {
-			data["media_projects"] = map[string]any{}
-		}
-		data["title"] = textutil.Trim(text(data["title"]))
-		if data["voice_asset_id"] != nil && data["kind"] != "character" {
-			return nil, fault.New(422, "card_invalid", "只有角色卡可以绑定角色语音")
-		}
-		raw, err := contracts.Read("CardOut", data)
+		raw, err := cardRead(row)
 		if err != nil {
 			return nil, err
 		}
 		out = append(out, raw)
 	}
 	return out, nil
+}
+
+func cardRead(row map[string]any) (json.RawMessage, error) {
+	data, ok := row["data"].(map[string]any)
+	if !ok {
+		return nil, fault.New(409, "card_invalid", "原设定卡结构无效，请保留原件后核对")
+	}
+	delete(data, "facts")
+	delete(data, "proposed_design")
+	data["id"] = row["id"]
+	data["revision"] = row["revision"]
+	data["source_project_id"] = row["project_id"]
+	data["media_projects"] = row["media_projects"]
+	if data["media_projects"] == nil {
+		data["media_projects"] = map[string]any{}
+	}
+	data["title"] = textutil.Trim(text(data["title"]))
+	if data["voice_asset_id"] != nil && data["kind"] != "character" {
+		return nil, fault.New(422, "card_invalid", "只有角色卡可以绑定角色语音")
+	}
+	raw, err := contracts.Read("CardOut", data)
+	if err != nil {
+		return nil, err
+	}
+	return raw, nil
 }

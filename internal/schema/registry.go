@@ -35,6 +35,7 @@ func Registries() map[string][]sqlite.Migration {
 	result["assets"] = shared
 	result["visual"] = append(result["visual"], generationUploadMigrations()...)
 	result["visual"] = append(result["visual"], generationIntakeMigrations()...)
+	result["visual"] = append(result["visual"], projectRemovalMigrations()...)
 	return result
 }
 func Open(ctx context.Context, root, service string) (*sql.DB, error) {

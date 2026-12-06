@@ -24,6 +24,7 @@ func (c StopChecks) Blockers(ctx context.Context) ([]protocol.LifecycleBlocker, 
 	}
 	return apphost.LifecycleBlockers(ctx, []apphost.LedgerCheck{
 		{DB: c.Business, Table: "visual_canvas_reference_mutations", Column: "state", Terminal: []string{"delivered", "aborted"}},
+		{DB: c.Business, Table: "visual_native_project_removals", Column: "state", Terminal: []string{"done"}},
 		{DB: c.Business, Table: "visual_generation_tasks", Column: "status", Terminal: []string{"completed", "failed", "cancelled"}},
 		{DB: c.Business, Table: "visual_generation_batches", Column: "status", Terminal: []string{"completed", "failed", "cancelled"}},
 		{DB: c.Business, Table: "visual_acceptance_runs", Column: "status", Terminal: []string{"completed", "failed", "cancelled"}},

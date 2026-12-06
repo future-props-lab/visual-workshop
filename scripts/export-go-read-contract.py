@@ -18,6 +18,9 @@ from fpl_visual.workshop.schemas.generation import GenerationBatchOut, Generatio
 from fpl_visual.workshop.schemas.creative_workflow import CardOut, ScriptOut
 from fpl_visual.workshop.schemas.project_settings import ProjectSettingOut
 from fpl_visual.workshop.storyboard.schemas import StoryboardOut
+from fpl_visual.workshop.outputs.schemas import VisualNodeOutputOut, VisualNodeOutputListOut
+from fpl_visual.workshop.previs_scenes import PrevisSceneSummary, PrevisSceneOut
+from fpl_visual.workshop.creation_links.schemas import CreationLinksOut
 
 def export(*, canvas=False) -> dict:
     models: dict[str, type[BaseModel]] = {}
@@ -35,7 +38,7 @@ def export(*, canvas=False) -> dict:
             for child in get_args(annotation):
                 collect(child)
 
-    roots = (VisualCanvasDocumentPutIn,) if canvas else (GenerationTaskOut, GenerationTaskListOut, GenerationBatchOut, GenerationBatchListOut, CardOut, ScriptOut, ProjectSettingOut, StoryboardOut)
+    roots = (VisualCanvasDocumentPutIn,) if canvas else (GenerationTaskOut, GenerationTaskListOut, GenerationBatchOut, GenerationBatchListOut, CardOut, ScriptOut, ProjectSettingOut, StoryboardOut, VisualNodeOutputOut, VisualNodeOutputListOut, PrevisSceneSummary, PrevisSceneOut, CreationLinksOut)
     for model in roots:
         collect(model)
     definitions = {}

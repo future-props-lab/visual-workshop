@@ -74,7 +74,18 @@ func (s *Projects) List(ctx context.Context, owner string) ([]project.Project, e
 		}
 		out = append(out, row)
 	}
-	return out, rows.Err()
+	err = rows.Err()
+	rows.Close()
+	if err != nil {
+		return nil, err
+	}
+	for i, p := range out {
+		out[i], err = s.withPreview(ctx, owner, p)
+		if err != nil {
+			return nil, err
+		}
+	}
+	return out, nil
 }
 func (s *Projects) Canvas(ctx context.Context, owner, id string) (project.Canvas, error) {
 	return loadCanvas(ctx, s.db, owner, id)
