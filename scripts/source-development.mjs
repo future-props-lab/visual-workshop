@@ -1,0 +1,139 @@
+/** Go source development: one owned backend, Vite HMR, and the real save barrier. */
+import {execFile, spawn} from 'node:child_process';
+import {promisify} from 'node:util';
+import {createHash,randomUUID} from 'node:crypto';
+import {createRequire} from 'node:module';
+import {lstat,readFile,writeFile,mkdir,open,rename,unlink,readdir} from 'node:fs/promises';
+import {dirname,resolve,relative,isAbsolute} from 'node:path';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+const execute=promisify(execFile),repo=fileURLToPath(new URL('../',import.meta.url));
+const hash=raw=>createHash('sha256').update(raw).digest('hex');
+const excluded=/(^|\/)(node_modules|\.git|\.runtime|\.local|\.testwithproof)(\/|$)/;
+export const goSourceFile=path=>!excluded.test(path)&&((/\.(go|sql)$/.test(path)||/\/(internal|apphost|packages\/go)\/.*\.json$/.test(path))||/(^|\/)go\.(mod|sum|work)$/.test(path)||/apphost\/desktop_login\.html$/.test(path));
+export const trustedDevelopmentRequest=(req,origin)=>req.headers.host===new URL(origin).host&&(!req.headers.origin||req.headers.origin===origin)&&req.headers['sec-fetch-site']!=='cross-site';
+export function developmentProxy(backend,origin){return {target:backend,changeOrigin:true,ws:false,configure(proxy){
+ proxy.prependListener('error',(_error,_request,response)=>{if(response&&!response.headersSent&&!response.writableEnded){response.writeHead(503,{'Content-Type':'application/problem+json','Retry-After':'1'});response.end(JSON.stringify({type:'about:blank',status:503,title:'application_updating',detail:'应用正在更新，请保留当前内容并稍后重试'}))}});
+ proxy.on('proxyReq',(out,req)=>{if(req.headers.origin===origin)out.setHeader('Origin',backend)});
+ proxy.on('proxyRes',response=>{const location=response.headers.location;if(!location)return;const url=new URL(location,backend);if(url.origin===backend)response.headers.location=origin+url.pathname+url.search+url.hash});
+}}}
+/** A failed compile or refused save never activates a candidate. Unknown results are errors. */
+export async function applySavedDevelopmentUpdate({build,stop,resume,activate,current=()=>true}){
+ const candidate=await build();if(!current())return 'superseded';
+ let stopped;
+ try{stopped=await stop()}catch(error){await resume().catch(()=>{});throw error}
+ if(stopped?.running!==false){await resume().catch(()=>{});throw Error('后端停止结果尚未确认，更新未切换')}
+ await activate(candidate);return 'updated';
+}
+async function privateRuntime(path){
+ const stat=await lstat(path);if(!stat.isFile()||stat.isSymbolicLink()||(stat.mode&0o077))throw Error('运行配置必须是私有常规文件');
+ const raw=await readFile(path),q=JSON.parse(raw);if(q.version!==2)throw Error('先显式完成原账号单进程迁入，再启用 Go 热开发');return {raw,q};
+}
+async function captureSources(roots){
+ const digest=createHash('sha256'),files=[];
+ async function visit(component,root,path){for(const entry of (await readdir(path,{withFileTypes:true})).sort((a,b)=>a.name.localeCompare(b.name))){const file=resolve(path,entry.name);if(excluded.test(file))continue;if(entry.isDirectory())await visit(component,root,file);else if(entry.isFile()&&goSourceFile(file)){const name=component+'/'+relative(root,file),raw=await readFile(file);digest.update(name);digest.update(raw);files.push({name,raw})}}}
+ for(const [component,root] of Object.entries(roots))await visit(component,root,root);return {fingerprint:digest.digest('hex'),files};
+}
+async function freezeSources(folder,snapshot){
+ const source=resolve(folder,'source');await mkdir(source,{recursive:true,mode:0o700});
+ for(const f of snapshot.files){const file=resolve(source,f.name);await mkdir(dirname(file),{recursive:true,mode:0o700});await writeFile(file,f.raw,{mode:0o600})}
+ const core=await readFile(resolve(source,'core/go.mod'),'utf8'),version=core.match(/^go ([0-9.]+)$/m)?.[1];if(!version)throw Error('Core Go版本缺失');
+ const replacements=new Set();for(const f of snapshot.files.filter(f=>f.name.endsWith('/go.mod'))){for(const match of f.raw.toString().matchAll(/(github\.com\/future-props-lab\/(?:fpl-core(?:\/packages\/go\/toolkit)?|fpl-kit))\s+(v[^\s]+)/g)){const path=match[1].endsWith('/toolkit')?'./source/core/packages/go/toolkit':match[1].endsWith('/fpl-kit')?'./source/core/compat/go/fpl-kit':'./source/core';replacements.add('replace '+match[1]+' '+match[2]+' => '+path)}}
+ const work=resolve(folder,'go.work');await writeFile(work,'go '+version+'\nuse (\n./source/core\n./source/core/packages/go/toolkit\n./source/core/compat/go/fpl-kit\n./source/visual\n)\n'+[...replacements].join('\n')+'\n',{mode:0o600});return {work,visual:resolve(source,'visual')};
+}
+const sourceImports=(code,core)=>code.replace(/(['"])@(app|features|shared|platform|generated)\//g,(_m,quote,part)=>`${quote}${core}/web/src/${part}/`);
+export async function startSourceDevelopment(options={}){
+ const manifest=resolve(options.manifest||process.env.FPL_VISUAL_SOURCE_RUNTIME||resolve(repo,'.runtime/local-source.json'));
+ const core=resolve(options.coreRoot||process.env.FPL_CORE_SOURCE_ROOT||resolve(repo,'../fpl-core'));
+ const {q:initial}=await privateRuntime(manifest),port=options.port||19760,origin=`http://127.0.0.1:${port}`,backend=`http://127.0.0.1:${initial.visual_port}`;
+ if(port===initial.visual_port||port<1024||port>65535)throw Error('热开发端口无效');
+ const runtime=resolve(repo,'.runtime/source-development',hash(initial.visual_root).slice(0,16));await mkdir(runtime,{recursive:true,mode:0o700});
+ const lease=resolve(runtime,'controller.json'),leaseValue=JSON.stringify({id:randomUUID(),pid:process.pid,origin,manifest});
+ const lock=await open(lease,'wx',0o600).catch(()=>{throw Error('此应用已有热开发控制记录；请检查现有开发终端，勿同时启动第二个控制器')});await lock.writeFile(leaseValue);await lock.sync();await lock.close();
+ const environment=q=>({...process.env,FPL_RESOURCE_LIBRARY_ROOT:q.resource_root||'',FPL_MEDIA_ENGINE_PYTHON:q.media_python,FPL_MEDIA_ENGINE_SCRIPT:q.media_script,FPL_MEDIA_ENGINE_TOOL_DIRECTORY:q.media_tools});
+ const cli=async(q,action)=>{const args=[action,'--data-root',q.visual_root];if(action==='start')args.push('--port',String(q.visual_port),'--web-root',q.web_root,'--desktop-entry');const result=await execute(q.visual_binary,args,{env:environment(q),timeout:180000,maxBuffer:1<<20});return JSON.parse(result.stdout)};
+ const log=options.log||console.log;let server,closed=false,closeRequested=false,working=false,requested=0,timer,desktop,backendState='unchanged',lastError='',startupUnconfirmed=false;
+ const publish=(state,error='')=>{backendState=state;lastError=error;server?.ws.send({type:'custom',event:'fpl:backend-update',data:{state}});log(`视觉工坊：${state}${error?'；'+error:''}`)};
+ const normalStart=()=>execute(process.execPath,[resolve(repo,'scripts/application.mjs'),'start','--runtime',manifest],{timeout:240000,maxBuffer:1<<20});
+ async function activate(candidate){
+  if(!candidate)return;
+  if(!(await readFile(manifest)).equals(candidate.raw))throw Error('运行配置已由其他操作修改，未替换');
+  const before=await privateRuntime(manifest);if(before.q.visual_root!==initial.visual_root)throw Error('应用数据目录变化');
+  await writeFile(resolve(runtime,'previous-runtime.json'),candidate.raw,{mode:0o600});
+  const next={...before.q,visual_binary:candidate.binary},temporary=manifest+'.source-dev-'+randomUUID();
+  const file=await open(temporary,'wx',0o600);try{await file.writeFile(JSON.stringify(next,null,2)+'\n');await file.sync()}finally{await file.close()}
+  await rename(temporary,manifest);startupUnconfirmed=true;
+  await normalStart();startupUnconfirmed=false;
+ }
+ async function reload(){
+  if(closed||closeRequested||working)return;working=true;const generation=requested;let phase='build';
+  try{
+   if(startupUnconfirmed){await normalStart();startupUnconfirmed=false;publish('updated');return}
+   const {q,raw}=await privateRuntime(manifest);publish('building');
+   const outcome=await applySavedDevelopmentUpdate({current:()=>!closed&&!closeRequested&&generation===requested,
+    build:async()=>{const roots={visual:repo,core},snapshot=await captureSources(roots),{fingerprint}=snapshot,folder=resolve(runtime,'builds',fingerprint);await mkdir(folder,{recursive:true,mode:0o700});const binary=resolve(folder,'fpl-visual');
+     const frozen=await freezeSources(folder,snapshot),tool=options.go||process.env.FPL_GO_BINARY||'go',temp=binary+'.incoming';
+     await execute(tool,['build','-o',temp,'./cmd/fpl-visual'],{cwd:frozen.visual,env:{...process.env,...options.goEnv,GOWORK:frozen.work},timeout:180000,maxBuffer:2<<20});
+     if((await captureSources(roots)).fingerprint!==fingerprint){requested++;throw Error('构建期间源码变化，等待完整新版本')}
+     await rename(temp,binary);await writeFile(resolve(folder,'source.json'),JSON.stringify({fingerprint,files:snapshot.files.length,binarySHA256:hash(await readFile(binary))}),{mode:0o600});return {binary,raw};},
+    stop:async()=>{phase='save';publish('saving');return cli(q,'stop')},
+    resume:async()=>{const status=await cli(q,'status');if(status.running===true)await cli(q,'resume')},activate,
+   });if(outcome==='updated')publish('updated');
+  }catch(error){publish(startupUnconfirmed?'start-unconfirmed':phase==='build'?'build-failed':'waiting',String(error.stderr||error.message).trim())}
+  finally{working=false;if(!closed&&!closeRequested&&(requested!==generation||backendState==='waiting'||startupUnconfirmed))timer=setTimeout(reload,requested!==generation?400:5000)}
+ }
+ async function openDesktop(){
+  if(desktop&&desktop.exitCode===null)return;
+  const electron=createRequire(resolve(repo,'desktop/package.json'))('electron'),state=resolve(runtime,'electron');await mkdir(state,{recursive:true,mode:0o700});
+  const env={...environment((await privateRuntime(manifest)).q),FPL_VISUAL_LOCAL_URL:origin+'/__desktop/entry',FPL_VISUAL_LOCAL_STATE:state};delete env.ELECTRON_RUN_AS_NODE;
+  const output=await open(resolve(runtime,'desktop.log'),'a',0o600);desktop=spawn(electron,[resolve(repo,'desktop/local-source.mjs')],{cwd:repo,env,stdio:['ignore',output.fd,output.fd,'ipc']});await output.close();desktop.on('error',e=>publish('desktop-error',e.message));
+ }
+ let closeFlight;
+ function close(options={}){if(closed)return Promise.resolve();return closeFlight ||= closeNow(options).finally(()=>{closeFlight=undefined})}
+ async function closeNow({stopBackend=false}={}){
+  closeRequested=true;clearTimeout(timer);while(working)await new Promise(r=>setTimeout(r,100));
+  try{
+   if(stopBackend&&desktop&&desktop.exitCode===null){await new Promise((ok,fail)=>{const ended=()=>{clearTimeout(deadline);ok()};const deadline=setTimeout(()=>{desktop.off('exit',ended);fail(Error('桌面窗口尚未确认保存关闭，开发服务继续保留'))},15000);desktop.once('exit',ended);desktop.send({type:'fpl:close'})})}
+   if(stopBackend){const {q}=await privateRuntime(manifest);try{const stopped=await cli(q,'stop');if(stopped.running!==false)throw Error('停止尚未确认')}catch(e){await cli(q,'resume').catch(()=>{});throw e}}
+   closed=true;await server?.close();if((await readFile(lease,'utf8'))===leaseValue)await unlink(lease);
+  }catch(e){closeRequested=false;throw e}
+ }
+
+ try{
+  await normalStart();
+  const require=createRequire(resolve(repo,'web/package.json')),vite=await import(pathToFileURL(require.resolve('vite')).href);
+  const proxy=developmentProxy(backend,origin);
+  const aliases={
+   '@fpl/core-ui/lifecycle':resolve(core,'web/src/shared/lifecycle/index.ts'),'@fpl/core-ui/auth':resolve(core,'web/src/shared/auth/index.ts'),
+   '@fpl/core-ui/assistant-ui':resolve(core,'web/src/features/assistant/ui/index.ts'),'@fpl/core-ui/assistant-model':resolve(core,'web/src/features/assistant/model/index.ts'),
+   '@fpl/core-ui/shell.css':resolve(core,'web/src/shared/shell/style.css'),'@fpl/core-ui/shell':resolve(core,'web/src/shared/shell/index.ts'),
+   '@fpl/core-ui/files':resolve(core,'web/src/features/resources/ProductFilePicker.tsx'),'@fpl/core-ui/style.css':resolve(core,'web/src/app/styles.css'),'@fpl/core-ui':resolve(core,'web/src/embedded.tsx'),
+  };
+  server=await vite.createServer({root:resolve(repo,'web'),configFile:resolve(repo,'web/vite.config.ts'),
+   define:{'import.meta.env.VITE_FPL_LOCAL_BRAND':JSON.stringify('1')},
+   resolve:{alias:[{find:/^@fpl\/core-ui\/assistant-styles\/(.*)$/,replacement:resolve(core,'web/src/features/assistant/ui')+'/$1'},...Object.entries(aliases).map(([find,replacement])=>({find,replacement}))],dedupe:['react','react-dom','@tanstack/react-query']},
+   optimizeDeps:{esbuildOptions:{plugins:[{name:'core-source',setup(build){build.onLoad({filter:/\.[cm]?[jt]sx?$/},async({path})=>{if(!path.startsWith(core+'/web/src/'))return;return{contents:sourceImports(await readFile(path,'utf8'),core),loader:path.endsWith('tsx')?'tsx':path.endsWith('ts')?'ts':'jsx'}})}}]}},
+   plugins:[{name:'core-source',enforce:'pre',transform(code,id){if(id.startsWith(core+'/web/src/'))return sourceImports(code,core)}},
+    {name:'saved-development',configureServer(v){
+     v.middlewares.use((req,res,next)=>{if(!trustedDevelopmentRequest(req,origin)){res.statusCode=403;res.end('Development origin rejected');return}if(req.url==='/__source_dev/state'){res.setHeader('Content-Type','application/json');res.end(JSON.stringify({state:backendState,working,pending:requested,startupUnconfirmed}));return}next()});
+     const send=v.ws.send.bind(v.ws);v.ws.send=(payload,...rest)=>{if(payload?.type==='full-reload')return send({type:'custom',event:'fpl:saved-reload',data:{}});return send(payload,...rest)};
+    },transformIndexHtml(){return [{tag:'script',attrs:{type:'module',src:'/__source_dev/client.mjs'},injectTo:'head'}]},
+    resolveId(id){if(id==='/__source_dev/client.mjs')return '\0fpl-source-dev'},load(id){if(id==='\0fpl-source-dev')return developmentClient()},
+   }],server:{host:'127.0.0.1',port,strictPort:true,cors:{origin},fs:{allow:[repo,core]},watch:{usePolling:true,interval:600,ignored:['**/.git/**','**/.runtime/**','**/.local/**','**/.testwithproof/**']},
+    proxy:Object.fromEntries(['/v1','/__desktop','/ready','/health','/app-icon.svg','/brand','/core-assets','/providers'].map(p=>[p,proxy]))},
+  });
+  await server.listen();server.watcher.add([resolve(core,'web/src'),resolve(core,'packages/js'),resolve(core,'apphost'),resolve(core,'client'),resolve(core,'embedded'),resolve(core,'internal'),resolve(core,'protocol'),resolve(core,'packages/go'),resolve(repo,'cmd'),resolve(repo,'internal'),resolve(repo,'go.mod'),resolve(core,'go.mod')]);
+  if(options.watchBackend!==false)server.watcher.on('all',(_event,file)=>{if(goSourceFile(file)){requested++;clearTimeout(timer);timer=setTimeout(reload,600)}});
+  if(options.desktop)await openDesktop();log(`视觉创作工坊热开发：${origin}/__desktop/entry`);
+  return {url:origin+'/__desktop/entry',close,openDesktop,reload:()=>{requested++;return reload()},get closed(){return closed},get backendRunning(){return !startupUnconfirmed},get desktopRunning(){return Boolean(desktop&&desktop.exitCode===null)},canClose:async()=>working?'busy':'idle',ensureStarted:async next=>{await normalStart();if(next.desktop)await openDesktop()}};
+ }catch(error){await close().catch(()=>{});throw error}
+}
+function developmentClient(){return `
+let reloading=false;
+const message=text=>{let p=document.getElementById('fpl-source-update');if(!p){p=document.createElement('p');p.id='fpl-source-update';p.setAttribute('role','status');Object.assign(p.style,{position:'fixed',bottom:'16px',left:'16px',zIndex:'100000',padding:'12px 16px',borderRadius:'12px',background:'var(--surface,#fff)',color:'var(--text,#333)',boxShadow:'0 4px 24px #0002'});document.body.append(p)}p.textContent=text;};
+import.meta.hot?.on('fpl:backend-update',s=>{if(s.state==='updated'){message('已更新，当前内容已保留');setTimeout(()=>document.getElementById('fpl-source-update')?.remove(),3000)}else if(['waiting','start-unconfirmed','build-failed'].includes(s.state))message('更新尚未完成，当前页面继续保留');else if(s.state==='saving')message('正在保存并更新，请稍候…')});
+import.meta.hot?.on('fpl:saved-reload',async()=>{if(reloading)return;reloading=true;try{const r=await fetch('/v1/auth/me');if(r.status===401){location.reload();return}if(!r.ok)throw Error('账号暂不可核对');const me=await r.json(),q={scope:JSON.stringify(['dsh-visual-workshop',me.user.id]),pending:[]};window.dispatchEvent(new CustomEvent('fpl:close-editor-session',{detail:q}));if(!q.pending.length)throw Error('没有可确认的保存入口');await Promise.all(q.pending);location.reload()}catch{reloading=false;message('新界面已就绪，请先完成当前编辑再刷新')}});
+`}
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+ const args=process.argv.slice(2),options={};for(let i=0;i<args.length;i++){if(args[i]==='--desktop')options.desktop=true;else if(args[i]==='--runtime')options.manifest=args[++i];else if(args[i]==='--port')options.port=Number(args[++i]);else if(args[i]==='--core-root')options.coreRoot=args[++i];else throw Error('用法: node scripts/source-development.mjs [--desktop] [--runtime <私有配置>] [--port <热开发端口>] [--core-root <Core源码>]')}
+ const controller=await startSourceDevelopment(options);for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>void controller.close().then(()=>process.exit(0)).catch(e=>console.error(e.message)));
+}

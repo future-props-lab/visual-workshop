@@ -30,7 +30,9 @@
     "build:local": "pnpm build:connector && node scripts/build-web.mjs --local",
     "build:connector": "node scripts/build-connector.mjs",
     "typecheck:connector": "tsc --noEmit -p tsconfig.connector.json",
-    "contracts:sync": "node scripts/sync-connector-contracts.mjs"
+    "contracts:sync": "node scripts/sync-connector-contracts.mjs",
+    "dev": "node scripts/source-development.mjs",
+    "dev:open": "node scripts/source-development.mjs --desktop"
   },
   "peerDependencies": {
     "@dsh-plugin-fpl/dsh-core": "^0.5.0",

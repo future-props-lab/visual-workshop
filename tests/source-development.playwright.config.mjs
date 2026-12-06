@@ -1,0 +1,1 @@
+export default {testDir:'.',testMatch:'source-development.spec.mjs',outputDir:'../.local/source-development-proof',workers:1,timeout:360000,use:{browserName:'chromium',channel:'chrome',headless:true,viewport:{width:1440,height:1000},actionTimeout:20000,trace:'on',screenshot:'on'}};

@@ -24,6 +24,7 @@ else{
   window.webContents.setWindowOpenHandler(({url})=>{
    const u=new URL(url);if(u.origin===target.origin)void window.loadURL(url);else if(u.protocol==='https:')void shell.openExternal(url);return{action:'deny'};
   });
+  process.on('message',message=>{if(message?.type==='fpl:close')window.close()});
   window.on('close',event=>{
    if(allowed)return;
    event.preventDefault();if(closing)return;closing=true;

@@ -1,5 +1,14 @@
 version: 1
 features:
+  - id: development
+    title: Go 源码安全热更新
+    criteria:
+      - id: development.hot
+        title: 界面热更新保留草稿，后端重载遵循真实保存屏障
+        expected: 原生Go隔离单后端与Vite源码界面；实际CSS变更保留未保存弹窗输入；未完成弹窗阻止后端切换且旧boot不变，真实保存后自动重载本应用，账号和内容保持、零模型调用。
+        tests: [{executor: sourceDevelopment, id: development.hot}]
+        evidence: [steps, screenshot, trace, file]
+        reviewRequired: true
   - id: previews
     title: 视觉参考素材预览与默认启动配置
     criteria:
