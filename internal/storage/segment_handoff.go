@@ -96,6 +96,23 @@ func segmentLoad(ctx context.Context, q query, a apphost.ConnectedAccount, scope
 	if e != nil || expected != digest || out.Decision.Connection != a.ID || out.Decision.SourceAccount != a.SourceAccount {
 		return out, segmentUnconfirmed()
 	}
+	if out.State == "published" {
+		r := out.Decision.Receipt
+		if out.Decision.Phase != "published" || r.State != "published" || r.Project != out.Project || len(out.Nodes) < 1 || len(out.Nodes) > 100 || len(r.Nodes) != len(out.Nodes) || len(r.AssetIDs) != len(out.Nodes) {
+			return out, segmentUnconfirmed()
+		}
+		seen := map[string]bool{}
+		for i, n := range out.Nodes {
+			id := fmt.Sprintf("segment-%s-%d", scope.Task[:8], i+1)
+			asset := canvasItemString(n, "asset_id")
+			if entityedit.ID(n) != id || r.Nodes[i] != id || r.AssetIDs[i] != asset || asset == "" || seen[asset] {
+				return out, segmentUnconfirmed()
+			}
+			seen[asset] = true
+		}
+	} else if out.Decision.Phase != "staging" && out.Decision.Phase != "prepared" {
+		return out, segmentUnconfirmed()
+	}
 	return out, nil
 }
 func segmentResult(row segmentRow) SegmentReceipt {
@@ -321,7 +338,10 @@ func (s *SegmentHandoffs) Prepare(ctx context.Context, a apphost.ConnectedAccoun
 			row = prior
 			return nil
 		}
-		if e != nil && e != sql.ErrNoRows {
+		if e == sql.ErrNoRows {
+			return segmentUnconfirmed()
+		}
+		if e != nil {
 			return e
 		}
 		if e = segmentTargetAt(ctx, tx, a, scope.Target); e != nil {
@@ -338,9 +358,6 @@ func (s *SegmentHandoffs) Prepare(ctx context.Context, a apphost.ConnectedAccoun
 					return segmentConflict("segment_target_conflict")
 				}
 			}
-		}
-		if e == sql.ErrNoRows {
-			return segmentUnconfirmed()
 		}
 		prior.Decision.Phase = "prepared"
 		d, _ := json.Marshal(prior.Decision)

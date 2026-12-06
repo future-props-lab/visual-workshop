@@ -225,3 +225,56 @@ func TestSegmentHandoffRefusesStaleForeignRevokedAndLegacyUnknownWithoutChanging
 		})
 	}
 }
+
+func TestSegmentHandoffCorruptPublishedReceiptIsNotACompletionAcknowledgement(t *testing.T) {
+	s, a, scope, m, f := segmentFixture(t, projectFresh)
+	stagePrepare(t, s, a, scope, m, f)
+	out, e := s.Commit(context.Background(), a, scope)
+	if e != nil {
+		t.Fatal(e)
+	}
+	_, e = s.Projects.db.Exec(`UPDATE visual_segment_handoffs SET result=json_set(result,'$.receipt.asset_ids',json('["forged-copy"]')) WHERE owner_user_id=? AND task_id=?`, a.OwnerID, scope.Task)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if _, e = s.Status(context.Background(), a, scope); e == nil {
+		t.Fatal("corrupt receipt acknowledged completed")
+	}
+	canvas, e := s.Projects.Canvas(context.Background(), a.OwnerID, scope.Target.Project)
+	if e != nil || canvas.Revision != 1 {
+		t.Fatal(e)
+	}
+	var nodes []map[string]any
+	json.Unmarshal(canvas.Nodes, &nodes)
+	if nodes[0]["asset_id"] != out.AssetIDs[0] {
+		t.Fatal("readonly validation repaired or rewrote original canvas")
+	}
+}
+func TestSegmentHandoffIgnoredCanvasWriteRetainsCommitAndReadOnlyStatus(t *testing.T) {
+	s, a, scope, m, f := segmentFixture(t, projectFresh)
+	stagePrepare(t, s, a, scope, m, f)
+	_, e := s.Projects.db.Exec(`CREATE TRIGGER ignore_handoff_canvas BEFORE UPDATE ON visual_canvas_documents BEGIN SELECT RAISE(IGNORE);END`)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if _, e = s.Commit(context.Background(), a, scope); e == nil {
+		t.Fatal("ignored write acknowledged completed")
+	}
+	status, e := s.Status(context.Background(), a, scope)
+	if e != nil || status.State != "commit" || status.FilesState != "published" {
+		t.Fatal(status, e)
+	}
+	var count int
+	s.Projects.db.QueryRow(`SELECT count(*) FROM visual_node_outputs`).Scan(&count)
+	if count != 0 {
+		t.Fatal("failed canvas transaction leaked imported outputs")
+	}
+	_, e = s.Projects.db.Exec(`DROP TRIGGER ignore_handoff_canvas`)
+	if e != nil {
+		t.Fatal(e)
+	}
+	out, e := s.Commit(context.Background(), a, scope)
+	if e != nil || out.State != "published" {
+		t.Fatal(out, e)
+	}
+}
