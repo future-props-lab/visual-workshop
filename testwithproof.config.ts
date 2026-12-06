@@ -2,6 +2,7 @@ export default {
   name: "visual-workshop",
   root: '.',
   executors: {
+    localSourceHistory: {type:'playwright',command:'node',args:['web/node_modules/@playwright/test/cli.js','test','--config','tests/local-source-history.playwright.config.mjs'],dependencies:'real',timeoutMs:300000},
     sourceOriginalUI: {type:"playwright",command:"node",args:["web/node_modules/@playwright/test/cli.js","test","--config","tests/source-original-ui.playwright.config.mjs"],dependencies:"real",timeoutMs:360000},
     sourceOriginalCoverage: {type:"playwright",command:"node",args:["web/node_modules/@playwright/test/cli.js","test","--config","tests/source-original-coverage.playwright.config.mjs"],dependencies:"real",timeoutMs:5500000},
     localSourceDesktop: {type:'playwright',command:'node',args:['web/node_modules/@playwright/test/cli.js','test','--config','tests/local-source-desktop.playwright.config.mjs'],dependencies:'real',timeoutMs:120000},

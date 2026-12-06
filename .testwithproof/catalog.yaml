@@ -47,6 +47,12 @@ features:
   - id: local-source
     title: 原账号本地进入与原生窗口保存关闭
     criteria:
+      - id: local-source.history
+        title: 原账号导航与历史创作详情
+        expected: 沿用原账号本地进入；真实资源目录可读，创意页点击项目到达当前基线的全部原项目；原设定卡详情、创作关联、预演场景及代表性输出历史经公开接口可读，画布摘要不变；不执行业务写入或重启共享服务。
+        tests: [{executor: localSourceHistory, id: local-source.history}]
+        evidence: [steps, screenshot, trace, file]
+        reviewRequired: true
       - id: local-source.desktop
         title: 现有桌面外壳直接进入原账号
         expected: 现有 Electron 源码外壳直接显示本地进入，进入原账号历史项目；正常关闭窗口前等待应用保存并关闭编辑会话，不重建正式安装包。
