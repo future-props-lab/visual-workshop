@@ -2,6 +2,9 @@ export default {
   name: "visual-workshop",
   root: '.',
   executors: {
+    cardDeletionSource: {type:"playwright",command:"node",args:["web/node_modules/@playwright/test/cli.js","test","--config","tests/card-deletion-source.playwright.config.mjs","--grep","original account impact preview"],dependencies:"real",timeoutMs:240000},
+    cardDeletionGo: {type:"playwright",command:"node",args:["web/node_modules/@playwright/test/cli.js","test","--config","tests/card-deletion-go.playwright.config.mjs","--grep","complete Go card deletion"],dependencies:"real",timeoutMs:420000},
+    cardDeletionOriginal: {type:"playwright",command:"node",args:["web/node_modules/@playwright/test/cli.js","test","--config","tests/card-deletion-go.playwright.config.mjs","--grep","original account impact preview"],dependencies:"real",timeoutMs:240000},
     publicHistoryRestart: {type:"playwright",command:"node",args:["web/node_modules/@playwright/test/cli.js","test","--config","tests/public-history-restart.playwright.config.mjs"],dependencies:"real",timeoutMs:300000},
     cardCleanupGo: {type:"playwright",command:"node",args:["web/node_modules/@playwright/test/cli.js","test","--config","tests/card-cleanup-go.playwright.config.mjs","--grep","real nonempty cleanup queue"],dependencies:"real",timeoutMs:360000},
     cardCleanupOriginal: {type:"playwright",command:"node",args:["web/node_modules/@playwright/test/cli.js","test","--config","tests/card-cleanup-go.playwright.config.mjs","--grep","original account cleanup queue"],dependencies:"real",timeoutMs:360000},

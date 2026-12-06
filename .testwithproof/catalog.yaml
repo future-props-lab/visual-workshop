@@ -9,6 +9,27 @@ features:
         tests: [{executor: publicHistoryRestart, id: public-history.visual-restart}]
         evidence: [steps, screenshot, trace, file]
         reviewRequired: true
+  - id: card-deletion
+    title: Go 卡片完整删除流程及原账号数据保全
+    criteria:
+      - id: card-deletion.complete-go
+        title: 真实删除预览、原件选择、引用解绑、主卡接替、失联核对与重启
+        expected: 隔离Go账号经正常本地进入，真实PNG解码；先归档再预览，默认保留原件，显式清理仅删除无引用同版本文件；过期预览409，强制仅解绑类型化引用、保留正文节点历史及被引用文件，主卡删除必须指定合格变体；真实已提交响应丢失后核对同一持久回执；结果未明或缺失候选证据不能强制删除；正常同根重启身份、回执、保留文件SHA与未知证据不变，零模型或外部请求，明暗宽窄截图。
+        tests: [{executor: cardDeletionGo, id: card-deletion.complete-go}]
+        evidence: [steps, screenshot, trace, file]
+        reviewRequired: true
+      - id: card-deletion.original-readonly
+        title: 原账号删除影响预览取消后业务、旧清理回执和未知历史原样保留
+        expected: 原账号正常本地进入，真实现有卡片普通及强制影响预览200并取消；不提交删除或重试，提供方卡片、六类文档、任务及清理回执完整行摘要前后一致，公开旧历史未知计数与详情摘要不变，零业务写入或模型请求。
+        tests: [{executor: cardDeletionOriginal, id: card-deletion.original-readonly}]
+        evidence: [steps, screenshot, trace, file]
+        reviewRequired: true
+      - id: card-deletion.source-readonly
+        title: 原源码热开发入口沿原账号预览并取消
+        expected: 恢复19760源码热开发服务后，真实Chrome本地进入原账号，打开现有卡片影响预览并取消，业务摘要、旧清理回执与未知历史不变，零删除或模型调用；真实Electron原生窗口另做可见核对。
+        tests: [{executor: cardDeletionSource, id: card-deletion.source-readonly}]
+        evidence: [steps, screenshot, trace, file]
+        reviewRequired: true
   - id: card-cleanup
     title: Go 原清理队列与原账号回执保全
     criteria:

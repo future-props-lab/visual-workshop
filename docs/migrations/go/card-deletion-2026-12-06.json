@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-06",
+  "coreRevision": "1ceaeca01f91771f9a631839e1bdb31c8a770a5c",
+  "visualBackendRevision": "f0c44c254cb131f78fdeee295e27815f2ae03a4c",
+  "visualUIRevision": "de64d37a307eb03321cd88f4975ad91fbacfb217",
+  "webTreeSHA256": "b2132b3b553675c2a1a18f634b601659c96339784e484d883bb0eb26ae8520df",
+  "frozenGoInputs": 1499,
+  "frozenGoMismatches": 0,
+  "runs": {
+    "completeGo": "2026-12-06T13-20-31-039Z-02da1ada",
+    "originalReadonly": "2026-12-06T13-23-07-846Z-8ca5ad47",
+    "sourceReadonly": "2026-12-06T13-27-21-082Z-7ba6681c"
+  },
+  "execution": "passed",
+  "humanReview": "pending",
+  "modelsCalled": 0,
+  "originalAccountDeletes": 0,
+  "originalAccountCleanupRetries": 0,
+  "originalConservation": {
+    "ownedDatabaseLogicalDigestsUnchanged": 3,
+    "accountAndHandoverMetadataDigestsUnchanged": 16,
+    "expectedChangedMetadata": [
+      "hub-lifecycle.json"
+    ],
+    "ownedRowsAndPublicUnknownHistoryUnchanged": true
+  },
+  "runtime": {
+    "applicationPort": 9361,
+    "sourcePort": 19760,
+    "normalStopStart": true,
+    "nativeOriginalProjectPageObserved": true,
+    "sharedCoreStopped": false,
+    "otherWorkshopsStopped": false
+  },
+  "validation": {
+    "assetsRaceSeconds": 20.63,
+    "storageRaceSeconds": 121.035,
+    "boundaryAndCommandRace": "passed",
+    "committedSnapshotRace": "passed",
+    "uiTests": 14,
+    "connectorTests": 2,
+    "brandBuildAndTypes": "passed",
+    "openapiAndSchemasSemanticallyUnchanged": true
+  },
+  "limitations": [
+    "Human screenshot review remains pending.",
+    "The frozen production backend uses the committed revisions above; subsequent documentation/test commits do not rebuild it.",
+    "These runs cover card deletion and cleanup; they do not claim all other card editing operations are ported."
+  ]
+}
