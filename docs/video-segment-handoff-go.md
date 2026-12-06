@@ -99,7 +99,41 @@ body 为相同 `SegmentHandoff`。原写操作仅 `prepare / commit / abort`；�
 不换新任务 ID，不把 commit 状态当 published。明确的重复 commit 必须仍为同一范围，
 读取既有 published 回执而不会再次追加节点。commit/published 后不能 abort。
 
-## 当前状态
+## 已验证组合与边界（2026-12-06）
 
-公共连接、协议摘要与原件暂存／发布代码正在验证；视觉业务接收器和真实两根联动验收
-尚未完成。接线形状按上述约定固定，后续在这里追加提交、命令、真实结果与边界。
+接收器实现为 Visual `45e2f6d`，补充保护与契约测试为 `8f7ae9f`；本应用的 Core 锁
+固定到 `36fe809`（包含 `2999bf0` 公共连接、协议和整组原件能力，以及真实静态入口
+转发修复）。这些接口由视觉自己的 Go 业务进程提供，默认监听端口为 9361；隔离验收
+使用临时本地端口。启动不批准连接，不复制或共享双方账号会话，不依赖独立 Core 进程。
+
+已通过的 Go 检查：
+
+- Core `go test -race ./apphost ./apphost/assets ./protocol`；补充带 webRoot 的真实 HTTP
+  测试，确认私有 v1 路由进入账号鉴权，未知私有前缀返回 404 而非 SPA HTML。
+- Visual `go test -race ./internal/storage ./internal/project ./internal/httpapi ./cmd/fpl-visual`。
+- 新增边界定向 `go test -race ./internal/storage ./internal/httpapi -run 'TestSegmentHandoff|TestSegmentHTTP'`。
+  覆盖既有／新建画布、完整暂存组、CAS 冲突、重复决定、撤销、账号隔离、保存屏障、
+  已提交原件但未知画布结果、事务写入被忽略、损坏 published 回执和原有未知记录保全。
+  只读 status 不修复或重放写请求。
+
+剪辑提供方维护的真实浏览器联动运行是
+`2026-12-06T14-28-06-274Z-f0006de9`，使用 Core `36fe809` 与 Visual `45e2f6d`。
+本轮已核对其 TestWithProof 导出报告与检查附件：执行 passed、证据 complete、完整性
+无错误；截图人审仍 pending，不能称为已批准。两端均为隔离根，账号不同；已验证：
+
+- 源 UI 导入接收方明确批准的连接，既有视觉画布收到两个视频节点、修订提升一次，
+  每份源／目标原件完整 SHA256 相同，并经实际 FFmpeg 解码。
+- 新建目标真实丢失 commit 响应后，只查 status 完成核对；该交接网络计数为
+  files 2、prepare 1、commit 1、status 2，没有重复编码、上传或追加画布。
+- 撤销连接后目标读取和新任务准入返回 403；Source 正常同根重启，两端最终公开 stop
+  成功。0 模型调用，0 外部请求，0 页面异常。
+
+完整报告由剪辑提供方维护在
+`.testwithproof/exports/2026-12-06T14-28-06-274Z-f0006de9/index.html`（相对于剪辑仓库，
+忽略目录，不提交凭据与个人资源）。此前静态入口误回 HTML、关闭按钮选择器冲突的失败
+父链保留，不用后续通过覆盖。发送端接线见
+[剪辑连接说明](../../video-editor/docs/visual-segment-connection.md)。
+
+本次没有为真实原账号创建连接或提交画布交接，也没有确认、删除或重放原有未知任务。
+未知 legacy 记录不能被新连接接管；未知提交保留原任务和决定，待原授权下显式核对。
+普通启动、status 及连接恢复均不能把未知状态当作成功。
