@@ -109,7 +109,14 @@ func definition() apphost.Definition {
 		group.Go(func() { files.RunCleanup(workers) })
 		closeApp := func() error { cancel(); err := jobs.Close(); group.Wait(); return errors.Join(err, cleanup()) }
 		runtime.Editors.Configure(httpapi.EditorFlush, (storage.StopChecks{Business: db, Files: filesDB, Rendering: renderDB, References: refs}).Blockers)
+
+		connections, err := apphost.NewApplicationConnections(runtime.Root, "dsh-visual-workshop", runtime.Origin, runtime.Jobs, httpapi.CanonicalSegmentConnection)
+		if err != nil {
+			return nil, nil, errors.Join(err, closeApp())
+		}
 		mux := http.NewServeMux()
+		(httpapi.SegmentHandoffs{Connections: connections, Editors: runtime.Editors, Records: &storage.SegmentHandoffs{Projects: store, Files: files}, Root: runtime.Root}).Install(mux)
+
 		(httpapi.Projects{Service: project.Service{Repository: store}}).Install(mux)
 		(httpapi.ProjectDeletion{Repository: deletions}).Install(mux)
 		(httpapi.FileBrowser{Store: store}).Install(mux)
