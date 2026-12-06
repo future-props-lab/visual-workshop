@@ -8,7 +8,7 @@
 
 桌面使用同进程公共 Core 库，无需另装或启动 Core，默认使用独立数据目录。以下独立服务与配对步骤保留为兼容入口。应用拥有业务、素材与任务；**未来道具研究所（Core 0.5.0+）**统一管理账号和公共模型能力。运行不依赖 FPL 源码或其他应用的私有数据库。
 
-macOS Apple Silicon 桌面迁移候选、构建命令和未完成项见 [桌面说明](../docs/desktop.md)。
+macOS Apple Silicon 桌面迁移候选、构建命令和未完成项见 [桌面说明](desktop.md)。
 
 ## 独立源码安装与联合开发
 
@@ -21,7 +21,7 @@ pnpm --dir desktop start
 
 安装脚本自动获取 `fpl-core.lock.json` 指定的完整提交（当前为 `63018dae000da4b498fa91998ed4466f0bd14224`），安装 Core Python 包并构建公共 UI，无需手动克隆 Core。省略 `--desktop` 可只准备后端和 Web 构建；下面的旧独立服务入口仍需要连接外部 Core。
 
-联合开发显式使用 `pnpm run setup --desktop --core-source ../fpl-core`；重新执行不带 `--core-source` 的 setup 即切回固定版本。来源选择位于忽略的 `.runtime/`，不会改写仓库依赖锁。更多说明见[桌面开发与构建](../docs/desktop.md)。
+联合开发显式使用 `pnpm run setup --desktop --core-source ../fpl-core`；重新执行不带 `--core-source` 的 setup 即切回固定版本。来源选择位于忽略的 `.runtime/`，不会改写仓库依赖锁。更多说明见[桌面开发与构建](desktop.md)。
 
 ## 兼容独立服务安装与启动
 
@@ -50,7 +50,7 @@ pnpm pack:plugin
 pnpm release:service
 ```
 
-产物在 `.runtime/packages/`。在 DSH 中安装插件 tarball，配置 `endpoint` 和初始化生成的 `.runtime/application/plugin.json` **绝对路径**。详见 [插件安装](../docs/PLUGIN.zh.md)。插件通过本应用公开启动器管理启停，并登记入口与工具。
+产物在 `.runtime/packages/`。在 DSH 中安装插件 tarball，配置 `endpoint` 和初始化生成的 `.runtime/application/plugin.json` **绝对路径**。详见 [插件安装](PLUGIN.zh.md)。插件通过本应用公开启动器管理启停，并登记入口与工具。
 
 `src/icon.svg` 是可分发的通用回退。此机器的应用头像放 `.runtime/assets/brand/visual-workshop-mark.png`，本地打包器会使用它；头像不提交到 Git。服务页面、Core 卡片和浏览器 favicon 使用同一个应用头像入口。
 
@@ -72,7 +72,7 @@ pnpm test:python
 
 当前应用回归：18 个 Python 测试；Node 插件和进程生命周期测试另行运行。真实服务组合验收覆盖 Core 双账号登录、私人资源隔离、原生 PPTX、知识库与社区授权、官方导入、写作、WAV 转录、飞书完整同步和 FFmpeg 视频片段交接。模型与飞书的外部响应使用确定性夹具；不以此宣称验证了真实付费供应商。
 
-源码来源、SHA256 和迁入范围见 [迁移说明](../docs/migration.md)、`docs/source-extraction.json`、`docs/web-extraction.json` 和 `docs/unit-test-extraction.json`。接口归本仓库所有；通过公开 Core HTTP/WS 使用基础能力，不导入 Core 私有实现。
+源码来源、SHA256 和迁入范围见 [迁移说明](migration.md)、[source-extraction.json](../.agent-workbench/maintenance/extraction/source-extraction.json)、[web-extraction.json](../.agent-workbench/maintenance/extraction/web-extraction.json) 和 [test-extraction.json](../.agent-workbench/maintenance/extraction/test-extraction.json)。接口归本仓库所有；通过公开 Core HTTP/WS 使用基础能力，不导入 Core 私有实现。
 
 ## 配对恢复
 
@@ -111,3 +111,21 @@ macOS 用户可在 DSH `0.2.2-rc.1` 或 `0.2.2-rc.5` 中启用 Core 和本插件
 素材只用于本机，来源与 SHA256 记录在 `.runtime/assets/brand/loading-source.json`。运行与构建不依赖原 FPL 目录；通用分发继续使用 `pnpm build`，不包含个人角色素材。
 
 浏览器刷新也使用原 FPL 的 HTML 首屏加载动画：在 React 与工坊代码下载前即可展示，加载完成后自然交给应用；快速刷新不人为延长等待。
+
+## 已迁入的 Go 本地工作空间
+
+完成显式历史迁入和 Core/视觉两方核验后，可使用源码入口：
+
+```sh
+node scripts/local-source.mjs open
+node scripts/local-source.mjs status
+node scripts/local-source.mjs stop
+```
+
+`open` 启动已配置的 Go Core 视觉范围和 Go 视觉服务，并用现有 Electron 外壳直接显示“本地进入”。沿用原账号、机器绑定、模型配置与视觉项目，不需要额外安装授权。关闭窗口会等待应用保存和编辑会话关闭；服务仍由显式 `stop` 管理，未确认任务或保存结果会阻止停止。
+
+入口读取私有 `.runtime/local-source.json`，也可通过 `--runtime /绝对路径/配置.json` 指定。配置记录已核验的 Core/视觉二进制、数据目录、端口、前端和媒体引擎；不能把冻结来源目录作为运行目录。配置或原存储缺失时拒绝运行，不初始化空库或替换账号。该入口用于已完成迁入的本机源码运行，不制作或安装正式桌面包。
+
+提供方迁入顺序是 `assemble-business`、`assemble-originals`、`assemble-organization`、`preserve-sidefiles`、`verify-publication`。Core 独立核对身份、原模型/设置、历史档案和原件投影后执行 `publish-source-visual`；视觉再执行 `activate-source-visual`，经 Core 公开安装证明核对后才保留并移走本目标的停写标记。启动和重启都复核同一完成证明，不采用来源数据库回退，也不重放旧任务。整个账号的迁入屏障继续保留；其他公共历史的业务界面需各自完成后才能开放。
+
+实际验收由 `.testwithproof/catalog.yaml` 的 `local-source` 功能维护，使用已配置的私有运行目录。历史项目只读，上传和保存使用新建的“本地验收”项目；不调用模型。截图人审只用于报告复核，不构成本地进入的额外前置步骤。

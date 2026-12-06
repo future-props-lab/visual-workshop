@@ -8,6 +8,7 @@ import (
 	"github.com/future-props-lab/fpl-kit/jsonio"
 	"github.com/future-props-lab/fpl-kit/textutil"
 	"github.com/future-props-lab/visual-workshop/internal/contracts"
+	"github.com/google/uuid"
 )
 
 type ScriptReference struct {
@@ -30,6 +31,55 @@ type CardData struct {
 	Adopted         *string          `json:"adopted_asset_id"`
 	Model           *string          `json:"model_asset_key"`
 	Archived        bool             `json:"archived"`
+}
+
+// CardImageUpdate keeps card identity/lineage stable. It updates descriptive
+// fields and image candidates without propagating into immutable shot inputs.
+type CardImageUpdate struct {
+	Expected jsonio.Integer64
+	Data     CardData
+}
+
+type CardArchiveInput struct {
+	Expected map[string]jsonio.Integer64 `json:"expected_revisions"`
+	Archived bool                        `json:"archived"`
+}
+
+func DecodeCardArchive(raw json.RawMessage) (CardArchiveInput, error) {
+	var out CardArchiveInput
+	var fields map[string]json.RawMessage
+	bad := func() (CardArchiveInput, error) {
+		return out, fault.New(422, "validation_error", "需要归档状态与1至500张卡片的非负版本")
+	}
+	if json.Unmarshal(raw, &fields) != nil || len(fields) != 2 || len(fields["archived"]) == 0 || string(fields["archived"]) == "null" || json.Unmarshal(raw, &out) != nil || len(out.Expected) < 1 || len(out.Expected) > 500 {
+		return bad()
+	}
+	for id, rev := range out.Expected {
+		if _, err := uuid.Parse(id); err != nil || rev < 0 {
+			return bad()
+		}
+	}
+	return out, nil
+}
+
+func DecodeCardImageUpdate(raw json.RawMessage) (CardImageUpdate, error) {
+	var fields map[string]json.RawMessage
+	var out CardImageUpdate
+	if json.Unmarshal(raw, &fields) != nil || fields == nil {
+		return out, fault.New(422, "validation_error", "需要设定卡对象")
+	}
+	if len(fields["expected_revision"]) == 0 || json.Unmarshal(fields["expected_revision"], &out.Expected) != nil || out.Expected < 0 {
+		return out, fault.New(422, "validation_error", "需要非负设定卡版本")
+	}
+	delete(fields, "expected_revision")
+	if sync := fields["sync_confirmation"]; len(sync) > 0 && string(sync) != "null" && string(sync) != `""` {
+		return out, fault.New(422, "visual_card_sync_unavailable", "此接口不自动覆盖其他文档，请显式更新当前引用")
+	}
+	delete(fields, "sync_confirmation")
+	data, _ := json.Marshal(fields)
+	var err error
+	out.Data, err = DecodeCardData(data)
+	return out, err
 }
 
 // Reuse the frozen public schema, including its UUID, size and extra-field rules.

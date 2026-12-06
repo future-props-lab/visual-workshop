@@ -138,7 +138,7 @@ pnpm --dir desktop start
 | [使用、运行与维护](docs/usage-and-maintenance.md) | 源码安装、兼容服务、账号、存储、迁移与恢复 |
 | [桌面开发与构建](docs/desktop.md) | 桌面运行、支持范围与当前交付状态 |
 | [DSH 插件接入](docs/PLUGIN.zh.md) | 通过 DeepSeek Harness 连接与使用 |
-| [验证记录](docs/verification.md) | 已验证能力与实际验收边界 |
+| [验证记录](.agent-workbench/verification/README.md) | 已验证能力与实际验收边界 |
 | [展示素材说明](docs/readme-media.md) | 封面来源、示例内容和功能图对应关系 |
 
 
@@ -149,3 +149,6 @@ pnpm --dir desktop start
 [视频剪辑工坊](https://github.com/future-props-lab/video-editor) · [演示工坊](https://github.com/future-props-lab/presentation-workshop) · [思绪工坊](https://github.com/future-props-lab/thought-workshop) · [Galgame 工坊](https://github.com/future-props-lab/galgame-workshop) · [录音标注工坊](https://github.com/future-props-lab/audio-annotation)
 
 公共能力：[FPL Core](https://github.com/future-props-lab/fpl-core) · 整套项目：[未来道具研究所](https://github.com/future-props-lab/fpl-workspace)
+
+
+目录与文件归档说明见[目录导航](.agent-workbench/structure.md)。

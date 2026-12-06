@@ -15,11 +15,59 @@ import (
 
 type CreativeWriter interface {
 	CreateCard(context.Context, string, string, string, project.CardData, func(context.Context) error) (json.RawMessage, error)
+	PutCardImages(context.Context, string, string, string, project.CardImageUpdate, func(context.Context) error) (json.RawMessage, error)
+	ArchiveCards(context.Context, string, project.CardArchiveInput, func(context.Context) error) (json.RawMessage, error)
 	PutStoryboard(context.Context, string, string, project.StoryboardInput, func(context.Context) error) (json.RawMessage, error)
 }
 type CreativeWrites struct{ Writer CreativeWriter }
 
 func (a CreativeWrites) Install(mux *http.ServeMux) {
+	mux.HandleFunc("POST /v1/visual-workshop/asset-cards/archive", endpoint(func(w http.ResponseWriter, r *http.Request) error {
+		p, err := creativePrincipal(r)
+		if err != nil {
+			return err
+		}
+		raw, err := jsonio.Decode[json.RawMessage](w, r, 128<<10)
+		if err != nil {
+			return err
+		}
+		in, err := project.DecodeCardArchive(raw)
+		if err != nil {
+			return err
+		}
+		out, err := a.Writer.ArchiveCards(r.Context(), p.OwnerID, in, p.Refresh)
+		if err != nil {
+			return err
+		}
+		if err = p.Refresh(r.Context()); err != nil {
+			return err
+		}
+		jsonio.Write(w, 200, out)
+		return nil
+	}))
+	mux.HandleFunc("PUT /v1/visual-workshop/projects/{project}/asset-cards/{card}", endpoint(func(w http.ResponseWriter, r *http.Request) error {
+		p, err := creativePrincipal(r)
+		if err != nil {
+			return err
+		}
+		raw, err := jsonio.Decode[json.RawMessage](w, r, 128<<10)
+		if err != nil {
+			return err
+		}
+		input, err := project.DecodeCardImageUpdate(raw)
+		if err != nil {
+			return err
+		}
+		out, err := a.Writer.PutCardImages(r.Context(), p.OwnerID, r.PathValue("project"), r.PathValue("card"), input, p.Refresh)
+		if err != nil {
+			return err
+		}
+		if err = p.Refresh(r.Context()); err != nil {
+			return err
+		}
+		jsonio.Write(w, 200, out)
+		return nil
+	}))
 	mux.HandleFunc("POST /v1/visual-workshop/projects/{project}/asset-cards", endpoint(func(w http.ResponseWriter, r *http.Request) error {
 		p, err := creativePrincipal(r)
 		if err != nil {

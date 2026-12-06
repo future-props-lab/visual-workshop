@@ -3,6 +3,7 @@ package migration
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"path/filepath"
 	"sort"
@@ -37,7 +38,14 @@ func SelectSourceBusiness(ctx context.Context, r SourceBusinessRequest, ownerID 
 	}
 	return selectSourceBusiness(ctx, r, ownerID, yield)
 }
-func selectSourceBusiness(ctx context.Context, r SourceBusinessRequest, ownerID string, yield func(BusinessSelector) error) (BusinessSelectionCoverage, error) {
+func selectSourceBusiness(ctx context.Context, r SourceBusinessRequest, ownerID string, yield func(BusinessSelector) error) (_ BusinessSelectionCoverage, resultErr error) {
+	phase := "selector_source_binding"
+	defer func() {
+		var existing *SourceBusinessFailure
+		if resultErr != nil && !errors.As(resultErr, &existing) {
+			resultErr = &SourceBusinessFailure{phase, resultErr}
+		}
+	}()
 	coverage := BusinessSelectionCoverage{Scope: "known_visual_business_database", ArchiveTables: map[string]int64{}}
 	if ownerID == "" || len(ownerID) > 128 || yield == nil {
 		return coverage, ErrSourceBusiness
@@ -106,6 +114,7 @@ func selectSourceBusiness(ctx context.Context, r SourceBusinessRequest, ownerID 
 				coverage.Uncovered = append(coverage.Uncovered, table+"."+field)
 				continue
 			}
+			phase = "selector_" + table + "." + field
 			coverage.Covered = append(coverage.Covered, table+"."+field)
 			if rule == "archive" {
 				coverage.ArchivedFields = append(coverage.ArchivedFields, table+"."+field)
@@ -177,6 +186,7 @@ func selectSourceBusiness(ctx context.Context, r SourceBusinessRequest, ownerID 
 	// Typed IDs are explicitly enumerated, including provider observations whose
 	// publication acknowledgement was lost. They never enter an execution queue.
 	for _, entry := range [][2]string{{"visual_node_outputs", "asset_id"}, {"visual_node_outputs", "inspection_asset_id"}, {"visual_generation_tasks", "result_asset_id"}, {"visual_generation_batches", "result_asset_id"}, {"visual_acceptance_asset_references", "asset_id"}, {"visual_card_cleanup_files", "asset_id"}, {"visual_generation_dispatches", "pending_asset_id"}, {"visual_composition_dispatches", "pending_asset_id"}} {
+		phase = "selector_" + entry[0] + "." + entry[1]
 		coverage.Covered = append(coverage.Covered, entry[0]+"."+entry[1])
 		query, kind, e := sourceSelect(ctx, db, entry[0], entry[1])
 		if e != nil {
@@ -215,6 +225,7 @@ func selectSourceBusiness(ctx context.Context, r SourceBusinessRequest, ownerID 
 			return coverage, ErrSourceBusiness
 		}
 	}
+	phase = "selector_owned_links"
 	if e = checkSourceLinks(ctx, db, scopes, ownerID); e != nil {
 		return coverage, e
 	}

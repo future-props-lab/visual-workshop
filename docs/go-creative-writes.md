@@ -5,6 +5,16 @@
 - `POST /v1/visual-workshop/projects/{project}/asset-cards`：`CardData`，返回 201 `CardOut`。
 - `PUT /v1/visual-workshop/projects/{project}/storyboard`：`StoryboardUpdate`，返回 `StoryboardOut`。
 
+另外，`PUT /v1/visual-workshop/projects/{project}/asset-cards/{card}` 接受已有
+`CardUpdate` 字段，用 `expected_revision` 更换采用图、追加候选图或修改名称、描述。
+卡片须已收录到当前项目；本路径保留类型、来源、语音、模型、父子关系和所有旧候选图，
+暂不支持自动同步其他文档或变更这些稳定字段。新素材重新核对账号、类型和归属，
+卡片 CAS、素材 pin 和 outbox 在同一事务提交；历史画布、输出和提示词引用不自动重写。
+
+`POST /v1/visual-workshop/asset-cards/archive` 沿用 `CardArchiveIn`，按每张卡的
+`expected_revisions` 原子更新归档状态。归档只改变可见性，不删除素材、父子关系或历史引用；
+调用方须先把需要继续使用的当前项目与分镜关联切换到保留卡。
+
 字段沿用已有客户端和冻结的提供方契约，没有新增客户端字段。卡片创建接受
 `X-FPL-Operation-ID` 并回显；调用方应为一个明确操作保存固定编号。结果不明时先查询
 卡片或用相同编号核对，不以新编号重复创建。相同编号改变正文会返回 409。

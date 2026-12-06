@@ -27,6 +27,16 @@ const sourceLedgerLength = 25
 
 var ErrSourceBusiness = errors.New("Visual 来源、暂存或回执未确认；保留证据并阻止发布")
 
+// SourceBusinessFailure contains only a fixed code location, never source
+// paths, account identifiers, SQL values or underlying private diagnostics.
+type SourceBusinessFailure struct {
+	Phase string
+	cause error
+}
+
+func (e *SourceBusinessFailure) Error() string { return "Visual source verification: " + e.Phase }
+func (e *SourceBusinessFailure) Unwrap() error { return e.cause }
+
 // FileEvidence is supplied by the approved freeze coordinator. SHA256 is the
 // FULL lowercase digest. The leaf actually hashes both files and verifies the
 // fixed DB entry inside that exact manifest; this DTO alone grants no authority.
@@ -238,14 +248,22 @@ func StageSourceBusiness(ctx context.Context, r SourceBusinessRequest) (SourceBu
 // VerifySourceBusiness is read-only and supports restart lookup. Missing,
 // damaged, differently bound, or partially committed targets remain blocked.
 // It neither repairs a receipt nor reapplies migrations.
-func VerifySourceBusiness(ctx context.Context, r SourceBusinessRequest) (SourceBusinessReceipt, error) {
+func VerifySourceBusiness(ctx context.Context, r SourceBusinessRequest) (_ SourceBusinessReceipt, resultErr error) {
+	phase := "request_binding"
+	defer func() {
+		if resultErr != nil {
+			resultErr = &SourceBusinessFailure{phase, resultErr}
+		}
+	}()
 	p, e := sourcePlan(r)
 	if e != nil {
 		return SourceBusinessReceipt{}, e
 	}
+	phase = "approved_manifest"
 	if e = verifyManifest(ctx, r); e != nil {
 		return SourceBusinessReceipt{}, e
 	}
+	phase = "staging_layout"
 	root, e := holdRoot(r.StageRoot)
 	if e != nil {
 		return SourceBusinessReceipt{}, e
@@ -257,6 +275,7 @@ func VerifySourceBusiness(ctx context.Context, r SourceBusinessRequest) (SourceB
 	if e = exactNames(filepath.Join(r.StageRoot, "visual"), []string{"service.db"}); e != nil {
 		return SourceBusinessReceipt{}, e
 	}
+	phase = "staging_receipt"
 	var intent SourceBusinessPlan
 	var out SourceBusinessReceipt
 	if readRecord(r.StageRoot, "intent.json", &intent) != nil || readRecord(r.StageRoot, "receipt.json", &out) != nil {
@@ -269,6 +288,7 @@ func VerifySourceBusiness(ctx context.Context, r SourceBusinessRequest) (SourceB
 		return SourceBusinessReceipt{}, ErrSourceBusiness
 	}
 	for _, ev := range []FileEvidence{{filepath.Join(r.StageRoot, "source.db"), r.Database.Bytes, r.Database.SHA256}, {filepath.Join(r.StageRoot, "visual", "service.db"), out.TargetBytes, out.TargetSHA256}} {
+		phase = "database_bytes"
 		h, e := openSource(ev, true)
 		if e != nil {
 			return SourceBusinessReceipt{}, e
@@ -280,6 +300,10 @@ func VerifySourceBusiness(ctx context.Context, r SourceBusinessRequest) (SourceB
 		}
 	}
 	for i, path := range []string{filepath.Join(r.StageRoot, "source.db"), filepath.Join(r.StageRoot, "visual", "service.db")} {
+		phase = "source_database_open"
+		if i == 1 {
+			phase = "target_database_open"
+		}
 		db, e := openCheckedDB(ctx, path, true)
 		if e != nil {
 			return SourceBusinessReceipt{}, e
@@ -287,6 +311,10 @@ func VerifySourceBusiness(ctx context.Context, r SourceBusinessRequest) (SourceB
 		registry := schema.Registries()["visual"]
 		if i == 0 {
 			registry = registry[:sourceLedgerLength]
+		}
+		phase = "source_database_structure"
+		if i == 1 {
+			phase = "target_database_structure"
 		}
 		e = sqlite.Check(ctx, db, "visual", registry)
 		var tables map[string]int64
@@ -296,6 +324,10 @@ func VerifySourceBusiness(ctx context.Context, r SourceBusinessRequest) (SourceB
 		db.Close()
 		if e != nil {
 			return SourceBusinessReceipt{}, ErrSourceBusiness
+		}
+		phase = "source_table_counts"
+		if i == 1 {
+			phase = "target_table_counts"
 		}
 		for name, n := range out.Tables {
 			if tables[name] != n {
@@ -307,6 +339,7 @@ func VerifySourceBusiness(ctx context.Context, r SourceBusinessRequest) (SourceB
 		}
 	}
 	if out.Version == 2 {
+		phase = "database_reference_proof"
 		proof, err := sourceReferenceProof(ctx, r)
 		if err != nil || !sameSourceProof(out.DatabaseReferences, &proof) {
 			return SourceBusinessReceipt{}, ErrSourceBusiness
@@ -314,6 +347,7 @@ func VerifySourceBusiness(ctx context.Context, r SourceBusinessRequest) (SourceB
 	} else if out.DatabaseReferences != nil {
 		return SourceBusinessReceipt{}, ErrSourceBusiness
 	}
+	phase = "staging_recheck"
 	if e = root.check(); e != nil {
 		return SourceBusinessReceipt{}, e
 	}

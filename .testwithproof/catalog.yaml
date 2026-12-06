@@ -45,12 +45,19 @@ features:
         evidence: [steps, screenshot, trace, file]
         reviewRequired: true
   - id: local-source
-    title: 原账号本地进入与原生窗口保存关闭
+    title: 原账号本地进入与视觉历史迁入
+    description: 显式私有运行配置指向已核验的 Go 迁入目录；历史只读，新建独立验收项目；不调用付费生成。
     criteria:
       - id: local-source.history
         title: 原账号导航与历史创作详情
         expected: 沿用原账号本地进入；真实资源目录可读，创意页点击项目到达当前基线的全部原项目；原设定卡详情、创作关联、预演场景及代表性输出历史经公开接口可读，画布摘要不变；不执行业务写入或重启共享服务。
         tests: [{executor: localSourceHistory, id: local-source.history}]
+        evidence: [steps, screenshot, trace, file]
+        reviewRequired: true
+      - id: local-source.usable
+        title: 本地进入、历史原件、视频上传及同目录重启
+        expected: 无额外授权进入原账号，迁入项目与原模型可读，历史原件摘要匹配且视频播放，原画布保持；新视频通过实际界面上传保存，明暗宽窄屏可用，平稳重启 Core 和视觉后文件及画布仍在。
+        tests: [{executor: localSource, id: local-source.usable}]
         evidence: [steps, screenshot, trace, file]
         reviewRequired: true
       - id: local-source.desktop

@@ -40,7 +40,7 @@ final result: passed
 
 按用户确认的设定／关联两张卡片预览和项目角色页实现；随后按最新反馈缩小剧本正文及引用标签。源图为 `/Users/tonghao/.codex/generated_images/01a21dab-c1a7-7bf1-b3eb-3687d9fa908d/exec-e27d34dd-ecb2-46fb-b21a-3399369a9ed0.png`、同目录 `exec-7b875f9e-7357-4264-a3ea-02f184ec2f41.png` 及用户附件 `codex-clipboard-c43f8f93-880d-406e-afce-5adbdada8687.png`。
 
-本机隔离账号运行生产前端与后端；主对照 CSS 视口 1583×993，实拍 JPEG 1583×993，比较图统一归一至该尺寸。原图尺寸和实际路径记录在 [.local/character-ui/comparison-metadata.json](.local/character-ui/comparison-metadata.json)。窄屏 390×844。三组完整并排对照为 [.local/character-ui/settings-comparison.jpg](.local/character-ui/settings-comparison.jpg)、[association-comparison.jpg](.local/character-ui/association-comparison.jpg)、[project-comparison.jpg](.local/character-ui/project-comparison.jpg)，每组另有 `*-detail-comparison.jpg` 用于表单、语音和关联区的局部复核。
+本机隔离账号运行生产前端与后端；主对照 CSS 视口 1583×993，实拍 JPEG 1583×993，比较图统一归一至该尺寸。原图尺寸和实际路径记录在 [.local/character-ui/comparison-metadata.json](../../.local/character-ui/comparison-metadata.json)。窄屏 390×844。三组完整并排对照为 [.local/character-ui/settings-comparison.jpg](../../.local/character-ui/settings-comparison.jpg)、[association-comparison.jpg](../../.local/character-ui/association-comparison.jpg)、[project-comparison.jpg](../../.local/character-ui/project-comparison.jpg)，每组另有 `*-detail-comparison.jpg` 用于表单、语音和关联区的局部复核。
 
 源图为示例角色和未关联状态；实拍为隔离项目的已关联状态，素材使用仓库自带示意图，音频为 14 秒静音夹具。数据差异不作为布局漂移，生产代码仍读取实际素材，不内嵌生图或样例数据。顶部全局导航及侧栏收起／固定机制保留原实现；用户补充的正文缩小要求优先于原稿的文字密度。
 
@@ -56,7 +56,7 @@ final result: passed
 
 ## 功能证据与边界
 
-51 项相关前端测试、11 项后端测试及前端构建通过。实页核对语音播放、真实素材来源选择、模型选择入口、侧栏切换草稿保护、引用定位、影响确认和保存后的双向同步；浏览器 error 日志为 0。窄屏页面宽度为 390，没有横向溢出。未执行真实付费生成。详细功能矩阵及验证限制见 [.local/character-ui/verification.md](.local/character-ui/verification.md)。TestWithProof 人工视觉项保留待审阅，不将 Agent 核对当作用户认可。
+51 项相关前端测试、11 项后端测试及前端构建通过。实页核对语音播放、真实素材来源选择、模型选择入口、侧栏切换草稿保护、引用定位、影响确认和保存后的双向同步；浏览器 error 日志为 0。窄屏页面宽度为 390，没有横向溢出。未执行真实付费生成。详细功能矩阵及验证限制见 [.local/character-ui/verification.md](../../.local/character-ui/verification.md)。TestWithProof 人工视觉项保留待审阅，不将 Agent 核对当作用户认可。
 
 ---
 

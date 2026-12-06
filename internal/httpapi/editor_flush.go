@@ -13,5 +13,5 @@ func EditorFlush(method, path string) bool {
 	if len(parts) == 0 || parts[0] == "" {
 		return false
 	}
-	return len(parts) == 1 && method == "PATCH" || len(parts) == 2 && (parts[1] == "canvas" || parts[1] == "storyboard") && method == "PUT"
+	return len(parts) == 1 && method == "PATCH" || len(parts) == 2 && (parts[1] == "canvas" || parts[1] == "storyboard") && method == "PUT" || len(parts) == 3 && parts[1] == "asset-cards" && parts[2] != "" && method == "PUT"
 }
