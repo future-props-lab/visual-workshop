@@ -1,5 +1,21 @@
 version: 1
 features:
+  - id: originals
+    title: 原账号全部项目与素材读取闭包
+    criteria:
+      - id: originals.all-projects
+        title: 全部已发布原件及当前项目素材可读、图片视频封面可解码
+        expected: 原账号显式迁入后本地进入；与切换前的全部当前项目画布、设定卡、模型目录和43Skills一致；5749已发布原件及当前新增素材逐项通过应用原件接口完整读取，原件全SHA匹配，所有图片及视频缩略图经实际Chrome解码；零模型调用；实际设定库和原G001画面及单业务端口由独立UI项验证。
+        tests: [{executor: sourceOriginalCoverage, id: originals.all-projects}]
+        evidence: [steps, screenshot, trace, file]
+        reviewRequired: true
+      - id: originals.library-ui
+        title: 原设定库采用图与G001参考预览实际可用
+        expected: 沿原账号本地进入，在实际设定库逐一检查Kimi、椎名真由理、APT采用图及原G001参考；图片解码正常、原画布SHA不变；实际Go进程仅业务监听端口且不连接共享Core，零模型调用。
+        tests: [{executor: sourceOriginalUI, id: originals.library-ui}]
+        evidence: [steps, screenshot, trace, file]
+        reviewRequired: true
+
   - id: development
     title: Go 源码安全热更新
     criteria:
@@ -27,6 +43,15 @@ features:
         expected: 仅启动视觉后端即可本地进入并直接到应用首页；通过UI保存项目，公开接口导出无明文Key的配置并显式导入；平稳重启本应用后账号项目配置仍在，不请求其他Core端口。
         tests: [{executor: embeddedLocal, id: embedded.local}]
         evidence: [steps, screenshot, trace, file]
+        reviewRequired: true
+  - id: local-source
+    title: 原账号本地进入与原生窗口保存关闭
+    criteria:
+      - id: local-source.desktop
+        title: 现有桌面外壳直接进入原账号
+        expected: 现有 Electron 源码外壳直接显示本地进入，进入原账号历史项目；正常关闭窗口前等待应用保存并关闭编辑会话，不重建正式安装包。
+        tests: [{executor: localSourceDesktop, id: local-source.desktop}]
+        evidence: [steps, screenshot, file]
         reviewRequired: true
   - id: project-deletion
     title: 项目删除时保留关联设定卡与主卡接任

@@ -2,6 +2,9 @@ export default {
   name: "visual-workshop",
   root: '.',
   executors: {
+    sourceOriginalUI: {type:"playwright",command:"node",args:["web/node_modules/@playwright/test/cli.js","test","--config","tests/source-original-ui.playwright.config.mjs"],dependencies:"real",timeoutMs:360000},
+    sourceOriginalCoverage: {type:"playwright",command:"node",args:["web/node_modules/@playwright/test/cli.js","test","--config","tests/source-original-coverage.playwright.config.mjs"],dependencies:"real",timeoutMs:5500000},
+    localSourceDesktop: {type:'playwright',command:'node',args:['web/node_modules/@playwright/test/cli.js','test','--config','tests/local-source-desktop.playwright.config.mjs'],dependencies:'real',timeoutMs:120000},
     sourceDevelopment: {type:"playwright",command:"node",args:["web/node_modules/@playwright/test/cli.js","test","--config","tests/source-development.playwright.config.mjs"],dependencies:"real",timeoutMs:420000},
     previewRuntime: {type:"playwright",command:"node",args:["web/node_modules/@playwright/test/cli.js","test","--config","tests/preview-runtime.playwright.config.mjs"],dependencies:"real",timeoutMs:300000},
     embeddedLocal: {type:'playwright',command:'node',args:['web/node_modules/@playwright/test/cli.js','test','--config','tests/embedded-local.playwright.config.mjs'],dependencies:'real',timeoutMs:240000},

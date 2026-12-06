@@ -1,0 +1,28 @@
+import {createRequire} from 'node:module';import {readFile} from 'node:fs/promises';import {fileURLToPath} from 'node:url';import {resolve} from 'node:path';import {createHash} from 'node:crypto';import {execFile} from 'node:child_process';import {promisify} from 'node:util';
+const repo=fileURLToPath(new URL('../',import.meta.url)),{test,expect}=createRequire(resolve(repo,'web/package.json'))('@playwright/test'),execute=promisify(execFile),sha=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
+test('the original card images and G001 reference previews decode in the real UI',async({page,context},info)=>{
+ info.annotations.push({type:'twp',description:'originals.library-ui'});const q=JSON.parse(await readFile(resolve(repo,'.runtime/local-source.json'),'utf8')),before=JSON.parse(await readFile(resolve(repo,'.local/image-read-debug/account-before-coverage.json'),'utf8')),origin=`http://127.0.0.1:${q.visual_port}`;
+ const report={checks:[],mediaFailures:[],otherResponses:[],pageErrors:[],modelsCalled:0};const get=async path=>{const r=await context.request.get(origin+path);expect(r.status()).toBe(200);return r.json()};
+ const screenshot=async name=>info.attach(name,{body:await page.screenshot({fullPage:true}),contentType:'image/png'});
+ page.on('pageerror',e=>report.pageErrors.push(e.message));page.on('response',r=>{if(r.status()>=400&&new URL(r.url()).pathname.startsWith('/v1/')){const record={status:r.status(),path:new URL(r.url()).pathname};(record.path.startsWith('/v1/files/')?report.mediaFailures:report.otherResponses).push(record)}});page.on('request',r=>{if(r.method()==='POST'&&/generation-batches|image-generations|video-generations/.test(r.url()))report.modelsCalled++});
+ try{
+  await test.step('Enter the original machine account and inspect all three previously broken card families',async()=>{
+   await page.goto(origin+'/__desktop/entry');await page.getByRole('button',{name:'本地进入',exact:true}).click();await expect(page.getByRole('heading',{name:'我的创作项目',exact:true})).toBeVisible();expect(sha((await get('/v1/auth/me')).user.id)).toBe(before.accountSHA256);
+   await page.goto(origin+'/apps/visual-workshop/card-library');await expect(page.getByRole('heading',{name:'设定库',exact:true})).toBeVisible();
+   for(const keyword of ['Kimi','椎名真由理','APT.']){await page.locator('.card-library-actions input').fill(keyword);await expect.poll(()=>page.locator('.creative-card-cover img').evaluateAll(images=>images.length>0&&images.every(i=>i.complete&&i.naturalWidth>0)),{timeout:120000}).toBe(true);await expect(page.getByText('图片暂时无法读取',{exact:true})).toHaveCount(0);await screenshot('original-card-'+keyword);report.checks.push(keyword+' adopted cover decoded')}
+  });
+  await test.step('Open the original project and its latest saved nodes, inspect G001 reference thumbnails, and retain its complete document SHA',async()=>{
+   const id='7fbfef1c-c862-575b-be12-726e94c1456c',canvas=await get('/v1/visual-workshop/projects/'+id+'/canvas'),g001=canvas.nodes.find(n=>n.kind==='video'&&/^G001/.test(n.title));expect(g001).toBeTruthy();expect(sha(canvas)).toBe(before.projects.find(p=>p.id===id).canvasSHA256);
+   await page.goto(origin+'/apps/visual-workshop/projects/'+id+'/canvas');await expect(page.locator('.visual-canvas')).toBeVisible({timeout:30000});await page.getByLabel('搜索文件',{exact:true}).fill('G001');await page.locator('button.board-material[data-amadeus-id="'+g001.id+'"]').click();
+   await expect.poll(()=>page.locator('.visual-canvas img').evaluateAll(images=>images.length>0&&images.every(i=>i.complete&&i.naturalWidth>0)),{timeout:120000}).toBe(true);await expect(page.getByText('图片暂时无法读取',{exact:true})).toHaveCount(0);await screenshot('original-g001-decoded');
+   expect(sha(await get('/v1/visual-workshop/projects/'+id+'/canvas'))).toBe(before.projects.find(p=>p.id===id).canvasSHA256);report.checks.push('original G001 references and unchanged canvas');
+  });
+  await test.step('Confirm the real process only owns its business listener and has no connection to the shared Core',async()=>{
+   const status=JSON.parse((await execute(q.visual_binary,['status','--data-root',q.visual_root])).stdout);const network=(await execute('lsof',['-nP','-a','-p',String(status.pid),'-iTCP'])).stdout;const listens=network.split('\n').filter(l=>l.includes('(LISTEN)'));expect(listens).toHaveLength(1);expect(listens[0]).toContain('127.0.0.1:'+q.visual_port);expect(network).not.toContain(':19310');report.checks.push('one business listener, no shared Core connection');
+  });
+  expect(report.mediaFailures).toEqual([]);expect(report.pageErrors).toEqual([]);expect(report.modelsCalled).toBe(0);
+ }catch(e){await screenshot('original-ui-failure');throw e}finally{
+  await info.attach('original-ui-summary',{body:Buffer.from(JSON.stringify(report,null,2)),contentType:'application/json'});
+  await page.evaluate(async()=>{const r=await fetch('/v1/auth/me');if(!r.ok)return;const me=await r.json(),q={scope:JSON.stringify(['dsh-visual-workshop',me.user.id]),pending:[]};window.dispatchEvent(new CustomEvent('fpl:close-editor-session',{detail:q}));if(!q.pending.length)throw Error('Missing close handler');await Promise.all(q.pending)}).catch(()=>{});await page.goto('about:blank');
+ }
+});
