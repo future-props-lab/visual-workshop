@@ -644,16 +644,14 @@ export function useGenerationDrawerController({
     const current = JSON.stringify(promptReferenceNames);
     const next = JSON.stringify(resolvedLinkedReferenceNames);
     if (current === next) return;
+    // Loading reference labels is a projection, not a user edit. Publishing here
+    // also rewrites unrelated saved parameters from the drawer's derived defaults.
+    // Keep the labels local and include them when the user actually edits input.
     setPromptReferenceNames(resolvedLinkedReferenceNames);
-    persistDraft(
-      { prompt_reference_names: resolvedLinkedReferenceNames },
-      true,
-    );
   }, [
     linkedNamesReady,
     referencesReady,
     lockedKind,
-    persistDraft,
     promptReferenceNames,
     resolvedLinkedReferenceNames,
   ]);

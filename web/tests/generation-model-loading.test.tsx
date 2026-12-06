@@ -55,3 +55,31 @@ it("preserves the saved model while its catalog is loading instead of saving an 
   expect(host.querySelector("output")?.textContent).toBe("live-h3");
   expect(save.mock.calls.every(([next]) => next.model_id === "live-h3")).toBe(true);
 });
+
+it("resolves late reference labels without saving the canvas, then includes them in a real edit", async () => {
+  fixture.options.mockResolvedValue({models: [{id: "saved-video", kind: "video", slug: "saved-video", label: "Video"}]});
+  const save = vi.fn();
+  const draft = {model_id: "saved-video", prompt: "saved input", mode: "reference", resolution: "720p", ratio: "16:9",
+    reference_asset_ids: [], audio_asset_ids: [], video_asset_ids: [], prompt_reference_names: {"reference-image": "old label"},
+    workflow_parameters: {video_subject_to_replace: ""}, reference_subjects: {"asset:reference-image": "saved character"},
+  } as unknown as VisualCanvasVideoGenerationDraft;
+  let controller!: ReturnType<typeof useGenerationDrawerController>;
+  function Harness() {
+    controller = useGenerationDrawerController({projectId: "isolated-project", canvasNodeId: "isolated-shot", lockedKind: "video", draft,
+      linkedAssetIds: {image: ["reference-image"], video: [], audio: []}, linkedReferenceNames: {"reference-image": "Character"},
+      onDraftChange: save, onClose: vi.fn()});
+    return null;
+  }
+  host = document.createElement("div"); document.body.append(host); root = createRoot(host);
+  client = new QueryClient({defaultOptions: {queries: {retry: false}}});
+  await act(async () => {root!.render(<QueryClientProvider client={client}><Harness /></QueryClientProvider>); await new Promise(resolve => setTimeout(resolve, 20));});
+  expect(save).not.toHaveBeenCalled();
+  await act(async () => {controller.rememberPromptFiles([{id: "reference-image", display_name: "reference.png", media_kind: "image", mime_type: "image/png"} as never]);});
+  expect(save).not.toHaveBeenCalled();
+  await act(async () => {controller.setPrompt("edited input");});
+  expect(save).toHaveBeenCalled();
+  const edited = save.mock.calls.at(-1)![0];
+  expect(edited.prompt).toBe("edited input");
+  expect(edited.prompt_reference_names["reference-image"]).toContain("Character");
+  expect(draft.workflow_parameters).toEqual({video_subject_to_replace: ""});
+});
