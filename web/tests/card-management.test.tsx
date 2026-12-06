@@ -135,3 +135,12 @@ it("shows detached projects and resumes pending reference synchronization", asyn
   expect(host.textContent).toContain("项目修改已保存");
   await press("重试引用同步"); expect(api.retry).toHaveBeenCalledWith("request");
 });
+
+it("retains the exact deletion request when authority expires after a possible commit", async () => {
+  api.remove.mockRejectedValueOnce(new ApiError("登录已过期", { code: "session_expired" }, 401));
+  await mount(<CardCleanupDialog cards={[library[1]]} onClose={close} onDeleted={deleted} />);
+  await press("确认彻底删除"); const first = api.remove.mock.calls[0][0];
+  expect(readPendingDeletions("test-owner")).toEqual([first]);
+  await press("核对并重试"); expect(api.remove.mock.calls[1][0]).toEqual(first);
+  expect(readPendingDeletions("test-owner")).toEqual([]);
+});

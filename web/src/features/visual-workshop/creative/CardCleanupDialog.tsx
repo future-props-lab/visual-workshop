@@ -67,7 +67,9 @@ export function CardCleanupDialog({ cards, requestId, pendingInput, onClose, onD
     } catch (failure) {
       setError(apiErrorMessage(failure));
       const status = (failure as { status?: number }).status;
-      if (!status || status >= 500) { setUncertain(true); }
+      // Authorization can expire after the source commit. Keep the original
+      // request until its receipt can be read with renewed authority.
+      if (!status || status >= 500 || [401, 403, 408, 429].includes(status)) { setUncertain(true); }
       else {
         if (pending.current) forgetPendingDeletion(owner, pending.current.request_id);
         pending.current = undefined; setUncertain(false);
