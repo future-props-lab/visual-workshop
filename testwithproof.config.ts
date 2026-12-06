@@ -2,6 +2,7 @@ export default {
   name: "visual-workshop",
   root: '.',
   executors: {
+    publicHistoryRestart: {type:"playwright",command:"node",args:["web/node_modules/@playwright/test/cli.js","test","--config","tests/public-history-restart.playwright.config.mjs"],dependencies:"real",timeoutMs:300000},
     cardCleanupGo: {type:"playwright",command:"node",args:["web/node_modules/@playwright/test/cli.js","test","--config","tests/card-cleanup-go.playwright.config.mjs","--grep","real nonempty cleanup queue"],dependencies:"real",timeoutMs:360000},
     cardCleanupOriginal: {type:"playwright",command:"node",args:["web/node_modules/@playwright/test/cli.js","test","--config","tests/card-cleanup-go.playwright.config.mjs","--grep","original account cleanup queue"],dependencies:"real",timeoutMs:360000},
     sourceOriginalLiveUI: {type:"playwright",command:"node",args:["web/node_modules/@playwright/test/cli.js","test","--config","tests/source-original-live-ui.playwright.config.mjs"],dependencies:"real",timeoutMs:360000},

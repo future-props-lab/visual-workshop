@@ -1,0 +1,1 @@
+export default {testDir:'.',testMatch:'public-history-restart.spec.mjs',outputDir:'../.local/visual-public-history-results',workers:1,timeout:240000,use:{browserName:'chromium',channel:'chrome',headless:true,viewport:{width:1440,height:1000},actionTimeout:20000,trace:'on',screenshot:'on'}};

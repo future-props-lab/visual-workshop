@@ -1,5 +1,14 @@
 version: 1
 features:
+  - id: public-history
+    title: 原账号公共历史与正常重启
+    criteria:
+      - id: public-history.visual-restart
+        title: 原代码代理历史只读，新内容独立保存并正常重启恢复
+        expected: 原账号保留3段代码代理对话、12消息、7运行、117事件、9文件和1未知任务；逐项公开读取全部消息运行事件与5普通附件字节，实际历史页面无输入和执行按钮、旧写入409；由历史新建独立对话保存消息与附件，同根正常停止重启后新内容可读，全部旧详情/事件/未知计数不变，零模型调用与外部请求。四个固定Skill文件的完整字节闭包由Core联动验收覆盖。
+        tests: [{executor: publicHistoryRestart, id: public-history.visual-restart}]
+        evidence: [steps, screenshot, trace, file]
+        reviewRequired: true
   - id: card-cleanup
     title: Go 原清理队列与原账号回执保全
     criteria:
