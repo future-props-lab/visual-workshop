@@ -5,7 +5,7 @@ features:
     criteria:
       - id: originals.all-projects
         title: 全部已发布原件及当前项目素材可读、图片视频封面可解码
-        expected: 原账号显式迁入后本地进入；与切换前的全部当前项目画布、设定卡、模型目录和43Skills一致；5749已发布原件及当前新增素材逐项通过应用原件接口完整读取，原件全SHA匹配，所有图片及视频缩略图经实际Chrome解码；零模型调用；实际设定库和原G001画面及单业务端口由独立UI项验证。
+        expected: 原账号显式迁入后本地进入；与切换前的全部当前项目画布、设定卡、模型目录和43Skills一致；5749已发布原件及当前新增素材逐项通过应用原件接口完整读取，原件全SHA匹配，所有图片及视频缩略图经实际Chrome解码，所有视频格式信息经真实原件读取；零模型调用；实际设定库和原G001画面及单业务端口由独立UI项验证。
         tests: [{executor: sourceOriginalCoverage, id: originals.all-projects}]
         evidence: [steps, screenshot, trace, file]
         reviewRequired: true

@@ -14,7 +14,9 @@ test('the original card images and G001 reference previews decode in the real UI
   await test.step('Open the original project and its latest saved nodes, inspect G001 reference thumbnails, and retain its complete document SHA',async()=>{
    const id='7fbfef1c-c862-575b-be12-726e94c1456c',canvas=await get('/v1/visual-workshop/projects/'+id+'/canvas'),g001=canvas.nodes.find(n=>n.kind==='video'&&/^G001/.test(n.title));expect(g001).toBeTruthy();expect(sha(canvas)).toBe(before.projects.find(p=>p.id===id).canvasSHA256);
    await page.goto(origin+'/apps/visual-workshop/projects/'+id+'/canvas');await expect(page.locator('.visual-canvas')).toBeVisible({timeout:30000});await page.getByLabel('搜索文件',{exact:true}).fill('G001');await page.locator('button.board-material[data-amadeus-id="'+g001.id+'"]').click();
-   await expect.poll(()=>page.locator('.visual-canvas img').evaluateAll(images=>images.length>0&&images.every(i=>i.complete&&i.naturalWidth>0)),{timeout:120000}).toBe(true);await expect(page.getByText('图片暂时无法读取',{exact:true})).toHaveCount(0);await screenshot('original-g001-decoded');
+   await page.getByRole('button',{name:'看板',exact:true}).click();
+   const editor=page.locator('.board-workbench[data-amadeus-id="'+g001.id+'"] .board-bound-input-editor');await expect(editor).toBeVisible();
+   await expect.poll(()=>editor.locator('img').evaluateAll(images=>images.length>=4&&images.every(i=>i.complete&&i.naturalWidth>0)),{timeout:120000}).toBe(true);await expect(editor.getByText('图片暂时无法读取',{exact:true})).toHaveCount(0);await screenshot('original-g001-reference-editor-decoded');
    expect(sha(await get('/v1/visual-workshop/projects/'+id+'/canvas'))).toBe(before.projects.find(p=>p.id===id).canvasSHA256);report.checks.push('original G001 references and unchanged canvas');
   });
   await test.step('Read the real project deletion impact and cancel without deleting any original content',async()=>{

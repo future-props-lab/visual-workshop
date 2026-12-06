@@ -3,7 +3,7 @@ const repo=fileURLToPath(new URL('../',import.meta.url)),{test,expect}=createReq
 test('every published original and current project asset is readable with unchanged original account and project documents',async({page,context},info)=>{
  info.annotations.push({type:'twp',description:'originals.all-projects'});
  const q=JSON.parse(await readFile(resolve(repo,'.runtime/local-source.json'),'utf8')),before=JSON.parse(await readFile(resolve(repo,'.local/image-read-debug/account-before-coverage.json'),'utf8')),originalBefore=JSON.parse(await readFile(resolve(repo,'.local/image-read-debug/account-before-embedded.json'),'utf8')),handover=JSON.parse(await readFile(resolve(repo,'.local/image-read-debug/original-handover.json'),'utf8')),origin=`http://127.0.0.1:${q.visual_port}`;
- const report={state:'running',projects:0,cards:0,contentChecked:0,previewsDecoded:0,bytes:0,assets:[],failures:[],reconnections:[],pageErrors:[],modelsCalled:0};
+ const report={state:'running',projects:0,cards:0,contentChecked:0,previewsDecoded:0,videoInfoRead:0,bytes:0,assets:[],failures:[],reconnections:[],pageErrors:[],modelsCalled:0};
  const referenced=new Set();const collect=v=>{if(!v||typeof v!=='object')return;if(Array.isArray(v)){for(const x of v)collect(x);return}for(const [k,value] of Object.entries(v)){if(/(?:^|_)(asset|file|image|video|audio)s?(?:_|$)/.test(k)&&!/(?:card|task|project)_ids?$/.test(k)){for(const x of Array.isArray(value)?value:[value])if(typeof x==='string'&&/^[a-f0-9-]{36}$/.test(x))referenced.add(x)}collect(value)}};
  const progress=resolve(repo,'.local/image-read-debug/all-original-progress.json');const persist=()=>writeFile(progress,JSON.stringify(report,null,2),{mode:0o600});
  const get=async path=>{const r=await context.request.get(origin+path,{timeout:120000});expect(r.status(),path).toBe(200);return r.json()};
@@ -27,17 +27,21 @@ test('every published original and current project asset is readable with unchan
    const check=async(asset,attempt=0)=>{
     const record={id:asset.id};
     try{
-     const r=await fetch(origin+'/v1/files/'+asset.id+'/content',{headers:{Cookie:cookie},redirect:'error',signal:AbortSignal.timeout(180000)});record.status=r.status;record.mime=r.headers.get('content-type');
+     const r=await fetch(origin+'/v1/files/'+asset.id+'/content',{headers:{Cookie:cookie},redirect:'error',signal:AbortSignal.timeout(180000)});record.status=r.status;record.mime=r.headers.get('content-type');record.kind=r.headers.get('x-fpl-file-kind');
      if(!r.ok){const problem=await r.json();throw Error(`${r.status}: ${problem.code||problem.title}`)}
      const digest=createHash('sha256');let bytes=0;for await(const chunk of r.body){digest.update(chunk);bytes+=chunk.length}record.sha256=digest.digest('hex');record.bytes=bytes;
      const original=originals.get(asset.id);if(original&&record.sha256!==original.sha256)throw Error('Original full SHA mismatch');if(typeof asset.bytes==='number'&&asset.bytes!==bytes)throw Error('Original length mismatch');
-     if(/^(image|video)\//.test(record.mime)){
+     if(['image','video'].includes(record.kind)||/^(image|video)\//.test(record.mime)){
       const preview=await fetch(origin+'/v1/files/'+asset.id+'/thumbnail?size=320',{headers:{Cookie:cookie},redirect:'error',signal:AbortSignal.timeout(180000)});
       if(!preview.ok){const p=await preview.json();throw Error(`thumbnail ${preview.status}: ${p.code||p.title}`)}
       const data=Buffer.from(await preview.arrayBuffer()),mime=preview.headers.get('content-type');
       record.preview=await decoder.evaluate(async({encoded,mime})=>{const binary=atob(encoded),bytes=Uint8Array.from(binary,c=>c.charCodeAt(0)),url=URL.createObjectURL(new Blob([bytes],{type:mime}));try{const image=new Image();image.src=url;await image.decode();if(!image.naturalWidth||!image.naturalHeight)throw Error('Empty preview');return {width:image.naturalWidth,height:image.naturalHeight}}finally{URL.revokeObjectURL(url)}},{encoded:data.toString('base64'),mime});
      }
-     report.contentChecked++;report.bytes+=bytes;if(record.preview)report.previewsDecoded++;
+     if(record.kind==='video'||record.mime.startsWith('video/')){
+      const r=await fetch(origin+'/v1/files/'+asset.id+'/media-info',{headers:{Cookie:cookie},redirect:'error',signal:AbortSignal.timeout(60000)});if(!r.ok)throw Error('video info '+r.status());
+      const info=await r.json();expect(Object.keys(info).sort()).toEqual(['alpha_channel','codec','container','pixel_format']);expect(['present','absent','unknown']).toContain(info.alpha_channel);expect(typeof info.codec).toBe('string');expect(typeof info.container).toBe('string');record.videoInfo=info;
+     }
+     report.contentChecked++;report.bytes+=bytes;if(record.preview)report.previewsDecoded++;if(record.videoInfo)report.videoInfoRead++;
     }catch(e){
      const code=e.cause?.code||e.code;
      if(attempt<2&&['ECONNREFUSED','ECONNRESET','EPIPE','UND_ERR_SOCKET'].includes(code)){
