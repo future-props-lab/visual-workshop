@@ -33,6 +33,7 @@ else{
     const response=await fetch('/v1/auth/me');if(response.status===401)return;if(!response.ok)throw Error('无法核对当前账号');
     const me=await response.json(),request={scope:JSON.stringify(['dsh-visual-workshop',me.user.id]),pending:[]};
     window.dispatchEvent(new CustomEvent('fpl:close-editor-session',{detail:request}));
+    if(!request.pending.length)throw Error('页面保存入口尚未就绪');
     await Promise.all(request.pending);
    })()`).then(()=>{allowed=true;window.close()}).catch(error=>{
     closing=false;void dialog.showMessageBox(window,{type:'error',message:'保存尚未确认，窗口继续保留',detail:String(error.message),buttons:['继续编辑']});
