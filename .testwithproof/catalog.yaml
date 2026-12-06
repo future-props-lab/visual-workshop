@@ -11,7 +11,7 @@ features:
         reviewRequired: true
       - id: originals.library-ui
         title: 原设定库采用图与G001参考预览实际可用
-        expected: 沿原账号本地进入，在实际设定库逐一检查Kimi、椎名真由理、APT采用图及原G001参考；图片解码正常、原画布SHA不变；实际Go进程仅业务监听端口且不连接共享Core，零模型调用。
+        expected: 沿原账号本地进入，在实际设定库逐一检查Kimi、椎名真由理、APT采用图及原G001参考；图片解码正常、原画布SHA不变；实际项目删除确认框关联可读并取消，项目列表不变；实际Go进程仅业务监听端口且不连接共享Core，零模型调用。
         tests: [{executor: sourceOriginalUI, id: originals.library-ui}]
         evidence: [steps, screenshot, trace, file]
         reviewRequired: true

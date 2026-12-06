@@ -17,6 +17,17 @@ test('the original card images and G001 reference previews decode in the real UI
    await expect.poll(()=>page.locator('.visual-canvas img').evaluateAll(images=>images.length>0&&images.every(i=>i.complete&&i.naturalWidth>0)),{timeout:120000}).toBe(true);await expect(page.getByText('图片暂时无法读取',{exact:true})).toHaveCount(0);await screenshot('original-g001-decoded');
    expect(sha(await get('/v1/visual-workshop/projects/'+id+'/canvas'))).toBe(before.projects.find(p=>p.id===id).canvasSHA256);report.checks.push('original G001 references and unchanged canvas');
   });
+  await test.step('Read the real project deletion impact and cancel without deleting any original content',async()=>{
+   const projects=await get('/v1/visual-workshop/projects');
+   await page.goto(origin+'/apps/visual-workshop');await expect(page.locator('.workshop-project-grid')).toBeVisible();
+   await page.locator('.workshop-project-card').first().getByRole('button',{name:'删除',exact:true}).click();
+   const dialog=page.locator('.project-deletion-dialog');await expect(dialog).toBeVisible();
+   await expect(dialog.getByRole('button',{name:'确认删除',exact:true})).toBeEnabled({timeout:120000});
+   await expect(dialog.getByText('关联内容读取失败，请重试后再确认删除。',{exact:true})).toHaveCount(0);
+   await screenshot('original-project-deletion-preview');await dialog.getByRole('button',{name:'取消',exact:true}).click();
+   await expect(dialog).toBeHidden();expect(await get('/v1/visual-workshop/projects')).toEqual(projects);
+   report.checks.push('project deletion impact available; cancelled without deleting content');
+  });
   await test.step('Confirm the real process only owns its business listener and has no connection to the shared Core',async()=>{
    const status=JSON.parse((await execute(q.visual_binary,['status','--data-root',q.visual_root])).stdout);const network=(await execute('lsof',['-nP','-a','-p',String(status.pid),'-iTCP'])).stdout;const listens=network.split('\n').filter(l=>l.includes('(LISTEN)'));expect(listens).toHaveLength(1);expect(listens[0]).toContain('127.0.0.1:'+q.visual_port);expect(network).not.toContain(':19310');report.checks.push('one business listener, no shared Core connection');
   });
