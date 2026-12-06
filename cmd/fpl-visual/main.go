@@ -7,7 +7,6 @@ import (
 	"github.com/future-props-lab/fpl-core/apphost"
 	"github.com/future-props-lab/fpl-core/apphost/assetapi"
 	"github.com/future-props-lab/fpl-core/apphost/assets"
-	"github.com/future-props-lab/fpl-core/apphost/mediarender"
 	"github.com/future-props-lab/fpl-core/apphost/retention"
 	"github.com/future-props-lab/fpl-core/embedded"
 	"github.com/future-props-lab/visual-workshop/internal/coregeneration"
@@ -27,6 +26,10 @@ import (
 
 func definition() apphost.Definition {
 	return apphost.Definition{ApplicationID: "dsh-visual-workshop", DisplayName: "视觉创作工坊", HomePath: "/apps/visual-workshop", Embedded: embedded.Provider{}, Version: "0.6.0-dev", Port: 9361, Editors: true, Upgrade: schema.Upgrade, Initialize: schema.Initialize, Open: func(ctx context.Context, runtime apphost.Runtime) (http.Handler, func() error, error) {
+		previewRenderer, err := configuredPreviewRenderer(os.Getenv)
+		if err != nil {
+			return nil, nil, err
+		}
 		db, err := schema.Open(ctx, runtime.Root, "visual")
 		if err != nil {
 			return nil, nil, err
@@ -120,8 +123,7 @@ func definition() apphost.Definition {
 		projectFiles := &storage.ProjectFiles{DB: filesDB, Projects: store, Originals: files, StagingRoot: runtime.Root}
 		(assetapi.Library{Store: files, Projects: projectFiles, IdentityScope: assets.VisualProject}).Install(mux)
 		(httpapi.NodeUploads{Service: &storage.NodeUploads{Files: projectFiles, Projects: store}}).Install(mux)
-		imageEngine := mediarender.PythonEngine{Python: os.Getenv("FPL_MEDIA_ENGINE_PYTHON"), Script: os.Getenv("FPL_MEDIA_ENGINE_SCRIPT")}
-		(assetapi.Content{Store: files, Renderer: mediarender.NewWithVideo(imageEngine, mediarender.VideoEngine{FFmpeg: filepath.Join(os.Getenv("FPL_MEDIA_ENGINE_TOOL_DIRECTORY"), "ffmpeg"), Encoder: imageEngine})}).Install(mux)
+		(assetapi.Content{Store: files, Renderer: previewRenderer}).Install(mux)
 		if err := httpapi.InstallAssistantOperations(mux, runtime.Peers); err != nil {
 			return nil, nil, errors.Join(err, closeApp())
 		}

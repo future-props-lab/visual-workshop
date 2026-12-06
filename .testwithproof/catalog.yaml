@@ -1,5 +1,14 @@
 version: 1
 features:
+  - id: previews
+    title: 视觉参考素材预览与默认启动配置
+    criteria:
+      - id: previews.runtime
+        title: 原图与视频在正常入口启动后可预览并保留至重启
+        expected: 缺少预览引擎的直接启动拒绝就绪；应用正常入口加载 Go 私有配置，在隔离账号项目复验实际失败的原图片和视频，原件SHA不变、WebP封面与实际画布图像可解码；仅重启本应用后仍可读；不修改原账号项目或调用模型。
+        tests: [{executor: previewRuntime, id: previews.runtime}]
+        evidence: [steps, screenshot, trace, file]
+        reviewRequired: true
   - id: embedded
     title: 工坊单后端与嵌入式 Core
     description: 正常 Go CLI、隔离新工作空间及真实浏览器；不启动或停止共享 Core，不运行真实模型。

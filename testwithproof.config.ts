@@ -2,6 +2,7 @@ export default {
   name: "visual-workshop",
   root: '.',
   executors: {
+    previewRuntime: {type:"playwright",command:"node",args:["web/node_modules/@playwright/test/cli.js","test","--config","tests/preview-runtime.playwright.config.mjs"],dependencies:"real",timeoutMs:300000},
     embeddedLocal: {type:'playwright',command:'node',args:['web/node_modules/@playwright/test/cli.js','test','--config','tests/embedded-local.playwright.config.mjs'],dependencies:'real',timeoutMs:240000},
     nativeProjectFiles: { type: 'pytest', command: '.runtime/venv/bin/python', args: ['-m','pytest','scripts/test-native-project-files-browser.py','-q'],dependencies:'real',timeoutMs:660000 },
     projectDeletionApi: { type: 'pytest', command: '.runtime/venv/bin/python', args: ['-m', 'pytest', 'tests/test_project_deletion.py', '-q'], dependencies: 'mocked', timeoutMs: 180000 },

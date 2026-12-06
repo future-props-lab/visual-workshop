@@ -25,7 +25,7 @@ test("stop waits for an owned delayed process before immediate restart", async (
   await mkdir(temporary + "/scripts");
   await mkdir(temporary + "/.runtime/venv/bin", { recursive: true });
   const source = (
-    await readFile(root + "scripts/application.mjs", "utf8")
+    await readFile(root + "scripts/application-legacy-python.mjs", "utf8")
   ).replace(
     "http://127.0.0.1:9360/ready",
     "http://127.0.0.1:" + port + "/ready",
