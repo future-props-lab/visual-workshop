@@ -2,6 +2,8 @@ export default {
   name: "visual-workshop",
   root: '.',
   executors: {
+    cardCleanupGo: {type:"playwright",command:"node",args:["web/node_modules/@playwright/test/cli.js","test","--config","tests/card-cleanup-go.playwright.config.mjs","--grep","real nonempty cleanup queue"],dependencies:"real",timeoutMs:360000},
+    cardCleanupOriginal: {type:"playwright",command:"node",args:["web/node_modules/@playwright/test/cli.js","test","--config","tests/card-cleanup-go.playwright.config.mjs","--grep","original account cleanup queue"],dependencies:"real",timeoutMs:360000},
     sourceOriginalLiveUI: {type:"playwright",command:"node",args:["web/node_modules/@playwright/test/cli.js","test","--config","tests/source-original-live-ui.playwright.config.mjs"],dependencies:"real",timeoutMs:360000},
     sourceOriginalLive: {type:"playwright",command:"node",args:["web/node_modules/@playwright/test/cli.js","test","--config","tests/source-original-live.playwright.config.mjs"],dependencies:"real",timeoutMs:5500000},
     sourceOriginalUI: {type:"playwright",command:"node",args:["web/node_modules/@playwright/test/cli.js","test","--config","tests/source-original-ui.playwright.config.mjs"],dependencies:"real",timeoutMs:360000},

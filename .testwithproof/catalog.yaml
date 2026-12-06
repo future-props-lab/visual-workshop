@@ -1,5 +1,20 @@
 version: 1
 features:
+  - id: card-cleanup
+    title: Go 原清理队列与原账号回执保全
+    criteria:
+      - id: card-cleanup.go-runtime
+        title: 非空原格式队列实际查看、显式重试及正常重启
+        expected: 隔离Go正常入口本地进入；真实原清理表非空，实际UI读取原回执并显式重试，仅删除无引用且版本匹配的文件；保留被引用原件和旧skipped=-1记录；缺失引用回执继续pending且不删文件；同根正常重启后原账号、原决定和保留字节不变；越权回执404，零模型调用。
+        tests: [{executor: cardCleanupGo, id: card-cleanup.go-runtime}]
+        evidence: [steps, screenshot, trace, file]
+        reviewRequired: true
+      - id: card-cleanup.original-account
+        title: 原账号真实清理账本与公开队列逐项一致
+        expected: 沿原账号正常本地进入；公开清理队列与提供方只读历史账本一致，已有pending详情可读，原页面不再404；查看后原清理记录摘要逐字节等价，零业务写入与零模型调用，不执行真实旧清理重试。
+        tests: [{executor: cardCleanupOriginal, id: card-cleanup.original-account}]
+        evidence: [steps, screenshot, trace, file]
+        reviewRequired: true
   - id: originals
     title: 原账号全部项目与素材读取闭包
     criteria:

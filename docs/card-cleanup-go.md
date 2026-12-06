@@ -20,3 +20,44 @@
 旧记录中 skipped 且 revision=-1 表示当时未完成文件预览，继续保留；负版本不能成为
 pending/deleted 的删除依据。无效 JSON 或未知回执结构明确拒绝读取，界面显示重新读取
 入口，不把故障显示成“没有待处理项”。原账号历史保全与真实非空队列验收另外留证。
+
+## 实际验收（2026-12-06）
+
+实现固定为 Core `532ce37565ed` 与视觉 `33657d0fb22d`。独立源码快照构建后，
+Core assets、视觉 storage/httpapi/cmd 的完整竞态测试通过；卡片管理页面 12 项测试、
+TypeScript 检查与本机品牌生产构建通过。
+
+- `2026-12-06T12-01-01-162Z-dc1facf4`：隔离 Go 正常本地进入，使用非空旧格式清理账本，
+  在真实页面显式重试；仅删除无引用且修订匹配的文件，被引用原件、旧 skipped=-1
+  文件继续保留。缺失引用回执的操作仍 pending，文件不删除；同根正常停止和重启后，
+  账号、决定、保留文件摘要一致，越权回执不可读，零模型调用。
+- `2026-12-06T12-10-16-196Z-671dca8d`：两项合跑通过。原账号公开队列与本应用只读旧账本一致，
+  5 条历史操作、7 条文件记录，全部 5 条历史详情可读，当前 pending 为 0。
+  查看真实设定库并等待原图片解码，
+  前后完整账本摘要一致，零业务写入、零模型调用、零页面异常；没有重试真实旧清理。
+
+首轮夹具选错引用范围、浏览器筛选未匹配、重启后重复本地登录触发 CSRF，以及
+源码自动保存期间的 409 均保留在父运行链；窗口关闭后的在途请求也曾使
+正常停止被拒绝，复测等待窗口网络收敛后正常停止通过。未绕过权限、保存屏障或清理其他窗口租约。
+后续补拍等待了卡片与图片就绪，没有把加载占位图作为完成截图。
+
+报告位于本机 `.testwithproof/exports/<run-id>/index.html`，截图、trace 和摘要独立保留。
+Agent 已查看截图；TestWithProof 人工审阅仍为 pending，提交后版本指纹可能显示
+current=false，不用文字结论替代审阅。
+
+## 复测入口
+
+`twp --project <本仓库绝对路径> --json run --feature card-cleanup` 使用真实 Go 与 Chrome。
+需要已有本机嵌入模式运行配置 `.runtime/local-source.json`；原账号只读复测还需要
+迁入前留存的 `.local/image-read-debug/account-before-embedded.json` 账号摘要基线。
+缺少这些材料应记录为环境缺口，不初始化替代账号作为原账号证据。
+
+候选清单 `.runtime/cleanup-verification/current.json` 声明 `path`、`webRoot`、
+`coreRevision`、`visualRevision`、`webTreeSHA256`；`path/bin/fpl-visual` 为固定源码构建，
+`path/bin/card-cleanup-fixture` 由同组合的 `tests/fixtures/card-cleanup` 构建。
+夹具只允许向本仓库 `.local/card-cleanup-browser/` 下已正常停止、持有生命周期锁且
+清理账本为空的隔离根写入；`--audit-only` 只读提供方自己的旧清理表。
+测试只启停独立的 18591 端口实例，不控制真实根或共享 Core。
+
+本项覆盖旧清理队列的读取、状态和显式重试。新建卡片删除请求的生产接口不在这次
+验收范围内，不能据此声称全部卡片管理操作已经迁完。
