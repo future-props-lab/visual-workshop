@@ -1,5 +1,15 @@
 version: 1
 features:
+  - id: embedded
+    title: 工坊单后端与嵌入式 Core
+    description: 正常 Go CLI、隔离新工作空间及真实浏览器；不启动或停止共享 Core，不运行真实模型。
+    criteria:
+      - id: embedded.local
+        title: 单后端本地进入、项目保存与配置交换
+        expected: 仅启动视觉后端即可本地进入并直接到应用首页；通过UI保存项目，公开接口导出无明文Key的配置并显式导入；平稳重启本应用后账号项目配置仍在，不请求其他Core端口。
+        tests: [{executor: embeddedLocal, id: embedded.local}]
+        evidence: [steps, screenshot, trace, file]
+        reviewRequired: true
   - id: project-deletion
     title: 项目删除时保留关联设定卡与主卡接任
     description: 真实业务与素材服务、隔离数据库及文件；API 夹具模拟账号服务，浏览器验收使用隔离桌面账号，不调用付费生成。
