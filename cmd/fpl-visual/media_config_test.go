@@ -12,7 +12,8 @@ func TestVisualRefusesReadyWhenPreviewEngineConfigurationIsMissing(t *testing.T)
 	}
 	root := t.TempDir()
 	python, script, ffmpeg := filepath.Join(root, "python"), filepath.Join(root, "engine.py"), filepath.Join(root, "ffmpeg")
-	for _, path := range []string{python, script, ffmpeg} {
+	ffprobe := filepath.Join(root, "ffprobe")
+	for _, path := range []string{python, script, ffmpeg, ffprobe} {
 		if err := os.WriteFile(path, []byte("synthetic metadata fixture"), 0700); err != nil {
 			t.Fatal(err)
 		}
@@ -30,6 +31,11 @@ func TestVisualRefusesReadyWhenPreviewEngineConfigurationIsMissing(t *testing.T)
 		}
 		env[key] = old
 	}
+	os.Remove(ffprobe)
+	if _, err := configuredPreviewRenderer(read); err == nil {
+		t.Fatal("missing metadata tool advertised ready")
+	}
+	os.WriteFile(ffprobe, []byte("synthetic metadata fixture"), 0700)
 	os.Chmod(ffmpeg, 0600)
 	if _, err := configuredPreviewRenderer(read); err == nil {
 		t.Fatal("unusable video cover tool advertised ready")

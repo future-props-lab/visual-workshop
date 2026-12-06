@@ -15,7 +15,7 @@ func configuredPreviewRenderer(environment func(string) string) (*mediarender.Re
 	for _, item := range []struct {
 		path       string
 		executable bool
-	}{{python, true}, {script, false}, {filepath.Join(tools, "ffmpeg"), true}} {
+	}{{python, true}, {script, false}, {filepath.Join(tools, "ffmpeg"), true}, {filepath.Join(tools, "ffprobe"), true}} {
 		if !filepath.IsAbs(item.path) {
 			return nil, fmt.Errorf("图片与视频预览配置缺失；请通过应用正常启动入口加载已安装引擎")
 		}

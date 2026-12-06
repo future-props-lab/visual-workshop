@@ -38,7 +38,7 @@ test('every published original and current project asset is readable with unchan
       record.preview=await decoder.evaluate(async({encoded,mime})=>{const binary=atob(encoded),bytes=Uint8Array.from(binary,c=>c.charCodeAt(0)),url=URL.createObjectURL(new Blob([bytes],{type:mime}));try{const image=new Image();image.src=url;await image.decode();if(!image.naturalWidth||!image.naturalHeight)throw Error('Empty preview');return {width:image.naturalWidth,height:image.naturalHeight}}finally{URL.revokeObjectURL(url)}},{encoded:data.toString('base64'),mime});
      }
      if(record.kind==='video'||record.mime.startsWith('video/')){
-      const r=await fetch(origin+'/v1/files/'+asset.id+'/media-info',{headers:{Cookie:cookie},redirect:'error',signal:AbortSignal.timeout(60000)});if(!r.ok)throw Error('video info '+r.status());
+      const r=await fetch(origin+'/v1/files/'+asset.id+'/media-info',{headers:{Cookie:cookie},redirect:'error',signal:AbortSignal.timeout(60000)});if(!r.ok){const p=await r.json();throw Error('video info '+r.status+': '+(p.code||p.title))}
       const info=await r.json();expect(Object.keys(info).sort()).toEqual(['alpha_channel','codec','container','pixel_format']);expect(['present','absent','unknown']).toContain(info.alpha_channel);expect(typeof info.codec).toBe('string');expect(typeof info.container).toBe('string');record.videoInfo=info;
      }
      report.contentChecked++;report.bytes+=bytes;if(record.preview)report.previewsDecoded++;if(record.videoInfo)report.videoInfoRead++;
