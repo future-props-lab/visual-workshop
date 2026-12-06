@@ -144,3 +144,13 @@ it("retains the exact deletion request when authority expires after a possible c
   await press("核对并重试"); expect(api.remove.mock.calls[1][0]).toEqual(first);
   expect(readPendingDeletions("test-owner")).toEqual([]);
 });
+
+it("clears the uncertainty warning once an existing durable receipt has been read", async () => {
+ const pending={request_id:"request",confirmation:"token",card_ids:["old"],preview_card_ids:["old"],force_unlink:false,delete_files:false,file_revisions:{},main_card_replacements:{}};
+ api.get.mockResolvedValue(result);
+ await mount(<CardCleanupDialog requestId="request" pendingInput={pending} onClose={close} onDeleted={deleted} />);
+ expect(host.textContent).toContain("已删除 1 张卡片");
+ expect(host.textContent).not.toContain("删除结果尚未确认");
+ expect(readPendingDeletions("test-owner")).toEqual([]);
+ expect(api.remove).not.toHaveBeenCalled();
+});

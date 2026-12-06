@@ -50,7 +50,13 @@ export function CardCleanupDialog({ cards, requestId, pendingInput, onClose, onD
   const close = () => { if (!working.current) onClose(); };
   const backdrop = useBackdropDismiss(close);
   const report = result ?? recovery.data;
-  useEffect(() => { if (report) forgetPendingDeletion(owner, report.request_id); }, [owner, report]);
+  useEffect(() => {
+    if (report) {
+      forgetPendingDeletion(owner, report.request_id);
+      pending.current = undefined;
+      setUncertain(false);
+    }
+  }, [owner, report]);
   const items = preview.data?.cards ?? [];
   const needed = items.filter(item => selected.has(item.card.id) && items.some(child => !selected.has(child.card.id) && child.card.parent_id === item.card.id));
   const eligible = (parent: string) => items.filter(item => !selected.has(item.card.id) && item.card.parent_id === parent && !item.card.archived && item.card.adopted_asset_id && item.card.media_projects?.[item.card.adopted_asset_id] !== undefined);
