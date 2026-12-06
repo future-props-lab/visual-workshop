@@ -15,9 +15,15 @@ import (
 type ReferencePolicy struct{}
 
 func (ReferencePolicy) ResourceKinds() []string {
-	return []string{"canvas", "generation", "generation-input"}
+	return []string{"canvas", "generation", "generation-input", "card"}
 }
 func (p ReferencePolicy) Canonical(c assets.ReferenceChange) (assets.ReferenceChange, error) {
+	if c.Kind == "card" {
+		if c.MetadataAssets == nil || c.CarriedAssets == nil || len(*c.CarriedAssets) != 0 || !slices.Equal(c.Assets, *c.MetadataAssets) {
+			return c, fault.New(422, "invalid_card_references", "新设定卡必须核对所有素材")
+		}
+		return assets.CanonicalScopedSelectedReference(c, p.ResourceKinds())
+	}
 	if c.Kind == "generation" || c.Kind == "generation-input" {
 		// A new paid input requires fresh metadata for every original. Earlier
 		// canvas/history pins are retention evidence, never a new read grant.
@@ -53,12 +59,18 @@ func (ReferencePolicy) Parse(raw json.RawMessage) (assets.ReferenceChange, error
 		Kind    string `json:"resource_kind"`
 		ScopeID string `json:"scope_id"`
 	}
-	if json.Unmarshal(raw, &kind) == nil && (kind.Kind == "generation-input" || kind.Kind == "canvas" && kind.ScopeID != "") {
+	if json.Unmarshal(raw, &kind) == nil && (kind.Kind == "card" || kind.Kind == "generation-input" || kind.Kind == "canvas" && kind.ScopeID != "") {
 		return assets.ParseScopedSelectedReference(raw)
 	}
 	return assets.ParseSelectedReference(raw)
 }
 func (ReferencePolicy) ValidateAsset(c assets.ReferenceChange, a assets.Asset) error {
+	if c.Kind == "card" {
+		if a.GalgameProjectID.Valid || a.VideoProjectID.Valid || a.MotionProjectID.Valid {
+			return canvasAssetScope()
+		}
+		return nil // Assets checks owner; the writer rechecks every Visual media project.
+	}
 	projectID := c.ResourceID
 	if c.Kind == "generation-input" {
 		projectID = c.ScopeID
@@ -74,6 +86,9 @@ func canvasAssetScope() error {
 func (p ReferencePolicy) ValidateSelectedAsset(ctx context.Context, facts assets.ReferenceFacts, c assets.ReferenceChange, a assets.Asset) error {
 	if err := p.ValidateAsset(c, a); err != nil {
 		return err
+	}
+	if c.Kind == "card" {
+		return nil
 	}
 	if a.ProjectID.Valid {
 		return nil

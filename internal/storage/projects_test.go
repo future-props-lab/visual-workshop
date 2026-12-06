@@ -46,7 +46,9 @@ func fixtureAssets(t *testing.T) (*Projects, *assets.Store, *sql.DB) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return NewProjects(db, refs), files, filesDB
+	store := NewProjects(db, refs)
+	store.CardFiles = files
+	return store, files, filesDB
 }
 func TestProjectAtomicCreateReplayCASAndOwnerIsolation(t *testing.T) {
 	s := fixture(t)

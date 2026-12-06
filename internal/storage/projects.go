@@ -22,9 +22,14 @@ import (
 type Projects struct {
 	db         *sql.DB
 	References *retention.Source
+	CardFiles  interface {
+		Describe(context.Context, string, string) (assets.Asset, error)
+	}
 }
 
-func NewProjects(db *sql.DB, refs *retention.Source) *Projects { return &Projects{db, refs} }
+func NewProjects(db *sql.DB, refs *retention.Source) *Projects {
+	return &Projects{db: db, References: refs}
+}
 
 type query interface {
 	QueryRowContext(context.Context, string, ...any) *sql.Row
