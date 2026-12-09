@@ -52,6 +52,17 @@ export async function startSourceDevelopment(options={}){
  const lock=await open(lease,'wx',0o600).catch(()=>{throw Error('此应用已有热开发控制记录；请检查现有开发终端，勿同时启动第二个控制器')});await lock.writeFile(leaseValue);await lock.sync();await lock.close();
  const environment=q=>({...process.env,FPL_RESOURCE_LIBRARY_ROOT:q.resource_root||'',FPL_MEDIA_ENGINE_PYTHON:q.media_python,FPL_MEDIA_ENGINE_SCRIPT:q.media_script,FPL_MEDIA_ENGINE_TOOL_DIRECTORY:q.media_tools});
  const cli=async(q,action)=>{const args=[action,'--data-root',q.visual_root];if(action==='start')args.push('--port',String(q.visual_port),'--web-root',q.web_root,'--desktop-entry');const result=await execute(q.visual_binary,args,{env:environment(q),timeout:180000,maxBuffer:1<<20});return JSON.parse(result.stdout)};
+ const waitGone=async pid=>{for(let i=0;i<50;i++){await new Promise(resolve=>setTimeout(resolve,100));try{process.kill(pid,0)}catch{return true}}return false};
+ // A development controller stop may be refused by unresolved remote results or
+ // provider tasks. Terminate only this app's backend; its ledgers stay on disk.
+ const forceStop=async q=>{
+  let state;try{state=await cli(q,'status')}catch{return false}
+  if(!state||!Number.isInteger(state.pid)||state.pid<1)return true;
+  try{process.kill(state.pid,'SIGTERM')}catch{return true}
+  if(await waitGone(state.pid))return true;
+  try{process.kill(state.pid,'SIGKILL')}catch{}
+  return await waitGone(state.pid);
+ };
  const log=options.log||console.log;let server,closed=false,closeRequested=false,working=false,requested=0,timer,desktop,backendState='unchanged',lastError='',startupUnconfirmed=false;
  const publish=(state,error='')=>{backendState=state;lastError=error;server?.ws.send({type:'custom',event:'fpl:backend-update',data:{state}});log(`视觉工坊：${state}${error?'；'+error:''}`)};
  const normalStart=()=>execute(process.execPath,[resolve(repo,'scripts/application.mjs'),'start','--runtime',manifest],{timeout:240000,maxBuffer:1<<20});
@@ -97,7 +108,11 @@ export async function startSourceDevelopment(options={}){
   closeRequested=true;clearTimeout(timer);while(working)await new Promise(r=>setTimeout(r,100));
   try{
    if(stopBackend&&desktopProcessRunning(desktop)){await new Promise((ok,fail)=>{const ended=()=>{clearTimeout(deadline);ok()};const deadline=setTimeout(()=>{desktop.off('exit',ended);fail(Error('桌面窗口尚未确认保存关闭，开发服务继续保留'))},15000);desktop.once('exit',ended);desktop.send({type:'fpl:close'})})}
-   if(stopBackend){const {q}=await privateRuntime(manifest);try{const stopped=await cli(q,'stop');if(stopped.running!==false)throw Error('停止尚未确认')}catch(e){await cli(q,'resume').catch(()=>{});throw e}}
+   if(stopBackend){const {q}=await privateRuntime(manifest);try{const stopped=await cli(q,'stop');if(stopped.running!==false)throw Error('停止尚未确认')}catch(e){
+    await cli(q,'resume').catch(()=>{});
+    if(!await forceStop(q))throw e;
+    publish('forced-stop','停止屏障未通过，已强制结束开发后端；任务与回执保留待下次核对');
+   }}
    closed=true;await server?.close();if((await readFile(lease,'utf8'))===leaseValue)await unlink(lease);
   }catch(e){closeRequested=false;throw e}
  }

@@ -25,6 +25,6 @@ it("the actual drawer saves draft and CAS before the first intent, then unknown 
  expect(ports.post).toHaveBeenCalledTimes(1);expect(sequence.indexOf("draft")).toBeLessThan(sequence.indexOf("cas"));expect(sequence.indexOf("cas")).toBeLessThan(sequence.indexOf("post"));
  expect(ports.post.mock.calls[0][1]).toMatchObject({kind:"image",model_id:"model",canvas_node_id:"node",expected_canvas_revision:7});const id=ports.post.mock.calls[0][2];expect(id).toMatch(/^[a-f0-9-]{36}$/);
  sequence.length=0;await act(async()=>{host.querySelector("button")!.click();await new Promise(r=>setTimeout(r,20));});
- expect(ports.post).toHaveBeenCalledTimes(1);expect(ports.get).toHaveBeenCalledExactlyOnceWith(id);expect(sequence).toEqual([]);
+ expect(ports.post).toHaveBeenCalledTimes(1);expect(ports.get).toHaveBeenCalledTimes(2);expect(ports.get).toHaveBeenNthCalledWith(1,id);expect(ports.get).toHaveBeenNthCalledWith(2,id);expect(sequence).toEqual([]);
  }finally{act(()=>root.unmount());client.clear();host.remove();}
 });

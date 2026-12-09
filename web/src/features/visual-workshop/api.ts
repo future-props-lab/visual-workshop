@@ -37,7 +37,15 @@ export type VisualCanvasGenerationDraft =
   | VisualCanvasImageGenerationDraft
   | VisualCanvasVideoGenerationDraft
   | VisualCanvasAudioGenerationDraft;
-export type GenerationOptions = components["schemas"]["GenerationOptionsOut"];
+export type GenerationModelOption =
+  components["schemas"]["GenerationModelOptionOut"] & {
+    provider_kind?: string;
+    icon?: string;
+  };
+export type GenerationOptions = Omit<
+  components["schemas"]["GenerationOptionsOut"],
+  "models"
+> & { models: GenerationModelOption[] };
 export type GenerationTask = components["schemas"]["GenerationTaskOut"];
 export type GenerationTaskStatus = GenerationTask["status"];
 export type GenerationBatch = components["schemas"]["GenerationBatchOut"];
@@ -270,7 +278,7 @@ export function uploadNodeOutput(
   );
 }
 
-export async function getGenerationOptions() {
+export async function getGenerationOptions(): Promise<GenerationOptions> {
   return unwrap(await api.GET("/v1/visual-workshop/generation-options"));
 }
 

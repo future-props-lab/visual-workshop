@@ -34,6 +34,8 @@ type generationWriteFixture struct {
 	raw             json.RawMessage
 	batch           *generation.Batch
 	state           string
+	createErr       error
+	enqueueErr      error
 	cancel          func()
 	read            func()
 }
@@ -44,11 +46,17 @@ func (f *generationWriteFixture) Create(ctx context.Context, s generationrun.Sub
 	if f.cancel != nil {
 		f.cancel()
 	}
+	if f.createErr != nil {
+		return generation.Admission{}, f.createErr
+	}
 	return generation.Admission{Result: json.RawMessage(`{"id":"accepted","status":"queued"}`)}, nil
 }
 func (f *generationWriteFixture) Ready(context.Context) error { return nil }
 func (f *generationWriteFixture) Enqueue(s generationrun.Subject, a generation.Admission) (int, error) {
 	f.enqueued++
+	if f.enqueueErr != nil {
+		return 0, f.enqueueErr
+	}
 	return 1, nil
 }
 func (f *generationWriteFixture) Get(ctx context.Context, owner, id string) (generation.StoredIntake, error) {
@@ -143,6 +151,35 @@ func TestGenerationRequestLookupReturnsOnlyOwnedPublicFactsAndRechecksActor(t *t
 		if w.Code != 401 || strings.Contains(w.Body.String(), "accepted") {
 			t.Fatal("late revoked actor read result", w.Code)
 		}
+	}
+}
+func TestGenerationFailedWriteReleasesOnlyWithoutAdmittedIntake(t *testing.T) {
+	path := "/v1/visual-workshop/projects/project/generation-tasks"
+	for _, tc := range []struct {
+		name, key, state, code, detail string
+		status                         int
+	}{
+		{"absent", "other", "", "generation_request_not_admitted", "画布已变化，请刷新后重试", 409},
+		{"aborted", "request", "aborted", "generation_request_not_admitted", "画布已变化，请刷新后重试", 409},
+		{"preparing", "request", "preparing", "generation_intake_unconfirmed", "不会重复提交", 503},
+		{"active", "request", "active", "generation_intake_unconfirmed", "不会重复提交", 503},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := &generationWriteFixture{state: tc.state, createErr: fault.New(409, "canvas_revision_conflict", "画布已变化，请刷新后重试")}
+			h, _ := generationWriteHandler(t, f)
+			w := generationWriteCall(context.Background(), h, "POST", path, `{"kind":"image"}`, tc.key, true)
+			if w.Code != tc.status || !strings.Contains(w.Body.String(), `"code":"`+tc.code+`"`) || !strings.Contains(w.Body.String(), tc.detail) {
+				t.Fatal(w.Code, w.Body.String())
+			}
+		})
+	}
+}
+func TestGenerationEnqueueFailureKeepsAdmittedIntakeUnconfirmed(t *testing.T) {
+	f := &generationWriteFixture{state: "active", enqueueErr: fault.New(409, "generation_service_stopping", "生成服务正在停止；原任务保留，不重新领取")}
+	h, _ := generationWriteHandler(t, f)
+	w := generationWriteCall(context.Background(), h, "POST", "/v1/visual-workshop/projects/project/generation-tasks", `{"kind":"image"}`, "request", true)
+	if w.Code != 503 || !strings.Contains(w.Body.String(), `"code":"generation_intake_unconfirmed"`) {
+		t.Fatal(w.Code, w.Body.String())
 	}
 }
 func TestGenerationAcceptedAdmissionEnqueuesBeforeDisconnectedResponse(t *testing.T) {

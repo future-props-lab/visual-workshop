@@ -8436,7 +8436,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/visual-workshop/asset-cards/{card_id}/setting-impact": {
+    "/v1/visual-workshop/asset-cards/{card_id}/settings/impact": {
         parameters: {
             query?: never;
             header?: never;
@@ -8444,7 +8444,7 @@ export interface paths {
             cookie?: never;
         };
         /** Card Setting Impact */
-        get: operations["card_setting_impact_v1_visual_workshop_asset_cards__card_id__setting_impact_get"];
+        get: operations["card_setting_impact_v1_visual_workshop_asset_cards__card_id__settings_impact_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -45740,7 +45740,7 @@ export interface operations {
             };
         };
     };
-    card_setting_impact_v1_visual_workshop_asset_cards__card_id__setting_impact_get: {
+    card_setting_impact_v1_visual_workshop_asset_cards__card_id__settings_impact_get: {
         parameters: {
             query?: never;
             header?: never;

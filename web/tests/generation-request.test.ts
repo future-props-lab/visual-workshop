@@ -14,6 +14,13 @@ it("distinguishes a pre-intake editor rejection from a lost acknowledgement with
   expect(post).toHaveBeenCalledTimes(1);
   expect(get).not.toHaveBeenCalled();
 });
+it("releases a request the server proved was never admitted and keeps the original reason", async () => {
+  const intent = new GenerationRequestIntent(scope(), "task", "project", {});
+  const post = vi.fn().mockRejectedValue(new ApiError("画布已变化，请刷新后重试", { code: "generation_request_not_admitted" }, 409));
+  await expect(intent.send(post)).rejects.toThrow("画布已变化，请刷新后重试");
+  expect(intent.pending).toBe(false);
+  await expect(intent.observe(vi.fn())).rejects.toThrow("本次生成请求未被接收");
+});
 it("keeps a proxy error uncertain because the upstream may already have accepted it", async () => {
   const intent = new GenerationRequestIntent(scope(), "task", "project", {});
   await expect(intent.send(vi.fn().mockRejectedValue(new ApiError("更新中", { code: "application_updating" }, 503)))).rejects.toThrow("结果尚未确认");
@@ -39,7 +46,7 @@ it("lost POST acknowledgement retains key and recovers through GET without sendi
   await expect(intent.send(post)).resolves.toEqual(result);
   expect(post).toHaveBeenCalledTimes(1); expect(get).toHaveBeenCalledExactlyOnceWith(intent.requestId);
 });
-describe.each(["preparing", "aborted", "missing", "wrong-key", "wrong-kind", "wrong-project", "missing-result"])("unknown receipt %s", state => {
+describe.each(["preparing", "missing", "wrong-key", "wrong-kind", "wrong-project", "missing-result"])("unknown receipt %s", state => {
   it("never creates another POST or discards the original ID", async () => {
     const intent = new GenerationRequestIntent(scope(), "task", "project", {});
     const post = vi.fn().mockRejectedValue(new Error("lost"));
@@ -55,6 +62,16 @@ describe.each(["preparing", "aborted", "missing", "wrong-key", "wrong-kind", "wr
     await expect(intent.send(post)).rejects.toThrow(intent.requestId);
     expect(post).toHaveBeenCalledTimes(1); expect(intent.pending).toBe(true);
   });
+});
+it("releases an aborted preparation because no task was admitted or paid", async () => {
+  const intent = new GenerationRequestIntent(scope(), "task", "project", {});
+  const post = vi.fn().mockRejectedValue(new Error("lost"));
+  await expect(intent.send(post)).rejects.toThrow(intent.requestId);
+  const get = vi.fn(async () => ({ request_id: intent.requestId, state: "aborted" as const, result_kind: "task" as const }));
+  await expect(intent.observe(get)).rejects.toThrow("准备已中止");
+  expect(intent.pending).toBe(false);
+  await expect(intent.send(post)).rejects.toThrow("准备已中止");
+  expect(post).toHaveBeenCalledTimes(1);
 });
 it("does not cross owner/service/window scope or publish late positive results", async () => {
   let active = true;

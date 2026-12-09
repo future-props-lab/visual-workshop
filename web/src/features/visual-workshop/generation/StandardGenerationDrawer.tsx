@@ -3,6 +3,7 @@ import { Image, Sparkles, Video, X } from "lucide-react";
 import { GenerationSpinner } from "./GenerationActivity";
 import { WorkflowVideoControls } from "@features/models";
 import { CustomSelect } from "@shared/ui/CustomSelect";
+import { ProviderIcon } from "@fpl/core-ui";
 import { GenerationPromptEditor } from "@features/visual-workshop/generation/GenerationPromptEditor";
 import { GenerationPromptField } from "./GenerationPromptField";
 import { promptReferenceSlotsForInputs } from "./promptReferenceSlots";
@@ -119,6 +120,13 @@ export function StandardGenerationDrawer({
                     value: model.id,
                     label: model.label,
                     description: kind === "video" ? model.slug : undefined,
+                    icon: (
+                      <ProviderIcon
+                        kind={model.provider_kind ?? ""}
+                        icon={model.icon}
+                        size={18}
+                      />
+                    ),
                   }))
                 : [{ value: "", label: "暂无可用模型", disabled: true }]
             }

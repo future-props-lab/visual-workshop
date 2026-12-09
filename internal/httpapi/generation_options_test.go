@@ -36,7 +36,7 @@ func (a *generationAuthority) GenerationOptions(_ context.Context, token string)
 	}
 	a.calls++
 	a.revoked = a.revokeOnRead
-	return protocol.GenerationOptions{Models: []protocol.GenerationOption{{ID: "owned-model", ProviderKind: "private-routing", Kind: "video", WorkflowCapabilities: json.RawMessage(`{"minimum":9007199254740993,"whole":1.0}`), Sizes: []string{}, ReferenceMIMETypes: []string{}}}}, nil
+	return protocol.GenerationOptions{Models: []protocol.GenerationOption{{ID: "owned-model", ProviderKind: "private-routing", Icon: "autodl", Kind: "video", WorkflowCapabilities: json.RawMessage(`{"minimum":9007199254740993,"whole":1.0}`), Sizes: []string{}, ReferenceMIMETypes: []string{}}}}, nil
 }
 func TestGenerationOptionsPreservePublicDTOAndRejectLateRevocation(t *testing.T) {
 	a := &generationAuthority{}
@@ -67,7 +67,7 @@ func TestGenerationOptionsPreservePublicDTOAndRejectLateRevocation(t *testing.T)
 	if err := json.Unmarshal(w.Body.Bytes(), &out); err != nil {
 		t.Fatal(err)
 	}
-	if len(out.Models) != 1 || len(out.Models[0]) != len(generationOptionFields) || strings.Contains(w.Body.String(), "private-routing") || !strings.Contains(w.Body.String(), "9007199254740993") || !strings.Contains(w.Body.String(), "1.0") {
+	if len(out.Models) != 1 || len(out.Models[0]) != len(generationOptionFields) || strings.Contains(w.Body.String(), "private-routing") || !strings.Contains(w.Body.String(), "9007199254740993") || !strings.Contains(w.Body.String(), "1.0") || !strings.Contains(w.Body.String(), `"autodl"`) {
 		t.Fatal(w.Body.String())
 	}
 	for _, name := range generationOptionFields {

@@ -24,7 +24,7 @@ export async function settingImpact(value: ProjectSetting, card_id?: string) {
   return { ...impact, affected: impact.affected ?? [] };
 }
 export async function cardSettingImpact(card_id: string) {
-  const impact = await unwrap(await api.GET("/v1/visual-workshop/asset-cards/{card_id}/setting-impact", {
+  const impact = await unwrap(await api.GET("/v1/visual-workshop/asset-cards/{card_id}/settings/impact", {
     params: { path: { card_id } },
   }));
   return { ...impact, affected: impact.affected ?? [] };

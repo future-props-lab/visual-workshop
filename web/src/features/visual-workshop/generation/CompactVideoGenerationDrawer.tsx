@@ -16,6 +16,7 @@ import {
   WorkflowVideoControls,
 } from "@features/models";
 import { CustomSelect } from "@shared/ui/CustomSelect";
+import { ProviderIcon } from "@fpl/core-ui";
 import { type VideoMode } from "@features/visual-workshop/generation/options";
 import { GenerationPromptField } from "./GenerationPromptField";
 import { promptReferenceSlotsForInputs } from "./promptReferenceSlots";
@@ -301,7 +302,7 @@ export function CompactVideoGenerationDrawer({
           </span>
           <CustomSelect
             className="video-composer-model"
-            menuMinWidth={320}
+            menuMinWidth={300}
             ariaLabel="生成模型"
             value={modelId}
             disabled={options.isLoading || models.length === 0}
@@ -310,7 +311,14 @@ export function CompactVideoGenerationDrawer({
                 ? models.map((model) => ({
                     value: model.id,
                     label: model.label,
-                    description: model.slug,
+                    description: model.provider_name,
+                    icon: (
+                      <ProviderIcon
+                        kind={model.provider_kind ?? ""}
+                        icon={model.icon}
+                        size={18}
+                      />
+                    ),
                   }))
                 : [{ value: "", label: "暂无可用模型", disabled: true }]
             }

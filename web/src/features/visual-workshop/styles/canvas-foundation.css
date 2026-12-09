@@ -216,56 +216,103 @@
   width: 15px;
 }
 
-.video-composer-model.custom-select {
+.custom-select.video-composer-model {
   min-width: 0;
   max-width: 220px;
 }
 
-.video-composer-model .custom-select-trigger {
-  min-height: 34px;
-  padding: 0 8px 0 10px;
-  border: 0;
-  border-radius: 10px;
+.custom-select.video-composer-model .custom-select-trigger {
+  min-height: 32px;
+  padding: 0 10px 0 12px;
+  gap: 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
   background: var(--surface-hover);
   color: var(--text-strong);
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
 }
 
-.video-composer-model .custom-select-menu {
+.custom-select.video-composer-model .custom-select-trigger-content > :is(svg, img) {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.custom-select.video-composer-model .custom-select-menu {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 8px;
+  gap: 2px;
+  padding: 6px;
 }
 
-.video-composer-model .custom-select-menu > button {
+.custom-select.video-composer-model .custom-select-menu > button {
+  position: relative;
   flex: none;
-  min-height: 56px;
-  padding: 9px 12px;
+  min-height: 44px;
+  padding: 6px 32px 6px 8px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  gap: 4px;
+  gap: 1px;
   border: 0;
   background: transparent;
   text-align: left;
 }
 
-.video-composer-model .custom-select-menu > button:is(:hover, .selected) {
+.custom-select.video-composer-model .custom-select-menu > button:hover:not(:disabled) {
   background: var(--surface-hover);
 }
 
-.video-composer-model .custom-select-menu > button.selected {
+.custom-select.video-composer-model .custom-select-menu > button.selected {
+  color: var(--text);
+}
+
+.custom-select.video-composer-model .custom-select-menu > button[aria-selected="true"] {
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
   color: var(--accent);
 }
 
-.video-composer-model .custom-select-menu > button > :is(span, small) {
+.custom-select.video-composer-model .custom-select-menu > button[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  width: 5px;
+  height: 9px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-65%) rotate(45deg);
+}
+
+.custom-select.video-composer-model .custom-select-menu > button > span {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: 550;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.custom-select.video-composer-model .custom-select-menu > button > span > :is(svg, img) {
+  width: 15px;
+  height: 15px;
+  margin-right: 7px;
+  vertical-align: -3px;
+  flex: none;
+}
+
+.custom-select.video-composer-model .custom-select-menu > button > small {
   display: block;
   width: 100%;
   max-width: none;
+  padding-left: 22px;
   overflow: hidden;
+  color: var(--muted);
+  font-size: 10.5px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

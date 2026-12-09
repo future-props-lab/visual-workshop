@@ -485,7 +485,7 @@ OPERATIONS: dict[str, tuple[tuple[str, str], ...]] = {
         ("GET", "/v1/visual-workshop/projects/{project_id}/script"),
         ("GET", "/v1/visual-workshop/projects/{project_id}/settings"),
         ("GET", "/v1/visual-workshop/projects/{project_id}/settings/{setting_id}/impact"),
-        ("GET", "/v1/visual-workshop/asset-cards/{card_id}/setting-impact"),
+        ("GET", "/v1/visual-workshop/asset-cards/{card_id}/settings/impact"),
         ("GET", "/v1/visual-workshop/projects/{project_id}/storyboard"),
         ("GET", "/v1/visual-workshop/projects/{project_id}/creation-links"),
         ("GET", "/v1/visual-workshop/projects/{project_id}/asset-cards"),

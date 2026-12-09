@@ -57,7 +57,7 @@ async def test_both_directions_and_bidirectional_fanout(application, kind):
     assert (await client.get(second + '/settings')).json()[0]['title'] == '统一新名'
     c = (await client.get(PREFIX + '/asset-cards/' + c['id'])).json()
     assert c['design'] == '统一描述'
-    impact = (await client.get(PREFIX + '/asset-cards/' + c['id'] + '/setting-impact')).json()
+    impact = (await client.get(PREFIX + '/asset-cards/' + c['id'] + '/settings/impact')).json()
     body = {key: value for key, value in c.items() if key not in {'id', 'revision', 'source_project_id', 'media_projects'}}
     response = await client.put(PREFIX + '/asset-cards/' + c['id'], json={**body, 'title': '卡侧修改',
         'expected_revision': c['revision'], 'sync_confirmation': impact['confirmation']})

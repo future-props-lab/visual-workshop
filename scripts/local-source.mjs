@@ -9,8 +9,12 @@ import {isAbsolute,resolve} from 'node:path';
 const execute=promisify(execFile);
 const repo=fileURLToPath(new URL('../',import.meta.url));
 const args=process.argv.slice(2),action=args.shift()||'status';
-let manifest=resolve(repo,'.runtime/local-source.json');
-if(args.length){if(args.length!==2||args[0]!=='--runtime')throw Error('用法: node scripts/local-source.mjs start|open|status|stop --runtime <私有配置>');manifest=resolve(args[1])}
+let manifest=resolve(repo,'.runtime/local-source.json'),discard=false;
+if(args.length){
+ const index=args.indexOf('--runtime'),rest=args.filter((_,i)=>i!==index&&i!==index+1);
+ if(index<0||!args[index+1]||rest.length>1||(rest.length===1&&rest[0]!=='--discard'))throw Error('用法: node scripts/local-source.mjs start|open|status|stop --runtime <私有配置> [--discard]');
+ manifest=resolve(args[index+1]);discard=rest.length===1;
+}
 if(!['start','open','status','stop','resume'].includes(action))throw Error('不支持的本地源码操作');
 const st=await lstat(manifest);
 if(!st.isFile()||st.isSymbolicLink()||(st.mode&0o077))throw Error('本地源码运行配置必须是私有常规文件');
@@ -30,6 +34,7 @@ const env={...process.env,FPL_RESOURCE_LIBRARY_ROOT:q.resource_root||'',FPL_MEDI
 async function cli(operation){
  const a=[operation,'--data-root',q.visual_root];
  if(operation==='start')a.push('--port',String(q.visual_port),'--web-root',q.web_root,'--desktop-entry');
+ if(operation==='stop'&&discard)a.push('--discard');
  try{const out=await execute(q.visual_binary,a,{env,timeout:180000,maxBuffer:1<<20});return JSON.parse(out.stdout)}
  catch(e){throw Error((e.stderr||e.message).trim())}
 }

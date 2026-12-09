@@ -3,6 +3,7 @@ package httpapi
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"regexp"
 
@@ -36,6 +37,86 @@ type GenerationWrites struct {
 
 var generationRequestID = regexp.MustCompile(`^[A-Za-z0-9_-]{1,128}$`)
 
+func (a GenerationWrites) admit(w http.ResponseWriter, r *http.Request, actor apphost.Principal, batch bool) error {
+	if a.Intake == nil || a.Scheduler == nil {
+		return fault.New(503, "generation_intake_unavailable", "生成任务入口尚未连接")
+	}
+	if err := a.Scheduler.Ready(r.Context()); err != nil {
+		return err
+	}
+	id := r.Header.Get("X-FPL-Operation-ID")
+	if !generationRequestID.MatchString(id) {
+		return fault.New(422, "generation_request_id_required", "生成请求需要固定的X-FPL-Operation-ID；结果未知时只核对原请求")
+	}
+	w.Header().Set("X-FPL-Operation-ID", id)
+	raw, err := jsonio.Decode[json.RawMessage](w, r, 2<<20)
+	if err != nil {
+		return err
+	}
+	var spec *generation.Batch
+	if batch {
+		task, count, output, err := generationinput.NormalizeBatch(raw)
+		if err != nil {
+			return err
+		}
+		if output == "composite" && !a.Composite {
+			return fault.New(503, "generation_composite_unavailable", "宫格合图发布尚未连接；没有提交模型任务")
+		}
+		raw = task
+		spec = &generation.Batch{GridSize: count, GridOutput: output}
+	}
+	proof, err := actor.CaptureBackgroundJob(r.Context())
+	if err != nil {
+		return err
+	}
+	subject := generationrun.Subject{Owner: actor.OwnerID, Token: actor.Token, Actor: proof}
+	admission, err := a.Intake.Create(r.Context(), subject, id, r.PathValue("project"), raw, spec)
+	if err != nil {
+		return err
+	}
+	// The private manager owns the service context. A disconnected HTTP
+	// response cannot cancel a successfully admitted paid task.
+	if _, err := a.Scheduler.Enqueue(subject, admission); err != nil {
+		return err
+	}
+	if err := actor.Refresh(r.Context()); err != nil {
+		return err
+	}
+	if len(admission.Result) == 0 || !json.Valid(admission.Result) {
+		return fault.New(503, "generation_response_unconfirmed", "原任务已保留，请按固定请求编号核对")
+	}
+	jsonio.Write(w, 200, admission.Result)
+	return nil
+}
+
+// settle turns a failed paid write into either a definitive refusal or an
+// unconfirmed request. Intake storage is the authority: without a preparing or
+// active record nothing was admitted or charged, so the client may release the
+// fixed request ID; a stored record must never be resubmitted under a new one.
+func (a GenerationWrites) settle(ctx context.Context, owner, id string, err error) error {
+	if a.Requests == nil || owner == "" || !generationRequestID.MatchString(id) {
+		return err
+	}
+	stored, lookup := a.Requests.Get(ctx, owner, id)
+	var missing *fault.Error
+	if lookup == nil {
+		if stored.State == "aborted" {
+			return notAdmitted(err)
+		}
+	} else if errors.As(lookup, &missing) && missing.Status == http.StatusNotFound {
+		return notAdmitted(err)
+	}
+	return fault.New(503, "generation_intake_unconfirmed", "原请求仍在准备或已准入；请按固定请求编号核对，不会重复提交")
+}
+
+func notAdmitted(err error) error {
+	var public *fault.Error
+	if errors.As(err, &public) {
+		return fault.New(public.Status, "generation_request_not_admitted", public.Detail)
+	}
+	return fault.New(400, "generation_request_not_admitted", "生成请求未被接收，可以重新提交")
+}
+
 func (a GenerationWrites) Install(mux *http.ServeMux) {
 	const base = "/v1/visual-workshop"
 	for _, batch := range []bool{false, true} {
@@ -48,55 +129,11 @@ func (a GenerationWrites) Install(mux *http.ServeMux) {
 			if err != nil {
 				return err
 			}
-			if a.Intake == nil || a.Scheduler == nil {
-				return fault.New(503, "generation_intake_unavailable", "生成任务入口尚未连接")
+			err = a.admit(w, r, actor, batch)
+			if err == nil {
+				return nil
 			}
-			if err := a.Scheduler.Ready(r.Context()); err != nil {
-				return err
-			}
-			id := r.Header.Get("X-FPL-Operation-ID")
-			if !generationRequestID.MatchString(id) {
-				return fault.New(422, "generation_request_id_required", "生成请求需要固定的X-FPL-Operation-ID；结果未知时只核对原请求")
-			}
-			w.Header().Set("X-FPL-Operation-ID", id)
-			raw, err := jsonio.Decode[json.RawMessage](w, r, 2<<20)
-			if err != nil {
-				return err
-			}
-			var spec *generation.Batch
-			if batch {
-				task, count, output, err := generationinput.NormalizeBatch(raw)
-				if err != nil {
-					return err
-				}
-				if output == "composite" && !a.Composite {
-					return fault.New(503, "generation_composite_unavailable", "宫格合图发布尚未连接；没有提交模型任务")
-				}
-				raw = task
-				spec = &generation.Batch{GridSize: count, GridOutput: output}
-			}
-			proof, err := actor.CaptureBackgroundJob(r.Context())
-			if err != nil {
-				return err
-			}
-			subject := generationrun.Subject{Owner: actor.OwnerID, Token: actor.Token, Actor: proof}
-			admission, err := a.Intake.Create(r.Context(), subject, id, r.PathValue("project"), raw, spec)
-			if err != nil {
-				return err
-			}
-			// The private manager owns the service context. A disconnected HTTP
-			// response cannot cancel a successfully admitted paid task.
-			if _, err := a.Scheduler.Enqueue(subject, admission); err != nil {
-				return err
-			}
-			if err := actor.Refresh(r.Context()); err != nil {
-				return err
-			}
-			if len(admission.Result) == 0 || !json.Valid(admission.Result) {
-				return fault.New(503, "generation_response_unconfirmed", "原任务已保留，请按固定请求编号核对")
-			}
-			jsonio.Write(w, 200, admission.Result)
-			return nil
+			return a.settle(r.Context(), actor.OwnerID, r.Header.Get("X-FPL-Operation-ID"), err)
 		}))
 	}
 	mux.HandleFunc("GET "+base+"/generation-requests/{request}", endpoint(func(w http.ResponseWriter, r *http.Request) error {

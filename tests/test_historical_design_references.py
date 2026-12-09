@@ -38,7 +38,7 @@ async def history_with_updated_card(client):
     response = await client.put(root + "/canvas", json={"expected_revision": canvas["revision"], "nodes": canvas["nodes"]})
     assert response.is_success, response.text
     canvas = response.json()
-    impact = (await client.get(BASE + "/asset-cards/" + card["id"] + "/setting-impact")).json()
+    impact = (await client.get(BASE + "/asset-cards/" + card["id"] + "/settings/impact")).json()
     body = {key: value for key, value in card.items() if key not in {"id", "revision", "source_project_id", "media_projects"}}
     response = await client.put(BASE + "/asset-cards/" + card["id"], json={**body,
         "expected_revision": card["revision"], "adopted_asset_id": new_asset, "sync_confirmation": impact["confirmation"]})

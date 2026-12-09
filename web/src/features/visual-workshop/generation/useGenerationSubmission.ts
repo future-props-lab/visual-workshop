@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useOptionalStudioSession } from "@app/StudioSession";
 import { createGenerationBatch, type ImageGenerationBatchInput, type GenerationBatch } from "../api";
 import { GenerationSubmission, type GenerationSubmissionInput, type GenerationSubmissionCallbacks } from "./generationSubmission";
-import { GenerationRequestIntent, GenerationRequestScope, GenerationRequestRejected } from "./generationRequest";
+import { GenerationRequestIntent, GenerationRequestScope, GenerationRequestRejected, GenerationRequestPending } from "./generationRequest";
 import { getGenerationRequest } from "./generationRequestClient";
 import { visualWorkshopQueryKeys as visualKeys } from "../queryKeys";
 import { apiErrorMessage } from "@platform/api/errors";
@@ -36,6 +36,20 @@ export function useGenerationSubmission({ projectId, canvasNodeId, onBeforeSubmi
     // No retry is scheduled; the next click creates a new user intent.
     holder.pending = undefined;
   };
+  const autoChecked = useRef(new Set<string>());
+  // Read the original request back automatically; only an inconclusive read keeps
+  // the explicit controls. Nothing here ever resubmits paid work.
+  const verifyUnknown = (error: unknown) => {
+    if (!(error instanceof GenerationRequestPending) || !holder.pending) return;
+    if (autoChecked.current.has(error.requestId)) return;
+    autoChecked.current.add(error.requestId);
+    window.setTimeout(() => {
+      if (!mounted.current || current.current !== key) return;
+      const pending = holder.pending;
+      if (pending?.kind === "task") createMutation.mutate(pending.input);
+      if (pending?.kind === "batch") createBatchMutation.mutate(pending.input);
+    }, 0);
+  };
   const createMutation = useMutation({
     retry: false,
     mutationFn: async (input: GenerationSubmissionInput) => {
@@ -55,7 +69,7 @@ export function useGenerationSubmission({ projectId, canvasNodeId, onBeforeSubmi
         ? `任务已排队（${tasks[0].id.slice(0, 8)}），可在“生成任务”页查看进度。` : `已提交 ${tasks.length} 个生成任务，生成结果将保存为节点输出版本。`);
       void client.invalidateQueries({ queryKey: visualKeys.generationTasks }); refreshed();
     },
-    onError: error => { rejected(error); notify(errorMessage(error)); refreshed(); if (mounted.current && current.current === key) void client.invalidateQueries({ queryKey: visualKeys.generationTasks }); },
+    onError: error => { rejected(error); notify(errorMessage(error)); verifyUnknown(error); refreshed(); if (mounted.current && current.current === key) void client.invalidateQueries({ queryKey: visualKeys.generationTasks }); },
   });
   const createBatchMutation = useMutation({
     retry: false,
@@ -78,7 +92,7 @@ export function useGenerationSubmission({ projectId, canvasNodeId, onBeforeSubmi
       notify(deliveryUnconfirmed ? "原宫格任务已确认接受，但画布关联保存仍未确认；请查看生成任务，未重复提交或重放关联保存。" : layout === "workbench" ? "" : `已提交 ${batch.grid_size} 张图片，${batch.grid_output === "nodes" ? "将自动排列到画布" : "完成后自动拼成大图"}。`);
       void client.invalidateQueries({ queryKey: visualKeys.generationBatches }); void client.invalidateQueries({ queryKey: visualKeys.generationTasks }); refreshed();
     },
-    onError: error => { rejected(error); notify(errorMessage(error)); refreshed(); },
+    onError: error => { rejected(error); notify(errorMessage(error)); verifyUnknown(error); refreshed(); },
   });
   const busy = createMutation.isPending || createBatchMutation.isPending;
   const recoverPending = () => {

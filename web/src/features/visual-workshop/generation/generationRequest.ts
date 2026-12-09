@@ -1,6 +1,6 @@
 // Per-window, per-actor memory only. No token, account state, or request payload
 // is written to browser storage. This capability cannot be restored from JSON.
-import { ApiError } from "@platform/api/errors";
+import { ApiError, apiErrorMessage } from "@platform/api/errors";
 
 export type GenerationRequestKind = "task" | "batch";
 export type GenerationRequestReceipt<T> = {
@@ -23,10 +23,10 @@ export class GenerationRequestPending extends Error {
     super(`请求 ${requestId} ${state === "aborted" ? "准备已中止，历史事实已保留" : state === "preparing" ? "仍在准备" : "结果尚未确认"}；请核对原请求，不会自动重复生成。`);
   }
 }
-/** The editor barrier rejects before entering generation intake. */
+/** The server proved that no intake, and therefore no paid task, was created. */
 export class GenerationRequestRejected extends Error {
-  constructor(readonly requestId: string) {
-    super("应用正在保存或更新，本次生成请求未被接收。请稍后再点生成。");
+  constructor(readonly requestId: string, detail?: string) {
+    super(detail ? `本次生成请求未被接收：${detail}` : "应用正在保存或更新，本次生成请求未被接收。请稍后再点生成。");
   }
 }
 export class GenerationRequestIntent<Input, Result extends { id: string; project_id: string }> {
@@ -63,6 +63,12 @@ export class GenerationRequestIntent<Input, Result extends { id: string; project
       .then(result => this.accept(result))
       .catch(error => {
         this.scope.check();
+        // The server checked its intake store: an absent or aborted record proves
+        // nothing was admitted, so the original reason can be shown and retried.
+        if (error instanceof ApiError && error.problem.code === "generation_request_not_admitted") {
+          this.rejected = new GenerationRequestRejected(this.requestId, apiErrorMessage(error));
+          throw this.rejected;
+        }
         if (error instanceof ApiError && error.status === 409 && error.problem.code === "application_stopping") {
           this.rejected = new GenerationRequestRejected(this.requestId);
           throw this.rejected;
@@ -83,11 +89,17 @@ export class GenerationRequestIntent<Input, Result extends { id: string; project
         this.scope.check();
         if (receipt.request_id !== this.requestId || receipt.result_kind !== this.kind || !["preparing", "active", "aborted"].includes(receipt.state))
           throw new Error("原生成回执范围不一致。");
+        // An aborted preparation never admitted or paid for a task; only a row
+        // that is still preparing has to stay with its original request ID.
+        if (receipt.state === "aborted") {
+          this.rejected = new GenerationRequestRejected(this.requestId, "原请求的准备已中止，没有生成任务");
+          throw this.rejected;
+        }
         if (receipt.state !== "active") throw new GenerationRequestPending(this.requestId, receipt.state);
         return this.accept(receipt.result as Result);
       }).catch(error => {
         this.scope.check();
-        if (error instanceof GenerationRequestPending) throw error;
+        if (error instanceof GenerationRequestPending || error instanceof GenerationRequestRejected) throw error;
         // Even 404 is no evidence that an in-flight POST did not happen.
         throw new GenerationRequestPending(this.requestId, "unknown");
       }).finally(() => { this.flight = undefined; });

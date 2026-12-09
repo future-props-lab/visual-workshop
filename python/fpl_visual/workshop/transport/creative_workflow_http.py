@@ -181,6 +181,6 @@ async def associate_project_setting(session: SessionDep, owner: OwnerDep, projec
     return await resolve(ProjectSettings(session, owner).associate(project_id, setting_id, body))
 
 
-@router.get("/asset-cards/{card_id}/setting-impact", response_model=SettingImpact)
+@router.get("/asset-cards/{card_id}/settings/impact", response_model=SettingImpact)
 async def card_setting_impact(session: SessionDep, owner: OwnerDep, card_id: str):
     return await resolve(ProjectSettings(session, owner).impact(card_id=card_id))

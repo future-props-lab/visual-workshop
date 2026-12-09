@@ -40,6 +40,27 @@ it.each([false, true])("releases a rejected request without offering unsafe dupl
  expect(post.mock.calls[1][2]).not.toBe(post.mock.calls[0][2]);
  expect(ports.accepted).toHaveBeenCalledTimes(1);
 });
+it.each([false, true])("releases a request the server proved was never admitted (batch=%s)", async batch => {
+ const post=batch?ports.batch:ports.post;
+ post.mockRejectedValue(new ApiError("画布已变化，请刷新后重试",{code:"generation_request_not_admitted"},409));
+ await render("owner",batch);await click("生成");
+ expect(host.textContent).toContain("画布已变化，请刷新后重试");
+ expect(host.querySelector('[aria-label="核对原生成请求"]')).toBeNull();
+ expect(ports.get).not.toHaveBeenCalled();
+ post.mockResolvedValue(batch?{id:"accepted",project_id:"project",grid_size:4,grid_output:"nodes"}:{id:"accepted",project_id:"project"});
+ await click("生成");expect(post).toHaveBeenCalledTimes(2);
+ expect(post.mock.calls[1][2]).not.toBe(post.mock.calls[0][2]);
+});
+it("reads an unknown acknowledgement back once without asking the user",async()=>{
+ ports.post.mockReset();ports.get.mockReset();ports.accepted.mockReset();
+ ports.post.mockRejectedValue(new Error("network"));
+ ports.get.mockImplementation(async(id:string)=>({request_id:id,state:"active" as const,result_kind:"task" as const,result:{id:"original-task",project_id:"project"}}));
+ await render();await click("生成");
+ expect(ports.get).toHaveBeenCalledTimes(1);
+ expect(ports.accepted).toHaveBeenCalledExactlyOnceWith({id:"original-task",project_id:"project"});
+ expect(ports.post).toHaveBeenCalledTimes(1);
+ expect(host.querySelector('[aria-label="核对原生成请求"]')).toBeNull();
+});
 it("retains an unknown ID through 404/preparing and only an explicit new intent permits another POST",async()=>{
  ports.post.mockRejectedValue(new Error("network"));ports.get.mockRejectedValue(Object.assign(new Error("404"),{status:404}));
  await render();await click("生成");const id=ports.post.mock.calls[0][2];
@@ -55,10 +76,13 @@ it("recovers the active original task with one callback and no second POST",asyn
  await click("核对原请求");expect(ports.accepted).toHaveBeenCalledExactlyOnceWith({id:"original-task",project_id:"project"});expect(ports.post).toHaveBeenCalledTimes(1);
  expect(host.querySelector('[aria-label="核对原生成请求"]')).toBeNull();
 });
-it("keeps batch identity and aborted facts without another POST",async()=>{
- ports.batch.mockRejectedValue(new Error("lost"));await render("owner",true);await click("生成");const id=ports.batch.mock.calls[0][2];
- ports.get.mockResolvedValue({request_id:id,state:"aborted",result_kind:"batch"});await click("核对原请求");expect(host.textContent).toContain("准备已中止");expect(ports.batch).toHaveBeenCalledTimes(1);
- ports.get.mockResolvedValue({request_id:id,state:"active",result_kind:"batch",result:{id:"batch",project_id:"project",grid_size:4,grid_output:"nodes"}});await click("核对原请求");expect(ports.accepted).toHaveBeenCalledTimes(1);expect(ports.batch).toHaveBeenCalledTimes(1);
+it("releases an aborted batch without another POST",async()=>{
+ ports.batch.mockRejectedValue(new Error("lost"));ports.get.mockReset();
+ ports.get.mockImplementation(async(id:string)=>({request_id:id,state:"aborted" as const,result_kind:"batch" as const}));
+ await render("owner",true);await click("生成");
+ expect(host.textContent).toContain("准备已中止");
+ expect(host.querySelector('[aria-label="核对原生成请求"]')).toBeNull();
+ expect(ports.batch).toHaveBeenCalledTimes(1);expect(ports.accepted).not.toHaveBeenCalled();
 });
 it("does not query or publish an old account's late response after the account switches",async()=>{
  let finish!:(value:unknown)=>void;ports.post.mockImplementation(()=>new Promise(resolve=>{finish=resolve;}));

@@ -3731,8 +3731,8 @@
     {
       "service": "visual",
       "method": "GET",
-      "path": "/v1/visual-workshop/asset-cards/{card_id}/setting-impact",
-      "operation_id": "card_setting_impact_v1_visual_workshop_asset_cards__card_id__setting_impact_get"
+      "path": "/v1/visual-workshop/asset-cards/{card_id}/settings/impact",
+      "operation_id": "card_setting_impact_v1_visual_workshop_asset_cards__card_id__settings_impact_get"
     },
     {
       "service": "visual",
