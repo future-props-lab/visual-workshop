@@ -10,6 +10,7 @@ export function ReferenceAssetDetails({
   subject,
   onManage,
   onRemove,
+  onReplace,
   order,
   children,
 }: {
@@ -18,6 +19,7 @@ export function ReferenceAssetDetails({
   subject?: string;
   onManage?: () => void;
   onRemove: () => void;
+  onReplace?: (source: "upload" | "project") => void;
   order?: { index: number; total: number; move: (to: number) => void };
   children?: ReactNode;
 }) {
@@ -69,6 +71,10 @@ export function ReferenceAssetDetails({
           {onManage && (
             <Menu.Item onSelect={onManage}>管理版本与用途</Menu.Item>
           )}
+          {onReplace && <>
+            <Menu.Item onSelect={() => onReplace("upload")}>重新上传</Menu.Item>
+            <Menu.Item onSelect={() => onReplace("project")}>从项目素材更换</Menu.Item>
+          </>}
           {order && (
             <>
               <Menu.Item

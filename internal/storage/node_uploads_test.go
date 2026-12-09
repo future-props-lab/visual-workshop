@@ -199,7 +199,7 @@ func TestMaterialUploadRejectsRewrittenAdmissionReceiptAndCanvas(t *testing.T) {
 			ctx := context.Background()
 			trigger := `CREATE TRIGGER rewrite_pending AFTER INSERT ON project_operation_receipts WHEN json_extract(NEW.result,'$.kind')='material-upload' BEGIN UPDATE project_operation_receipts SET fingerprint=printf('%064d',0) WHERE owner_user_id=NEW.owner_user_id AND resource_kind=NEW.resource_kind AND resource_id=NEW.resource_id AND request_id=NEW.request_id; END`
 			if phase == "receipt" {
-				trigger = `CREATE TRIGGER rewrite_completed AFTER UPDATE OF result ON project_operation_receipts WHEN json_extract(NEW.result,'$.kind')='material-upload' AND json_extract(NEW.result,'$.state')='completed' BEGIN UPDATE project_operation_receipts SET result=json_set(NEW.result,'$.state','pending','$.canvas',json('null'),'$.reference_request','') WHERE owner_user_id=NEW.owner_user_id AND resource_kind=NEW.resource_kind AND resource_id=NEW.resource_id AND request_id=NEW.request_id; END`
+				trigger = `CREATE TRIGGER rewrite_completed AFTER UPDATE OF result ON project_operation_receipts WHEN (json_extract(NEW.result,'$.kind')='material-upload' AND json_extract(NEW.result,'$.state')='completed') OR (json_extract(NEW.result,'$.__fpl_go_receipt__.schema_version')=2 AND json_extract(NEW.result,'$.__fpl_go_receipt__.state')='completed') BEGIN UPDATE project_operation_receipts SET result='{}' WHERE owner_user_id=NEW.owner_user_id AND resource_kind=NEW.resource_kind AND resource_id=NEW.resource_id AND request_id=NEW.request_id; END`
 			}
 			if phase == "canvas" {
 				trigger = `CREATE TRIGGER rewrite_canvas AFTER UPDATE OF nodes ON visual_canvas_documents BEGIN UPDATE visual_canvas_documents SET nodes='[]' WHERE project_id=NEW.project_id; END`

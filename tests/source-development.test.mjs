@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {applySavedDevelopmentUpdate,goSourceFile,trustedDevelopmentRequest} from '../scripts/source-development.mjs';
+import {applySavedDevelopmentUpdate,goSourceFile,trustedDevelopmentRequest,desktopProcessRunning} from '../scripts/source-development.mjs';
 test('build finishes before saved stop and activation; no candidate before a confirmed stop',async()=>{
  const calls=[];assert.equal(await applySavedDevelopmentUpdate({build:async()=>{calls.push('build');return 'candidate'},stop:async()=>{calls.push('stop');return{running:false}},resume:async()=>calls.push('resume'),activate:async c=>calls.push(c)}),'updated');assert.deepEqual(calls,['build','stop','candidate']);
 });
@@ -10,3 +10,5 @@ test('superseded builds do not stop the application',async()=>{let stopped=false
 test('failed activation is retained as an error and is never retried implicitly',async()=>{let activated=0;await assert.rejects(applySavedDevelopmentUpdate({build:async()=>1,stop:async()=>({running:false}),activate:async()=>{activated++;throw Error('unknown startup')}}),/unknown startup/);assert.equal(activated,1)});
 test('source updates exclude runtime, private data and frontend-only files',()=>{assert.equal(goSourceFile('/repo/internal/store.go'),true);assert.equal(goSourceFile('/core/apphost/desktop_login.html'),true);assert.equal(goSourceFile('/repo/.runtime/cache.go'),false);assert.equal(goSourceFile('/repo/web/src/editor.tsx'),false)});
 test('the development proxy rejects other origins, hosts and cross-site clients',()=>{const origin='http://127.0.0.1:19760';assert.equal(trustedDevelopmentRequest({headers:{host:'127.0.0.1:19760',origin}},origin),true);for(const headers of [{host:'evil.example:19760'},{host:'127.0.0.1:19760',origin:'https://evil.example'},{host:'127.0.0.1:19760','sec-fetch-site':'cross-site'}])assert.equal(trustedDevelopmentRequest({headers},origin),false)});
+
+test('a force-quit desktop can reopen even though exitCode is null',()=>{assert.equal(desktopProcessRunning({exitCode:null,signalCode:'SIGKILL'}),false);assert.equal(desktopProcessRunning({exitCode:null,signalCode:null}),true);assert.equal(desktopProcessRunning({exitCode:0,signalCode:null}),false);assert.equal(desktopProcessRunning(undefined),false)});

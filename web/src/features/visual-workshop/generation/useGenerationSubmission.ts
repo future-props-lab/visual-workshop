@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useOptionalStudioSession } from "@app/StudioSession";
 import { createGenerationBatch, type ImageGenerationBatchInput, type GenerationBatch } from "../api";
 import { GenerationSubmission, type GenerationSubmissionInput, type GenerationSubmissionCallbacks } from "./generationSubmission";
-import { GenerationRequestIntent, GenerationRequestScope } from "./generationRequest";
+import { GenerationRequestIntent, GenerationRequestScope, GenerationRequestRejected } from "./generationRequest";
 import { getGenerationRequest } from "./generationRequestClient";
 import { visualWorkshopQueryKeys as visualKeys } from "../queryKeys";
 import { apiErrorMessage } from "@platform/api/errors";
@@ -30,6 +30,12 @@ export function useGenerationSubmission({ projectId, canvasNodeId, onBeforeSubmi
   const scope = () => { if (!holder.scope) throw new Error("尚未确认当前账号，请重新登录后生成。"); holder.scope.check(); return holder.scope; };
   const refreshed = () => { if (mounted.current && current.current === key) changed(n => n + 1); };
   const notify = (text: string) => { if (mounted.current && current.current === key) setNotice(text); };
+  const rejected = (error: unknown) => {
+    if (!(error instanceof GenerationRequestRejected)) return;
+    // Only an explicit pre-intake rejection releases the pending controls.
+    // No retry is scheduled; the next click creates a new user intent.
+    holder.pending = undefined;
+  };
   const createMutation = useMutation({
     retry: false,
     mutationFn: async (input: GenerationSubmissionInput) => {
@@ -49,7 +55,7 @@ export function useGenerationSubmission({ projectId, canvasNodeId, onBeforeSubmi
         ? `任务已排队（${tasks[0].id.slice(0, 8)}），可在“生成任务”页查看进度。` : `已提交 ${tasks.length} 个生成任务，生成结果将保存为节点输出版本。`);
       void client.invalidateQueries({ queryKey: visualKeys.generationTasks }); refreshed();
     },
-    onError: error => { notify(errorMessage(error)); refreshed(); if (mounted.current && current.current === key) void client.invalidateQueries({ queryKey: visualKeys.generationTasks }); },
+    onError: error => { rejected(error); notify(errorMessage(error)); refreshed(); if (mounted.current && current.current === key) void client.invalidateQueries({ queryKey: visualKeys.generationTasks }); },
   });
   const createBatchMutation = useMutation({
     retry: false,
@@ -72,7 +78,7 @@ export function useGenerationSubmission({ projectId, canvasNodeId, onBeforeSubmi
       notify(deliveryUnconfirmed ? "原宫格任务已确认接受，但画布关联保存仍未确认；请查看生成任务，未重复提交或重放关联保存。" : layout === "workbench" ? "" : `已提交 ${batch.grid_size} 张图片，${batch.grid_output === "nodes" ? "将自动排列到画布" : "完成后自动拼成大图"}。`);
       void client.invalidateQueries({ queryKey: visualKeys.generationBatches }); void client.invalidateQueries({ queryKey: visualKeys.generationTasks }); refreshed();
     },
-    onError: error => { notify(errorMessage(error)); refreshed(); },
+    onError: error => { rejected(error); notify(errorMessage(error)); refreshed(); },
   });
   const busy = createMutation.isPending || createBatchMutation.isPending;
   const recoverPending = () => {

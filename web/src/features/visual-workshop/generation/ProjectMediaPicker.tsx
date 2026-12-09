@@ -21,6 +21,7 @@ import { createPortal } from "react-dom";
 import { useMutation, useQueries, useQuery } from "@tanstack/react-query";
 import {
   Check,
+  Ban,
   ChevronLeft,
   ChevronRight,
   Download,
@@ -193,11 +194,14 @@ export function ProjectMediaPicker({
   registerImage,
   dropTargetKey,
   compactStrip = false,
+  hideUploadWhenSelected = false,
   addRequest,
   renderItemTools,
+  itemUnavailableReason,
   referenceCardIds,
   label,
   tileLabel,
+  uploadLabel,
   kind = "image",
   value,
   linkedValue = [],
@@ -219,15 +223,21 @@ export function ProjectMediaPicker({
   registerImage?: RegisterReferenceImage;
   dropTargetKey?: string;
   compactStrip?: boolean;
+  /** Fixed single-frame slots show either their selected frame or the upload tile. */
+  hideUploadWhenSelected?: boolean;
   addRequest?: { id: number; action: "upload" | "project" };
   referenceCardIds?: Record<string, string[]>;
   renderItemTools?: (
     file: ManagedFile,
     order: { index: number; total: number; move: (to: number) => void },
   ) => ReactNode;
+  /** Retain incompatible selections visibly so the owner can repair them. */
+  itemUnavailableReason?: (file: ManagedFile, index: number) => string | undefined;
   label: string;
   /** Compact caption below tiles; selection and validation remain unchanged. */
   tileLabel?: string;
+  /** Label for the upload tile without repeating it below selected media. */
+  uploadLabel?: string;
   kind?: Extract<MediaKind, "image" | "video" | "audio">;
   value: string[];
   linkedValue?: string[];
@@ -279,7 +289,7 @@ export function ProjectMediaPicker({
   };
   const manualLimit = Math.max(0, max - linkedIds.length);
   const remaining = Math.max(0, max - combinedValue.length);
-  const canReplaceManual = !multiple && linkedIds.length === 0;
+  const canReplaceManual = max > 0 && !multiple && linkedIds.length === 0;
   const folders = useQuery({
     queryKey: fileQueryKeys.folders(projectId),
     queryFn: () => getFolders(projectId),
@@ -446,7 +456,7 @@ export function ProjectMediaPicker({
 
   const uploadDisabled =
     disabled || referenceDrop.pending || (remaining === 0 && !canReplaceManual);
-  const uploadButton = (
+  const uploadButton = hideUploadWhenSelected && combinedValue.length > 0 ? null : (
     <span className="generation-media-add">
       <button
         type="button"
@@ -490,7 +500,7 @@ export function ProjectMediaPicker({
       </button>
       {compactStrip || tileLabel ? (
         <span className="generation-media-upload-label" aria-hidden>
-          {tileLabel ??
+          {uploadLabel ?? tileLabel ??
             (kind === "image" ? "图片" : kind === "video" ? "视频" : "音频")}
         </span>
       ) : null}
@@ -623,10 +633,12 @@ export function ProjectMediaPicker({
             const linked = linkedSet.has(file.id);
             const selected = combinedValue.includes(file.id);
             const index = combinedValue.indexOf(file.id);
+            const unavailableReason = itemUnavailableReason?.(file, index);
             if (minimal) {
               return (
                 <span
-                  className={`generation-media-card${linked ? " is-linked" : ""}`}
+                  className={`generation-media-card${linked ? " is-linked" : ""}${unavailableReason ? " is-unavailable" : ""}`}
+                  data-unavailable-reason={unavailableReason}
                   key={file.id}
                   data-linked-reference={linked || undefined}
                   data-reference-position={onReorder ? index + 1 : undefined}
@@ -685,9 +697,9 @@ export function ProjectMediaPicker({
                     aria-label={file.display_name}
                     disabled={disabled && !linked}
                     title={
-                      linked
+                      unavailableReason ?? (linked
                         ? `预览 ${file.display_name}（由画布连线引用）`
-                        : `预览 ${file.display_name}`
+                        : `预览 ${file.display_name}`)
                     }
                     onClick={() => setPreviewFile(file)}
                   >
@@ -701,6 +713,9 @@ export function ProjectMediaPicker({
                         assetId={file.id}
                         cardIds={referenceCardIds?.[file.id]}
                       />
+                      {unavailableReason && <span className="generation-media-ban" role="img" aria-label={unavailableReason}>
+                        <Ban aria-hidden />
+                      </span>}
                     </span>
                   </button>
                   {linked && !onRemove ? null : (

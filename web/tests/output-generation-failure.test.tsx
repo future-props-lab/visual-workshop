@@ -8,7 +8,7 @@ import type { BoardController } from "../src/features/visual-workshop/board/boar
 import type { GenerationTask, VisualCanvasNode } from "../src/features/visual-workshop/api";
 
 const fixture = vi.hoisted(() => ({ outputs: vi.fn(), output: vi.fn(), file: vi.fn() }));
-vi.mock("../src/features/files/api", () => ({ getFilePreview: fixture.file }));
+vi.mock("../src/features/files/api", () => ({ checkFileAvailability: fixture.file }));
 vi.mock("../src/features/visual-workshop/api", async (original) => ({
   ...(await original<object>()),
   getNodeOutputs: fixture.outputs,
@@ -77,7 +77,7 @@ it("keeps the selected output when saving the current draft fails", async () => 
   expect(host.textContent).toContain("画布存在保存冲突");
 });
 
-it("checks historical material availability and serializes rapid output switching", async () => {
+it("previews existing output and labels unavailable historical materials without blocking selection", async () => {
   const input = { id: "revision", kind: "video", status: "complete", draft: { prompt: "old" }, references: { reference_asset_ids: ["missing-file"], incoming_edges: [] }, resolved_inputs: [] };
   fixture.outputs.mockResolvedValue({ items: [{ ...oldOutput, input_revision: input }], total: 1 });
   const onPreview = vi.fn();
@@ -88,11 +88,54 @@ it("checks historical material availability and serializes rapid output switchin
   fixture.file.mockRejectedValueOnce(new Error("missing"));
   await act(async () => { (host.querySelector(".board-version-select") as HTMLButtonElement).click(); (host.querySelector(".board-version-select") as HTMLButtonElement).click(); });
   expect(prepare).toHaveBeenCalledOnce();
-  expect(onPreview).not.toHaveBeenCalled();
-  expect(host.textContent).toContain("历史输入中的素材或输出版本不可用");
+  expect(onPreview).toHaveBeenCalledOnce();
+  expect(host.textContent).toContain("1 项历史素材或上游输出暂不可用");
+  expect(host.textContent).toContain("仍可预览已有输出");
+  expect(host.textContent).toContain("历史引用待核对");
+  expect(host.querySelector('[role="alert"]')).toBeNull();
+  expect((host.querySelector(".board-version-select") as HTMLButtonElement).disabled).toBe(false);
+  await act(async () => { (host.querySelector(".board-version-select") as HTMLButtonElement).click(); });
+  expect(onPreview).toHaveBeenCalledTimes(2);
+  expect(onPreview.mock.calls[0][0].input_revision.draft.prompt).toBe("old");
+  expect(host.textContent).not.toContain("历史引用待核对");
+});
+
+it("allows another output selection while historical availability checks are still pending", async () => {
+  let finishCheck!: (value: object) => void;
+  fixture.file.mockReturnValueOnce(new Promise(resolve => { finishCheck = resolve; }));
+  const input = { id: "revision", kind: "video", status: "complete", draft: { prompt: "old" }, references: { reference_asset_ids: ["slow-file"], incoming_edges: [] }, resolved_inputs: [] };
+  const outputs = [{ ...oldOutput, input_revision: input }, { ...oldOutput, id: "another-output", version: 1 }];
+  fixture.outputs.mockResolvedValue({ items: outputs, total: 2 });
+  fixture.output.mockResolvedValue(outputs[1]);
+  const onPreview = vi.fn();
+  const controller = { nodes: [node], edges: [], client, projectId: "isolated-project", prepareCanvasForAgent: vi.fn(async () => 7), readCanvas: () => ({ nodes: [node], edges: [] }) } as unknown as BoardController;
+  await act(async () => { root.render(<QueryClientProvider client={client}><OutputHistory controller={controller} nodeId={node.id} onPreview={onPreview} /></QueryClientProvider>); });
+  await act(async () => { await new Promise(resolve => setTimeout(resolve, 20)); });
+  await act(async () => { (host.querySelectorAll(".board-version-select")[0] as HTMLButtonElement).click(); });
+  expect(onPreview.mock.calls[0][0].id).toBe(oldOutput.id);
+  expect((host.querySelectorAll(".board-version-select")[1] as HTMLButtonElement).disabled).toBe(false);
+  await act(async () => { (host.querySelectorAll(".board-version-select")[1] as HTMLButtonElement).click(); });
+  expect(onPreview.mock.calls[1][0].id).toBe("another-output");
+  await act(async () => { finishCheck({}); });
+  expect(onPreview).toHaveBeenCalledTimes(2);
+});
+
+it("warns about missing upstream nodes but preserves historical input and the current canvas", async () => {
+  const edge = { id: "old-edge", source_node_id: "removed-node", target_node_id: node.id, output_id: "removed-output", binding: "fixed" };
+  const input = { id: "revision", kind: "video", status: "complete", draft: { prompt: "old" }, references: { incoming_edges: [edge] }, resolved_inputs: [] };
+  const output = { ...oldOutput, input_revision: input };
+  fixture.outputs.mockResolvedValue({ items: [output], total: 1 });
+  const canvas = { nodes: [node], edges: [] };
+  const before = structuredClone(canvas);
+  const onPreview = vi.fn();
+  const controller = { ...canvas, client, projectId: "isolated-project", prepareCanvasForAgent: vi.fn(async () => 7), readCanvas: () => canvas } as unknown as BoardController;
+  await act(async () => { root.render(<QueryClientProvider client={client}><OutputHistory controller={controller} nodeId={node.id} onPreview={onPreview} /></QueryClientProvider>); });
+  await act(async () => { await new Promise(resolve => setTimeout(resolve, 20)); });
   await act(async () => { (host.querySelector(".board-version-select") as HTMLButtonElement).click(); });
   expect(onPreview).toHaveBeenCalledOnce();
-  expect(onPreview.mock.calls[0][0].input_revision.draft.prompt).toBe("old");
+  expect(onPreview.mock.calls[0][0].input_revision.references.incoming_edges).toEqual([edge]);
+  expect(host.textContent).toContain("部分上游节点已不存在");
+  expect(canvas).toEqual(before);
 });
 
 it("re-reads cached old cards and switches their recovered task inputs without a page refresh", async () => {

@@ -6,6 +6,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { SessionContext, type SessionContextValue } from "../src/app/StudioSession";
 import { useGenerationSubmission } from "../src/features/visual-workshop/generation/useGenerationSubmission";
 import { GenerationRequestControls } from "../src/features/visual-workshop/generation/generationRequestControls";
+import { ApiError } from "../src/platform/api/errors";
 const ports = vi.hoisted(() => ({ post: vi.fn(), batch: vi.fn(), get: vi.fn(), accepted: vi.fn() }));
 vi.mock("../src/features/visual-workshop/api", () => ({ createGenerationTask: ports.post, createGenerationBatch: ports.batch }));
 vi.mock("../src/features/visual-workshop/generation/generationRequestClient", () => ({ getGenerationRequest: ports.get }));
@@ -27,6 +28,18 @@ async function render(owner="owner",batch=false){
  await act(async()=>{root!.render(<QueryClientProvider client={client}><SessionContext value={session}><Harness batch={batch}/></SessionContext></QueryClientProvider>);});
 }
 async function click(label:string){await act(async()=>{const button=[...host.querySelectorAll("button")].find(b=>b.textContent===label);if(!button)throw new Error("missing "+label);button.click();await new Promise(r=>setTimeout(r,15));});}
+it.each([false, true])("releases a rejected request without offering unsafe duplicate controls (batch=%s)", async batch => {
+ const post=batch?ports.batch:ports.post;
+ post.mockRejectedValue(new ApiError("应用正在停止",{code:"application_stopping"},409));
+ await render("owner",batch);await click("生成");
+ expect(host.textContent).toContain("本次生成请求未被接收");
+ expect(host.querySelector('[aria-label="核对原生成请求"]')).toBeNull();
+ expect(post).toHaveBeenCalledTimes(1);expect(ports.get).not.toHaveBeenCalled();
+ post.mockResolvedValue({id:"accepted",project_id:"project",grid_size:4,grid_output:"nodes"});
+ await click("生成");expect(post).toHaveBeenCalledTimes(2);
+ expect(post.mock.calls[1][2]).not.toBe(post.mock.calls[0][2]);
+ expect(ports.accepted).toHaveBeenCalledTimes(1);
+});
 it("retains an unknown ID through 404/preparing and only an explicit new intent permits another POST",async()=>{
  ports.post.mockRejectedValue(new Error("network"));ports.get.mockRejectedValue(Object.assign(new Error("404"),{status:404}));
  await render();await click("生成");const id=ports.post.mock.calls[0][2];

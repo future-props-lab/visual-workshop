@@ -17,6 +17,7 @@ import (
 
 	"github.com/future-props-lab/fpl-core/apphost/assetapi"
 	"github.com/future-props-lab/fpl-core/apphost/assets"
+	"github.com/future-props-lab/fpl-core/apphost/operations"
 	"github.com/future-props-lab/fpl-kit/fault"
 	"github.com/future-props-lab/fpl-kit/jsonio"
 	"github.com/future-props-lab/fpl-kit/mediafile"
@@ -62,6 +63,11 @@ func loadNodeUpload(ctx context.Context, q query, owner, projectID, request stri
 	if e != nil {
 		return nodeUploadReceipt{}, "", e
 	}
+	decoded, decodeErr := operations.ResolveResult(ctx, q, operations.Scope{Owner: owner, Kind: "visual", Resource: projectID, Request: nodeUploadKey(request), Fingerprint: fp}, []byte(raw))
+	if decodeErr != nil {
+		return nodeUploadReceipt{}, "", decodeErr
+	}
+	raw = string(decoded)
 	var r nodeUploadReceipt
 	if len(raw) > 16<<20 || json.Unmarshal([]byte(raw), &r) != nil || r.Schema != 1 || r.Kind != "material-upload" || r.Request != request || !validNodeUploadHash(fp) || (r.State != "pending" && r.State != "completed") || (r.State == "pending" && (r.Canvas != nil || r.ReferenceRequest != "")) || (r.State == "completed" && (r.Canvas == nil || r.Canvas.ProjectID != projectID || r.ReferenceRequest == "")) {
 		return r, "", nodeUploadConflict()
@@ -114,6 +120,9 @@ func (s *NodeUploads) Material(ctx context.Context, owner, projectID string, in 
 		return project.Canvas{}, fault.New(413, "file_too_large", "文件为空或超过大小限制")
 	}
 	if e := s.Files.check(ctx, owner, projectID, fresh); e != nil {
+		return project.Canvas{}, e
+	}
+	if e := operations.PrepareSession(ctx, s.Projects.db); e != nil {
 		return project.Canvas{}, e
 	}
 	// Match ordinary Source upload normalization, while custody import keeps old
@@ -272,7 +281,11 @@ func (s *NodeUploads) Material(ctx context.Context, owner, projectID string, in 
 			return nodeUploadConflict()
 		}
 		result, _ := json.Marshal(nodeUploadReceipt{1, "material-upload", "completed", in.RequestID, &saved, reference})
-		if e = canvasWriteOne(ctx, tx, `UPDATE project_operation_receipts SET result=? WHERE owner_user_id=? AND resource_kind='visual' AND resource_id=? AND request_id=? AND fingerprint=?`, string(result), owner, projectID, nodeUploadKey(in.RequestID), fingerprint); e != nil {
+		stored, encodeErr := operations.StoreSessionResult(ctx, tx, operations.Scope{Owner: owner, Kind: "visual", Resource: projectID, Request: nodeUploadKey(in.RequestID), Fingerprint: fingerprint}, result)
+		if encodeErr != nil {
+			return encodeErr
+		}
+		if e = canvasWriteOne(ctx, tx, `UPDATE project_operation_receipts SET result=? WHERE owner_user_id=? AND resource_kind='visual' AND resource_id=? AND request_id=? AND fingerprint=?`, string(stored), owner, projectID, nodeUploadKey(in.RequestID), fingerprint); e != nil {
 			return e
 		}
 		actual, fp, e := loadNodeUpload(ctx, tx, owner, projectID, in.RequestID)

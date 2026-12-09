@@ -28,7 +28,7 @@ import { GenerationActivity } from "../generation/GenerationActivity";
 import { GenerationFailure } from "../generation/GenerationFailure";
 import { visualWorkshopQueryKeys } from "../queryKeys";
 import { VideoOutputPreview } from "./VideoOutputPreview";
-import { getFilePreview } from "@features/files/api";
+import { checkFileAvailability } from "@features/files/api";
 import { canConnectCanvasNodes } from "../canvas/canvasGraph";
 import { outputInputDraft } from "./useOutputInputEditor";
 import { hasReplayableInput } from "../generation/inputVersions";
@@ -64,6 +64,7 @@ export function OutputHistory({
   const [detailTab, setDetailTab] = useState("versions");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+  const [inputWarnings, setInputWarnings] = useState<Record<string, string[]>>({});
   const [deleteTarget, setDeleteTarget] = useState<VisualNodeOutput>();
   const [recoveryTarget, setRecoveryTarget] = useState<VisualNodeOutput>();
   const switching = useRef(false);
@@ -100,6 +101,42 @@ export function OutputHistory({
     final.data ??
     items.find((item) => item.id === node.final_output_id) ??
     items[0];
+  // Output preview does not depend on replaying its historical inputs. Check
+  // those separately, and keep the warnings attached to the inspected output.
+  const inspectHistoricalInput = async (version: VisualNodeOutput) => {
+    const input = version.input_revision;
+    if (!input || !hasReplayableInput(input)) return;
+    const warnings: string[] = [];
+    const canvas = controller.readCanvas();
+    const nodes = canvas.nodes.map(node => node.id === nodeId ? { ...node, generation_draft: outputInputDraft(node, version) } as typeof node : node);
+    const incoming = input.references.incoming_edges ?? [];
+    if (incoming.some(edge => edge.target_node_id !== nodeId || !nodes.some(node => node.id === edge.source_node_id)))
+      warnings.push("历史输入引用的部分上游节点已不存在。");
+    const graph = (canvas.edges ?? controller.edges).filter(edge => edge.target_node_id !== nodeId);
+    for (const edge of incoming) {
+      if (edge.target_node_id !== nodeId || !nodes.some(node => node.id === edge.source_node_id)) continue;
+      if (graph.some(item => item.id === edge.id) || !canConnectCanvasNodes(nodes, graph, edge.source_node_id, nodeId)) {
+        warnings.push("历史连线与当前画布冲突或形成依赖环。");
+        break;
+      }
+      graph.push(edge);
+    }
+    if (graph.length > 2000) warnings.push("历史连线超过当前画布的数量限制。");
+    const refs = input.references;
+    const ids = new Set([
+      refs.reference_asset_id, refs.first_frame_asset_id, refs.last_frame_asset_id,
+      ...(refs.reference_asset_ids ?? []), ...(refs.audio_asset_ids ?? []), ...(refs.video_asset_ids ?? []),
+      ...(refs.design_references ?? []).map(item => item.asset_id),
+      ...(input.resolved_inputs ?? []).map(item => typeof item.asset_id === "string" ? item.asset_id : null),
+    ].filter((id): id is string => Boolean(id)));
+    const checks = await Promise.allSettled([
+      ...[...ids].map(id => checkFileAvailability(id)),
+      ...incoming.filter(edge => edge.output_id).map(edge => getNodeOutput(controller.projectId, edge.source_node_id, edge.output_id!)),
+    ]);
+    const unavailable = checks.filter(check => check.status === "rejected").length;
+    if (unavailable) warnings.push(`${unavailable} 项历史素材或上游输出暂不可用，或未能核验。`);
+    setInputWarnings(current => ({ ...current, [version.id]: warnings }));
+  };
   const switchPreview = async (version?: VisualNodeOutput) => {
     if (switching.current) return;
     switching.current = true;
@@ -110,39 +147,23 @@ export function OutputHistory({
       if (version && !hasReplayableInput(version.input_revision)) {
         // Hot updates preserve React Query state. Re-read old cards so newly
         // recovered/bound inputs are available without refreshing the editor.
-        version = await getNodeOutput(controller.projectId, nodeId, version.id);
-        controller.client.setQueryData(visualWorkshopQueryKeys.nodeOutput(controller.projectId, nodeId, version.id), version);
-        void history.refetch();
-      }
-      const input = version?.input_revision;
-      if (input && hasReplayableInput(input)) {
-        const canvas = controller.readCanvas();
-        const nodes = canvas.nodes.map(node => node.id === nodeId ? { ...node, generation_draft: outputInputDraft(node, version) } as typeof node : node);
-        if ((input.references.incoming_edges ?? []).some(edge => edge.target_node_id !== nodeId || !nodes.some(node => node.id === edge.source_node_id)))
-          throw new Error("历史输入引用的上游节点已不存在，请先修复引用。");
-        const graph = (canvas.edges ?? controller.edges).filter(edge => edge.target_node_id !== nodeId);
-        for (const edge of input.references.incoming_edges ?? []) {
-          if (graph.some(item => item.id === edge.id) || !canConnectCanvasNodes(nodes, graph, edge.source_node_id, nodeId))
-            throw new Error("历史引用与当前画布冲突或形成依赖环，请先修复引用。");
-          graph.push(edge);
+        try {
+          version = await getNodeOutput(controller.projectId, nodeId, version.id);
+          controller.client.setQueryData(visualWorkshopQueryKeys.nodeOutput(controller.projectId, nodeId, version.id), version);
+          void history.refetch();
+        } catch {
+          setInputWarnings(current => ({ ...current, [version!.id]: ["历史输入记录暂时无法读取。"] }));
         }
-        if (graph.length > 2000) throw new Error("恢复历史引用将超过画布连线数量限制。");
-        const refs = input.references;
-        const ids = new Set([
-          refs.reference_asset_id, refs.first_frame_asset_id, refs.last_frame_asset_id,
-          ...(refs.reference_asset_ids ?? []), ...(refs.audio_asset_ids ?? []), ...(refs.video_asset_ids ?? []),
-          ...(refs.design_references ?? []).map(item => item.asset_id),
-          ...(input.resolved_inputs ?? []).map(item => typeof item.asset_id === "string" ? item.asset_id : null),
-        ].filter((id): id is string => Boolean(id)));
-        const checks = await Promise.allSettled([
-          ...[...ids].map(id => getFilePreview(id)),
-          ...(refs.incoming_edges ?? []).filter(edge => edge.output_id).map(edge => getNodeOutput(controller.projectId, edge.source_node_id, edge.output_id!)),
-        ]);
-        if (checks.some(check => check.status === "rejected"))
-          throw new Error("历史输入中的素材或输出版本不可用，请先修复引用。");
       }
       // Fresh identity also restores the snapshot after editing the same output.
       onPreview(version ? structuredClone(version) : undefined);
+      if (version) {
+        const outputId = version.id;
+        // Do not keep version buttons disabled while checking old references.
+        void inspectHistoricalInput(version).catch(() => {
+          setInputWarnings(current => ({ ...current, [outputId]: ["历史引用暂时无法核验。"] }));
+        });
+      }
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "输出版本切换失败");
     } finally { switching.current = false; setPending(false); }
@@ -380,6 +401,11 @@ export function OutputHistory({
           </p>
         )}
         {error && !deleteTarget && <p role="alert">{error}</p>}
+        {showing && inputWarnings[showing.id]?.length > 0 && (
+          <p className="board-muted" role="status">
+            {inputWarnings[showing.id].join(" ")} 仍可预览已有输出；重新生成前请检查并修复引用。
+          </p>
+        )}
         {history.isError && (
           <p role="alert">
             历史加载失败{" "}
@@ -409,6 +435,7 @@ export function OutputHistory({
                     {item.id === node.final_output_id && <em>最终输出</em>}
                   </strong>
                   <small>{outputSource(item.source)}{item.kind !== "text" && (item.input_revision?.status === "recovered" ? " · 原任务恢复" : item.input_revision?.status === "complete" ? ` · ${item.source === "uploaded" ? "上传时绑定" : "已绑定输入"}` : " · 输入记录不完整")}</small>
+                  {inputWarnings[item.id]?.length > 0 && <small>历史引用待核对</small>}
                 </span>
               </button>
               {item.source === "uploaded" && (

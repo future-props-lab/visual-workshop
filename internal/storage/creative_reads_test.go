@@ -7,6 +7,7 @@ import (
 	"github.com/google/uuid"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestCreativeReadsReturnStoredFactsAndEnforceProjectScope(t *testing.T) {
@@ -68,6 +69,29 @@ func TestCreativeReadsReturnStoredFactsAndEnforceProjectScope(t *testing.T) {
 	}
 	if !strings.Contains(string(raw), "Stored input") || !strings.Contains(string(raw), `"can_retry_materialization":true`) || strings.Contains(string(raw), "owner_user_id") {
 		t.Fatal("task projection lost facts or exposed private fields")
+	}
+	// SQLite DATETIME columns are scanned as time.Time. Both list and detail
+	// must retain their start time so generation elapsed time survives reloads.
+	var list struct {
+		Items []struct {
+			CreatedAt string `json:"created_at"`
+		} `json:"items"`
+	}
+	if err := json.Unmarshal(raw, &list); err != nil || len(list.Items) != 1 {
+		t.Fatalf("generation list unreadable: %s (%v)", raw, err)
+	}
+	if _, err := time.Parse(time.RFC3339Nano, list.Items[0].CreatedAt); err != nil {
+		t.Fatalf("generation list lost its start time: %v", err)
+	}
+	detail, err := s.Generation(ctx, "owner", "known-task", false)
+	var task struct {
+		CreatedAt string `json:"created_at"`
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(detail, &task); err != nil || task.CreatedAt != list.Items[0].CreatedAt {
+		t.Fatalf("generation detail lost its start time: %s (%v)", detail, err)
 	}
 	query.CurrentNodes = true
 	raw, err = s.Generations(ctx, "owner", query, false)

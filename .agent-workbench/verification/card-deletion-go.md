@@ -85,4 +85,4 @@ project/httpapi/cmd 竞态测试、14 项页面回归、2 项连接回归、类�
 Agent 已查看明暗宽窄、删除结果、引用保留、恢复回执及原账号预览截图；人工审阅仍
 pending，后续提交导致 current=false 时如实保留。只读报告位于本机
 `.testwithproof/exports/<run-id>/index.html`，脱敏摘要见
-[交付记录](migrations/go/card-deletion-2026-12-06.json)。未推送或正式安装。
+[交付记录](../../docs/migrations/go/card-deletion-2026-12-06.json)。未推送或正式安装。

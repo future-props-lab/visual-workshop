@@ -1,5 +1,7 @@
 // Per-window, per-actor memory only. No token, account state, or request payload
 // is written to browser storage. This capability cannot be restored from JSON.
+import { ApiError } from "@platform/api/errors";
+
 export type GenerationRequestKind = "task" | "batch";
 export type GenerationRequestReceipt<T> = {
   request_id: string;
@@ -21,11 +23,18 @@ export class GenerationRequestPending extends Error {
     super(`请求 ${requestId} ${state === "aborted" ? "准备已中止，历史事实已保留" : state === "preparing" ? "仍在准备" : "结果尚未确认"}；请核对原请求，不会自动重复生成。`);
   }
 }
+/** The editor barrier rejects before entering generation intake. */
+export class GenerationRequestRejected extends Error {
+  constructor(readonly requestId: string) {
+    super("应用正在保存或更新，本次生成请求未被接收。请稍后再点生成。");
+  }
+}
 export class GenerationRequestIntent<Input, Result extends { id: string; project_id: string }> {
   readonly requestId = crypto.randomUUID();
   private readonly body: string;
   private issued = false;
   private result?: Result;
+  private rejected?: GenerationRequestRejected;
   private flight?: Promise<Result>;
   constructor(readonly scope: GenerationRequestScope, readonly kind: GenerationRequestKind,
     readonly project: string, input: Input) {
@@ -33,7 +42,7 @@ export class GenerationRequestIntent<Input, Result extends { id: string; project
     if (!project) throw new Error("生成项目未确认。");
     this.body = JSON.stringify(input);
   }
-  get pending() { return this.issued && !this.result; }
+  get pending() { return this.issued && !this.result && !this.rejected; }
   get completed() { return !!this.result; }
   private accept(result: Result) {
     if (!result || typeof result.id !== "string" || !result.id || result.project_id !== this.project)
@@ -44,6 +53,7 @@ export class GenerationRequestIntent<Input, Result extends { id: string; project
   }
   send(post: (body: Input, requestId: string) => Promise<Result>): Promise<Result> {
     this.scope.check();
+    if (this.rejected) return Promise.reject(this.rejected);
     if (this.result) return Promise.resolve(this.accept(this.result));
     if (this.flight) return this.flight;
     if (this.issued) return Promise.reject(new GenerationRequestPending(this.requestId, "unknown"));
@@ -51,12 +61,20 @@ export class GenerationRequestIntent<Input, Result extends { id: string; project
     this.issued = true;
     this.flight = Promise.resolve().then(() => { this.scope.check(); return post(JSON.parse(this.body) as Input, this.requestId); })
       .then(result => this.accept(result))
-      .catch(() => { this.scope.check(); throw new GenerationRequestPending(this.requestId, "unknown"); })
+      .catch(error => {
+        this.scope.check();
+        if (error instanceof ApiError && error.status === 409 && error.problem.code === "application_stopping") {
+          this.rejected = new GenerationRequestRejected(this.requestId);
+          throw this.rejected;
+        }
+        throw new GenerationRequestPending(this.requestId, "unknown");
+      })
       .finally(() => { this.flight = undefined; });
     return this.flight;
   }
   observe(get: (requestId: string) => Promise<GenerationRequestReceipt<Result>>): Promise<Result> {
     this.scope.check();
+    if (this.rejected) return Promise.reject(this.rejected);
     if (this.result) return Promise.resolve(this.accept(this.result));
     if (this.flight) return this.flight;
     if (!this.issued) return Promise.reject(new Error("此生成意图尚未提交，不能伪装成已知任务。"));

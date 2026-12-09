@@ -7,6 +7,7 @@ import (
 	"github.com/future-props-lab/fpl-core/apphost"
 	"github.com/future-props-lab/fpl-core/apphost/assetapi"
 	"github.com/future-props-lab/fpl-core/apphost/assets"
+	"github.com/future-props-lab/fpl-core/apphost/operations"
 	"github.com/future-props-lab/fpl-core/apphost/retention"
 	"github.com/future-props-lab/fpl-core/embedded"
 	"github.com/future-props-lab/visual-workshop/internal/coregeneration"
@@ -34,6 +35,11 @@ func definition() apphost.Definition {
 		if err != nil {
 			return nil, nil, err
 		}
+		if err := operations.PrepareSession(ctx, db); err != nil {
+			db.Close()
+			return nil, nil, err
+		}
+		runtime.Editors.OnLastEditorClosed(func(ctx context.Context, owner string) error { return operations.ClearSessionOwner(ctx, db, owner) })
 		filesDB, err := schema.Open(ctx, runtime.Root, "assets")
 		if err != nil {
 			db.Close()

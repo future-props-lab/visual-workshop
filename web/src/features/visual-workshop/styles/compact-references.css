@@ -556,44 +556,6 @@
   + .video-composer-close {
   margin-left: 0;
 }
-.video-node-composer .video-composer-body .video-composer-reference {
-  align-items: flex-start;
-  min-height: 0;
-  margin: 0;
-  padding: 2px 2px 4px;
-  gap: 8px;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-.video-node-composer .video-composer-reference .generation-image-options {
-  align-items: flex-start;
-  gap: 8px;
-  max-height: none;
-  max-width: none;
-  overflow: visible;
-}
-.video-node-composer .video-composer-reference .generation-media-upload > svg {
-  width: 22px;
-  height: 22px;
-}
-.video-node-composer .video-composer-reference .generation-media-upload {
-  border-color: var(--border-strong);
-  background: transparent;
-}
-.video-node-composer .video-composer-reference .generation-media-card {
-  display: grid;
-  grid-template-rows: var(--reference-tile-size) var(--reference-caption-height);
-}
-.video-node-composer
-  .video-composer-reference
-  .generation-image-picker
-  + .generation-image-picker {
-  margin-left: 0;
-  padding-left: 0;
-  border-left: 0;
-}
 .reference-menu [role="separator"] {
   height: 1px;
   margin: 4px;
@@ -610,4 +572,51 @@
   margin-left: 8px;
   color: var(--muted);
   font-size: 11px;
+}
+
+/* Ban markers stay inside the preview, never over the caption or its menu. */
+.video-reference-strip .generation-image-picker.is-disabled {
+  opacity: 1;
+}
+.video-reference-strip .generation-image-picker.is-disabled .generation-media-card::before,
+.video-reference-strip .generation-image-picker.is-disabled .generation-media-card::after {
+  content: none;
+}
+.video-reference-strip .generation-image-picker.is-disabled .generation-media-preview {
+  filter: none;
+}
+.video-reference-strip .generation-image-picker.is-disabled .generation-media-open:disabled {
+  opacity: 1;
+}
+.video-reference-strip .generation-media-preview {
+  position: relative;
+}
+.video-reference-strip .is-unavailable .generation-media-preview > :not(.generation-media-ban) {
+  opacity: 0.45;
+  filter: saturate(0.62) brightness(0.72);
+}
+.generation-media-ban {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.generation-media-ban > svg {
+  width: 28px;
+  height: 28px;
+  color: #fff;
+  filter: drop-shadow(0 1px 3px #0009);
+}
+.video-reference-strip .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }

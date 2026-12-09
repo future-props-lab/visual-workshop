@@ -1,7 +1,24 @@
 import { describe, expect, it, vi } from "vitest";
 import { GenerationRequestIntent, GenerationRequestScope } from "../src/features/visual-workshop/generation/generationRequest";
+import { ApiError } from "../src/platform/api/errors";
 const scope = (owner = "owner", service = "http://127.0.0.1:9361") => new GenerationRequestScope(owner, service, "dsh-visual-workshop");
 const result = { id: "task", project_id: "project" };
+it("distinguishes a pre-intake editor rejection from a lost acknowledgement without retrying", async () => {
+  const intent = new GenerationRequestIntent(scope(), "task", "project", {});
+  const post = vi.fn().mockRejectedValue(new ApiError("应用正在停止", { code: "application_stopping" }, 409));
+  await expect(intent.send(post)).rejects.toThrow("本次生成请求未被接收");
+  expect(intent.pending).toBe(false);
+  const get = vi.fn();
+  await expect(intent.observe(get)).rejects.toThrow("本次生成请求未被接收");
+  await expect(intent.send(post)).rejects.toThrow("本次生成请求未被接收");
+  expect(post).toHaveBeenCalledTimes(1);
+  expect(get).not.toHaveBeenCalled();
+});
+it("keeps a proxy error uncertain because the upstream may already have accepted it", async () => {
+  const intent = new GenerationRequestIntent(scope(), "task", "project", {});
+  await expect(intent.send(vi.fn().mockRejectedValue(new ApiError("更新中", { code: "application_updating" }, 503)))).rejects.toThrow("结果尚未确认");
+  expect(intent.pending).toBe(true);
+});
 it("freezes Source fields and consumes one POST under eight concurrent send calls", async () => {
   const body = { prompt: "original", seed: null, references: ["asset"] };
   const intent = new GenerationRequestIntent(scope(), "task", "project", body);

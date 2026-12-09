@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"github.com/future-props-lab/fpl-core/apphost/operations"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -140,10 +141,20 @@ func selectSourceBusiness(ctx context.Context, r SourceBusinessRequest, ownerID 
 					rows.Close()
 					return coverage, ErrSourceBusiness
 				}
+				if table == "project_operation_receipts" && field == "result" {
+					raw, e = operations.DecodeResult(raw)
+					if e != nil || len(raw) > 16<<20 {
+						rows.Close()
+						return coverage, ErrSourceBusiness
+					}
+				}
 				pid, e := scopes.project(scopeKind, scope, ownerID)
 				if e != nil {
 					rows.Close()
 					return coverage, e
+				}
+				if table == "project_operation_receipts" && operations.IsSessionResult(raw) {
+					continue
 				}
 				value, e := parseSourceValue(rule, raw)
 				if e != nil {

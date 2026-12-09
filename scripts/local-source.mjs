@@ -1,7 +1,7 @@
+import {createRequire} from 'node:module';
 /** Operate only this application's explicit workspace; never start a Core daemon. */
 import {readFile, lstat, mkdir, open} from 'node:fs/promises';
 import {execFile,spawn} from 'node:child_process';
-import {createRequire} from 'node:module';
 import {promisify} from 'node:util';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
@@ -11,13 +11,12 @@ const repo=fileURLToPath(new URL('../',import.meta.url));
 const args=process.argv.slice(2),action=args.shift()||'status';
 let manifest=resolve(repo,'.runtime/local-source.json');
 if(args.length){if(args.length!==2||args[0]!=='--runtime')throw Error('用法: node scripts/local-source.mjs start|open|status|stop --runtime <私有配置>');manifest=resolve(args[1])}
-if(!['start','open','status','stop'].includes(action))throw Error('不支持的本地源码操作');
+if(!['start','open','status','stop','resume'].includes(action))throw Error('不支持的本地源码操作');
 const st=await lstat(manifest);
 if(!st.isFile()||st.isSymbolicLink()||(st.mode&0o077))throw Error('本地源码运行配置必须是私有常规文件');
 const q=JSON.parse(await readFile(manifest,'utf8'));
 const fields=['version','visual_binary','visual_root','visual_port','web_root','media_python','media_script','media_tools'];
-const legacy=['core_binary','core_root','core_port'];
-if(![1,2].includes(q.version)||Object.keys(q).some(k=>!fields.includes(k)&&k!=='resource_root'&&!(q.version===1&&legacy.includes(k)))||fields.some(k=>!(k in q)))throw Error('本地源码配置字段不匹配');
+if(q.version!==2||Object.keys(q).some(k=>!fields.includes(k)&&k!=='resource_root')||fields.some(k=>!(k in q)))throw Error('本地源码配置字段不匹配');
 for(const k of fields.filter(k=>!['version','visual_port'].includes(k)))if(typeof q[k]!=='string'||!isAbsolute(q[k]))throw Error('本地源码配置需要明确的绝对路径');
 if(!Number.isInteger(q.visual_port)||q.visual_port<1024||q.visual_port>65535)throw Error('本地端口无效');
 if(q.version===2){
@@ -50,20 +49,20 @@ async function startReady(){
  if(!state?.ready)throw Error('迁入数据仍在验证，服务启动结果尚未确认；请查询现有状态');
  return state;
 }
-if(action==='stop'){
- const visual=await cli('stop');
+if(action==='stop'||action==='resume'){
+ const visual=await cli(action);
  console.log(JSON.stringify({visual}));
 }else if(action==='status'){
  const visual=await cli('status');
- console.log(JSON.stringify({visual,mode:q.version===2?'embedded':'external-compatibility'}));
+ console.log(JSON.stringify({visual,mode:'embedded'}));
 }else{
  const visual=await startReady();
  if(!visual.ready)throw Error('本地源码服务尚未就绪');
  const url=`http://127.0.0.1:${q.visual_port}/__desktop/entry`;
  console.log(JSON.stringify({ready:true,url}));
  if(action==='open'){
-  const electron=createRequire(resolve(repo,'desktop/package.json'))('electron');
-  const state=q.version===1?resolve(repo,'.runtime/local-source-desktop'):resolve(repo,'.runtime/local-source-desktop',createHash('sha256').update(q.visual_root).digest('hex').slice(0,16));await mkdir(state,{recursive:true,mode:0o700});
+  const electron=await (await import(createRequire(resolve(repo,'desktop/package.json')).resolve('@fpl/desktop-runtime/development-app'))).developmentDesktopExecutable({root:repo,id:'visual-workshop',title:'视觉创作工坊'});
+const state=resolve(q.visual_root,'desktop');await mkdir(state,{recursive:true,mode:0o700});
   const log=await open(resolve(state,'desktop.log'),'a',0o600);
   const desktopEnv={...env,FPL_VISUAL_LOCAL_URL:url,FPL_VISUAL_LOCAL_STATE:state};delete desktopEnv.ELECTRON_RUN_AS_NODE;
   const child=spawn(electron,[resolve(repo,'desktop/local-source.mjs')],{cwd:repo,env:desktopEnv,detached:true,stdio:['ignore',log.fd,log.fd]});

@@ -2,7 +2,7 @@ import { outputMediaClient } from "../output-media.mjs";
 import { readFileSync, lstatSync } from "node:fs";
 import { readFile, lstat } from "node:fs/promises";
 import { homedir } from "node:os";
-import { join, resolve, relative } from "node:path";
+import { join } from "node:path";
 import { createHash } from "node:crypto";
 export interface Config {
   ensureService?: () => Promise<unknown> | undefined;
@@ -17,13 +17,8 @@ export interface Config {
 }
 /** One locator resolution shared by lifecycle, native tools and enhanced transport. */
 export function connectionOptions(config: Config): Config {
-  if ((!config.endpoint || !config.credentialFile) && !config.credentialFileProvider) {
-    const receipt =
-      config.connectionFile ||
-      join(
-        homedir(),
-        "Library/Application Support/DSH-FPL-Runtime/connectors/visual-connection.json",
-      );
+  if (config.connectionFile && (!config.endpoint || !config.credentialFile) && !config.credentialFileProvider) {
+    const receipt = config.connectionFile;
     try {
       const stat = lstatSync(receipt);
       if (!stat.isFile() || stat.isSymbolicLink() || stat.mode & 0o077)
@@ -50,7 +45,7 @@ export class WorkshopClient {
   readonly endpoint: URL;
   constructor(readonly config: Config) {
     this.config = connectionOptions(config);
-    this.endpoint = new URL(this.config.endpoint || "http://127.0.0.1:9360");
+    this.endpoint = new URL(this.config.endpoint || "http://127.0.0.1:9361");
     if (
       this.endpoint.protocol !== "http:" ||
       this.endpoint.hostname !== "127.0.0.1" ||
@@ -68,25 +63,7 @@ export class WorkshopClient {
       file = await this.config.credentialFileProvider();
       if (!file) throw new Error("应用尚未提供已确认的凭据位置，请完成服务连接与插件授权。");
     }
-    if (!file) {
-      const locator =
-        process.env.DSH_FPL_STORAGE_CONFIG ||
-        join(homedir(), "Library/Preferences/dsh-fpl-storage.json");
-      await this.privateFile(locator);
-      const storage = JSON.parse(await readFile(locator, "utf8"));
-      const marker = JSON.parse(
-        await readFile(join(storage.root, ".dsh-fpl-storage.json"), "utf8"),
-      );
-      if (
-        storage.version !== 1 ||
-        !storage.instance ||
-        marker.instance !== storage.instance
-      )
-        throw new Error("工坊存储不可用");
-      file = join(storage.root, "workshops/dsh-visual-workshop/plugin.json");
-      if (relative(resolve(storage.root), resolve(file)).startsWith(".."))
-        throw new Error("工坊存储路径无效");
-    }
+    if (!file) file = join(homedir(), 'Library/Application Support/FPL/dsh-visual-workshop/plugin.json');
     await this.privateFile(file!);
     const value = JSON.parse(await readFile(file!, "utf8"));
     if (

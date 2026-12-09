@@ -9,6 +9,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 const execute=promisify(execFile),repo=fileURLToPath(new URL('../',import.meta.url));
 const hash=raw=>createHash('sha256').update(raw).digest('hex');
 const excluded=/(^|\/)(node_modules|\.git|\.runtime|\.local|\.testwithproof)(\/|$)/;
+export const desktopProcessRunning=child=>Boolean(child&&child.exitCode===null&&child.signalCode===null);
 export const goSourceFile=path=>!excluded.test(path)&&((/\.(go|sql)$/.test(path)||/\/(internal|apphost|packages\/go)\/.*\.json$/.test(path))||/(^|\/)go\.(mod|sum|work)$/.test(path)||/apphost\/desktop_login\.html$/.test(path));
 export const trustedDevelopmentRequest=(req,origin)=>req.headers.host===new URL(origin).host&&(!req.headers.origin||req.headers.origin===origin)&&req.headers['sec-fetch-site']!=='cross-site';
 export function developmentProxy(backend,origin){return {target:backend,changeOrigin:true,ws:false,configure(proxy){
@@ -79,12 +80,15 @@ export async function startSourceDevelopment(options={}){
     resume:async()=>{const status=await cli(q,'status');if(status.running===true)await cli(q,'resume')},activate,
    });if(outcome==='updated')publish('updated');
   }catch(error){publish(startupUnconfirmed?'start-unconfirmed':phase==='build'?'build-failed':'waiting',String(error.stderr||error.message).trim())}
-  finally{working=false;if(!closed&&!closeRequested&&(requested!==generation||backendState==='waiting'||startupUnconfirmed))timer=setTimeout(reload,requested!==generation?400:5000)}
+  // A refused save/stop requires new evidence or an explicit operator retry.
+  // Repeatedly fencing ordinary writes cannot resolve an unknown remote task.
+  finally{working=false;if(!closed&&!closeRequested&&(requested!==generation||startupUnconfirmed))timer=setTimeout(reload,requested!==generation?400:5000)}
  }
  async function openDesktop(){
-  if(desktop&&desktop.exitCode===null)return;
-  const electron=createRequire(resolve(repo,'desktop/package.json'))('electron'),state=resolve(runtime,'electron');await mkdir(state,{recursive:true,mode:0o700});
-  const env={...environment((await privateRuntime(manifest)).q),FPL_VISUAL_LOCAL_URL:origin+'/__desktop/entry',FPL_VISUAL_LOCAL_STATE:state};delete env.ELECTRON_RUN_AS_NODE;
+  if(desktopProcessRunning(desktop))return;
+  const {developmentDesktopExecutable}=await import(pathToFileURL(resolve(core,'packages/desktop-runtime/development-app.mjs')).href);
+  const electron=await developmentDesktopExecutable({root:repo,id:'visual-workshop',title:'视觉创作工坊'}),state=resolve((await privateRuntime(manifest)).q.visual_root,'desktop');await mkdir(state,{recursive:true,mode:0o700});
+  const env={...environment((await privateRuntime(manifest)).q),FPL_VISUAL_LOCAL_URL:origin+'/__desktop/entry',FPL_VISUAL_LOCAL_STATE:state,FPL_VISUAL_NORMAL_APP:'0'};delete env.ELECTRON_RUN_AS_NODE;
   const output=await open(resolve(runtime,'desktop.log'),'a',0o600);desktop=spawn(electron,[resolve(repo,'desktop/local-source.mjs')],{cwd:repo,env,stdio:['ignore',output.fd,output.fd,'ipc']});await output.close();desktop.on('error',e=>publish('desktop-error',e.message));
  }
  let closeFlight;
@@ -92,7 +96,7 @@ export async function startSourceDevelopment(options={}){
  async function closeNow({stopBackend=false}={}){
   closeRequested=true;clearTimeout(timer);while(working)await new Promise(r=>setTimeout(r,100));
   try{
-   if(stopBackend&&desktop&&desktop.exitCode===null){await new Promise((ok,fail)=>{const ended=()=>{clearTimeout(deadline);ok()};const deadline=setTimeout(()=>{desktop.off('exit',ended);fail(Error('桌面窗口尚未确认保存关闭，开发服务继续保留'))},15000);desktop.once('exit',ended);desktop.send({type:'fpl:close'})})}
+   if(stopBackend&&desktopProcessRunning(desktop)){await new Promise((ok,fail)=>{const ended=()=>{clearTimeout(deadline);ok()};const deadline=setTimeout(()=>{desktop.off('exit',ended);fail(Error('桌面窗口尚未确认保存关闭，开发服务继续保留'))},15000);desktop.once('exit',ended);desktop.send({type:'fpl:close'})})}
    if(stopBackend){const {q}=await privateRuntime(manifest);try{const stopped=await cli(q,'stop');if(stopped.running!==false)throw Error('停止尚未确认')}catch(e){await cli(q,'resume').catch(()=>{});throw e}}
    closed=true;await server?.close();if((await readFile(lease,'utf8'))===leaseValue)await unlink(lease);
   }catch(e){closeRequested=false;throw e}
@@ -133,7 +137,7 @@ export async function startSourceDevelopment(options={}){
    })().catch(e=>publish('watch-error',e.message))});
   }
   if(options.desktop)await openDesktop();log(`视觉创作工坊热开发：${origin}/__desktop/entry`);
-  return {url:origin+'/__desktop/entry',close,openDesktop,reload:()=>{requested++;return reload()},get closed(){return closed},get backendRunning(){return !startupUnconfirmed},get desktopRunning(){return Boolean(desktop&&desktop.exitCode===null)},canClose:async()=>working?'busy':'idle',ensureStarted:async next=>{await normalStart();if(next.desktop)await openDesktop()}};
+  return {url:origin+'/__desktop/entry',close,openDesktop,reload:()=>{requested++;return reload()},get closed(){return closed},get backendRunning(){return !startupUnconfirmed},get desktopRunning(){return desktopProcessRunning(desktop)},canClose:async()=>working?'busy':'idle',ensureStarted:async next=>{await normalStart();if(next.desktop)await openDesktop()}};
  }catch(error){await close().catch(()=>{});throw error}
 }
 function developmentClient(){return `

@@ -2,8 +2,10 @@
 
 from datetime import datetime
 
-from sqlalchemy import JSON, DateTime, ForeignKey, String
+from sqlalchemy import DateTime, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column
+
+from fpl_core.operation_receipts import receipt_json_type
 
 from fpl_visual.runtime.database.orm_base import Base, external_id
 from fpl_visual.runtime.time import utc_now
@@ -19,5 +21,5 @@ class ProjectOperationReceipt(Base):
     resource_id: Mapped[str] = mapped_column(String(64), primary_key=True)
     request_id: Mapped[str] = mapped_column(String(64), primary_key=True)
     fingerprint: Mapped[str] = mapped_column(String(64))
-    result: Mapped[dict] = mapped_column(JSON)
+    result: Mapped[dict] = mapped_column(receipt_json_type())
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now)

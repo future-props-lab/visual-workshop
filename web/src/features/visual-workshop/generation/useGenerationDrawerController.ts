@@ -975,6 +975,8 @@ export function useGenerationDrawerController({
     workflowCapabilities,
     referenceLimits,
     framesOnly,
+    effectiveFirstFrame,
+    effectiveLastFrame,
     workflowValues,
     setWorkflowValues,
     changeWorkflowValues,

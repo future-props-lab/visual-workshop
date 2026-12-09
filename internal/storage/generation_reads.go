@@ -8,6 +8,7 @@ import (
 	"github.com/future-props-lab/visual-workshop/internal/project"
 	"slices"
 	"strings"
+	"time"
 )
 
 func text(value any) string { out, _ := value.(string); return out }
@@ -56,7 +57,12 @@ func generationProjection(row map[string]any, batches bool) map[string]any {
 	for _, key := range keys {
 		value := row[key]
 		if strings.HasSuffix(key, "_at") && value != nil {
-			value = timestamp(text(value))
+			switch at := value.(type) {
+			case time.Time:
+				value = timestamp(at.Format(time.RFC3339Nano))
+			case string:
+				value = timestamp(at)
+			}
 		}
 		out[key] = value
 	}

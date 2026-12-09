@@ -7,6 +7,7 @@ import {
   api,
   fetchApiDownload,
   fetchApiJson,
+  requestApi,
   unwrap,
 } from "@platform/api/client";
 
@@ -14,6 +15,11 @@ export type ManagedFile = components["schemas"]["VisualAssetOut"];
 export type ManagedFolder = components["schemas"]["VisualAssetFolderOut"];
 export type MediaKind = ManagedFile["media_kind"];
 export type FilePreview = components["schemas"]["FilePreviewOut"];
+
+/** Availability is independent of preview rendering or media decoding. */
+export async function checkFileAvailability(assetId: string, signal?: AbortSignal) {
+  await requestApi(`/v1/files/${encodeURIComponent(assetId)}/content`, { method: "HEAD", signal });
+}
 
 export async function getFilePreview(assetId: string, signal?: AbortSignal) {
   return unwrap(
