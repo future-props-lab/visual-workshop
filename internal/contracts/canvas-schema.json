@@ -258,6 +258,13 @@
           "title": "Incoming Edges",
           "type": "array",
           "default": []
+        },
+        "omitted_asset_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 64
         }
       },
       "title": "VisualInputReferenceSnapshot",
@@ -438,6 +445,54 @@
           "title": "Reference Asset Ids",
           "type": "array",
           "default": []
+        },
+        "model_parameter_memory": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "omitted_asset_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 64
+        },
+        "model_parameters": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
         }
       },
       "title": "VisualCanvasAudioGenerationDraft",
@@ -840,6 +895,54 @@
           "title": "Prompt Reference Names",
           "type": "object",
           "default": {}
+        },
+        "model_parameter_memory": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "omitted_asset_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 64
+        },
+        "model_parameters": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
         }
       },
       "title": "VisualCanvasImageGenerationDraft",
@@ -1357,6 +1460,54 @@
           "title": "Prompt Reference Names",
           "type": "object",
           "default": {}
+        },
+        "model_parameter_memory": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "omitted_asset_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 64
+        },
+        "model_parameters": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
         }
       },
       "title": "VisualCanvasVideoGenerationDraft",

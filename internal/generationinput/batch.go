@@ -62,7 +62,7 @@ func NormalizeBatch(raw json.RawMessage) (task json.RawMessage, count int, outpu
 		return nil, 0, "", err
 	}
 	arguments := map[string]any{"kind": "image"}
-	for _, field := range []string{"model_id", "prompt", "size", "seed", "reference_asset_id", "reference_asset_ids", "canvas_node_id", "expected_canvas_revision"} {
+	for _, field := range []string{"model_id", "prompt", "size", "seed", "reference_asset_id", "reference_asset_ids", "omitted_asset_ids", "canvas_node_id", "expected_canvas_revision"} {
 		arguments[field] = m[field]
 	}
 	task, err = json.Marshal(arguments)

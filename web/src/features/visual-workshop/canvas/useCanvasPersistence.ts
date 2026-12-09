@@ -50,6 +50,7 @@ export function useCanvasPersistence(
   }, []);
   const conflictRef = useRef(false);
   const saveFailureRef = useRef("");
+  const retryableSaveFailure = useRef(false);
   const saveQueue = useRef(Promise.resolve());
   const pendingSaves = useRef(0);
   const autoSave = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -162,6 +163,7 @@ export function useCanvasPersistence(
         setSaveMessage("");
         setSaveErrorCode(undefined);
         saveFailureRef.current = "";
+        retryableSaveFailure.current = false;
         try {
           const updated = includeMetadata
             ? await putVisualCanvas(
@@ -216,6 +218,8 @@ export function useCanvasPersistence(
           const message =
             error instanceof Error ? error.message : "画布保存失败";
           saveFailureRef.current = message;
+          retryableSaveFailure.current = error instanceof TypeError ||
+            (error instanceof ApiError && error.status >= 500);
           setSaveMessage(message);
           setSaveErrorCode(error instanceof ApiError ? error.problem.code : undefined);
         } finally {
@@ -286,6 +290,11 @@ export function useCanvasPersistence(
   }, [applyHistorySnapshot]);
 
   const prepareCanvasForAgent = useCallback(async () => {
+    // An explicit save/close retry may recover a transport failure. Reuse the
+    // current draft and original CAS revision; conflicts/validation still block.
+    if (saveFailureRef.current && retryableSaveFailure.current &&
+        !conflictRef.current && !pendingSaves.current && !autoSave.current)
+      enqueueSave(nodesRef.current);
     // Include saves scheduled while an earlier request is still in flight.
     for (;;) {
       if (autoSave.current) {

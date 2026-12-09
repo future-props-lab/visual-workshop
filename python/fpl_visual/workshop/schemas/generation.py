@@ -45,6 +45,7 @@ class ImageGenerationBatchCreateIn(BaseModel):
     seed: int | None = Field(default=None, ge=0)
     reference_asset_id: str | None = None
     reference_asset_ids: list[str] = Field(default_factory=list, max_length=14)
+    omitted_asset_ids: list[str] = Field(default_factory=list)
     grid_size: Literal[4, 9]
     grid_output: Literal["nodes", "composite"] = "nodes"
     canvas_node_id: str | None = Field(default=None, min_length=1, max_length=64)
@@ -69,6 +70,7 @@ class GenerationBatchOut(BaseModel):
     id: str
     project_id: str
     batch_kind: Literal["generation", "composition"]
+    omitted_asset_ids: list[str] = Field(default_factory=list)
     grid_size: Literal[4, 9]
     grid_output: Literal["nodes", "composite"]
     child_task_ids: list[str]

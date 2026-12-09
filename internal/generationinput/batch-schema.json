@@ -52,6 +52,14 @@
           "type": "array",
           "default": []
         },
+        "omitted_asset_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Omitted Asset Ids",
+          "type": "array",
+          "default": []
+        },
         "grid_size": {
           "enum": [
             4,

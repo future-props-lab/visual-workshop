@@ -210,6 +210,20 @@ func Resolve(request Request, facts Facts, rules ReferenceRules) (Resolved, erro
 			v := out.Version
 			version = &v
 		}
+		// Participation is per request. Keep the edge and its source untouched,
+		// but do not re-add a user-excluded or unsupported material from canvas.
+		if truth(assetID) {
+			excluded := false
+			for _, id := range stringsOf(array(payload, "omitted_asset_ids")) {
+				if id == *assetID {
+					excluded = true
+					break
+				}
+			}
+			if excluded {
+				continue
+			}
+		}
 		sourceKind := nodeText(source, "kind")
 		if sourceKind == "text" {
 			if !truth(text) {

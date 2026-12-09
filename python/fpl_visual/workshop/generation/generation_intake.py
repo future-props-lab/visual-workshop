@@ -39,6 +39,7 @@ class GenerationIntake:
             seed=body.seed,
             reference_asset_id=body.reference_asset_id,
             reference_asset_ids=body.reference_asset_ids,
+            omitted_asset_ids=body.omitted_asset_ids,
             canvas_node_id=body.canvas_node_id,
             expected_canvas_revision=body.expected_canvas_revision,
         )

@@ -64,7 +64,7 @@ for index, change in enumerate(changes):
         batch = model.model_validate_json(raw)
         task_values = {k: getattr(batch, k) for k in (
             "model_id", "prompt", "size", "seed", "reference_asset_id",
-            "reference_asset_ids", "canvas_node_id", "expected_canvas_revision")}
+            "reference_asset_ids", "omitted_asset_ids", "canvas_node_id", "expected_canvas_revision")}
         task = ImageGenerationTaskCreateIn(kind="image", **task_values)
         case.update(valid=True, arguments=task.model_dump(),
                     fields=sorted(task.model_fields_set),

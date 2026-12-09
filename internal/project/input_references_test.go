@@ -67,7 +67,7 @@ func TestInputSnapshotNormalizationAndCaptureMatchPureSource(t *testing.T) {
 }
 func TestInputReferenceFieldSourceCannotBeChangedByConsumer(t *testing.T) {
 	first, err := contracts.InputReferenceFields()
-	if err != nil || len(first) != 11 {
+	if err != nil || len(first) != 12 {
 		t.Fatal(first, err)
 	}
 	first[0] = "forged-field"

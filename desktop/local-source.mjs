@@ -1,3 +1,4 @@
+import {closeWindow, stopService} from '@fpl/desktop-runtime/close-window';
 /** Existing Electron source shell for the verified Go local workspace. */
 import {app,BrowserWindow,dialog,Menu,nativeImage,shell} from 'electron';
 import {mkdirSync,existsSync} from 'node:fs';
@@ -29,38 +30,70 @@ else{
   window.webContents.setWindowOpenHandler(({url})=>{
    const u=new URL(url);if(u.origin===target.origin)void window.loadURL(url);else if(u.protocol==='https:')void shell.openExternal(url);return{action:'deny'};
   });
-  process.on('message',message=>{if(message?.type==='fpl:close')window.close()});
-  const unsaved=/editor_not_saved|editor_save_failed/;
+  let stoppingService = false, discardRequested = false;
+  process.on('message',message=>{if(message?.type==='fpl:close'){stoppingService = true;discardRequested = message.discard === true;window.close()}});
   const saveEditors=()=>window.webContents.executeJavaScript(`(async()=>{
     if(location.pathname.startsWith('/__desktop/'))return;
-    const response=await fetch('/v1/auth/me');if(response.status===401)return;if(!response.ok)throw Error('无法核对当前账号');
-    const me=await response.json(),request={scope:JSON.stringify(['dsh-visual-workshop',me.user.id]),pending:[]};
+    const request={application:'dsh-visual-workshop',pending:[]};
     window.dispatchEvent(new CustomEvent('fpl:close-editor-session',{detail:request}));
-    if(!request.pending.length)throw Error('页面保存入口尚未就绪');
-    const resumes=await Promise.all(request.pending);window.__fplNativeResumeEditorSession=async()=>{for(const resume of resumes)await resume()};
+    if(!request.pending.length){
+      // Compatibility with pages built before application-scoped native close.
+      const response=await fetch('/v1/auth/me');if(response.status===401)return;if(!response.ok)throw Error('无法核对当前账号');
+      const me=await response.json();request.scope=JSON.stringify([request.application,me.user.id]);
+      window.dispatchEvent(new CustomEvent('fpl:close-editor-session',{detail:request}));
+      if(!request.pending.length)throw Error('页面保存入口尚未就绪');
+    }
+    const results=await Promise.allSettled(request.pending);
+    const resumes=results.filter(result=>result.status==='fulfilled').map(result=>result.value);
+    let resumed=false;
+    window.__fplNativeResumeEditorSession=async()=>{if(resumed)return;resumed=true;await Promise.allSettled(resumes.map(resume=>Promise.resolve().then(resume)))};
+    const failed=results.find(result=>result.status==='rejected');
+    if(failed){await window.__fplNativeResumeEditorSession();throw new Error(results.filter(result=>result.status==='rejected').map(result=>String(result.reason?.message || result.reason)).join('\\n'))}
    })()`);
-  const restore=async()=>{if(normalApp)try{await service('resume');await window.webContents.executeJavaScript('window.__fplNativeResumeEditorSession?.()')}catch{}};
-  const closeNow=async discard=>{
-   if(closing)return;closing=true;
-   try{
-    if(!discard)await saveEditors();
-    if(normalApp){const stopped=await service('stop',...(discard?['--discard']:[]));if(stopped.running)throw Error('本工坊后端尚未停止')}
-    allowed=true;window.close();
-   }catch(error){
-    const discardable=normalApp&&unsaved.test(String(error.message));
-    const choice=await dialog.showMessageBox(window,discardable
-     ?{type:'warning',message:'还有未确认保存的编辑内容',detail:'关闭前的保存没有完成。可以重试保存后关闭，或明确放弃这些未保存内容。',buttons:['重试保存并关闭','放弃未保存内容并关闭','继续编辑'],defaultId:0,cancelId:2,noLink:true}
-     :{type:'error',message:'保存尚未确认，窗口继续保留',detail:String(error.message),buttons:['重试关闭','继续编辑'],defaultId:0,cancelId:1,noLink:true});
-    if(choice.response===0){closing=false;return closeNow(false)}
-    if(choice.response===1&&discardable){closing=false;return closeNow(true)}
-    await restore();closing=false;
-   }
+  const ownsBackend = normalApp;
+  // A confirmed save or an explicit discard has already handled beforeunload.
+  window.webContents.on('will-prevent-unload', event => {
+    if (allowed) event.preventDefault();
+  });
+  const finishClose = () => {
+    allowed = true;
+    window.close();
+  };
+  const closeNow = async () => {
+    if (closing) return;
+    closing = true;
+    try {
+      const stop = ownsBackend || stoppingService;
+      await closeWindow({
+        save: saveEditors,
+        stop: stop ? discard => stopService(service, discard) : undefined,
+        resume: async () => {
+          if (stop) await service('resume').catch(error => console.error(error.message));
+          await window.webContents.executeJavaScript('window.__fplNativeResumeEditorSession?.()');
+          stoppingService = false;
+          process.send?.({type:'fpl:close-cancelled'});
+        },
+        confirm: async error => {
+          if (discardRequested) return true;
+          const result = await dialog.showMessageBox(window, {
+            type: 'warning', message: stop ? '部分编辑尚未保存，仍然停止服务？' : '当前窗口尚未保存，仍然关闭？',
+            detail: String(error.message) + '\n继续会丢失尚未保存的编辑。',
+            buttons: ['返回编辑', stop ? '仍然停止' : '仍然关闭'], defaultId: 0, cancelId: 0, noLink: true,
+          });
+          return result.response === 1;
+        },
+        finish: finishClose,
+      });
+    } catch (error) {
+      console.error(error.message);
+      process.send?.({type:'fpl:close-cancelled',error:String(error.message)});
+    } finally { closing = false; }
   };
   window.on('close',event=>{
    if(allowed)return;
    event.preventDefault();
    if(closing)return;
-   void closeNow(false);
+   void closeNow().catch(error => console.error(error.message));
   });
   await window.loadURL(target.href);
  }).catch(error=>{console.error(error.message);app.exit(1)});

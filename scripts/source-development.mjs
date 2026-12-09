@@ -34,6 +34,9 @@ async function captureSources(roots){
  async function visit(component,root,path){for(const entry of (await readdir(path,{withFileTypes:true})).sort((a,b)=>a.name.localeCompare(b.name))){const file=resolve(path,entry.name);if(excluded.test(file))continue;if(entry.isDirectory())await visit(component,root,file);else if(entry.isFile()&&goSourceFile(file)){const name=component+'/'+relative(root,file),raw=await readFile(file);digest.update(name);digest.update(raw);files.push({name,raw})}}}
  for(const [component,root] of Object.entries(roots))await visit(component,root,root);return {fingerprint:digest.digest('hex'),files};
 }
+export async function sourceBuildMatches(binary,fingerprint){
+ try{const record=JSON.parse(await readFile(resolve(dirname(binary),'source.json'),'utf8'));return record.fingerprint===fingerprint&&record.binarySHA256===hash(await readFile(binary))}catch{return false}
+}
 async function freezeSources(folder,snapshot){
  const source=resolve(folder,'source');await mkdir(source,{recursive:true,mode:0o700});
  for(const f of snapshot.files){const file=resolve(source,f.name);await mkdir(dirname(file),{recursive:true,mode:0o700});await writeFile(file,f.raw,{mode:0o600})}
@@ -42,6 +45,23 @@ async function freezeSources(folder,snapshot){
  const work=resolve(folder,'go.work');await writeFile(work,'go '+version+'\nuse (\n./source/core\n./source/core/packages/go/toolkit\n./source/core/compat/go/fpl-kit\n./source/visual\n)\n'+[...replacements].join('\n')+'\n',{mode:0o600});return {work,visual:resolve(source,'visual')};
 }
 const sourceImports=(code,core)=>code.replace(/(['"])@(app|features|shared|platform|generated)\//g,(_m,quote,part)=>`${quote}${core}/web/src/${part}/`);
+/** Source mode reads installed assets, independently of the backend's last build. */
+export function localBrandAssets(core, product=repo){
+ return async(req,res,next)=>{
+  const path=(req.url||'').split('?')[0];
+  const prefix=path.startsWith('/core-assets/brand/')?'/core-assets/brand/':path.startsWith('/brand/')?'/brand/':null;
+  if(!prefix)return next();
+  const name=path.slice(prefix.length);
+  if(!/^[a-zA-Z0-9_./-]+$/.test(name)||name.split('/').some(part=>part==='..'||part==='')){res.statusCode=400;res.end();return}
+  const root=prefix.startsWith('/core-assets/')?core:product;
+  try{
+   const data=await readFile(resolve(root,'.runtime/assets/brand',name));
+   const type={png:'image/png',webp:'image/webp',webm:'video/webm',svg:'image/svg+xml',json:'application/json'}[name.split('.').pop()]||'application/octet-stream';
+   res.setHeader('Content-Type',type);res.setHeader('Content-Length',data.length);res.setHeader('Cache-Control','no-cache');
+   res.end(req.method==='HEAD'?undefined:data);
+  }catch(error){if(error.code!=='ENOENT'&&error.code!=='ENOTDIR')return next(error);res.statusCode=404;res.end('Brand asset not installed')}
+ };
+}
 export async function startSourceDevelopment(options={}){
  const manifest=resolve(options.manifest||process.env.FPL_VISUAL_SOURCE_RUNTIME||resolve(repo,'.runtime/local-source.json'));
  const core=resolve(options.coreRoot||process.env.FPL_CORE_SOURCE_ROOT||resolve(repo,'../fpl-core'));
@@ -51,18 +71,7 @@ export async function startSourceDevelopment(options={}){
  const lease=resolve(runtime,'controller.json'),leaseValue=JSON.stringify({id:randomUUID(),pid:process.pid,origin,manifest});
  const lock=await open(lease,'wx',0o600).catch(()=>{throw Error('此应用已有热开发控制记录；请检查现有开发终端，勿同时启动第二个控制器')});await lock.writeFile(leaseValue);await lock.sync();await lock.close();
  const environment=q=>({...process.env,FPL_RESOURCE_LIBRARY_ROOT:q.resource_root||'',FPL_MEDIA_ENGINE_PYTHON:q.media_python,FPL_MEDIA_ENGINE_SCRIPT:q.media_script,FPL_MEDIA_ENGINE_TOOL_DIRECTORY:q.media_tools});
- const cli=async(q,action)=>{const args=[action,'--data-root',q.visual_root];if(action==='start')args.push('--port',String(q.visual_port),'--web-root',q.web_root,'--desktop-entry');const result=await execute(q.visual_binary,args,{env:environment(q),timeout:180000,maxBuffer:1<<20});return JSON.parse(result.stdout)};
- const waitGone=async pid=>{for(let i=0;i<50;i++){await new Promise(resolve=>setTimeout(resolve,100));try{process.kill(pid,0)}catch{return true}}return false};
- // A development controller stop may be refused by unresolved remote results or
- // provider tasks. Terminate only this app's backend; its ledgers stay on disk.
- const forceStop=async q=>{
-  let state;try{state=await cli(q,'status')}catch{return false}
-  if(!state||!Number.isInteger(state.pid)||state.pid<1)return true;
-  try{process.kill(state.pid,'SIGTERM')}catch{return true}
-  if(await waitGone(state.pid))return true;
-  try{process.kill(state.pid,'SIGKILL')}catch{}
-  return await waitGone(state.pid);
- };
+ const cli=async(q,action,...extra)=>{const args=[action,'--data-root',q.visual_root,...extra];if(action==='start')args.push('--port',String(q.visual_port),'--web-root',q.web_root,'--desktop-entry');const result=await execute(q.visual_binary,args,{env:environment(q),timeout:180000,maxBuffer:1<<20});return JSON.parse(result.stdout)};
  const log=options.log||console.log;let server,closed=false,closeRequested=false,working=false,requested=0,timer,desktop,backendState='unchanged',lastError='',startupUnconfirmed=false;
  const publish=(state,error='')=>{backendState=state;lastError=error;server?.ws.send({type:'custom',event:'fpl:backend-update',data:{state}});log(`视觉工坊：${state}${error?'；'+error:''}`)};
  const normalStart=()=>execute(process.execPath,[resolve(repo,'scripts/application.mjs'),'start','--runtime',manifest],{timeout:240000,maxBuffer:1<<20});
@@ -99,29 +108,33 @@ export async function startSourceDevelopment(options={}){
   if(desktopProcessRunning(desktop))return;
   const {developmentDesktopExecutable}=await import(pathToFileURL(resolve(core,'packages/desktop-runtime/development-app.mjs')).href);
   const electron=await developmentDesktopExecutable({root:repo,id:'visual-workshop',title:'视觉创作工坊'}),state=resolve((await privateRuntime(manifest)).q.visual_root,'desktop');await mkdir(state,{recursive:true,mode:0o700});
-  const env={...environment((await privateRuntime(manifest)).q),FPL_VISUAL_LOCAL_URL:origin+'/__desktop/entry',FPL_VISUAL_LOCAL_STATE:state,FPL_VISUAL_NORMAL_APP:'0'};delete env.ELECTRON_RUN_AS_NODE;
+  const env={...environment((await privateRuntime(manifest)).q),FPL_VISUAL_LOCAL_URL:origin+'/__desktop/entry',FPL_VISUAL_LOCAL_STATE:state,FPL_VISUAL_NORMAL_APP:'0',FPL_VISUAL_SOURCE_RUNTIME:manifest};delete env.ELECTRON_RUN_AS_NODE;
   const output=await open(resolve(runtime,'desktop.log'),'a',0o600);desktop=spawn(electron,[resolve(repo,'desktop/local-source.mjs')],{cwd:repo,env,stdio:['ignore',output.fd,output.fd,'ipc']});await output.close();desktop.on('error',e=>publish('desktop-error',e.message));
  }
  let closeFlight;
  function close(options={}){if(closed)return Promise.resolve();return closeFlight ||= closeNow(options).finally(()=>{closeFlight=undefined})}
- async function closeNow({stopBackend=false}={}){
+ async function closeNow({stopBackend=false,discard=false}={}){
   closeRequested=true;clearTimeout(timer);while(working)await new Promise(r=>setTimeout(r,100));
   try{
-   if(stopBackend&&desktopProcessRunning(desktop)){await new Promise((ok,fail)=>{const ended=()=>{clearTimeout(deadline);ok()};const deadline=setTimeout(()=>{desktop.off('exit',ended);fail(Error('桌面窗口尚未确认保存关闭，开发服务继续保留'))},15000);desktop.once('exit',ended);desktop.send({type:'fpl:close'})})}
-   if(stopBackend){const {q}=await privateRuntime(manifest);try{const stopped=await cli(q,'stop');if(stopped.running!==false)throw Error('停止尚未确认')}catch(e){
-    await cli(q,'resume').catch(()=>{});
-    if(!await forceStop(q))throw e;
-    publish('forced-stop','停止屏障未通过，已强制结束开发后端；任务与回执保留待下次核对');
-   }}
+   if(stopBackend&&desktopProcessRunning(desktop)){const {requestDesktopClose}=await import(pathToFileURL(resolve(core,'packages/desktop-runtime/native-source.mjs')).href);await requestDesktopClose(desktop,300000,{discard})}
+   if(stopBackend){const {q}=await privateRuntime(manifest);const {stopService}=await import(pathToFileURL(resolve(core,'packages/desktop-runtime/close-window.mjs')).href);await stopService((action,...extra)=>cli(q,action,...extra),discard)}
    closed=true;await server?.close();if((await readFile(lease,'utf8'))===leaseValue)await unlink(lease);
   }catch(e){closeRequested=false;throw e}
  }
 
  try{
-  await normalStart();
+  // A watcher baseline describes today's sources, not the running binary.
+  // Reconcile before serving the UI, including edits made before startup.
+  const startup=await captureSources({visual:repo,core});
+  if(options.watchBackend!==false&&!await sourceBuildMatches(initial.visual_binary,startup.fingerprint)){
+   await reload();
+   const {q}=await privateRuntime(manifest);
+   if(!await sourceBuildMatches(q.visual_binary,(await captureSources({visual:repo,core})).fingerprint))throw Error(lastError||'源码构建尚未切换，请核对保存或构建错误后重试');
+  }else await normalStart();
   const require=createRequire(resolve(repo,'web/package.json')),vite=await import(pathToFileURL(require.resolve('vite')).href);
   const proxy=developmentProxy(backend,origin);
   const aliases={
+   '@fpl/core-ui/model-input':resolve(core,'packages/core-ui/model-input.ts'),
    '@fpl/core-ui/lifecycle':resolve(core,'web/src/shared/lifecycle/index.ts'),'@fpl/core-ui/auth':resolve(core,'web/src/shared/auth/index.ts'),
    '@fpl/core-ui/assistant-ui':resolve(core,'web/src/features/assistant/ui/index.ts'),'@fpl/core-ui/assistant-model':resolve(core,'web/src/features/assistant/model/index.ts'),
    '@fpl/core-ui/shell.css':resolve(core,'web/src/shared/shell/style.css'),'@fpl/core-ui/shell':resolve(core,'web/src/shared/shell/index.ts'),
@@ -134,6 +147,7 @@ export async function startSourceDevelopment(options={}){
    plugins:[{name:'core-source',enforce:'pre',transform(code,id){if(id.startsWith(core+'/web/src/'))return sourceImports(code,core)}},
     {name:'saved-development',configureServer(v){
      v.middlewares.use((req,res,next)=>{if(!trustedDevelopmentRequest(req,origin)){res.statusCode=403;res.end('Development origin rejected');return}if(req.url==='/__source_dev/state'){res.setHeader('Content-Type','application/json');res.end(JSON.stringify({state:backendState,working,pending:requested,startupUnconfirmed}));return}next()});
+     v.middlewares.use(localBrandAssets(core));
      const send=v.ws.send.bind(v.ws);v.ws.send=(payload,...rest)=>{if(payload?.type==='full-reload')return send({type:'custom',event:'fpl:saved-reload',data:{}});return send(payload,...rest)};
     },transformIndexHtml(){return [{tag:'script',attrs:{type:'module',src:'/__source_dev/client.mjs'},injectTo:'head'}]},
     resolveId(id){if(id==='/__source_dev/client.mjs')return '\0fpl-source-dev'},load(id){if(id==='\0fpl-source-dev')return developmentClient()},
@@ -158,8 +172,13 @@ export async function startSourceDevelopment(options={}){
 function developmentClient(){return `
 let reloading=false;
 const message=text=>{let p=document.getElementById('fpl-source-update');if(!p){p=document.createElement('p');p.id='fpl-source-update';p.setAttribute('role','status');Object.assign(p.style,{position:'fixed',bottom:'16px',left:'16px',zIndex:'100000',padding:'12px 16px',borderRadius:'12px',background:'var(--surface,#fff)',color:'var(--text,#333)',boxShadow:'0 4px 24px #0002'});document.body.append(p)}p.textContent=text;};
-import.meta.hot?.on('fpl:backend-update',s=>{if(s.state==='updated'){window.dispatchEvent(new Event('fpl:media-source-ready'));message('已更新，当前内容已保留');setTimeout(()=>document.getElementById('fpl-source-update')?.remove(),3000)}else if(['waiting','start-unconfirmed','build-failed'].includes(s.state))message('更新尚未完成，当前页面继续保留');else if(s.state==='saving')message('正在保存并更新，请稍候…')});
-import.meta.hot?.on('fpl:saved-reload',async()=>{if(reloading)return;reloading=true;try{const r=await fetch('/v1/auth/me');if(r.status===401){location.reload();return}if(!r.ok)throw Error('账号暂不可核对');const me=await r.json(),q={scope:JSON.stringify(['dsh-visual-workshop',me.user.id]),pending:[]};window.dispatchEvent(new CustomEvent('fpl:close-editor-session',{detail:q}));if(!q.pending.length)throw Error('没有可确认的保存入口');await Promise.all(q.pending);location.reload()}catch{reloading=false;message('新界面已就绪，请先完成当前编辑再刷新')}});
+import.meta.hot?.on('fpl:backend-update',s=>{
+ if(s.state==='updated'){
+  document.getElementById('fpl-source-update')?.remove();
+  window.dispatchEvent(new Event('fpl:media-source-ready'));
+ }else if(s.state==='start-unconfirmed')message('工坊正在重新连接，请稍后再保存。');
+});
+import.meta.hot?.on('fpl:saved-reload',async()=>{if(reloading)return;reloading=true;try{const r=await fetch('/v1/auth/me');if(r.status===401){location.reload();return}if(!r.ok)throw Error('账号暂不可核对');const me=await r.json(),q={scope:JSON.stringify(['dsh-visual-workshop',me.user.id]),pending:[]};window.dispatchEvent(new CustomEvent('fpl:close-editor-session',{detail:q}));if(!q.pending.length)throw Error('没有可确认的保存入口');await Promise.all(q.pending);location.reload()}catch{reloading=false;message('请先保存手头的修改，再刷新页面。')}});
 `}
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const args=process.argv.slice(2),options={};for(let i=0;i<args.length;i++){if(args[i]==='--desktop')options.desktop=true;else if(args[i]==='--runtime')options.manifest=args[++i];else if(args[i]==='--port')options.port=Number(args[++i]);else if(args[i]==='--core-root')options.coreRoot=args[++i];else throw Error('用法: node scripts/source-development.mjs [--desktop] [--runtime <私有配置>] [--port <热开发端口>] [--core-root <Core源码>]')}

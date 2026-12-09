@@ -125,7 +125,7 @@ func PrepareExecution(project, task string, selection protocol.GenerationModel, 
 	}
 	parameters := map[string]any{}
 	for field, value := range arguments {
-		if !explicit[field] || value == nil || slices.Contains([]string{"kind", "model_id", "prompt", "canvas_node_id", "expected_canvas_revision"}, field) {
+		if !explicit[field] || value == nil || slices.Contains([]string{"kind", "model_id", "prompt", "canvas_node_id", "expected_canvas_revision", "omitted_asset_ids"}, field) {
 			continue
 		}
 		if field == "workflow_parameters" {

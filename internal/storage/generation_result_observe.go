@@ -171,7 +171,7 @@ func (s *GenerationResults) Observe(ctx context.Context, subject generationrun.S
 			next = "cancelled"
 		case confirmed && task.Outcome.Status == "failed":
 			next = "failed"
-			message = "Core 已确认生成失败"
+			message = task.Outcome.Error.PublicMessage()
 		case confirmed && task.Outcome.Status == "completed":
 			next = "processing"
 			url = "core:" + task.ID

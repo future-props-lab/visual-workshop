@@ -34,13 +34,13 @@ export function VideoReferenceStrip({
     action: "upload" | "project";
   }>();
   const [taskDialog, setTaskDialog] = useState<{ edge?: VisualCanvasEdge }>();
-  const referenceMode = c.videoMode === "reference";
-  const frameMode = c.videoMode === "image" || c.videoMode === "frames";
+  const referenceMode = c.kind === "image" || c.videoMode === "reference";
+  const frameMode = c.kind === "video" && (c.videoMode === "image" || c.videoMode === "frames");
   const supportsReferenceMode =
     !c.videoCapabilities?.supported_modes ||
     c.videoCapabilities.supported_modes.includes("reference");
   const frameActive = (frame: Frame) =>
-    frame === "first" ? frameMode : c.videoMode === "frames";
+    frame === "first" ? frameMode : c.kind === "video" && c.videoMode === "frames";
   const frameValue = (frame: Frame) => {
     const manual = frame === "first" ? c.firstFrame : c.lastFrame;
     const effective = frame === "first" ? c.effectiveFirstFrame : c.effectiveLastFrame;
@@ -66,7 +66,7 @@ export function VideoReferenceStrip({
     changeFrame(frame, []);
   };
   const selections = {
-    image: c.references,
+    image: c.kind === "image" ? c.imageReference : c.references,
     video: c.videoReferences,
     audio: c.audioReferences,
   };
@@ -83,13 +83,13 @@ export function VideoReferenceStrip({
     audio: "参考音频",
   };
   const setters = {
-    image: c.setReferences,
+    image: c.kind === "image" ? c.setImageReference : c.setReferences,
     video: c.setVideoReferences,
     audio: c.setAudioReferences,
   };
   const ids = (kind: Media) =>
     kind === "image"
-      ? c.imageReferences.filter(id => !(
+      ? (c.kind === "image" ? orderedReferenceIds(c.imageReference, c.linkedAssetIds.image) : c.imageReferences).filter(id => !(
           frameMode && c.framesOnly && c.linkedAssetIds.image.includes(id) && !c.references.includes(id)
         ))
       : orderedReferenceIds(selections[kind], c.linkedAssetIds[kind]);
@@ -105,7 +105,7 @@ export function VideoReferenceStrip({
     design?: import("./useReferenceUploads").DesignReference,
   ) => {
     setters[kind](next);
-    const activate = c.videoMode === "text" && next.length > 0;
+    const activate = c.kind === "video" && c.videoMode === "text" && next.length > 0;
     if (activate) c.setVideoMode("reference");
     const subjects = c.referenceSubjects;
     c.persistDraft(
@@ -154,11 +154,17 @@ export function VideoReferenceStrip({
       ids(kind).length > 0 ||
         (!frameMode && (referenceMode || supportsReferenceMode) && c.referenceLimits[kind] > 0),
   );
-  const unavailableReason = (kind: Media, index: number, mime: string) => {
+  const toggleParticipation = (id: string) => {
+    c.setOmittedAssetIds(current => current.includes(id)
+      ? current.filter(assetId => assetId !== id)
+      : [...current, id]);
+  };
+  const unavailableReason = (kind: Media, id: string, mime: string) => {
     if (!referenceMode) return "当前生成模式不使用此参考素材";
     const max = c.referenceLimits[kind] ?? 0;
     if (max <= 0) return "当前模型不支持此类参考素材";
-    if (index >= max) return `超过当前模型的 ${max} 个参考素材上限`;
+    // Count overflow requires manual confirmation; never auto-pick first N.
+    if (c.omittedAssetIds.includes(id)) return "这次不用";
     const accepted = (c.workflowCapabilities ?? c.videoCapabilities)?.reference_mime_types?.[kind];
     if (accepted?.length && !accepted.includes(mime)) return "当前模型不支持此素材格式";
   };
@@ -249,6 +255,7 @@ export function VideoReferenceStrip({
                 </Menu.Content>
               </Menu.Portal>
             </Menu.Root>
+            <span role="status">{(["image", "audio", "video"] as Media[]).filter(kind => ids(kind).length || c.referenceLimits[kind] > 0).map(kind => `${{image:"图",audio:"音频",video:"视频"}[kind]} ${c.participation.counts[kind] ?? 0}/${c.referenceLimits[kind] ?? 0}`).join(" · ")}</span>
             {expandControl}
           </div>
           <div
@@ -275,6 +282,7 @@ export function VideoReferenceStrip({
                 max={c.referenceLimits.image > (frame === "first" ? 0 : 1) ? 1 : 0}
                 itemUnavailableReason={(file) => {
                   if (!frameActive(frame)) return "当前生成模式不使用此画面";
+                  if (c.omittedAssetIds.includes(file.id)) return "这次不用";
                   if (c.referenceLimits.image <= (frame === "first" ? 0 : 1)) return "超过当前模型的图片数量上限";
                   const accepted = c.videoCapabilities?.reference_mime_types?.image;
                   if (accepted?.length && !accepted.includes(file.mime_type)) return "当前模型不支持此素材格式";
@@ -289,6 +297,9 @@ export function VideoReferenceStrip({
                   <span className="reference-media-caption" title={titleFor(file.id)}>{frameLabels[frame]}</span>
                   <ReferenceAssetDetails
                     title={titleFor(file.id)}
+                    omitted={c.omittedAssetIds.includes(file.id)}
+                    onToggleUse={frameActive(frame) && c.referenceLimits.image > (frame === "first" ? 0 : 1)
+                      ? () => toggleParticipation(file.id) : undefined}
                     onRemove={() => removeFrame(frame)}
                     onReplace={frameActive(frame) &&
                       c.referenceLimits.image > (frame === "first" ? 0 : 1) &&
@@ -315,7 +326,7 @@ export function VideoReferenceStrip({
                 max={c.referenceLimits[kind] ?? 0}
                 multiple
                 disabled={!referenceMode && (frameMode || ids(kind).length > 0 || !supportsReferenceMode)}
-                itemUnavailableReason={(file, index) => unavailableReason(kind, index, file.mime_type)}
+                itemUnavailableReason={file => unavailableReason(kind, file.id, file.mime_type)}
                 excludedAssetIds={c.excludedAssetIds}
                 addRequest={request?.kind === kind ? request : undefined}
                 onFilesLoaded={c.rememberPromptFiles}
@@ -357,6 +368,9 @@ export function VideoReferenceStrip({
                       )}
                       <ReferenceAssetDetails
                         title={titleFor(file.id)}
+                        omitted={c.omittedAssetIds.includes(file.id)}
+                        onToggleUse={referenceMode && c.referenceLimits[kind] > 0
+                          ? () => toggleParticipation(file.id) : undefined}
                         input={input}
                         subject={value ? subjectLabel(value) : undefined}
                         order={kind === "image" ? order : undefined}
@@ -416,6 +430,7 @@ export function VideoReferenceStrip({
                 </span>
               ))}
           </div>
+          {c.participation.error && <p role="alert">{c.participation.error}</p>}
           {taskDialog && c.referenceContext && c.canvasNodeId && (
             <TaskOutputReferenceDialog
               projectId={c.projectId}

@@ -57,4 +57,4 @@ func (a GenerationOptions) Install(mux *http.ServeMux) {
 	}))
 }
 
-var generationOptionFields = [...]string{"id", "provider_id", "provider_name", "icon", "kind", "slug", "label", "description", "sizes", "max_reference_images", "supports_seed", "max_prompt_length", "video_capabilities", "workflow_capabilities", "reference_mime_types"}
+var generationOptionFields = [...]string{"id", "provider_id", "provider_name", "icon", "kind", "slug", "label", "description", "parameter_fields", "sizes", "max_reference_images", "supports_seed", "max_prompt_length", "video_capabilities", "workflow_capabilities", "reference_mime_types"}

@@ -4,8 +4,8 @@ export function hasReplayableInput(input: VisualNodeOutput["input_revision"]) {
   return input?.status === "complete" || input?.status === "recovered";
 }
 
-export type InputReferences = NonNullable<NonNullable<VisualCanvasGenerationDraft["prompt_versions"]>[number]["references"]>;
-export const referenceFields = ["mode", "reference_asset_id", "reference_asset_ids", "first_frame_asset_id", "last_frame_asset_id", "audio_asset_ids", "video_asset_ids", "design_references", "reference_subjects", "reference_order", "prompt_reference_names"] as const;
+export type InputReferences = NonNullable<NonNullable<VisualCanvasGenerationDraft["prompt_versions"]>[number]["references"]> & { omitted_asset_ids?: string[] };
+export const referenceFields = ["omitted_asset_ids", "mode", "reference_asset_id", "reference_asset_ids", "first_frame_asset_id", "last_frame_asset_id", "audio_asset_ids", "video_asset_ids", "design_references", "reference_subjects", "reference_order", "prompt_reference_names"] as const;
 
 export function emptyReferences(mode: InputReferences["mode"] = null): InputReferences {
   return { mode, reference_asset_id: null, reference_asset_ids: [], first_frame_asset_id: null,
@@ -21,7 +21,7 @@ export function captureReferences(draft: VisualCanvasGenerationDraft | null | un
 
 export function referenceDraftPatch(refs: InputReferences, kind: "image" | "video" | "audio") {
   const fields: readonly string[] = kind === "video" ? referenceFields : kind === "image"
-    ? ["reference_asset_id", "reference_asset_ids", "prompt_reference_names"] : ["mode", "reference_asset_ids"];
+    ? ["omitted_asset_ids", "reference_asset_id", "reference_asset_ids", "prompt_reference_names"] : ["omitted_asset_ids", "mode", "reference_asset_ids"];
   return Object.fromEntries(fields.flatMap(key => {
     const value = (refs as Record<string, unknown>)[key];
     return value !== undefined && (key !== "mode" || value != null) ? [[key, structuredClone(value)]] : [];

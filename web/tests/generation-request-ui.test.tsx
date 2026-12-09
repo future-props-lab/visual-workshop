@@ -99,3 +99,12 @@ it("retains a lost canvas callback warning after receipt recovery without replay
  await click("核对原请求");expect(host.textContent).toContain("节点关联保存仍未确认");expect(ports.accepted).toHaveBeenCalledTimes(1);expect(ports.post).toHaveBeenCalledTimes(1);expect(ports.get).not.toHaveBeenCalled();
  ports.accepted.mockReset();
 });
+it.each([false, true])("shows structured field validation details without resubmitting (batch=%s)",async batch=>{
+ const post=batch?ports.batch:ports.post;
+ post.mockRejectedValue(new ApiError("请求失败，请稍后重试",{code:"generation_request_not_admitted",detail:[{loc:["body","duration"],msg:"必须在4至15秒之间",input:"private-value"}]},422));
+ await render("owner",batch);await click("生成");
+ expect(host.textContent).toContain("duration：必须在4至15秒之间");
+ expect(host.textContent).not.toContain("private-value");
+ expect(post).toHaveBeenCalledTimes(1);expect(ports.get).not.toHaveBeenCalled();
+ expect(host.querySelector('[aria-label="核对原生成请求"]')).toBeNull();
+});

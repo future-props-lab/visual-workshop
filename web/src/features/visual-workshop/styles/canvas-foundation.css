@@ -249,13 +249,13 @@
 .custom-select.video-composer-model .custom-select-menu > button {
   position: relative;
   flex: none;
-  min-height: 44px;
-  padding: 6px 32px 6px 8px;
+  min-height: 50px;
+  padding: 8px 34px 8px 10px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  gap: 1px;
+  gap: 4px;
   border: 0;
   background: transparent;
   text-align: left;
@@ -290,7 +290,7 @@
   display: block;
   width: 100%;
   overflow: hidden;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 550;
   line-height: 1.35;
   text-overflow: ellipsis;
@@ -298,9 +298,10 @@
 }
 
 .custom-select.video-composer-model .custom-select-menu > button > span > :is(svg, img) {
-  width: 15px;
-  height: 15px;
-  margin-right: 7px;
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-right: 8px;
   vertical-align: -3px;
   flex: none;
 }
@@ -309,10 +310,10 @@
   display: block;
   width: 100%;
   max-width: none;
-  padding-left: 22px;
+  padding-left: 0;
   overflow: hidden;
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 11px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

@@ -119,3 +119,30 @@ it("removes an unavailable card reference while preserving other inputs and refu
   expect(nodes[0]).toEqual(node());
   expect(() => replaceOutdatedDesignReferences([], [], [{ ...issue, replacement: null }])).toThrow("镜头引用已改变");
 });
+
+
+it("retries a transport failure from the visible save action with the same draft and CAS", async () => {
+  await act(async () => root.render(<QueryClientProvider client={client}><Harness /></QueryClientProvider>));
+  api.save.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+  await act(async () => { persistence.replaceNodes(nodes => nodes.map(n => ({ ...n, title: "pending draft" })), true); });
+  await flush();
+  expect(persistence.saveState).toBe("error");
+  await act(async () => button("重试保存").click()); await flush();
+  expect(api.save).toHaveBeenCalledTimes(2);
+  expect(api.save.mock.calls[1][2]).toBe(7);
+  expect(persistence.saveState).toBe("saved");
+  expect(persistence.readCanvas().nodes[0].title).toBe("pending draft");
+});
+
+it("retains an unknown transport result as a CAS conflict instead of overwriting a newer server canvas", async () => {
+  await act(async () => root.render(<QueryClientProvider client={client}><Harness /></QueryClientProvider>));
+  api.save.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+  await act(async () => { persistence.replaceNodes(nodes => nodes.map(n => ({ ...n, title: "pending draft" })), true); });
+  await flush();
+  api.save.mockRejectedValueOnce(new ApiError("并发更新", { code: "canvas_revision_conflict", current: { ...loaded, revision: 9 } }, 409));
+  await act(async () => { await expect(persistence.prepareCanvasForAgent()).rejects.toThrow("保存冲突"); });
+  expect(api.save).toHaveBeenCalledTimes(2);
+  expect(api.save.mock.calls[1][2]).toBe(7);
+  expect(persistence.conflict?.revision).toBe(9);
+  expect(persistence.readCanvas().nodes[0].title).toBe("pending draft");
+});

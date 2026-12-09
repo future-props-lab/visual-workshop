@@ -1,3 +1,5 @@
+import { VideoReferenceStrip } from "./VideoReferenceStrip";
+import { DeclaredModelParameters } from "./DeclaredModelParameters";
 import { ProjectReferenceIssues } from "./ProjectReferenceIssues";
 import { Image, Sparkles, Video, X } from "lucide-react";
 import { GenerationSpinner } from "./GenerationActivity";
@@ -172,7 +174,7 @@ export function StandardGenerationDrawer({
                   }))}
                 />
               </label>
-              {selectedModel?.supports_seed !== false && (
+              {selectedModel?.supports_seed === true && (
                 <label>
                   <span>种子（可选）</span>
                   <input
@@ -185,25 +187,11 @@ export function StandardGenerationDrawer({
                 </label>
               )}
             </div>
-            <ProjectMediaPicker
-              dropTargetKey={controller.canvasNodeId}
-              registerImage={
-                controller.referenceContext?.registerReferenceImage
-              }
-              excludedAssetIds={controller.excludedAssetIds}
-              projectId={projectId}
-              label="参考图片（可选）"
-              multiple={(selectedModel?.max_reference_images ?? 1) > 1}
-              max={selectedModel?.max_reference_images ?? 1}
-              value={imageReference}
-              onChange={setImageReference}
-              onReorder={controller.reorderImages}
-              onFilesLoaded={rememberPromptFiles}
-            />
+            <VideoReferenceStrip controller={controller} modeControl={<span>输入素材</span>} expandControl={null} />
           </>
         ) : (
           <>
-            <div className="generation-form-grid generation-form-grid-three">
+            {controller.selectedModel?.parameter_fields ? <DeclaredModelParameters fields={controller.declaredFields} values={controller.modelParameters} onChange={controller.setModelParameters} /> : <div className="generation-form-grid generation-form-grid-three">
               <label>
                 <span>时长</span>
                 <CustomSelect
@@ -249,14 +237,14 @@ export function StandardGenerationDrawer({
                 </label>
               )}
             </div>
+            }
             <fieldset className="generation-mode-options">
               <legend>输入方式</legend>
               {(["text", "image", "frames", "reference"] as const)
                 .filter(
                   (value) =>
-                    !workflowCapabilities ||
-                    value === "text" ||
-                    value === "reference",
+                    (workflowCapabilities ? value === "text" || value === "reference" :
+                      controller.videoCapabilities?.supported_modes?.includes(value === "image" ? "frames" : value) === true),
                 )
                 .map((value) => (
                   <button
@@ -276,114 +264,8 @@ export function StandardGenerationDrawer({
                   </button>
                 ))}
             </fieldset>
-            {videoMode === "image" ? (
-              <ProjectMediaPicker
-                dropTargetKey={controller.canvasNodeId}
-                registerImage={
-                  controller.referenceContext?.registerReferenceImage
-                }
-                excludedAssetIds={controller.excludedAssetIds}
-                projectId={projectId}
-                label="起始画面（必选）"
-                value={firstFrame}
-                onChange={setFirstFrame}
-                onFilesLoaded={rememberPromptFiles}
-              />
-            ) : null}
-            {videoMode === "frames" ? (
-              <>
-                <ProjectMediaPicker
-                  dropTargetKey={controller.canvasNodeId}
-                  registerImage={
-                    controller.referenceContext?.registerReferenceImage
-                  }
-                  excludedAssetIds={controller.excludedAssetIds}
-                  projectId={projectId}
-                  label="首帧（必选）"
-                  value={firstFrame}
-                  onChange={setFirstFrame}
-                  onFilesLoaded={rememberPromptFiles}
-                />
-                <ProjectMediaPicker
-                  dropTargetKey={controller.canvasNodeId}
-                  registerImage={
-                    controller.referenceContext?.registerReferenceImage
-                  }
-                  excludedAssetIds={controller.excludedAssetIds}
-                  projectId={projectId}
-                  label="尾帧（可选）"
-                  value={lastFrame}
-                  onChange={setLastFrame}
-                  onFilesLoaded={rememberPromptFiles}
-                />
-              </>
-            ) : null}
-            {videoMode === "reference" ? (
-              <>
-                <ProjectMediaPicker
-                  dropTargetKey={controller.canvasNodeId}
-                  registerImage={
-                    controller.referenceContext?.registerReferenceImage
-                  }
-                  excludedAssetIds={controller.excludedAssetIds}
-                  projectId={projectId}
-                  label="参考图片"
-                  value={references}
-                  multiple
-                  max={referenceLimits.image}
-                  onChange={(next, design) => {
-                    setReferences(next);
-                    if (design)
-                      controller.persistDraft(
-                        {
-                          reference_asset_ids: next,
-                          design_references: [
-                            ...controller.designReferences.filter(
-                              (item) => item.asset_id !== design.asset_id,
-                            ),
-                            design,
-                          ],
-                        },
-                        true,
-                      );
-                  }}
-                  onFilesLoaded={rememberPromptFiles}
-                />
-                {(referenceLimits.video > 0 || videoReferences.length > 0) && (
-                  <ProjectMediaPicker
-                    dropTargetKey={controller.canvasNodeId}
-                    registerImage={
-                      controller.referenceContext?.registerReferenceImage
-                    }
-                    excludedAssetIds={controller.excludedAssetIds}
-                    projectId={projectId}
-                    label="参考视频"
-                    kind="video"
-                    value={videoReferences}
-                    multiple
-                    max={referenceLimits.video}
-                    onChange={setVideoReferences}
-                    onFilesLoaded={rememberPromptFiles}
-                  />
-                )}
-                <ProjectMediaPicker
-                  dropTargetKey={controller.canvasNodeId}
-                  registerImage={
-                    controller.referenceContext?.registerReferenceImage
-                  }
-                  excludedAssetIds={controller.excludedAssetIds}
-                  projectId={projectId}
-                  label="参考音频"
-                  kind="audio"
-                  value={audioReferences}
-                  multiple
-                  max={referenceLimits.audio}
-                  onChange={setAudioReferences}
-                  onFilesLoaded={rememberPromptFiles}
-                />
-              </>
-            ) : null}
-            {!workflowCapabilities && (
+            <VideoReferenceStrip controller={controller} modeControl={<span>输入素材</span>} expandControl={null} />
+            {!workflowCapabilities && !controller.selectedModel?.parameter_fields && controller.videoCapabilities && (
               <div className="generation-switches">
                 <label>
                   <input

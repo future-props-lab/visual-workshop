@@ -124,6 +124,7 @@ func NormalizeInputVersions(raw json.RawMessage, current Canvas) (CanvasInput, e
 				return CanvasInput{}, err
 			}
 			for _, field := range fields {
+				if field == "omitted_asset_ids" && len(refs[field]) == 0 { delete(draft,field); continue }
 				if field == "mode" && string(refs[field]) == "null" {
 					continue
 				}

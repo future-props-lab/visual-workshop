@@ -18,10 +18,12 @@ core_source = metadata["tool"]["uv"]["sources"]["fpl-core"]["path"]
 provider = (root / core_source).resolve()
 ui_source = json.loads((root / "web/package.json").read_text())["dependencies"]["@fpl/core-ui"]
 ui = (root / "web" / ui_source.removeprefix("file:")).resolve()
+errors_source = json.loads((root / "web/package.json").read_text())["dependencies"]["@fpl/http-errors"]
+errors = (root / "web" / errors_source.removeprefix("file:")).resolve()
 overrides = {name: (root / name).read_bytes().replace(core_source.encode(), b"vendor/fpl-core")
              for name in ["pyproject.toml", "uv.lock"]}
 for name in ["web/package.json", "web/pnpm-lock.yaml"]:
-    overrides[name] = (root / name).read_bytes().replace(ui_source.encode(), b"file:../vendor/core-ui")
+    overrides[name] = (root / name).read_bytes().replace(ui_source.encode(), b"file:../vendor/core-ui").replace(errors_source.encode(), b"file:../vendor/http-errors")
 
 def add_bytes(archive, name, data):
     info = tarfile.TarInfo("visual-workshop/" + name)
@@ -72,14 +74,19 @@ with tarfile.open(target, "w:gz") as archive:
             else:
                 archive.add(path, arcname="visual-workshop/" + relative, recursive=False)
     for directory, prefix, names in [
+        (errors, "vendor/http-errors", ["package.json", "index.js", "index.d.ts"]),
         (provider, "vendor/fpl-core", ["pyproject.toml", "dsh_core_worker", "fpl_core"]),
-        (ui, "vendor/core-ui", ["package.json", "index.d.ts", "files.d.ts", "shell.d.ts", "shell.css", "assistant-ui.d.ts", "styles", "types", "dist"]),
+        (ui, "vendor/core-ui", ["package.json", "model-input.ts", "index.d.ts", "files.d.ts", "shell.d.ts", "shell.css", "assistant-ui.d.ts", "styles", "types", "dist"]),
     ]:
         for name in names:
             item = directory / name
             for path in [item] if item.is_file() else item.rglob("*"):
                 if path.is_file() and "__pycache__" not in path.parts and not path.name.endswith(".pyc"):
-                    archive.add(path, arcname="visual-workshop/" + prefix + "/" + str(path.relative_to(directory)), recursive=False)
+                    relative = str(path.relative_to(directory))
+                    if prefix == "vendor/core-ui" and relative == "package.json":
+                        add_bytes(archive, prefix + "/" + relative, path.read_bytes().replace(b"file:../js/sdk/http-errors", b"file:../http-errors"))
+                    else:
+                        archive.add(path, arcname="visual-workshop/" + prefix + "/" + relative, recursive=False)
     for path in (root / ".runtime/web").rglob("*"):
         if path.is_file():
             archive.add(

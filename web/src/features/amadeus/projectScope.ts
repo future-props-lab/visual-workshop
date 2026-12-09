@@ -1,8 +1,8 @@
 import { fetchApiJson } from "@platform/api/client";
 import type { Context } from "./protocol";
 
-import {workshopProjects} from "@fpl/core-ui/assistant-model";
-export {workshopProjects} from "@fpl/core-ui/assistant-model";
+import {workshopProjects} from "./projectCatalog";
+export {workshopProjects} from "./projectCatalog";
 
 type Workshop = (typeof workshopProjects)[number];
 export type ProjectReference = {

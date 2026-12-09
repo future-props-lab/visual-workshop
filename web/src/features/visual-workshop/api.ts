@@ -1,3 +1,4 @@
+import type { Field } from "@features/models/generation/modelInput";
 import { type TransferOptions } from "@platform/api/transfer";
 import { getMe } from "@features/accounts/api";
 import { ProjectUploadRecovery } from "@features/files/projectUploadRecovery";
@@ -27,18 +28,24 @@ export type VisualCanvasEdge = Omit<CanvasEdgeContract, "binding" | "purpose"> &
 export type VisualNodeOutput = components["schemas"]["VisualNodeOutputOut"];
 export type VisualMaterialCategory =
   components["schemas"]["VisualMaterialCategory"];
+type ModelDraftExtras = {
+  model_parameter_memory?: Record<string, Record<string, unknown>>;
+  omitted_asset_ids?: string[];
+  model_parameters?: Record<string, unknown>;
+};
 export type VisualCanvasImageGenerationDraft =
-  components["schemas"]["VisualCanvasImageGenerationDraft"];
+  components["schemas"]["VisualCanvasImageGenerationDraft"] & ModelDraftExtras;
 export type VisualCanvasVideoGenerationDraft =
-  components["schemas"]["VisualCanvasVideoGenerationDraft"];
+  components["schemas"]["VisualCanvasVideoGenerationDraft"] & ModelDraftExtras;
 export type VisualCanvasAudioGenerationDraft =
-  components["schemas"]["VisualCanvasAudioGenerationDraft"];
+  components["schemas"]["VisualCanvasAudioGenerationDraft"] & ModelDraftExtras;
 export type VisualCanvasGenerationDraft =
   | VisualCanvasImageGenerationDraft
   | VisualCanvasVideoGenerationDraft
   | VisualCanvasAudioGenerationDraft;
 export type GenerationModelOption =
   components["schemas"]["GenerationModelOptionOut"] & {
+    parameter_fields?: Record<string, Field> | null;
     provider_kind?: string;
     icon?: string;
   };
@@ -52,13 +59,13 @@ export type GenerationBatch = components["schemas"]["GenerationBatchOut"];
 export type GenerationBatchList =
   components["schemas"]["GenerationBatchListOut"];
 export type ImageGenerationBatchInput =
-  components["schemas"]["ImageGenerationBatchCreateIn"];
+  components["schemas"]["ImageGenerationBatchCreateIn"] & { omitted_asset_ids?: string[] };
 export type ImageCompositionInput =
   components["schemas"]["ImageCompositionCreateIn"];
 export type ImageGenerationTaskInput =
-  components["schemas"]["ImageGenerationTaskCreateIn"];
+  components["schemas"]["ImageGenerationTaskCreateIn"] & { omitted_asset_ids?: string[] };
 export type VideoGenerationTaskInput =
-  components["schemas"]["VideoGenerationTaskCreateIn"];
+  Omit<components["schemas"]["VideoGenerationTaskCreateIn"], "duration"> & { duration?: number; model_parameters?: Record<string, unknown>; omitted_asset_ids?: string[] };
 export type AudioGenerationTaskInput =
   components["schemas"]["AudioGenerationTaskCreateIn"];
 export type GenerationTaskInput =
@@ -288,16 +295,11 @@ export async function createGenerationTask(
   operationId: string,
 ) {
   if (typeof operationId !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(operationId)) throw new Error("生成请求编号无效。");
-  return unwrap(
-    await api.POST(
-      "/v1/visual-workshop/projects/{project_id}/generation-tasks",
-      {
-        params: { path: { project_id: projectId } },
-        headers: { "X-FPL-Operation-ID": operationId },
-        body,
-      },
-    ),
-  );
+  return fetchApiJson<GenerationTask>(`/v1/visual-workshop/projects/${encodeURIComponent(projectId)}/generation-tasks`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-FPL-Operation-ID": operationId },
+    body: JSON.stringify(body),
+  });
 }
 
 export async function createGenerationBatch(

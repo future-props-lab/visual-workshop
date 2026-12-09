@@ -1,3 +1,4 @@
+import { VideoReferenceStrip } from "./VideoReferenceStrip";
 import { GenerationRequestControls } from "./generationRequestControls";
 import { InputReferenceDiff, InputPromptDiff } from "./InputDiff";
 import { ProjectReferenceIssues } from "./ProjectReferenceIssues";
@@ -98,37 +99,7 @@ export function CompactImageGenerationDrawer({
             </div>
           )}
           <div className="image-composer-tools">
-            <ProjectMediaPicker
-              registerImage={
-                controller.referenceContext?.registerReferenceImage
-              }
-              referenceCardIds={referenceCardIdsForInputs(controller)}
-              excludedAssetIds={controller.excludedAssetIds}
-              onDropResult={setDropNotice}
-              projectId={projectId}
-              dropTargetKey={controller.canvasNodeId}
-              multiple={(selectedModel?.max_reference_images ?? 1) > 1}
-              max={selectedModel?.max_reference_images ?? 1}
-              label="参考图片（可选）"
-              minimal={!composerExpanded}
-              uploadLast
-              value={imageReference}
-              linkedValue={linkedAssetIds.image}
-              onReorder={
-                linkedAssetIds.image.length
-                  ? undefined
-                  : controller.reorderImages
-              }
-              onChange={(value) => {
-                setImageReference(value);
-                persistDraft(
-                  { reference_asset_id: null, reference_asset_ids: value },
-                  true,
-                );
-              }}
-              onFilesLoaded={rememberPromptFiles}
-              onInvalidSelection={invalidSelection}
-            />
+            <VideoReferenceStrip controller={controller} modeControl={<span>输入素材</span>} expandControl={null} />
             {controller.layout !== "workbench" && expandControl}
           </div>
           </>}

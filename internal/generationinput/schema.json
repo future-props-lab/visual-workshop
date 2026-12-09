@@ -57,6 +57,14 @@
           "type": "array",
           "default": []
         },
+        "omitted_asset_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Omitted Asset Ids",
+          "type": "array",
+          "default": []
+        },
         "canvas_node_id": {
           "anyOf": [
             {
@@ -201,6 +209,20 @@
           "maxLength": 20000,
           "title": "Prompt",
           "type": "string"
+        },
+        "omitted_asset_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Omitted Asset Ids",
+          "type": "array",
+          "default": []
+        },
+        "model_parameters": {
+          "additionalProperties": true,
+          "title": "Model Parameters",
+          "type": "object",
+          "default": {}
         },
         "mode": {
           "default": "text",

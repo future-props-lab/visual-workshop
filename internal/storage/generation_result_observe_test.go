@@ -201,3 +201,17 @@ func TestGenerationProjectionObservationRejectsStaleScopeAndDoesNotRegressProgre
 		t.Fatal("foreign subject projected result")
 	}
 }
+
+func TestGenerationProjectionRetainsPublicModelFailureReason(t *testing.T) {
+	s, r, job, task, subject, _ := generationResultProjectionFixture(t)
+	task.Status = "failed"
+	task.Outcome = &protocol.TaskOutcome{Status: "failed", Error: &protocol.TaskError{Code: "upstream_rejected", Message: "模型参数未通过校验：seconds must be 4 to 15"}, RecordedAt: 2}
+	job = saveConfirmedResult(t, r, job, task)
+	if err := r.Observe(context.Background(), subject, job, task); err != nil {
+		t.Fatal(err)
+	}
+	state, _, text := resultState(t, s, job)
+	if state != "failed" || !strings.Contains(text, "seconds must be 4 to 15") {
+		t.Fatal(state, text)
+	}
+}

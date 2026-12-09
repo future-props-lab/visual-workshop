@@ -50,3 +50,16 @@ func TestMediaDraftPureRulesMatchOriginalPython(t *testing.T) {
 		})
 	}
 }
+
+func TestModelParameterHistoryAndMaterialParticipationSurviveDraftProjection(t *testing.T) {
+	raw := json.RawMessage(`{"model_id":"model","prompt":"test","mode":"reference","model_parameter_memory":{"p:model:a":{"width":1024,"duration":6},"p:model:b":{"resolution":"768p竖","workflow_mode":"高质模式"}},"model_parameters":{"resolution":"768p竖"},"omitted_asset_ids":["video"]}`)
+	value, err := NormalizeMediaDraft("video", raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var restored map[string]json.RawMessage
+	json.Unmarshal(value, &restored)
+	if len(restored["model_parameter_memory"]) == 0 || len(restored["model_parameters"]) == 0 || string(restored["omitted_asset_ids"]) != `["video"]` {
+		t.Fatal(string(value))
+	}
+}

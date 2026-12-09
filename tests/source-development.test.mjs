@@ -1,5 +1,20 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {applySavedDevelopmentUpdate,goSourceFile,trustedDevelopmentRequest,desktopProcessRunning} from '../scripts/source-development.mjs';
+import {applySavedDevelopmentUpdate,goSourceFile,trustedDevelopmentRequest,desktopProcessRunning,localBrandAssets,sourceBuildMatches} from '../scripts/source-development.mjs';
+import {createHash} from 'node:crypto';
+import {mkdtemp,mkdir,writeFile,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+test('startup rejects stale, unrecorded and modified binaries even with unchanged watcher bytes',async()=>{
+ const folder=await mkdtemp(join(tmpdir(),'fpl-source-build-')),binary=join(folder,'fpl-visual');
+ try{
+  await writeFile(binary,'built source');
+  assert.equal(await sourceBuildMatches(binary,'current'),false);
+  await writeFile(join(folder,'source.json'),JSON.stringify({fingerprint:'current',binarySHA256:createHash('sha256').update('built source').digest('hex')}));
+  assert.equal(await sourceBuildMatches(binary,'current'),true);
+  assert.equal(await sourceBuildMatches(binary,'changed before startup'),false);
+  await writeFile(binary,'replaced binary');assert.equal(await sourceBuildMatches(binary,'current'),false);
+ }finally{await rm(folder,{recursive:true,force:true})}
+});
 test('build finishes before saved stop and activation; no candidate before a confirmed stop',async()=>{
  const calls=[];assert.equal(await applySavedDevelopmentUpdate({build:async()=>{calls.push('build');return 'candidate'},stop:async()=>{calls.push('stop');return{running:false}},resume:async()=>calls.push('resume'),activate:async c=>calls.push(c)}),'updated');assert.deepEqual(calls,['build','stop','candidate']);
 });
@@ -12,3 +27,26 @@ test('source updates exclude runtime, private data and frontend-only files',()=>
 test('the development proxy rejects other origins, hosts and cross-site clients',()=>{const origin='http://127.0.0.1:19760';assert.equal(trustedDevelopmentRequest({headers:{host:'127.0.0.1:19760',origin}},origin),true);for(const headers of [{host:'evil.example:19760'},{host:'127.0.0.1:19760',origin:'https://evil.example'},{host:'127.0.0.1:19760','sec-fetch-site':'cross-site'}])assert.equal(trustedDevelopmentRequest({headers},origin),false)});
 
 test('a force-quit desktop can reopen even though exitCode is null',()=>{assert.equal(desktopProcessRunning({exitCode:null,signalCode:'SIGKILL'}),false);assert.equal(desktopProcessRunning({exitCode:null,signalCode:null}),true);assert.equal(desktopProcessRunning({exitCode:0,signalCode:null}),false);assert.equal(desktopProcessRunning(undefined),false)});
+
+test('source branding serves installed product marks and Core characters without a built backend',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'fpl-brand-'));
+ try{
+  for(const owner of ['core','product'])await mkdir(join(root,owner,'.runtime/assets/brand/home'),{recursive:true});
+  await writeFile(join(root,'product/.runtime/assets/brand/visual-workshop-mark.png'),'product mark');
+  await writeFile(join(root,'core/.runtime/assets/brand/home/kurisu-idle.png'),'Core character');
+  const middleware=localBrandAssets(join(root,'core'),join(root,'product'));
+  async function request(url,method='GET'){
+   const response={statusCode:200,headers:{},setHeader(k,v){this.headers[k]=v},end(body){this.body=body}};
+   await middleware({url,method},response,error=>{if(error)throw error;response.next=true});return response;
+  }
+  const mark=await request('/brand/visual-workshop-mark.png?v=1');
+  assert.equal(mark.body.toString(),'product mark');assert.equal(mark.headers['Content-Type'],'image/png');
+  const character=await request('/core-assets/brand/home/kurisu-idle.png');
+  assert.equal(character.body.toString(),'Core character');assert.equal(character.headers['Content-Type'],'image/png');
+  assert.equal((await request('/core-assets/brand/home/kurisu-idle.png','HEAD')).body,undefined);
+  const missing=await request('/core-assets/brand/missing.png');assert.equal(missing.statusCode,404);assert.equal(missing.next,undefined);
+  assert.equal((await request('/brand/../private.json')).statusCode,400);
+  assert.equal((await request('/brand/%2e%2e/private.json')).statusCode,400);
+  assert.equal((await request('/v1/auth/me')).next,true);
+ }finally{await rm(root,{recursive:true,force:true})}
+});

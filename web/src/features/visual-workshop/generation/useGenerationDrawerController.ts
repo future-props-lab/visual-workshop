@@ -1,10 +1,11 @@
+import { generationFields, projectParameters, parameterError, referencePolicy, modelParameterKey, type Declaration } from "@features/models/generation/modelInput";
+import { useAccountId } from "@platform/auth/AccountAccess";
 import { captureReferences, attachActiveReferences, referenceDraftPatch, type InputReferences } from "./inputVersions";
 import { useReferenceImageOrder } from "./useReferenceImageOrder";
 import { useProjectReferenceIssues } from "./useProjectReferenceIssues";
 import { useReferenceSubjectBindings } from "./useReferenceSubjectBindings";
 import { type ReferenceSubjects } from "./referenceSubjects";
 import { useGenerationSubmission } from "./useGenerationSubmission";
-import { useVideoDefaults } from "./useVideoDefaults";
 import {
   videoRequestParameters,
   numericWorkflowParameters,
@@ -83,7 +84,25 @@ export function useGenerationDrawerController({
     videoDraft?.design_references ?? [],
     referenceContext,
   );
-  const [kind, setKind] = useState<GenerationKind>(lockedKind ?? "image");
+  const accountId = useAccountId();
+  const memoryKey = JSON.stringify(["fpl:model-input", accountId, projectId, canvasNodeId ?? "generator", lockedKind ?? "shared"]);
+  const [inputMemory] = useState(() => {
+    try { const saved = JSON.parse(sessionStorage.getItem(memoryKey) ?? "{}");
+      if (!saved || typeof saved !== "object" || Array.isArray(saved)) throw Error();
+      if (saved.models != null && (typeof saved.models !== "object" || Array.isArray(saved.models))) throw Error();
+      if (saved.omitted != null && (!Array.isArray(saved.omitted) || saved.omitted.some((id: unknown) => typeof id !== "string"))) throw Error();
+      return { models: { ...(saved.models ?? {}), ...(draft?.model_parameter_memory ?? {}) } as Record<string, Record<string, unknown>>, omitted: draft?.omitted_asset_ids ?? (saved.omitted ?? []) as string[], error: "" };
+    } catch { return { models: {} as Record<string, Record<string, unknown>>, omitted: [] as string[], error: "参数草稿暂不可读，原存储已保留，请保持窗口打开并核对。" }; }
+  });
+  const [omittedAssetIds, setOmittedAssetIds] = useState<string[]>(inputMemory.omitted);
+  const [modelParameters, setModelParameters] = useState<Record<string, unknown>>(draft?.model_parameters ?? {});
+  const [parameterOwner, setParameterOwner] = useState("");
+  const [kind, setKindState] = useState<GenerationKind>(lockedKind ?? "image");
+  const setKind = (next: GenerationKind) => {
+    if (next === "image") setImageReference(uniqueAssetIds(imageReference, references, firstFrame, lastFrame, linkedAssetIds.image));
+    if (next === "video") setReferences(uniqueAssetIds(references, imageReference, firstFrame, lastFrame));
+    setKindState(next);
+  };
   const [modelId, setModelId] = useState(
     imageDraft?.model_id ?? videoDraft?.model_id ?? "",
   );
@@ -190,37 +209,9 @@ export function useGenerationDrawerController({
       videoDraft?.prompt_reference_names ??
       {},
   );
-  const selectedPromptAssetIds = useMemo(() => {
-    const linked = uniqueAssetIds(
-      linkedAssetIds.image,
-      linkedAssetIds.video,
-      linkedAssetIds.audio,
-    );
-    if (kind === "image")
-      return orderedReferenceIds(imageReference, linkedAssetIds.image);
-    if (videoMode === "image") return uniqueAssetIds(linked, firstFrame);
-    if (videoMode === "frames")
-      return uniqueAssetIds(linked, firstFrame, lastFrame);
-    if (videoMode === "reference")
-      return uniqueAssetIds(
-        imageReferences,
-        orderedReferenceIds(videoReferences, linkedAssetIds.video),
-        orderedReferenceIds(audioReferences, linkedAssetIds.audio),
-      );
-    return linked;
-  }, [
-    audioReferences,
-    imageReferences,
-    firstFrame,
-    imageReference,
-    kind,
-    lastFrame,
-    linkedAssetIds.audio,
-    linkedAssetIds.image,
-    linkedAssetIds.video,
-    videoMode,
-    videoReferences,
-  ]);
+  const selectedPromptAssetIds = useMemo(() => uniqueAssetIds(imageReference, references, firstFrame, lastFrame,
+    videoReferences, audioReferences, linkedAssetIds.image, linkedAssetIds.video, linkedAssetIds.audio),
+    [imageReference, references, firstFrame, lastFrame, videoReferences, audioReferences, linkedAssetIds]);
   const {
     promptFiles,
     rememberPromptFiles,
@@ -257,35 +248,49 @@ export function useGenerationDrawerController({
       : ratio;
   const videoOptions = videoChoices(videoCapabilities, videoFrames, resolution);
   const workflowCapabilities = selectedModel?.workflow_capabilities;
-  useVideoDefaults(
-    videoCapabilities,
-    videoDraft,
-    setResolution,
-    setRatio,
-    setVideoMode,
-    setGenerateAudio,
-  );
-  const workflowParameters = useMemo(
-    () =>
-      Object.fromEntries(
-        Object.entries({
-          ...workflowValues,
-          video_subject_to_replace: effectiveSubject,
-        })
-          .filter(([, value]) => value !== "")
-          .map(([key, value]) => [
-            key,
-            key === "video_subject_to_replace" ? value : Number(value),
-          ]),
-      ),
-    [workflowValues, effectiveSubject],
-  );
+  const workflowParameters = useMemo(() => ({
+    ...Object.fromEntries(Object.entries(workflowCapabilities?.parameters ?? {}).map(([key, spec]) => [key,
+      workflowValues[key] == null ? spec.default : workflowValues[key] === "" ? null : Number(workflowValues[key])])),
+    ...(videoCapabilities?.supports_seed ? { seed: workflowValues.seed ? Number(workflowValues.seed) : null } : {}),
+    ...(videoCapabilities?.supports_video_subject_to_replace ? { video_subject_to_replace: effectiveSubject } : {}),
+  }), [workflowValues, workflowCapabilities, videoCapabilities, effectiveSubject]);
   const referenceLimits = workflowCapabilities?.reference_limits ??
     videoCapabilities?.reference_limits ?? {
-      image: 9,
-      video: 3,
-      audio: 3,
+      image: kind === "image" ? selectedModel?.max_reference_images ?? 0 : 0,
+      video: 0,
+      audio: 0,
     };
+
+  const declaredFields = generationFields(selectedModel as Declaration | undefined);
+  const parameterIdentity = selectedModel ? modelParameterKey(selectedModel.provider_id, selectedModel.id, kind) : "";
+  const declarationSignature = JSON.stringify(declaredFields);
+  const currentParameters: Record<string, unknown> = selectedModel?.parameter_fields ? modelParameters : {
+    size, seed: seed === "" ? null : Number(seed), duration, resolution, ratio, mode: videoMode,
+    watermark, generate_audio: generateAudio, ...workflowParameters,
+  };
+  const materialIds = {
+    image: kind === "image" ? orderedReferenceIds(imageReference, linkedAssetIds.image) : videoFrames ? uniqueAssetIds(firstFrame, lastFrame, linkedAssetIds.image) : uniqueAssetIds(imageReferences, firstFrame, lastFrame),
+    audio: orderedReferenceIds(audioReferences, linkedAssetIds.audio),
+    video: orderedReferenceIds(videoReferences, linkedAssetIds.video),
+  };
+  const materialFiles = Object.entries(materialIds).flatMap(([media, ids]) => ids.map(id => ({
+    id, mime_type: promptFiles[id]?.mime_type ?? `${media}/unknown`, byte_size: promptFiles[id]?.byte_size,
+    name: promptFiles[id]?.display_name ?? id,
+  })));
+  const materialFormats = (workflowCapabilities ?? videoCapabilities)?.reference_mime_types ??
+    (kind === "image" ? { image: selectedModel?.reference_mime_types ?? [] } : undefined);
+  const effectiveLimits = kind === "video" && videoMode === "text" ? { image: 0, audio: 0, video: 0 } : videoFrames ? { ...referenceLimits, image: 2, audio: 0, video: 0 } : referenceLimits;
+  const participation = referencePolicy(materialFiles, effectiveLimits, omittedAssetIds, materialFormats,
+    workflowCapabilities?.max_reference_bytes ?? (kind === "video" ? 128 : 20) * 1024 * 1024,
+    kind === "video" ? 32 * 1024 * 1024 : undefined);
+  const activeMaterialIds = (media: string) => participation.active.filter(file => file.mime_type.startsWith(media + "/")).map(file => file.id);
+  const requestOmittedIds = materialFiles.filter(file => !participation.active.some(active => active.id === file.id)).map(file => file.id);
+  useEffect(() => {
+    if (!parameterIdentity || parameterOwner !== parameterIdentity || inputMemory.error) return;
+    inputMemory.models[parameterIdentity] = projectParameters(declaredFields, currentParameters);
+    try { sessionStorage.setItem(memoryKey, JSON.stringify({ models: inputMemory.models, omitted: omittedAssetIds })); }
+    catch { setNotice("参数草稿保存失败，当前输入仍保留，请保持窗口打开。"); }
+  }, [parameterIdentity, parameterOwner, JSON.stringify(currentParameters), JSON.stringify(omittedAssetIds), memoryKey]);
 
   const availableImageSizes = useMemo(
     () => imageSizeChoices(selectedModel?.sizes ?? []),
@@ -305,10 +310,21 @@ export function useGenerationDrawerController({
   const persistDraft = useCallback(
     (changes: Record<string, unknown> = {}, immediate = false) => {
       if (!lockedKind || !onDraftChange || restoringInput.current) return;
+      if (!changes.model_id || changes.model_id === modelId) {
+        const workflowPatch = changes.workflow_parameters && typeof changes.workflow_parameters === "object" ? changes.workflow_parameters : {};
+        const modelPatch = changes.model_parameters && typeof changes.model_parameters === "object" ? changes.model_parameters : {};
+        inputMemory.models[parameterIdentity] = projectParameters(declaredFields, { ...currentParameters, ...changes, ...workflowPatch, ...modelPatch });
+      }
+      const parameterDraft = {
+        model_parameter_memory: { ...inputMemory.models },
+        omitted_asset_ids: changes.omitted_asset_ids ?? omittedAssetIds,
+        model_parameters: changes.model_parameters ?? (selectedModel?.parameter_fields ? modelParameters : {}),
+      };
       const parsedSeed = Number(seed);
       if (lockedKind === "image") {
         publishDraft(
           {
+            ...parameterDraft,
             model_id: modelId || null,
             ...readPrompt(),
             size,
@@ -336,6 +352,7 @@ export function useGenerationDrawerController({
       const imageIds = (changes.reference_asset_ids ?? references) as string[];
       publishDraft(
         {
+          ...parameterDraft,
           model_id: modelId || null,
           ...readPrompt(),
           mode: videoMode,
@@ -403,6 +420,7 @@ export function useGenerationDrawerController({
       canvasNodeId,
       modelId,
       onDraftChange,
+      JSON.stringify(omittedAssetIds), JSON.stringify(modelParameters), declarationSignature, parameterIdentity,
       publishDraft,
       readPrompt,
       promptReferenceNames,
@@ -440,6 +458,7 @@ export function useGenerationDrawerController({
       replaceReferenceSubjects(refs.reference_subjects ?? {});
       setWorkflowValues(current => ({ ...current, video_subject_to_replace: refs.legacy_subject ?? "" }));
     } else setImageReference(refs.reference_asset_ids ?? (refs.reference_asset_id ? [refs.reference_asset_id] : []));
+    setOmittedAssetIds(refs.omitted_asset_ids ?? []);
     setPromptReferenceNames(refs.prompt_reference_names ?? {});
     inputReferences.current = refs;
     lastDraft.current = value;
@@ -448,72 +467,71 @@ export function useGenerationDrawerController({
       else onDraftChange?.(value, true);
     } finally { restoringInput.current = false; }
   };
-  const selectModel = (id: string) => {
-    const model = models.find((item) => item.id === id);
-    setModelId(id);
-    if (id === modelId) return;
-    setWorkflowValues({});
-    if (model?.video_capabilities) setGenerateAudio(true);
-    setNotice(
-      "已保留提示词与素材；请确认当前模型支持所选时长、分辨率和参考数量。",
-    );
-    const caps = model?.video_capabilities;
-    if (caps?.default_resolution) {
-      setResolution(caps.default_resolution as typeof resolution);
-      setRatio((caps.default_ratio ?? "9:16") as typeof ratio);
-      const mode = (caps.supported_modes?.[0] ?? "reference") as VideoMode;
-      setVideoMode(mode);
+  const applyModelParameters = (model: NonNullable<typeof selectedModel>, values: Record<string, unknown>) => {
+    const fields = generationFields(model as Declaration);
+    const next = projectParameters(fields, values);
+    inputMemory.models[modelParameterKey(model.provider_id, model.id, kind)] = next;
+    const caps = model.video_capabilities;
+    setModelParameters(next);
+    setDuration(Number(next.duration ?? 5));
+    // Provider-specific sizes live in model_parameters. Canvas resolution and
+    // ratio use the standard video contract, including on later autosaves.
+    if (!model.parameter_fields) {
+      setResolution(String(next.resolution ?? "720p") as typeof resolution);
+      setRatio(String(next.ratio ?? "16:9") as typeof ratio);
     }
-    if (caps?.default_duration != null) setDuration(caps.default_duration);
-    const changes: Record<string, unknown> = {
-      model_id: id,
-      ...(caps?.default_duration != null
-        ? { duration: caps.default_duration }
-        : {}),
-      ...(caps?.default_resolution
-        ? {
-            resolution: caps.default_resolution,
-            ratio: caps.default_ratio ?? "9:16",
-            mode: caps.supported_modes?.[0] ?? "reference",
-          }
-        : {}),
-      workflow_parameters: null,
-    };
-    if (model?.video_capabilities) {
-      changes.generate_audio = true;
-      if (model.video_capabilities.frames_require_adaptive_ratio && videoFrames)
-        changes.ratio = "adaptive";
-    }
-    if (
-      (model?.workflow_capabilities ||
-        caps?.supported_modes?.[0] === "reference") &&
-      (videoMode === "frames" || videoMode === "image")
-    ) {
-      const images = uniqueAssetIds(references, firstFrame, lastFrame);
-      const mode =
-        images.length ||
-        hasLinkedVideoReferences ||
-        caps?.supported_modes?.[0] === "reference"
-          ? "reference"
-          : "text";
-      setVideoMode(mode);
-      setReferences(images);
+    setGenerateAudio(next.generate_audio === true);
+    setWatermark(next.watermark === true);
+    setSize(String(next.size ?? ""));
+    setSeed(next.seed == null ? "" : String(next.seed));
+    setWorkflowValues(Object.fromEntries(Object.entries(next).filter(([key]) => key in (model.workflow_capabilities?.parameters ?? {}) || key === "seed").map(([key, value]) => [key, value == null ? "" : String(value)])));
+    const compatibleReferences = ((caps?.reference_limits.image ?? 0) > 0 && uniqueAssetIds(references, firstFrame, lastFrame, linkedAssetIds.image).length > 0) ||
+      ((caps?.reference_limits.audio ?? 0) > 0 && uniqueAssetIds(audioReferences, linkedAssetIds.audio).length > 0) ||
+      ((caps?.reference_limits.video ?? 0) > 0 && uniqueAssetIds(videoReferences, linkedAssetIds.video).length > 0);
+    const rawMode = model.parameter_fields ? (compatibleReferences ? "reference" : "text") : undefined;
+    const nextMode = (next.mode ?? rawMode ?? caps?.supported_modes?.[0] ?? (model.workflow_capabilities ? "reference" : "text")) as VideoMode;
+    if (nextMode === "reference" && (firstFrame.length || lastFrame.length)) {
+      setReferences(uniqueAssetIds(references, firstFrame, lastFrame));
       setFirstFrame([]);
       setLastFrame([]);
-      Object.assign(changes, {
-        mode,
-        reference_asset_ids: images,
-        first_frame_asset_id: null,
-        last_frame_asset_id: null,
-      });
-      if (images.length)
-        setNotice("该工作流使用图片参考，原首尾帧已放入参考图片。");
     }
-    if (model?.workflow_capabilities && duration < 4) {
-      setDuration(5);
-      changes.duration = 5;
-    }
-    persistDraft(changes, true);
+    setVideoMode(nextMode);
+    setParameterOwner(modelParameterKey(model.provider_id, model.id, kind));
+    return { ...next, mode: nextMode,
+      ...(nextMode === "reference" && (firstFrame.length || lastFrame.length) ? {
+        reference_asset_ids: uniqueAssetIds(references, firstFrame, lastFrame),
+        first_frame_asset_id: null, last_frame_asset_id: null,
+      } : {}),
+      workflow_parameters: model.workflow_capabilities ? Object.fromEntries(Object.entries(next).filter(([key]) => key in model.workflow_capabilities!.parameters)) : null };
+  };
+  const selectModel = (id: string) => {
+    const model = models.find(item => item.id === id);
+    if (!model || id === modelId) return;
+    if (parameterOwner === parameterIdentity) inputMemory.models[parameterIdentity] = projectParameters(declaredFields, currentParameters);
+    const identity = modelParameterKey(model.provider_id, id, kind);
+    const next = applyModelParameters(model, inputMemory.models[identity] ?? {});
+    setModelId(id);
+    setNotice(inputMemory.error);
+    persistDraft(model.parameter_fields ? { model_id: id, mode: next.mode, ...(next.reference_asset_ids ? { reference_asset_ids: next.reference_asset_ids, first_frame_asset_id: null, last_frame_asset_id: null } : {}), workflow_parameters: null, model_parameters: projectParameters(generationFields(model as Declaration), next) } : { model_id: id, ...next }, true);
+  };
+  useEffect(() => {
+    if (!selectedModel || !options.isSuccess) return;
+    if (!Object.keys(declaredFields).length) { setParameterOwner(parameterIdentity); return; }
+    // The first saved model restores its own settings; fallback/new models start
+    // from their own declaration, never from a different model's state.
+    const saved = inputMemory.models[parameterIdentity] ??
+      (!parameterOwner && (imageDraft?.model_id ?? videoDraft?.model_id) === selectedModel.id ? selectedModel.parameter_fields ? { ...(videoDraft?.duration != null && declaredFields.duration ? { duration: videoDraft.duration } : {}), ...modelParameters } : currentParameters : {});
+    applyModelParameters(selectedModel, saved);
+    if (inputMemory.error) setNotice(inputMemory.error);
+  }, [parameterIdentity, declarationSignature, options.isSuccess]);
+  const changeModelParameters = (values: Record<string, unknown>) => {
+    setModelParameters(values);
+    persistDraft({ model_parameters: values }, true);
+  };
+  const changeOmittedAssetIds = (update: string[] | ((current: string[]) => string[])) => {
+    const next = typeof update === "function" ? update(omittedAssetIds) : update;
+    setOmittedAssetIds(next);
+    persistDraft({ omitted_asset_ids: next }, true);
   };
   saveSubjects.current = (next, subject) =>
     persistDraft(
@@ -663,6 +681,7 @@ export function useGenerationDrawerController({
       lockedKind !== "video" ||
       options.isLoading ||
       !selectedModel ||
+      (!selectedModel.video_capabilities && !selectedModel.workflow_capabilities) ||
       !hasLinkedVideoReferences ||
       framesOnly ||
       videoMode === "reference"
@@ -703,31 +722,9 @@ export function useGenerationDrawerController({
       const fallback = preferred ?? models[0];
       const next = fallback?.id ?? "";
       if (next === modelId) return;
-      setModelId(next);
-      const defaultDuration = fallback?.video_capabilities?.default_duration;
-      if (defaultDuration != null) setDuration(defaultDuration);
-      persistDraft(
-        {
-          model_id: next || null,
-          ...(defaultDuration != null ? { duration: defaultDuration } : {}),
-        },
-        true,
-      );
+      if (fallback) selectModel(fallback.id);
     }
   }, [kind, modelId, models, options.isSuccess, persistDraft]);
-  useEffect(() => {
-    if (
-      kind === "image" &&
-      selectedModel?.sizes?.length &&
-      !selectedModel.sizes.includes(size)
-    ) {
-      const next = selectedModel.sizes.includes("1024x1024")
-        ? "1024x1024"
-        : selectedModel.sizes[0];
-      setSize(next);
-      persistDraft({ size: next }, true);
-    }
-  }, [kind, persistDraft, selectedModel, size]);
 
   const { createMutation, createBatchMutation, requestPending, recoverPending, allowNewGeneration } = useGenerationSubmission({
     projectId,
@@ -750,6 +747,20 @@ export function useGenerationDrawerController({
       return;
     const prompt = readPrompt().prompt;
     setNotice("");
+    if (parameterOwner !== parameterIdentity || !selectedModel) { setNotice("正在读取当前接口参数，请稍后重试。"); return; }
+    if (kind === "video" && !videoCapabilities && !workflowCapabilities) { setNotice("当前接口缺少已确认的参数声明，请补齐后生成。"); return; }
+    if (participation.error) { setNotice(participation.error); return; }
+    for (const [media, min] of Object.entries(videoCapabilities?.reference_minimums ?? {})) {
+      if (activeMaterialIds(media).length < min) { setNotice(`当前接口至少需要 ${min} 个${{image:"图片",audio:"音频",video:"视频"}[media] ?? media}，请确认参与素材。`); return; }
+    }
+    if (participation.active.some(file => !promptFiles[file.id])) { setNotice("本次参与素材尚未读取完成，请稍后重试。"); return; }
+    const resolutionChoices = declaredFields.resolution?.choices;
+    if (resolutionChoices && !resolutionChoices.includes(String(currentParameters.resolution ?? ""))) {
+      setNotice("请重新选择分辨率。");
+      return;
+    }
+    const parameterIssue = parameterError(declaredFields, projectParameters(declaredFields, currentParameters));
+    if (parameterIssue) { setNotice(parameterIssue); return; }
     if (!modelId) {
       setNotice("请先在模型中心启用相应的图片或视频模型。");
       return;
@@ -772,7 +783,7 @@ export function useGenerationDrawerController({
     if (kind === "image") {
       const error = imageInputError(
         selectedModel,
-        imageReference,
+        activeMaterialIds("image"),
         promptFiles,
         prompt,
       );
@@ -781,7 +792,7 @@ export function useGenerationDrawerController({
         return;
       }
     }
-    if (kind === "video" && !workflowCapabilities) {
+    if (kind === "video" && !workflowCapabilities && !selectedModel?.parameter_fields) {
       const error = videoSelectionError(videoCapabilities, {
         mode: videoMode === "image" ? "frames" : videoMode,
         files: selectedPromptAssetIds.flatMap((id) =>
@@ -795,17 +806,17 @@ export function useGenerationDrawerController({
         ratio: effectiveRatio,
         image:
           videoMode === "reference"
-            ? imageReferences.length
+            ? activeMaterialIds("image").length
             : framesOnly
               ? linkedFrames.length
               : firstFrame.length + lastFrame.length,
         audio:
           videoMode === "reference"
-            ? orderedReferenceIds(audioReferences, linkedAssetIds.audio).length
+            ? activeMaterialIds("audio").length
             : 0,
         video:
           videoMode === "reference"
-            ? orderedReferenceIds(videoReferences, linkedAssetIds.video).length
+            ? activeMaterialIds("video").length
             : 0,
       });
       if (error) {
@@ -820,9 +831,9 @@ export function useGenerationDrawerController({
         prompt,
         videoMode,
         {
-          image: imageReferences,
-          audio: orderedReferenceIds(audioReferences, linkedAssetIds.audio),
-          video: orderedReferenceIds(videoReferences, linkedAssetIds.video),
+          image: activeMaterialIds("image"),
+          audio: activeMaterialIds("audio"),
+          video: activeMaterialIds("video"),
         },
         promptFiles,
       );
@@ -843,40 +854,21 @@ export function useGenerationDrawerController({
             }
           : {};
       if (kind === "image") {
-        if (gridSize === 4 || gridSize === 9) {
-          createBatchMutation.mutate({
-            model_id: modelId,
-            prompt,
-            size,
-            seed:
-              selectedModel?.supports_seed === false || seed === ""
-                ? null
-                : Number(seed),
-            reference_asset_id: null,
-            reference_asset_ids: imageReference,
-            grid_size: gridSize,
-            grid_output: gridOutput,
-            ...canvasLink,
-          });
-          return;
-        }
         const body = {
           kind: "image",
           model_id: modelId,
           prompt,
           size,
-          seed:
-            selectedModel?.supports_seed === false || seed === ""
-              ? null
-              : Number(seed),
+          seed: selectedModel?.supports_seed === false || seed === "" ? null : Number(seed),
           reference_asset_id: null,
-          reference_asset_ids: imageReference,
+          reference_asset_ids: activeMaterialIds("image"),
+          omitted_asset_ids: requestOmittedIds,
         } satisfies GenerationTaskInput;
-        createMutation.mutate({
-          body: { ...body, ...canvasLink },
-          followupBody: body,
-          count: imageCount,
-        });
+        if (gridSize === 4 || gridSize === 9) {
+          createBatchMutation.mutate({ ...body, ...canvasLink, grid_size: gridSize, grid_output: gridOutput });
+          return;
+        }
+        createMutation.mutate({ body: { ...body, ...canvasLink }, followupBody: body, count: imageCount });
         return;
       }
       const body = {
@@ -884,8 +876,9 @@ export function useGenerationDrawerController({
         model_id: modelId,
         prompt: videoCapabilities?.supports_prompt === false ? "" : prompt,
         mode: videoMode === "image" ? "frames" : videoMode,
-        duration,
-        ...(workflowCapabilities
+        ...(selectedModel.parameter_fields ? { model_parameters: Object.fromEntries(Object.entries(modelParameters).filter(([, value]) => value != null && value !== "")) } : videoCapabilities?.supports_duration === false ? {} : { duration }),
+        omitted_asset_ids: requestOmittedIds,
+        ...(selectedModel.parameter_fields ? {} : workflowCapabilities
           ? {
               workflow_parameters: Object.fromEntries(
                 Object.entries(workflowParameters).filter(
@@ -908,28 +901,13 @@ export function useGenerationDrawerController({
             }),
         first_frame_asset_id:
           videoMode === "frames" || videoMode === "image"
-            ? (effectiveFirstFrame ?? null)
+            ? (effectiveFirstFrame && !omittedAssetIds.includes(effectiveFirstFrame) ? effectiveFirstFrame : null)
             : null,
         last_frame_asset_id:
-          videoMode === "frames" ? (effectiveLastFrame ?? null) : null,
-        reference_asset_ids:
-          videoMode === "reference"
-            ? canvasNodeId
-              ? references
-              : imageReferences
-            : [],
-        audio_asset_ids:
-          videoMode === "reference"
-            ? canvasNodeId
-              ? audioReferences
-              : orderedReferenceIds(audioReferences, linkedAssetIds.audio)
-            : [],
-        video_asset_ids:
-          videoMode === "reference"
-            ? canvasNodeId
-              ? videoReferences
-              : orderedReferenceIds(videoReferences, linkedAssetIds.video)
-            : [],
+          videoMode === "frames" ? (effectiveLastFrame && !omittedAssetIds.includes(effectiveLastFrame) ? effectiveLastFrame : null) : null,
+        reference_asset_ids: videoMode === "reference" ? activeMaterialIds("image") : [],
+        audio_asset_ids: videoMode === "reference" ? activeMaterialIds("audio") : [],
+        video_asset_ids: videoMode === "reference" ? activeMaterialIds("video") : [],
       } satisfies GenerationTaskInput;
       createMutation.mutate({ body: { ...body, ...canvasLink } });
     } catch (error) {
@@ -939,6 +917,7 @@ export function useGenerationDrawerController({
   };
 
   return {
+    omittedAssetIds, setOmittedAssetIds: changeOmittedAssetIds, participation, declaredFields, modelParameters, setModelParameters: changeModelParameters,
     inputReferences: inputReferences.current,
     imageReferences,
     referenceOrder: imageOrder.order,

@@ -48,3 +48,43 @@ func TestBatchBoundaryMatchesActualSourceDTOAndExplicitImageConstruction(t *test
 		})
 	}
 }
+
+func TestBatchPreservesExcludedCanvasMaterials(t *testing.T) {
+	for _, v := range readOracle(t).Resolution {
+		if v.Name != "image merges old and singular" {
+			continue
+		}
+		for _, grid := range []int{1, 4, 9} {
+			input := map[string]any{"model_id": "model", "prompt": "example", "canvas_node_id": "target", "expected_canvas_revision": 2, "reference_asset_ids": []string{}, "omitted_asset_ids": []string{"asset"}}
+			if grid == 1 {
+				input["kind"] = "image"
+				input["omitted_asset_ids"] = []string{"asset"}
+			} else {
+				input["grid_size"] = grid
+				input["grid_output"] = "nodes"
+			}
+			raw, _ := json.Marshal(input)
+			if grid != 1 {
+				var err error
+				raw, _, _, err = NormalizeBatch(raw)
+				if err != nil {
+					t.Fatal(err)
+				}
+			}
+			req, err := Normalize(raw)
+			if err != nil {
+				t.Fatal(err)
+			}
+			res, err := Resolve(req, v.Facts, v.Rules)
+			if err != nil {
+				t.Fatal(err)
+			}
+			fields, _ := decode(res.Request.Arguments)
+			if ids, ok := fields["reference_asset_ids"].([]any); ok && len(ids) != 0 {
+				t.Fatalf("grid=%d included omitted references: %v", grid, ids)
+			}
+		}
+		return
+	}
+	t.Fatal("missing fixture")
+}

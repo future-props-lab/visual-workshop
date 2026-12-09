@@ -48,7 +48,17 @@ export function CanvasSaveError({ controller: c }: { controller: Controller }) {
     finally { setPending(false); }
   };
   return <div className="canvas-save-error canvas-reference-recovery" role="alert">
-    <span>{c.saveMessage}</span>
+    <span>{c.saveErrorCode === "validation_error" && c.saveMessage.includes("VisualCanvasVideoGenerationDraft：/resolution：")
+      ? "分辨率没能保存。请在「模型参数」里重新选一下。"
+      : c.saveMessage}</span>
+    {!recoverable && !c.saveErrorCode && !c.conflict && <button type="button" disabled={pending}
+      onClick={async () => {
+        setPending(true); setError("");
+        try { await c.prepareCanvasForAgent(); }
+        catch (failure) { setError(apiErrorMessage(failure)); }
+        finally { setPending(false); }
+      }}>{pending ? "正在保存…" : "重试保存"}</button>}
+    {!recoverable && error && <span>{error}</span>}
     {recoverable && <button type="button" disabled={pending || Boolean(c.conflict)} aria-expanded={open}
       onClick={() => { setOpen(!open); setError(""); if (!open) void cards.refetch(); }}>重新选择采用图</button>}
     {recoverable && open && <div className="canvas-reference-recovery-content">

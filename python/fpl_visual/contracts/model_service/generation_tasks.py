@@ -21,6 +21,7 @@ class ImageGenerationTaskCreateIn(BaseModel):
     seed: int | None = Field(default=None, ge=0)
     reference_asset_id: str | None = None
     reference_asset_ids: list[str] = Field(default_factory=list, max_length=14)
+    omitted_asset_ids: list[str] = Field(default_factory=list)
     canvas_node_id: str | None = Field(default=None, min_length=1, max_length=64)
     expected_canvas_revision: int | None = Field(default=None, ge=0)
 
@@ -45,6 +46,8 @@ class VideoGenerationTaskCreateIn(BaseModel):
     kind: Literal["video"]
     model_id: str
     prompt: str = Field(default="", max_length=20000)
+    omitted_asset_ids: list[str] = Field(default_factory=list)
+    model_parameters: dict[str, object] = Field(default_factory=dict)
     mode: Literal["text", "frames", "reference"] = "text"
     duration: int = Field(default=5, ge=-1, le=30)
     resolution: (

@@ -1,3 +1,4 @@
+import { DeclaredModelParameters } from "./DeclaredModelParameters";
 import { GenerationRequestControls } from "./generationRequestControls";
 import { VideoReferenceStrip } from "./VideoReferenceStrip";
 import { ProjectReferenceIssues } from "./ProjectReferenceIssues";
@@ -327,7 +328,7 @@ export function CompactVideoGenerationDrawer({
           <details className="video-composer-parameters">
             <summary role="button" aria-label="视频参数">
               <Settings2 aria-hidden />
-              {controller.videoCapabilities?.supports_duration === false
+              {!Object.keys(controller.declaredFields).length ? "参数定义缺失" : controller.selectedModel?.parameter_fields ? "模型参数" : controller.videoCapabilities?.supports_duration === false
                 ? `${resolution.replace("x", " × ")} · 随输入视频`
                 : workflowCapabilities
                   ? `${duration}S · ${workflowCapabilities.supports_ratio ? ratio : `${controller.workflowValues.width ?? workflowCapabilities.parameters.width?.default} × ${controller.workflowValues.height ?? workflowCapabilities.parameters.height?.default}`}`
@@ -335,6 +336,7 @@ export function CompactVideoGenerationDrawer({
               <ChevronDown aria-hidden />
             </summary>
             <div className="video-parameter-popover">
+              {!Object.keys(controller.declaredFields).length ? <p role="alert">接口参数定义不完整，请补齐后生成。</p> : controller.selectedModel?.parameter_fields ? <DeclaredModelParameters fields={controller.declaredFields} values={controller.modelParameters} onChange={controller.setModelParameters} /> : <>
               {controller.videoCapabilities?.supports_duration === false ? (
                 <p>时长随输入视频</p>
               ) : (
@@ -422,6 +424,7 @@ export function CompactVideoGenerationDrawer({
                     <span>清晰度</span>
                     <CustomSelect
                       ariaLabel="清晰度"
+                      placeholder="请重新选择分辨率"
                       className="video-parameter-select"
                       menuMinWidth={0}
                       value={resolution}
@@ -494,6 +497,7 @@ export function CompactVideoGenerationDrawer({
                   onChange={controller.changeWorkflowValues}
                 />
               )}
+              </>}
             </div>
           </details>
           <button
