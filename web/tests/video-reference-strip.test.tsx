@@ -27,6 +27,8 @@ const files = [
 ];
 function controller(overrides: Partial<Controller> = {}): Controller {
   return {
+    kind: "video", omittedAssetIds: [], setOmittedAssetIds: vi.fn(),
+    participation: {counts: {image: 3}, reasons: {}}, subjectKey: (id: string) => id,
     projectId: "isolated-ui", canvasNodeId: "shot", videoMode: "reference",
     references: ["one", "two", "three"], imageReferences: ["one", "two", "three"], videoReferences: [], audioReferences: [],
     firstFrame: ["first"], lastFrame: ["last"], linkedAssetIds: { image: [], video: [], audio: [] },
@@ -61,10 +63,9 @@ it("shares compact tiles across modes, bans inactive references without arrows, 
   }
   expect(c.persistDraft).not.toHaveBeenCalled(); expect(c.setReferences).not.toHaveBeenCalled();
 });
-it("bans only excess items and unsupported types and blocks additions at their limits", async () => {
+it("keeps over-limit references available for manual choice and bans unsupported types", async () => {
   await render(controller({ referenceLimits: { image: 2, video: 0, audio: 0 }, videoReferences: ["clip"] }));
-  expect(picker("参考图片").querySelectorAll(".generation-media-ban")).toHaveLength(1);
-  expect(picker("参考图片").querySelector('[data-unavailable-reason]')?.textContent).toContain("three");
+  expect(picker("参考图片").querySelectorAll(".generation-media-ban")).toHaveLength(0);
   expect((picker("参考图片").querySelector('[aria-label="上传参考图片"]') as HTMLButtonElement).disabled).toBe(true);
   expect(picker("参考视频").querySelectorAll(".generation-media-ban")).toHaveLength(1);
   expect((picker("参考视频").querySelector('[aria-label="上传参考视频"]') as HTMLButtonElement).disabled).toBe(true);
@@ -135,4 +136,13 @@ it("keeps replacement upload available through the menu after hiding the occupie
     expect(c.setFirstFrame).not.toHaveBeenCalled();
     expect(c.persistDraft).not.toHaveBeenCalled();
   } finally { uploadClick.mockRestore(); }
+});
+
+it("uses a ban overlay for omitted references and has no participation checkbox row", async () => {
+ const c = controller({omittedAssetIds: ["two"]});
+ await render(c);
+ expect(picker("参考图片").querySelectorAll(".generation-media-ban")).toHaveLength(1);
+ expect(picker("参考图片").querySelector('[data-unavailable-reason="这次不用"]')?.textContent).toContain("two");
+ expect(host.querySelector('.reference-participation')).toBeNull();
+ expect(c.persistDraft).not.toHaveBeenCalled();
 });

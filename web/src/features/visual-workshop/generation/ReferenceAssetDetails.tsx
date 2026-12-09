@@ -8,6 +8,8 @@ export function ReferenceAssetDetails({
   title,
   input,
   subject,
+  omitted,
+  onToggleUse,
   onManage,
   onRemove,
   onReplace,
@@ -17,6 +19,8 @@ export function ReferenceAssetDetails({
   title: string;
   input?: ResolvedCanvasInput;
   subject?: string;
+  omitted: boolean;
+  onToggleUse?: () => void;
   onManage?: () => void;
   onRemove: () => void;
   onReplace?: (source: "upload" | "project") => void;
@@ -68,6 +72,9 @@ export function ReferenceAssetDetails({
             {description}
             {children}
           </div>
+          {onToggleUse && (
+            <Menu.Item onSelect={onToggleUse}>{omitted ? "恢复使用" : "这次不用"}</Menu.Item>
+          )}
           {onManage && (
             <Menu.Item onSelect={onManage}>管理版本与用途</Menu.Item>
           )}

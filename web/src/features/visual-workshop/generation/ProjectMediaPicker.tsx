@@ -571,8 +571,8 @@ export function ProjectMediaPicker({
     <fieldset
       className={`generation-image-picker${compactStrip ? " is-compact-strip" : ""}${minimal ? " is-minimal" : ""}${disabled ? " is-disabled" : ""}${referenceDrop.active ? " is-reference-dragover" : ""}`}
       {...referenceDrop.handlers}
-      disabled={disabled}
-      aria-disabled={disabled}
+      disabled={disabled && !minimal}
+      aria-disabled={disabled && !minimal}
     >
       <TransferFeedback progress={referenceDrop.progress} />
       {cardsOpen && (
@@ -695,7 +695,6 @@ export function ProjectMediaPicker({
                     className="generation-media-open selected"
                     aria-pressed="true"
                     aria-label={file.display_name}
-                    disabled={disabled && !linked}
                     title={
                       unavailableReason ?? (linked
                         ? `预览 ${file.display_name}（由画布连线引用）`

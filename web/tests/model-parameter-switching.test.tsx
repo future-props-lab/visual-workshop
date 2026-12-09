@@ -63,7 +63,7 @@ it('saves and reopens H3 sizes, restores them after switching, and requires sele
  await mount({...draft,reference_asset_ids:[],audio_asset_ids:[],video_asset_ids:[],mode:'text'});
  await act(async () => c.selectModel('raw'));
  await act(async () => c.setModelParameters({...c.modelParameters,resolution:'768p横'}));
- c.persistDraft({},true);
+ await act(async () => c.persistDraft({},true));
  expect(savedDraft).toMatchObject({resolution:'720p',model_parameters:{resolution:'768p横'}});
  await reopen();
  expect(c.modelParameters.resolution).toBe('768p横');
@@ -85,7 +85,7 @@ it('saves and reopens H3 sizes, restores them after switching, and requires sele
  await act(async () => { await c.submit({preventDefault(){}} as never); });
  expect(ports.post).not.toHaveBeenCalled();
  expect(c.notice).toBe('请重新选择分辨率。');
- c.persistDraft({},true);
+ await act(async () => c.persistDraft({},true));
  await reopen(updated as typeof models);
  expect((host.querySelector('select[aria-label="分辨率"]') as HTMLSelectElement).selectedOptions[0].textContent).toBe('请重新选择分辨率');
  await act(async () => c.setModelParameters({...c.modelParameters,resolution:'768p竖'}));
