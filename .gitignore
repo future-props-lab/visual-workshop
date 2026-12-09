@@ -21,3 +21,9 @@ __pycache__/
 .testwithproof/lock
 .testwithproof/server.json
 .testwithproof/exports/
+
+# Local editor display configuration
+.vscode/
+
+# Workbench skill link resolves to a checkout outside this repository
+.agent-workbench/skills/
