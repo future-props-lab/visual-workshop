@@ -6,7 +6,7 @@ import (
 	"regexp"
 	"sort"
 
-	"github.com/future-props-lab/fpl-kit/fault"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
 )
 
 var materialIdentity = regexp.MustCompile(`[a-fA-F0-9]{8}(?:-[a-fA-F0-9]{4}){3}-[a-fA-F0-9]{12}`)

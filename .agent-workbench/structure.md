@@ -3,7 +3,7 @@
 | 目录 | 用途 |
 | --- | --- |
 | `web/` | 工坊前端、组件和前端测试 |
-| `python/` | Python 业务后端 |
+| `maintenance/reference-python/python/` | Python 业务后端 |
 | `internal/` | 已有的 Go 内部实现与测试（迁移进度见工作区迁移记录） |
 | `desktop/` | Electron 桌面入口 |
 | `src/` | DSH 连接层及生成的工具定义 |
@@ -28,3 +28,5 @@
 根目录保留工具直接识别的 `package.json`、锁文件、`pyproject.toml`、`go.mod`、Core 固定版本和服务配置。源码入口保持现有路径，工坊仍可独立克隆开发。
 
 编辑器默认隐藏依赖、缓存、环境和临时材料；需要检查时可关闭资源管理器的排除规则。
+
+当前业务入口位于 `cmd/` 与 `internal/`，只运行 Go 业务后端和进程内 Core。公共库使用 Core 的 `packages/go/*`、`packages/js/*` 真实路径；`web/` 使用当前公共 UI 与原生文件浏览适配。`src/` 是 DSH 注册与传输连接器，插件启用不自动启动、解绑不停止应用。`maintenance/reference-python/` 不属于运行、安装和发布输入。

@@ -164,6 +164,31 @@ export function VisualWorkshopCanvasView({
   useEffect(() => {
     setDesignKind(undefined);
   }, [selectedId]);
+  useEffect(() => {
+    if (!inspectedNodeId) return;
+    let frame = 0;
+    const reveal = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const node = readCanvas().nodes.find((item) => item.id === inspectedNodeId);
+        if (node) revealNodes([node], { includeEditor: true });
+      });
+    };
+    const observer = new ResizeObserver(reveal);
+    frame = requestAnimationFrame(() => {
+      const panel = surface.current?.parentElement?.querySelector(
+        ".canvas-node-inspector.is-embedded",
+      );
+      if (panel) observer.observe(panel);
+      reveal();
+    });
+    window.addEventListener("resize", reveal);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener("resize", reveal);
+    };
+  }, [inspectedNodeId, readCanvas, revealNodes, surface]);
   const videoElements = useRef(new Map<string, HTMLVideoElement>());
   const [readyVideoIds, setReadyVideoIds] = useState(() => new Set<string>());
   const [frameExport, setFrameExport] = useState<VisualCanvasFrameExport>();

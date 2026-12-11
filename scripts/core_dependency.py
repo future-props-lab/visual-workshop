@@ -7,7 +7,6 @@ import os
 import re
 import subprocess
 import tempfile
-import tomllib
 from pathlib import Path
 
 
@@ -18,14 +17,11 @@ def git(directory, *args):
 
 
 def validate_packages(source, lock):
-    metadata = tomllib.loads((source / "python/pyproject.toml").read_text())
-    if metadata["project"]["name"] != "fpl-core" or metadata["project"]["version"] != lock["python_version"]:
-        raise ValueError("Core Python version differs from fpl-core.lock.json; update the pin and dependency locks together")
     for package, version in lock["packages"].items():
-        metadata = json.loads((source / "packages" / package / "package.json").read_text())
+        metadata = json.loads((source / lock["package_paths"][package] / "package.json").read_text())
         if metadata["name"] != "@fpl/" + package or metadata["version"] != version:
             raise ValueError("Core package version differs from fpl-core.lock.json: " + package)
-    for name in ["web/vite.library.config.ts", "scripts/package-desktop.py"]:
+    for name in ["web/vite.library.config.ts", "packages/go/embedded/provider.go", "packages/go/apphost/service.go", "packages/go/toolkit/go.mod"]:
         if not (source / name).is_file():
             raise ValueError("Incomplete Core source: " + name)
 

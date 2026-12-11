@@ -14,7 +14,7 @@ import pydantic
 import pydantic_core
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "python/fpl_visual"
+SOURCE = ROOT / "maintenance/reference-python/python/fpl_visual"
 TARGET = ROOT / "internal/generationinput"
 
 

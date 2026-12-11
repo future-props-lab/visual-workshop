@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/future-props-lab/fpl-core/apphost/assets"
-	"github.com/future-props-lab/fpl-kit/jsonio"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/assets"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/jsonio"
 	"github.com/future-props-lab/visual-workshop/internal/project"
 	"github.com/google/uuid"
 )

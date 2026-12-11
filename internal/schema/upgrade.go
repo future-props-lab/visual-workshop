@@ -3,7 +3,7 @@ package schema
 import (
 	"context"
 
-	"github.com/future-props-lab/fpl-core/apphost"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost"
 )
 
 // Upgrade is explicit stopped maintenance of existing, registered business stores.

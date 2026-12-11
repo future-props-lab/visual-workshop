@@ -7,7 +7,7 @@ from pathlib import Path
 from fastapi import FastAPI
 
 root = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(root / "python"))
+sys.path.insert(0, str(root / "maintenance/reference-python/python"))
 from fpl_visual.workshop.transport.card_management_http import router  # noqa: E402
 
 app = FastAPI()

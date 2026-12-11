@@ -3,7 +3,7 @@ package migration
 import (
 	"sort"
 
-	"github.com/future-props-lab/fpl-core/apphost/assets"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/assets"
 	coreoriginals "github.com/future-props-lab/fpl-core/maintenance/originals"
 )
 

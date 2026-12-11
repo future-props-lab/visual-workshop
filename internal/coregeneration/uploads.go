@@ -9,9 +9,9 @@ import (
 	"os"
 	"sync"
 
-	"github.com/future-props-lab/fpl-core/apphost"
-	"github.com/future-props-lab/fpl-core/protocol"
-	"github.com/future-props-lab/fpl-kit/fault"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost"
+	"github.com/future-props-lab/fpl-core/packages/go/protocol"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
 )
 
 const UploadChunkBytes = 1 << 20

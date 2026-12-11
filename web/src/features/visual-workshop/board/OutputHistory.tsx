@@ -260,7 +260,7 @@ export function OutputHistory({
           onBackgroundChange={setPreviewBackground}
         />
       ) : (
-        <div className="board-large-preview">
+        <div className={`board-large-preview is-${node.kind}`}>
           {activity && !showing && node.kind !== "text" && !node.asset_id ? (
             <div
               className="board-generating-placeholder"
@@ -272,6 +272,7 @@ export function OutputHistory({
           ) : (
             <OutputPreview
               kind={node.kind}
+              title={node.title}
               assetId={
                 showing?.asset_id ??
                 (node.kind !== "text" ? node.asset_id : undefined)
@@ -412,7 +413,7 @@ export function OutputHistory({
             <button onClick={() => void history.refetch()}>重试</button>
           </p>
         )}
-        <div className="board-version-list">
+        <div className={`board-version-list is-${node.kind}`}>
           {items.map((item) => (
             <div key={item.id} className="board-version-entry">
               <button
@@ -448,7 +449,7 @@ export function OutputHistory({
                     setDeleteTarget(item);
                   }}
                 >
-                  <Trash2 size={12} /> 删除
+                  <Trash2 size={13} /><span className="sr-only">删除</span>
                 </button>
               )}
             </div>

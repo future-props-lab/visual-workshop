@@ -10137,7 +10137,7 @@ export interface components {
             /** Request Id */
             request_id: string;
             /** Size */
-            size: string;
+            size?: string;
         };
         /** CardOut */
         CardOut: {
@@ -15413,11 +15413,8 @@ export interface components {
             project_id: string;
             /** Provider Id */
             provider_id: string | null;
-            /**
-             * Provider Kind
-             * @enum {string}
-             */
-            provider_kind: "volcengine_image" | "volcengine_video" | "zealman_video" | "autodl_video";
+            /** Provider Kind */
+            provider_kind: string;
             /** Provider Name */
             provider_name: string;
             /** Provider Task Id */

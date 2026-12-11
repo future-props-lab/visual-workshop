@@ -6,7 +6,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/future-props-lab/fpl-kit/entityedit"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/entityedit"
 )
 
 func TestCanvasAssetFactsMatchFrozenPythonIncludingInactiveInputs(t *testing.T) {

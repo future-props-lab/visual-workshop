@@ -4,7 +4,7 @@ package contracts
 import (
 	_ "embed"
 	"encoding/json"
-	"github.com/future-props-lab/fpl-kit/contract"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/contract"
 	"sync"
 )
 

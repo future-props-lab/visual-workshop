@@ -27,7 +27,7 @@ def tree(source, target):
         if path.is_file() and not path.name.endswith((".pyc", ".pyo")):
             add(path, target + "/" + path.relative_to(source).as_posix())
 
-tree(root / "python" / config["module"], "python/" + config["module"])
+tree(root / "maintenance/reference-python/python" / config["module"], "python/" + config["module"])
 for name in ["pyproject.toml", "uv.lock"]:
     add(root / ("python" if core else "") / name, ("python/" if core else "") + name)
 if core:

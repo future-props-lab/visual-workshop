@@ -1,0 +1,50 @@
+.generation-advanced-settings {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.generation-advanced-settings > summary {
+  min-height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.generation-advanced-settings > summary::-webkit-details-marker {
+  display: none;
+}
+
+.generation-advanced-settings > summary::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-right: 3px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.generation-advanced-settings[open] > summary::after {
+  transform: rotate(225deg);
+}
+
+.generation-advanced-settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 16px;
+  row-gap: 20px;
+  padding-top: 14px;
+}
+
+.generation-advanced-settings > p {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}

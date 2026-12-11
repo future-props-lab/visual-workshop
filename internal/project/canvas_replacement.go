@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"slices"
 
-	"github.com/future-props-lab/fpl-kit/entityedit"
-	"github.com/future-props-lab/fpl-kit/textutil"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/entityedit"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/textutil"
 )
 
 func designCategory(id, name string) bool {

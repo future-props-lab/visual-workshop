@@ -22,10 +22,10 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/future-props-lab/fpl-core/apphost/assets"
-	"github.com/future-props-lab/fpl-core/client"
-	"github.com/future-props-lab/fpl-core/protocol"
-	"github.com/future-props-lab/fpl-kit/sqlite"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/assets"
+	"github.com/future-props-lab/fpl-core/packages/go/core-client"
+	"github.com/future-props-lab/fpl-core/packages/go/protocol"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/sqlite"
 	"github.com/future-props-lab/visual-workshop/internal/generationresult"
 	"github.com/future-props-lab/visual-workshop/internal/project"
 )

@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/future-props-lab/fpl-kit/entityedit"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/entityedit"
 )
 
 //go:embed source-node-placement.json

@@ -23,8 +23,6 @@
     "open": "node scripts/local-source.mjs open",
     "setup": "python3 scripts/setup.py",
     "pack:plugin": "node scripts/pack-plugin.mjs",
-    "release:service": "python3 scripts/release-service.py",
-    "test:python": "UV_PROJECT_ENVIRONMENT=.runtime/venv UV_CACHE_DIR=.runtime/uv-cache uv run --locked pytest",
     "prepack": "node scripts/prepack.mjs",
     "tools:generate": "python3 scripts/generate-native-tools.py",
     "build:local": "pnpm build:connector && node scripts/build-web.mjs --local",
@@ -32,7 +30,9 @@
     "typecheck:connector": "tsc --noEmit -p tsconfig.connector.json",
     "contracts:sync": "node scripts/sync-connector-contracts.mjs",
     "dev": "node scripts/source-development.mjs",
-    "dev:open": "node scripts/source-development.mjs --desktop"
+    "dev:open": "node scripts/source-development.mjs --desktop",
+    "test:go": "go test ./...",
+    "release:service": "python3 scripts/release-native.py"
   },
   "peerDependencies": {
     "@dsh-plugin-fpl/dsh-core": "^0.5.0",

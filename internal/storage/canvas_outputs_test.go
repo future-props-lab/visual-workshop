@@ -6,8 +6,8 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/future-props-lab/fpl-kit/entityedit"
-	"github.com/future-props-lab/fpl-kit/sqlite"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/entityedit"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/sqlite"
 )
 
 func TestUploadedCanvasOutputFreezesExactUpstreamAndKeepsPriorHistory(t *testing.T) {

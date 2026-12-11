@@ -1,16 +1,16 @@
 {
   "x-fpl-source-sha256": {
-    "python/fpl_visual/contracts/model_service/task_execution.py": "39755a0540c89e9c344d9aa449985354b8c5a42114b36da4698a15a2b3043b6e",
-    "python/fpl_visual/workshop/creation_links/schemas.py": "162aac09e2e7a4a867ed43df834f3e2973db5c1cb4cb4728c258948be3c7ef33",
-    "python/fpl_visual/workshop/outputs/input_revision.py": "186e0d8c0e5d672232108a6739f7665e5fbbb1c09f0ee4c9ed43357b5b17bf2c",
-    "python/fpl_visual/workshop/outputs/schemas.py": "495828fb7b196ef07cb662a987072e8a3dea500186b4204b00a75833350d93fb",
-    "python/fpl_visual/workshop/previs_scenes.py": "1093694be7d14dc64f423d09ddf0a4aef98552a05cf53ec92dd153876224a908",
-    "python/fpl_visual/workshop/schemas/creative_workflow.py": "626e820bcca60557d924cf98b0c29b6295242cb13f6691e36486ab0231f5503a",
-    "python/fpl_visual/workshop/schemas/generation.py": "fce33a633c1055b686f62b2f36cce26dabcc1f7e793d3b74f9c0b53e1ffc4f4f",
-    "python/fpl_visual/workshop/schemas/input_references.py": "920da46fa167d75b04847eea1bfba0a9e7f2fd0a88df90c29c9041fbebfee9f2",
-    "python/fpl_visual/workshop/schemas/project_settings.py": "0efc5248912923b9f45d8df45fa67a74e852d2aa20508cfaa327b8957f5f42e1",
-    "python/fpl_visual/workshop/schemas/workshop.py": "54e7586426d9d4827a1e026698c55814fcb3d5859ccd3483c6077ccb3b34c278",
-    "python/fpl_visual/workshop/storyboard/schemas.py": "95499e094f391b3629831ea350327fd3c569c8f372b71fc64bcadda20c94261b"
+    "maintenance/reference-python/python/fpl_visual/contracts/model_service/task_execution.py": "39755a0540c89e9c344d9aa449985354b8c5a42114b36da4698a15a2b3043b6e",
+    "maintenance/reference-python/python/fpl_visual/workshop/creation_links/schemas.py": "162aac09e2e7a4a867ed43df834f3e2973db5c1cb4cb4728c258948be3c7ef33",
+    "maintenance/reference-python/python/fpl_visual/workshop/outputs/input_revision.py": "186e0d8c0e5d672232108a6739f7665e5fbbb1c09f0ee4c9ed43357b5b17bf2c",
+    "maintenance/reference-python/python/fpl_visual/workshop/outputs/schemas.py": "495828fb7b196ef07cb662a987072e8a3dea500186b4204b00a75833350d93fb",
+    "maintenance/reference-python/python/fpl_visual/workshop/previs_scenes.py": "1093694be7d14dc64f423d09ddf0a4aef98552a05cf53ec92dd153876224a908",
+    "maintenance/reference-python/python/fpl_visual/workshop/schemas/creative_workflow.py": "626e820bcca60557d924cf98b0c29b6295242cb13f6691e36486ab0231f5503a",
+    "maintenance/reference-python/python/fpl_visual/workshop/schemas/generation.py": "fce33a633c1055b686f62b2f36cce26dabcc1f7e793d3b74f9c0b53e1ffc4f4f",
+    "maintenance/reference-python/python/fpl_visual/workshop/schemas/input_references.py": "920da46fa167d75b04847eea1bfba0a9e7f2fd0a88df90c29c9041fbebfee9f2",
+    "maintenance/reference-python/python/fpl_visual/workshop/schemas/project_settings.py": "0efc5248912923b9f45d8df45fa67a74e852d2aa20508cfaa327b8957f5f42e1",
+    "maintenance/reference-python/python/fpl_visual/workshop/schemas/workshop.py": "54e7586426d9d4827a1e026698c55814fcb3d5859ccd3483c6077ccb3b34c278",
+    "maintenance/reference-python/python/fpl_visual/workshop/storyboard/schemas.py": "95499e094f391b3629831ea350327fd3c569c8f372b71fc64bcadda20c94261b"
   },
   "x-fpl-generator-sha256": "98fcb6923fb5bee0b379e1fcaa023aab60609c9d44477ddf1af7af76ca32b16b",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -493,12 +493,6 @@
           "title": "Model Id"
         },
         "provider_kind": {
-          "enum": [
-            "volcengine_image",
-            "volcengine_video",
-            "zealman_video",
-            "autodl_video"
-          ],
           "title": "Provider Kind",
           "type": "string"
         },

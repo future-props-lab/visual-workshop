@@ -10,7 +10,7 @@ from pathlib import Path
 if platform.python_version() != "3.13.15":
     raise SystemExit("Use pinned Source Python 3.13.15")
 root = Path(__file__).resolve().parents[1]
-source = root / "python/fpl_visual/workshop/node_placement.py"
+source = root / "maintenance/reference-python/python/fpl_visual/workshop/node_placement.py"
 place = runpy.run_path(str(source))["automatic_node_position"]
 cases = []
 for kind in ("text", "image", "video", "audio"):

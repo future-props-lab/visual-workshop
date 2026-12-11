@@ -4,9 +4,9 @@ import (
 	"context"
 	"path/filepath"
 
-	"github.com/future-props-lab/fpl-core/apphost"
-	"github.com/future-props-lab/fpl-core/apphost/sourcebusiness"
-	"github.com/future-props-lab/fpl-kit/privatefile"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/sourcebusiness"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/privatefile"
 )
 
 // PreserveSourceSidefiles keeps Visual's non-DB source facts in its own inert

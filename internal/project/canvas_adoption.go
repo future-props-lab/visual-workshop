@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"slices"
 
-	"github.com/future-props-lab/fpl-kit/entityedit"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/entityedit"
 )
 
 func validateCanvasAdoption(current, candidate Canvas, nodes []entityedit.Item, old map[string]entityedit.Item, facts CanvasDependencies) error {

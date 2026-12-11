@@ -57,3 +57,11 @@
   background: var(--board-panel);
   color: var(--board-text);
 }
+.board-video-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0 0; background: var(--board-panel); }
+.board-video-meta > .board-video-info { margin: 0; color: var(--board-muted); font-size: 11px; }
+.board-preview-background { position: relative; flex: none; }
+.board-preview-background > summary { display: flex; align-items: center; gap: 5px; min-height: 30px; padding: 0 8px; border: 1px solid var(--board-border); border-radius: 6px; list-style: none; font-size: 11px; cursor: pointer; }
+.board-preview-background > summary::-webkit-details-marker { display: none; }
+.board-background-popover { position: absolute; z-index: 12; top: calc(100% + 6px); right: 0; width: min(300px, calc(100vw - 48px)); padding: 12px; border: 1px solid var(--board-border); border-radius: 8px; background: var(--board-panel); box-shadow: 0 8px 24px #0002; }
+.board-background-popover > p { margin: 8px 0 0; color: var(--board-muted); font-size: 11px; line-height: 1.6; }
+.board-video-preview:has(.board-preview-background[open]) { overflow: visible; }

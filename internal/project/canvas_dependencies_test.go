@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/future-props-lab/fpl-kit/fault"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
 )
 
 func dependencyCanvas(nodes, edges string) Canvas {

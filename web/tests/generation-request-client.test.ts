@@ -13,13 +13,13 @@ it("preserves task and batch fields with the operation identity", async () => {
   }]);
   const batch = { model_id: "model", prompt: "prompt", grid_size: 4 as const, grid_output: "nodes" as const, omitted_asset_ids: ["excluded"] };
   await createGenerationBatch("project", batch, "second-intent");
-  expect(transport.post.mock.calls[0]).toEqual(["/v1/visual-workshop/projects/{project_id}/generation-batches", {
-    params: {path: {project_id: "project"}}, headers: {"X-FPL-Operation-ID": "second-intent"}, body: batch,
+  expect(transport.request.mock.calls[1]).toEqual(["/v1/visual-workshop/projects/project/generation-batches", {
+    method: "POST", headers: {"Content-Type": "application/json", "X-FPL-Operation-ID": "second-intent"}, body: JSON.stringify(batch),
   }]);
   await expect(createGenerationTask("project", task, "")).rejects.toThrow();
   await expect(createGenerationTask("project", task, undefined as unknown as string)).rejects.toThrow();
-  expect(transport.request).toHaveBeenCalledTimes(1);
-  expect(transport.post).toHaveBeenCalledTimes(1);
+  expect(transport.request).toHaveBeenCalledTimes(2);
+  expect(transport.post).not.toHaveBeenCalled();
 });
 it("recovers receipts through the owner-scoped read route", async () => {
   await getGenerationRequest("known-intent");

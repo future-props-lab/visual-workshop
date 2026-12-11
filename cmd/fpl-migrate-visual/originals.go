@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 
 	coreoriginals "github.com/future-props-lab/fpl-core/maintenance/originals"
-	"github.com/future-props-lab/fpl-kit/privatefile"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/privatefile"
 	"github.com/future-props-lab/visual-workshop/internal/migration"
 )
 

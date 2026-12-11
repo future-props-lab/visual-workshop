@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/future-props-lab/fpl-core/apphost"
-	"github.com/future-props-lab/fpl-core/client"
-	"github.com/future-props-lab/fpl-core/protocol"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost"
+	"github.com/future-props-lab/fpl-core/packages/go/core-client"
+	"github.com/future-props-lab/fpl-core/packages/go/protocol"
 	"github.com/future-props-lab/visual-workshop/internal/coregeneration"
 	"github.com/future-props-lab/visual-workshop/internal/generation"
 	"github.com/future-props-lab/visual-workshop/internal/generationrun"

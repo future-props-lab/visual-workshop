@@ -1,0 +1,494 @@
+{
+  "status": "passed",
+  "steps": [
+    {
+      "step": "各组无边框，仅组间一条1×52像素竖线",
+      "separators": [
+        {
+          "borderTop": "0px",
+          "borderRight": "0px",
+          "borderBottom": "0px",
+          "borderLeft": "0px",
+          "line": "none",
+          "lineWidth": "auto",
+          "lineHeight": "auto"
+        },
+        {
+          "borderTop": "0px",
+          "borderRight": "0px",
+          "borderBottom": "0px",
+          "borderLeft": "0px",
+          "line": "\"\"",
+          "lineWidth": "1px",
+          "lineHeight": "52px"
+        },
+        {
+          "borderTop": "0px",
+          "borderRight": "0px",
+          "borderBottom": "0px",
+          "borderLeft": "0px",
+          "line": "\"\"",
+          "lineWidth": "1px",
+          "lineHeight": "52px"
+        }
+      ]
+    },
+    {
+      "step": "宽面板三组同排且各自包含正确类型素材",
+      "wide": {
+        "viewport": 1440,
+        "width": 1440,
+        "groups": [
+          {
+            "kind": "image",
+            "rect": {
+              "x": 10,
+              "y": 103,
+              "width": 212,
+              "height": 98,
+              "top": 103,
+              "right": 222,
+              "bottom": 201,
+              "left": 10
+            },
+            "queue": {
+              "x": 10,
+              "y": 105,
+              "width": 140,
+              "height": 94,
+              "top": 105,
+              "right": 150,
+              "bottom": 199,
+              "left": 10
+            },
+            "scrollWidth": 140,
+            "button": {
+              "x": 158,
+              "y": 105,
+              "width": 64,
+              "height": 64,
+              "top": 105,
+              "right": 222,
+              "bottom": 169,
+              "left": 158
+            },
+            "cards": 2
+          },
+          {
+            "kind": "video",
+            "rect": {
+              "x": 234,
+              "y": 103,
+              "width": 152,
+              "height": 98,
+              "top": 103,
+              "right": 386,
+              "bottom": 201,
+              "left": 234
+            },
+            "queue": {
+              "x": 246,
+              "y": 105,
+              "width": 68,
+              "height": 94,
+              "top": 105,
+              "right": 314,
+              "bottom": 199,
+              "left": 246
+            },
+            "scrollWidth": 68,
+            "button": {
+              "x": 322,
+              "y": 105,
+              "width": 64,
+              "height": 64,
+              "top": 105,
+              "right": 386,
+              "bottom": 169,
+              "left": 322
+            },
+            "cards": 1
+          },
+          {
+            "kind": "audio",
+            "rect": {
+              "x": 398,
+              "y": 103,
+              "width": 152,
+              "height": 98,
+              "top": 103,
+              "right": 550,
+              "bottom": 201,
+              "left": 398
+            },
+            "queue": {
+              "x": 410,
+              "y": 105,
+              "width": 68,
+              "height": 94,
+              "top": 105,
+              "right": 478,
+              "bottom": 199,
+              "left": 410
+            },
+            "scrollWidth": 68,
+            "button": {
+              "x": 486,
+              "y": 105,
+              "width": 64,
+              "height": 64,
+              "top": 105,
+              "right": 550,
+              "bottom": 169,
+              "left": 486
+            },
+            "cards": 1
+          }
+        ]
+      }
+    },
+    {
+      "step": "窄面板整条单行横向滚动，末尾音频入口可达，无页面横向溢出",
+      "narrow": {
+        "viewport": 430,
+        "width": 430,
+        "groups": [
+          {
+            "kind": "image",
+            "rect": {
+              "x": 10,
+              "y": 173,
+              "width": 212,
+              "height": 98,
+              "top": 173,
+              "right": 222,
+              "bottom": 271,
+              "left": 10
+            },
+            "queue": {
+              "x": 10,
+              "y": 175,
+              "width": 140,
+              "height": 94,
+              "top": 175,
+              "right": 150,
+              "bottom": 269,
+              "left": 10
+            },
+            "scrollWidth": 140,
+            "button": {
+              "x": 158,
+              "y": 175,
+              "width": 64,
+              "height": 64,
+              "top": 175,
+              "right": 222,
+              "bottom": 239,
+              "left": 158
+            },
+            "cards": 2
+          },
+          {
+            "kind": "video",
+            "rect": {
+              "x": 234,
+              "y": 173,
+              "width": 152,
+              "height": 98,
+              "top": 173,
+              "right": 386,
+              "bottom": 271,
+              "left": 234
+            },
+            "queue": {
+              "x": 246,
+              "y": 175,
+              "width": 68,
+              "height": 94,
+              "top": 175,
+              "right": 314,
+              "bottom": 269,
+              "left": 246
+            },
+            "scrollWidth": 68,
+            "button": {
+              "x": 322,
+              "y": 175,
+              "width": 64,
+              "height": 64,
+              "top": 175,
+              "right": 386,
+              "bottom": 239,
+              "left": 322
+            },
+            "cards": 1
+          },
+          {
+            "kind": "audio",
+            "rect": {
+              "x": 398,
+              "y": 173,
+              "width": 152,
+              "height": 98,
+              "top": 173,
+              "right": 550,
+              "bottom": 271,
+              "left": 398
+            },
+            "queue": {
+              "x": 410,
+              "y": 175,
+              "width": 68,
+              "height": 94,
+              "top": 175,
+              "right": 478,
+              "bottom": 269,
+              "left": 410
+            },
+            "scrollWidth": 68,
+            "button": {
+              "x": 486,
+              "y": 175,
+              "width": 64,
+              "height": 64,
+              "top": 175,
+              "right": 550,
+              "bottom": 239,
+              "left": 486
+            },
+            "cards": 1
+          }
+        ]
+      }
+    },
+    {
+      "step": "图像仅显示图片组；音乐仅显示音频组；切音效保留草稿和已选音频并标明不参与"
+    },
+    {
+      "step": "九张图片与视频音频共用整条横向滚动，无组内独立滚动，末张可达",
+      "many": {
+        "viewport": 430,
+        "width": 430,
+        "groups": [
+          {
+            "kind": "image",
+            "rect": {
+              "x": 10,
+              "y": 173,
+              "width": 716,
+              "height": 98,
+              "top": 173,
+              "right": 726,
+              "bottom": 271,
+              "left": 10
+            },
+            "queue": {
+              "x": 10,
+              "y": 175,
+              "width": 644,
+              "height": 94,
+              "top": 175,
+              "right": 654,
+              "bottom": 269,
+              "left": 10
+            },
+            "scrollWidth": 644,
+            "button": {
+              "x": 662,
+              "y": 175,
+              "width": 64,
+              "height": 64,
+              "top": 175,
+              "right": 726,
+              "bottom": 239,
+              "left": 662
+            },
+            "cards": 9
+          },
+          {
+            "kind": "video",
+            "rect": {
+              "x": 738,
+              "y": 173,
+              "width": 152,
+              "height": 98,
+              "top": 173,
+              "right": 890,
+              "bottom": 271,
+              "left": 738
+            },
+            "queue": {
+              "x": 750,
+              "y": 175,
+              "width": 68,
+              "height": 94,
+              "top": 175,
+              "right": 818,
+              "bottom": 269,
+              "left": 750
+            },
+            "scrollWidth": 68,
+            "button": {
+              "x": 826,
+              "y": 175,
+              "width": 64,
+              "height": 64,
+              "top": 175,
+              "right": 890,
+              "bottom": 239,
+              "left": 826
+            },
+            "cards": 1
+          },
+          {
+            "kind": "audio",
+            "rect": {
+              "x": 902,
+              "y": 173,
+              "width": 152,
+              "height": 98,
+              "top": 173,
+              "right": 1054,
+              "bottom": 271,
+              "left": 902
+            },
+            "queue": {
+              "x": 914,
+              "y": 175,
+              "width": 68,
+              "height": 94,
+              "top": 175,
+              "right": 982,
+              "bottom": 269,
+              "left": 914
+            },
+            "scrollWidth": 68,
+            "button": {
+              "x": 990,
+              "y": 175,
+              "width": 64,
+              "height": 64,
+              "top": 175,
+              "right": 1054,
+              "bottom": 239,
+              "left": 990
+            },
+            "cards": 1
+          }
+        ]
+      }
+    },
+    {
+      "step": "视频与音频项目选择分别加入正确队列；图片本地上传继续先分类，取消不上传"
+    }
+  ],
+  "errors": [],
+  "writes": [],
+  "lookupRequests": [
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:19363/v1/visual-workshop/asset-card-links"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:19363/v1/visual-workshop/asset-card-links"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:19363/v1/files/content-identities"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:19363/v1/files/content-identities"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:19363/v1/visual-workshop/asset-card-links"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:19363/v1/visual-workshop/asset-card-links"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:19363/v1/visual-workshop/asset-card-links"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:19363/v1/visual-workshop/asset-card-links"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:19363/v1/visual-workshop/asset-card-links"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:19363/v1/visual-workshop/asset-card-links"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:19363/v1/visual-workshop/asset-card-links"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:19363/v1/visual-workshop/asset-card-links"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:19363/v1/visual-workshop/asset-card-links"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:19363/v1/files/content-identities"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:19363/v1/files/content-identities"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:19363/v1/files/content-identities"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:19363/v1/files/content-identities"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:19363/v1/files/content-identities"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:19363/v1/files/content-identities"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:19363/v1/files/content-identities"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:19363/v1/files/content-identities"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:19363/v1/files/content-identities"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:19363/v1/visual-workshop/asset-card-links"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:19363/v1/files/content-identities"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:19363/v1/visual-workshop/asset-card-links"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:19363/v1/files/content-identities"
+    }
+  ],
+  "scope": "真实组件与CSS，隔离GET素材和POST只读身份查询，本地草稿写入，不调用供应商"
+}

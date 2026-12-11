@@ -4918,12 +4918,6 @@
               "title": "Provider Id"
             },
             "provider_kind": {
-              "enum": [
-                "volcengine_image",
-                "volcengine_video",
-                "zealman_video",
-                "autodl_video"
-              ],
               "title": "Provider Kind",
               "type": "string"
             },
@@ -5279,12 +5273,6 @@
               "title": "Provider Id"
             },
             "provider_kind": {
-              "enum": [
-                "volcengine_image",
-                "volcengine_video",
-                "zealman_video",
-                "autodl_video"
-              ],
               "title": "Provider Kind",
               "type": "string"
             },
@@ -5660,12 +5648,6 @@
               "title": "Provider Id"
             },
             "provider_kind": {
-              "enum": [
-                "volcengine_image",
-                "volcengine_video",
-                "zealman_video",
-                "autodl_video"
-              ],
               "title": "Provider Kind",
               "type": "string"
             },

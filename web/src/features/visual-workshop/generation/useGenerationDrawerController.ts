@@ -122,7 +122,7 @@ export function useGenerationDrawerController({
     { references: () => inputReferences.current, restore: (next, refs) => restoreInput.current(next, refs) },
   );
   const { prompt, edit: setPrompt, read: readPrompt } = promptVersions;
-  const [size, setSize] = useState(imageDraft?.size ?? "1024x1024");
+  const [size, setSize] = useState(imageDraft?.size ?? "");
   const [seed, setSeed] = useState(
     imageDraft?.seed == null ? "" : String(imageDraft.seed),
   );
@@ -143,7 +143,7 @@ export function useGenerationDrawerController({
   const [videoMode, setVideoMode] = useState<VideoMode>(
     videoDraft?.mode ?? "text",
   );
-  const [duration, setDuration] = useState(videoDraft?.duration ?? 5);
+  const [duration, setDuration] = useState<number | undefined>(videoDraft?.duration);
   const [resolution, setResolution] = useState<
     "480p" | "720p" | "1080p" | "4k" | "768p" | "960p" | "464x832" | "832x464"
   >(videoDraft?.resolution ?? "720p");
@@ -235,10 +235,9 @@ export function useGenerationDrawerController({
     videoCapabilities?.supported_modes?.length === 1 &&
     videoCapabilities.supported_modes[0] === "frames";
   const linkedFrames = framesOnly
-    ? uniqueAssetIds(firstFrame, lastFrame, linkedAssetIds.image)
+    ? uniqueAssetIds(firstFrame, lastFrame, imageReferences).filter(id => !omittedAssetIds.includes(id))
     : [];
-  const effectiveFirstFrame =
-    firstFrame[0] ?? linkedFrames.find((id) => id !== lastFrame[0]);
+  const effectiveFirstFrame = firstFrame[0] ?? linkedFrames.find((id) => id !== lastFrame[0]);
   const effectiveLastFrame =
     lastFrame[0] ?? linkedFrames.find((id) => id !== effectiveFirstFrame);
   const videoFrames = videoMode === "frames" || videoMode === "image";
@@ -250,7 +249,7 @@ export function useGenerationDrawerController({
   const workflowCapabilities = selectedModel?.workflow_capabilities;
   const workflowParameters = useMemo(() => ({
     ...Object.fromEntries(Object.entries(workflowCapabilities?.parameters ?? {}).map(([key, spec]) => [key,
-      workflowValues[key] == null ? spec.default : workflowValues[key] === "" ? null : Number(workflowValues[key])])),
+      workflowValues[key] == null || workflowValues[key] === "" ? null : Number(workflowValues[key])])),
     ...(videoCapabilities?.supports_seed ? { seed: workflowValues.seed ? Number(workflowValues.seed) : null } : {}),
     ...(videoCapabilities?.supports_video_subject_to_replace ? { video_subject_to_replace: effectiveSubject } : {}),
   }), [workflowValues, workflowCapabilities, videoCapabilities, effectiveSubject]);
@@ -265,11 +264,11 @@ export function useGenerationDrawerController({
   const parameterIdentity = selectedModel ? modelParameterKey(selectedModel.provider_id, selectedModel.id, kind) : "";
   const declarationSignature = JSON.stringify(declaredFields);
   const currentParameters: Record<string, unknown> = selectedModel?.parameter_fields ? modelParameters : {
-    size, seed: seed === "" ? null : Number(seed), duration, resolution, ratio, mode: videoMode,
+    ...(size ? {size} : {}), seed: seed === "" ? null : Number(seed), duration, resolution, ratio, mode: videoMode,
     watermark, generate_audio: generateAudio, ...workflowParameters,
   };
   const materialIds = {
-    image: kind === "image" ? orderedReferenceIds(imageReference, linkedAssetIds.image) : videoFrames ? uniqueAssetIds(firstFrame, lastFrame, linkedAssetIds.image) : uniqueAssetIds(imageReferences, firstFrame, lastFrame),
+    image: kind === "image" ? orderedReferenceIds(imageReference, linkedAssetIds.image) : videoFrames ? uniqueAssetIds(firstFrame, lastFrame, framesOnly ? imageReferences : linkedAssetIds.image) : uniqueAssetIds(imageReferences, firstFrame, lastFrame),
     audio: orderedReferenceIds(audioReferences, linkedAssetIds.audio),
     video: orderedReferenceIds(videoReferences, linkedAssetIds.video),
   };
@@ -281,7 +280,7 @@ export function useGenerationDrawerController({
     (kind === "image" ? { image: selectedModel?.reference_mime_types ?? [] } : undefined);
   const effectiveLimits = kind === "video" && videoMode === "text" ? { image: 0, audio: 0, video: 0 } : videoFrames ? { ...referenceLimits, image: 2, audio: 0, video: 0 } : referenceLimits;
   const participation = referencePolicy(materialFiles, effectiveLimits, omittedAssetIds, materialFormats,
-    workflowCapabilities?.max_reference_bytes ?? (kind === "video" ? 128 : 20) * 1024 * 1024,
+    workflowCapabilities?.max_reference_bytes ?? videoCapabilities?.max_reference_bytes ?? (kind === "video" ? 128 : 20) * 1024 * 1024,
     kind === "video" ? 32 * 1024 * 1024 : undefined);
   const activeMaterialIds = (media: string) => participation.active.filter(file => file.mime_type.startsWith(media + "/")).map(file => file.id);
   const requestOmittedIds = materialFiles.filter(file => !participation.active.some(active => active.id === file.id)).map(file => file.id);
@@ -297,8 +296,7 @@ export function useGenerationDrawerController({
     [selectedModel?.sizes],
   );
   const selectedImageSize =
-    availableImageSizes.find((option) => option.value === size) ??
-    availableImageSizes[0];
+    availableImageSizes.find((option) => option.value === size);
   const publishDraft = useCallback((value: VisualCanvasImageGenerationDraft | VisualCanvasVideoGenerationDraft, immediate: boolean) => {
     const refs = captureReferences(value, referenceContext?.edges.filter(edge => edge.target_node_id === canvasNodeId) ?? []);
     const next = attachActiveReferences(value, refs);
@@ -327,7 +325,7 @@ export function useGenerationDrawerController({
             ...parameterDraft,
             model_id: modelId || null,
             ...readPrompt(),
-            size,
+            size: size || imageDraft?.size || "1024x1024",
             seed:
               seed !== "" && Number.isSafeInteger(parsedSeed) && parsedSeed >= 0
                 ? parsedSeed
@@ -356,7 +354,7 @@ export function useGenerationDrawerController({
           model_id: modelId || null,
           ...readPrompt(),
           mode: videoMode,
-          duration,
+          duration: duration ?? 5,
           resolution,
           ratio:
             videoCapabilities?.frames_require_adaptive_ratio &&
@@ -473,7 +471,7 @@ export function useGenerationDrawerController({
     inputMemory.models[modelParameterKey(model.provider_id, model.id, kind)] = next;
     const caps = model.video_capabilities;
     setModelParameters(next);
-    setDuration(Number(next.duration ?? 5));
+    setDuration(next.duration == null && model.workflow_capabilities ? undefined : Number(next.duration ?? 5));
     // Provider-specific sizes live in model_parameters. Canvas resolution and
     // ratio use the standard video contract, including on later autosaves.
     if (!model.parameter_fields) {
@@ -488,8 +486,22 @@ export function useGenerationDrawerController({
     const compatibleReferences = ((caps?.reference_limits.image ?? 0) > 0 && uniqueAssetIds(references, firstFrame, lastFrame, linkedAssetIds.image).length > 0) ||
       ((caps?.reference_limits.audio ?? 0) > 0 && uniqueAssetIds(audioReferences, linkedAssetIds.audio).length > 0) ||
       ((caps?.reference_limits.video ?? 0) > 0 && uniqueAssetIds(videoReferences, linkedAssetIds.video).length > 0);
-    const rawMode = model.parameter_fields ? (compatibleReferences ? "reference" : "text") : undefined;
+    const declaredModes = caps?.supported_modes;
+    const preferredMode = compatibleReferences ? "reference" : "text";
+    const rawMode = model.parameter_fields
+      ? (declaredModes?.length && !declaredModes.includes(preferredMode) ? declaredModes[0] : preferredMode)
+      : undefined;
     const nextMode = (next.mode ?? rawMode ?? caps?.supported_modes?.[0] ?? (model.workflow_capabilities ? "reference" : "text")) as VideoMode;
+    // Older frame-workflow drafts kept both frames in the ordered image list.
+    // Move an unambiguous pair into the editable slots on restore or model switch.
+    const frameCandidates = uniqueAssetIds(firstFrame, lastFrame, imageReferences);
+    const promoteFrames = nextMode === "frames" && !firstFrame.length && !lastFrame.length &&
+      references.length > 0 && frameCandidates.length <= 2;
+    if (promoteFrames) {
+      setFirstFrame(frameCandidates.slice(0, 1));
+      setLastFrame(frameCandidates.slice(1, 2));
+      setReferences([]);
+    }
     if (nextMode === "reference" && (firstFrame.length || lastFrame.length)) {
       setReferences(uniqueAssetIds(references, firstFrame, lastFrame));
       setFirstFrame([]);
@@ -498,6 +510,7 @@ export function useGenerationDrawerController({
     setVideoMode(nextMode);
     setParameterOwner(modelParameterKey(model.provider_id, model.id, kind));
     return { ...next, mode: nextMode,
+      ...(promoteFrames ? {reference_asset_ids: [], first_frame_asset_id: frameCandidates[0] ?? null, last_frame_asset_id: frameCandidates[1] ?? null} : {}),
       ...(nextMode === "reference" && (firstFrame.length || lastFrame.length) ? {
         reference_asset_ids: uniqueAssetIds(references, firstFrame, lastFrame),
         first_frame_asset_id: null, last_frame_asset_id: null,
@@ -512,15 +525,24 @@ export function useGenerationDrawerController({
     const next = applyModelParameters(model, inputMemory.models[identity] ?? {});
     setModelId(id);
     setNotice(inputMemory.error);
-    persistDraft(model.parameter_fields ? { model_id: id, mode: next.mode, ...(next.reference_asset_ids ? { reference_asset_ids: next.reference_asset_ids, first_frame_asset_id: null, last_frame_asset_id: null } : {}), workflow_parameters: null, model_parameters: projectParameters(generationFields(model as Declaration), next) } : { model_id: id, ...next }, true);
+    persistDraft(model.parameter_fields ? { model_id: id, mode: next.mode, ...(next.reference_asset_ids ? { reference_asset_ids: next.reference_asset_ids, first_frame_asset_id: next.first_frame_asset_id, last_frame_asset_id: next.last_frame_asset_id } : {}), workflow_parameters: null, model_parameters: projectParameters(generationFields(model as Declaration), next) } : { model_id: id, ...next }, true);
   };
   useEffect(() => {
     if (!selectedModel || !options.isSuccess) return;
-    if (!Object.keys(declaredFields).length) { setParameterOwner(parameterIdentity); return; }
+    if (kind === "video" && !Object.keys(declaredFields).length) { setParameterOwner(parameterIdentity); return; }
     // The first saved model restores its own settings; fallback/new models start
     // from their own declaration, never from a different model's state.
+    const restoringModel = !parameterOwner && (imageDraft?.model_id ?? videoDraft?.model_id) === selectedModel.id;
+    const legacyWorkflow = videoDraft?.workflow_parameters;
+    const hasLegacyWorkflow = legacyWorkflow && Object.keys(legacyWorkflow).some(key => key in declaredFields);
+    const legacyValues = restoringModel && selectedModel.parameter_fields &&
+      (videoDraft?.model_parameters == null || hasLegacyWorkflow) ? {
+        ...(declaredFields.duration && videoDraft?.duration != null ? {duration: videoDraft.duration} : {}),
+        ...(declaredFields.ratio && videoDraft?.ratio ? {ratio: videoDraft.ratio} : {}),
+        ...legacyWorkflow,
+      } : {};
     const saved = inputMemory.models[parameterIdentity] ??
-      (!parameterOwner && (imageDraft?.model_id ?? videoDraft?.model_id) === selectedModel.id ? selectedModel.parameter_fields ? { ...(videoDraft?.duration != null && declaredFields.duration ? { duration: videoDraft.duration } : {}), ...modelParameters } : currentParameters : {});
+      (restoringModel ? selectedModel.parameter_fields ? {...legacyValues, ...modelParameters} : currentParameters : {});
     applyModelParameters(selectedModel, saved);
     if (inputMemory.error) setNotice(inputMemory.error);
   }, [parameterIdentity, declarationSignature, options.isSuccess]);
@@ -683,6 +705,7 @@ export function useGenerationDrawerController({
       !selectedModel ||
       (!selectedModel.video_capabilities && !selectedModel.workflow_capabilities) ||
       !hasLinkedVideoReferences ||
+      (videoCapabilities?.supported_modes && !videoCapabilities.supported_modes.includes("reference")) ||
       framesOnly ||
       videoMode === "reference"
     )
@@ -755,7 +778,7 @@ export function useGenerationDrawerController({
     }
     if (participation.active.some(file => !promptFiles[file.id])) { setNotice("本次参与素材尚未读取完成，请稍后重试。"); return; }
     const resolutionChoices = declaredFields.resolution?.choices;
-    if (resolutionChoices && !resolutionChoices.includes(String(currentParameters.resolution ?? ""))) {
+    if (resolutionChoices && currentParameters.resolution != null && currentParameters.resolution !== "" && !resolutionChoices.includes(String(currentParameters.resolution))) {
       setNotice("请重新选择分辨率。");
       return;
     }
@@ -765,12 +788,13 @@ export function useGenerationDrawerController({
       setNotice("请先在模型中心启用相应的图片或视频模型。");
       return;
     }
-    if ((kind === "image" || videoMode === "text") && !prompt.trim()) {
+    if ((kind === "image" || videoMode === "text" || videoCapabilities?.prompt_required || workflowCapabilities) && !prompt.trim()) {
       setNotice("请输入生成提示词。");
       return;
     }
     if (
       kind === "video" &&
+      !selectedModel.parameter_fields &&
       !videoCapabilities?.audio_only &&
       videoMode === "reference" &&
       audioReferences.length + linkedAssetIds.audio.length > 0 &&
@@ -801,7 +825,7 @@ export function useGenerationDrawerController({
         prompt,
         seed: workflowValues.seed,
         subject: effectiveSubject,
-        duration,
+        duration: duration ?? NaN,
         resolution,
         ratio: effectiveRatio,
         image:
@@ -827,7 +851,7 @@ export function useGenerationDrawerController({
     if (kind === "video" && workflowCapabilities) {
       const error = workflowSelectionError(
         workflowCapabilities,
-        duration,
+        duration ?? NaN,
         prompt,
         videoMode,
         {
@@ -858,8 +882,8 @@ export function useGenerationDrawerController({
           kind: "image",
           model_id: modelId,
           prompt,
-          size,
-          seed: selectedModel?.supports_seed === false || seed === "" ? null : Number(seed),
+          ...(selectedModel.sizes?.length ? {size} : {}),
+          ...(selectedModel.supports_seed === true && seed !== "" ? {seed: Number(seed)} : {}),
           reference_asset_id: null,
           reference_asset_ids: activeMaterialIds("image"),
           omitted_asset_ids: requestOmittedIds,
@@ -882,12 +906,12 @@ export function useGenerationDrawerController({
           ? {
               workflow_parameters: Object.fromEntries(
                 Object.entries(workflowParameters).filter(
-                  ([key]) =>
+                  ([key, value]) => value != null && value !== "" && (
                     key !== "video_subject_to_replace" ||
-                    videoCapabilities?.supports_video_subject_to_replace,
+                    videoCapabilities?.supports_video_subject_to_replace),
                 ),
               ),
-              ...(workflowCapabilities.supports_ratio ? { ratio } : {}),
+              ...(workflowCapabilities.supports_ratio && ratio !== "16:9" ? { ratio } : {}),
             }
           : {
               ...videoRequestParameters(videoCapabilities, {

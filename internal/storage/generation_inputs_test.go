@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/future-props-lab/fpl-kit/fault"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
 	"github.com/future-props-lab/visual-workshop/internal/generationinput"
 	"github.com/future-props-lab/visual-workshop/internal/project"
 )

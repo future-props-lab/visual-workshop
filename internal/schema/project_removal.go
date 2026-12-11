@@ -1,6 +1,6 @@
 package schema
 
-import "github.com/future-props-lab/fpl-kit/sqlite"
+import "github.com/future-props-lab/fpl-core/packages/go/toolkit/sqlite"
 
 func projectRemovalMigrations() []sqlite.Migration {
 	return []sqlite.Migration{{ID: "0030_go_project_removals", SQL: `

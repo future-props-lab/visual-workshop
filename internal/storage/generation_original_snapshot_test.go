@@ -6,7 +6,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/future-props-lab/fpl-core/protocol"
+	"github.com/future-props-lab/fpl-core/packages/go/protocol"
 	"github.com/future-props-lab/visual-workshop/internal/generation"
 	"github.com/future-props-lab/visual-workshop/internal/generationinput"
 )

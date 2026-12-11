@@ -11,9 +11,9 @@ import (
 	"path/filepath"
 	"sort"
 
-	sharedassets "github.com/future-props-lab/fpl-core/apphost/assets"
-	"github.com/future-props-lab/fpl-kit/privatefile"
-	"github.com/future-props-lab/fpl-kit/sqlite"
+	sharedassets "github.com/future-props-lab/fpl-core/packages/go/apphost/assets"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/privatefile"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/sqlite"
 )
 
 //go:embed legacy.json

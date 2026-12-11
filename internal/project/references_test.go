@@ -6,8 +6,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/future-props-lab/fpl-core/apphost/assets"
-	"github.com/future-props-lab/fpl-kit/fault"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/assets"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
 )
 
 type selectedFacts struct {

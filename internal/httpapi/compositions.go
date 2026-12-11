@@ -1,8 +1,8 @@
 package httpapi
 
 import (
-	"github.com/future-props-lab/fpl-core/apphost"
-	"github.com/future-props-lab/fpl-kit/fault"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
 
 	"net/http"
 )

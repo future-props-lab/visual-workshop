@@ -844,7 +844,7 @@ function CardEditor({
                           );
                         }}
                       />
-                      {model && (
+                      {Boolean(model?.sizes?.length) && model && (
                         <CustomSelect
                           escapeClipping={false}
                           ariaLabel="图片尺寸"
@@ -873,7 +873,7 @@ function CardEditor({
                       disabled={
                         busy ||
                         !model ||
-                        !size ||
+                        (Boolean(model.sizes?.length) && !size) ||
                         !generationProject ||
                         !draft.title.trim()
                       }
@@ -889,7 +889,7 @@ function CardEditor({
                           const input = {
                             expected_revision: current.revision,
                             model_id: modelId,
-                            size,
+                            ...(model?.sizes?.length ? {size} : {}),
                             prompt: (prompt || cardPrompt(current)).trim(),
                           };
                           const key = JSON.stringify([

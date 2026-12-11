@@ -1,12 +1,3 @@
-.video-parameter-select .custom-select-menu button.selected::after {
-  content: "✓";
-  position: absolute;
-  top: 50%;
-  right: 7px;
-  transform: translateY(-50%) translateZ(0);
-  will-change: transform;
-}
-
 .video-parameter-switches {
   grid-column: 1 / -1;
   display: flex;

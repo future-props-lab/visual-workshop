@@ -6,8 +6,8 @@ import (
 	"errors"
 	"slices"
 
-	"github.com/future-props-lab/fpl-core/apphost/assets"
-	"github.com/future-props-lab/fpl-kit/fault"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/assets"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
 )
 
 // ReferencePolicy owns Canvas scope. Core provides only its transaction-bound

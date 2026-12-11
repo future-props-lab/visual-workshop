@@ -1,3 +1,5 @@
+import { DetailsPopover } from "@shared/ui/DetailsPopover";
+import * as Menu from "@radix-ui/react-dropdown-menu";
 import { GenerationRequestControls } from "./generationRequestControls";
 import { useGenerationSubmission } from "./useGenerationSubmission";
 import { captureReferences, attachActiveReferences, referenceDraftPatch, type InputReferences } from "./inputVersions";
@@ -9,11 +11,15 @@ import {
   Music,
   Maximize2,
   Minimize2,
-  Sparkles,
+  ArrowUp,
+  Settings2,
   Waves,
   X,
 } from "lucide-react";
 import { ProjectMediaPicker } from "./ProjectMediaPicker";
+import { ReferenceAddMenu } from "./ReferenceAddMenu";
+import { ReferenceMediaGroup } from "./ReferenceMediaGroup";
+import { CustomSelect } from "@shared/ui/CustomSelect";
 import { ReferenceDropNotice } from "./ReferenceDropNotice";
 import type { ReferenceDropNotice as ReferenceDropNoticeState } from "./useProjectReferenceDrop";
 import {
@@ -82,6 +88,7 @@ export function CompactAudioGenerationDrawer({
     null,
   );
   const [expanded, setExpanded] = useState(false);
+  const [addRequest, setAddRequest] = useState<{ id: number; action: "upload" | "project" }>();
   const options = useQuery({
     queryKey: visualWorkshopQueryKeys.generationOptions,
     queryFn: getGenerationOptions,
@@ -103,9 +110,10 @@ export function CompactAudioGenerationDrawer({
     );
   }, [audioDraft?.reference_asset_ids]);
   useEffect(() => {
+    if (!options.isSuccess) return;
     if (models.some((model) => model.id === modelId)) return;
     setModelId(models[0]?.id ?? "");
-  }, [modelId, models]);
+  }, [modelId, models, options.isSuccess]);
   const saveDraft = (
     immediate = false,
     nextMode = mode,
@@ -191,190 +199,98 @@ export function CompactAudioGenerationDrawer({
     }
   };
 
+  const changeMode = (value: "music" | "sfx") => {
+    const nextModel = (options.data?.models ?? []).find(model => model.kind === "audio" && model.slug.includes(value));
+    const nextDuration = value === "sfx" ? Math.min(10, Math.max(1, duration)) : duration;
+    setMode(value);
+    setModelId(nextModel?.id ?? "");
+    setDuration(nextDuration);
+    saveDraft(true, value, { model_id: nextModel?.id ?? null, duration: nextDuration });
+  };
+  const expandControl = (
+    <button type="button" className="video-composer-close"
+      aria-label={layout === "canvas" ? "折叠生成面板" : expanded ? "收起音频生成器" : "展开音频生成器"}
+      onClick={() => layout === "canvas" ? onClose?.() : setExpanded(!expanded)}>
+      {layout === "canvas" ? <X aria-hidden /> : expanded ? <Minimize2 aria-hidden /> : <Maximize2 aria-hidden />}
+    </button>
+  );
   return (
-    <form
-      className={`audio-generation-composer${expanded ? " is-expanded" : ""}`}
-      onSubmit={submit}
-      inert={promptVersions.busy || undefined}
-    >
-      <header>
-        <nav role="tablist">
-          <button
-            type="button"
-            className={mode === "music" ? "active" : ""}
-            onClick={() => {
-              setMode("music");
-              saveDraft(true, "music");
-            }}
-          >
-            <Music aria-hidden /> 音乐生成
-          </button>
-          <button
-            type="button"
-            className={mode === "sfx" ? "active" : ""}
-            onClick={() => {
-              setMode("sfx");
-              saveDraft(true, "sfx");
-            }}
-          >
-            <Waves aria-hidden /> 音效生成
-          </button>
-        </nav>
-        {layout === "workbench" ? (
-          <button
-            type="button"
-            className="board-icon-button"
-            aria-label={expanded ? "收起音频生成器" : "展开音频生成器"}
-            onClick={() => setExpanded(!expanded)}
-          >
-            {expanded ? <Minimize2 /> : <Maximize2 />}
-          </button>
-        ) : (
-          <button type="button" aria-label="折叠生成面板" onClick={onClose}>
-            <X aria-hidden />
-          </button>
-        )}
-      </header>
+    <form className={`audio-generation-composer generation-composer${expanded ? " is-expanded" : ""}`}
+      onSubmit={submit} inert={promptVersions.busy || undefined}>
+      <div className="audio-composer-tools">{expandControl}</div>
       <div className="audio-generation-reference-stack">
-        {promptVersions.comparing ? <InputReferenceDiff versions={promptVersions} current={refs.current} context={referenceContext} projectId={projectId} /> : <>
-        {mode === "music" ||
-        references.length ||
-        linkedAssetIds.audio.length ? (
-          <div className="audio-generation-references">
-            <strong>参考音频</strong>
-            <ProjectMediaPicker
-              dropTargetKey={canvasNodeId}
-              excludedAssetIds={excludedAssetIds}
-              onDropResult={setDropNotice}
-              projectId={projectId}
-              label="参考音频"
-              kind="audio"
-              value={references}
-              multiple
-              max={3}
-              minimal
-              uploadLast
-              disabled={mode !== "music"}
-              linkedValue={linkedAssetIds.audio}
-              onChange={(value) => { setReferences(value); saveDraft(true, mode, { reference_asset_ids: value }); }}
-            />
-          </div>
-        ) : null}
-        </>}
+        {promptVersions.comparing ? <InputReferenceDiff versions={promptVersions} current={refs.current} context={referenceContext} projectId={projectId} /> :
+          (mode === "music" || references.length > 0 || linkedAssetIds.audio.length > 0) && (
+          <section className="video-reference-strip" aria-label="参考素材">
+            <div className="reference-strip-media" role="group" aria-label="固定参考素材">
+              <ReferenceMediaGroup kind="audio" addControl={
+                <ReferenceAddMenu kind="audio" label="参考音频" disabled={mode !== "music" || new Set([...references, ...linkedAssetIds.audio]).size >= 3}>
+                  <Menu.Item onSelect={() => setAddRequest({ id: Date.now(), action: "upload" })}>本地上传</Menu.Item>
+                  <Menu.Item onSelect={() => setAddRequest({ id: Date.now(), action: "project" })}>本项目素材</Menu.Item>
+                </ReferenceAddMenu>
+              }>
+                <ProjectMediaPicker compactStrip hideAddControl minimal
+                  dropTargetKey={canvasNodeId} excludedAssetIds={excludedAssetIds} onDropResult={setDropNotice}
+                  projectId={projectId} label="参考音频" kind="audio" value={references}
+                  multiple max={3} disabled={mode !== "music"} linkedValue={linkedAssetIds.audio}
+                  addRequest={addRequest}
+                  itemUnavailableReason={() => mode !== "music" ? "当前音效模式不使用参考音频" : undefined}
+                  renderItemTools={file => <span className="reference-media-caption" title={file.display_name}>{file.display_name}</span>}
+                  onChange={value => { setReferences(value); saveDraft(true, mode, { reference_asset_ids: value }); }} />
+              </ReferenceMediaGroup>
+            </div>
+          </section>
+        )}
         <ReferenceDropNotice notice={dropNotice} />
       </div>
       <div className="audio-generation-editor">
         {onDraftChange && !promptVersions.comparing && <PromptVersionControls versions={promptVersions} />}
-        {promptVersions.comparing ? <InputPromptDiff versions={promptVersions} /> : <>
-        <textarea
-          aria-label="音频提示词"
-          maxLength={6000}
-          value={prompt}
-          placeholder={
-            mode === "music"
-              ? "描述 BGM 的情绪、节奏、乐器与使用场景…"
-              : "描述需要的音效，例如：雨夜中远处驶过的列车…"
-          }
-          onChange={(event) => setPrompt(event.target.value)}
-          onBlur={() => saveDraft(true)}
-        />
-        </>}
-        {mode === "music" ? (
-          <div className="audio-generation-meta">
-            <input
-              value={theme}
-              placeholder="主题（可选）"
-              onChange={(event) => setTheme(event.target.value)}
-            />
-            <input
-              value={style}
-              placeholder="风格（可选）"
-              onChange={(event) => setStyle(event.target.value)}
-            />
-          </div>
-        ) : null}
+        {promptVersions.comparing ? <InputPromptDiff versions={promptVersions} /> : (
+          <textarea aria-label="音频提示词" maxLength={6000} value={prompt}
+            placeholder={mode === "music" ? "描述 BGM 的情绪、节奏、乐器与使用场景…" : "描述需要的音效，例如：雨夜中远处驶过的列车…"}
+            onChange={event => setPrompt(event.target.value)} onBlur={() => saveDraft(true)} />
+        )}
       </div>
-      <footer>
-        <details className="audio-model-choice">
-          <summary>
-            {models.find((model) => model.id === modelId)?.label ?? "选择模型"}
-            <ChevronDown aria-hidden />
-          </summary>
-          <div>
-            {models.map((model) => (
-              <button
-                type="button"
-                key={model.id}
-                onClick={(event) => {
-                  setModelId(model.id);
-                  event.currentTarget
-                    .closest("details")
-                    ?.removeAttribute("open");
-                }}
-              >
-                {model.label}
-              </button>
-            ))}
+      <GenerationRequestControls pending={requestPending} busy={create.isPending} recover={recoverPending} allowNew={allowNewGeneration} />
+      {notice && <div className="generation-notice" role="status">{notice}</div>}
+      <footer className="video-composer-footer audio-composer-footer">
+        <span className="video-composer-kind">{mode === "music" ? <Music aria-hidden /> : <Waves aria-hidden />}音频生成</span>
+        <CustomSelect className="video-composer-model" ariaLabel="音频生成模型" value={modelId}
+          disabled={options.isLoading || models.length === 0 || promptVersions.comparing}
+          options={models.length ? models.map(model => ({ value: model.id, label: model.label, description: model.provider_name })) : [{ value: "", label: "暂无可用模型", disabled: true }]}
+          onChange={value => { setModelId(value); saveDraft(true, mode, { model_id: value }); }} />
+        <CustomSelect className="audio-mode-select" ariaLabel="音频生成方式" value={mode} disabled={promptVersions.comparing}
+          options={[{ value: "music", label: "音乐" }, { value: "sfx", label: "音效" }]}
+          onChange={value => changeMode(value as "music" | "sfx")} />
+        <DetailsPopover className="video-composer-parameters audio-composer-parameters">
+          <summary role="button" aria-label="音频参数"><Settings2 aria-hidden />高级设置<ChevronDown aria-hidden /></summary>
+          <div className="video-parameter-popover audio-parameter-popover">
+            <fieldset disabled={promptVersions.comparing}>
+              {mode === "music" && <>
+                <label><span>主题（可选）</span><input aria-label="音乐主题" value={theme} onChange={event => { setTheme(event.target.value); saveDraft(false, mode, { theme: event.target.value }); }} onBlur={() => saveDraft(true)} /></label>
+                <label><span>风格（可选）</span><input aria-label="音乐风格" value={style} onChange={event => { setStyle(event.target.value); saveDraft(false, mode, { style: event.target.value }); }} onBlur={() => saveDraft(true)} /></label>
+              </>}
+              {mode === "sfx" && <label className="audio-parameter-toggle"><span>智能时长</span><input type="checkbox" checked={smartDuration}
+                onChange={event => { setSmartDuration(event.target.checked); saveDraft(true, mode, { smart_duration: event.target.checked }); }} /></label>}
+              <label><span>时长 <output>{mode === "sfx" && smartDuration ? "自动" : `${duration} 秒`}</output></span>
+                <input type="range" aria-label="音频时长" min={1} max={mode === "sfx" ? 10 : 180} value={duration} disabled={mode === "sfx" && smartDuration}
+                  onChange={event => { const value = Number(event.target.value); setDuration(value); saveDraft(false, mode, { duration: value }); }} onPointerUp={() => saveDraft(true)} onBlur={() => saveDraft(true)} />
+              </label>
+              {mode === "sfx" && <label><span>提示词影响 <output>{Math.round(influence * 100)}%</output></span>
+                <input type="range" aria-label="提示词影响" min={0} max={1} step={0.05} value={influence}
+                  onChange={event => { const value = Number(event.target.value); setInfluence(value); saveDraft(false, mode, { prompt_influence: value }); }} onPointerUp={() => saveDraft(true)} onBlur={() => saveDraft(true)} />
+              </label>}
+              <label><span>输出格式</span><CustomSelect ariaLabel="音频输出格式" value={format}
+                options={[{ value: "mp3", label: "MP3" }, { value: "wav", label: "WAV" }]}
+                onChange={value => { const next = value as "mp3" | "wav"; setFormat(next); saveDraft(true, mode, { output_format: next }); }} /></label>
+            </fieldset>
           </div>
-        </details>
-        <label>
-          时长 {duration}s
-          <input
-            type="range"
-            min={1}
-            max={mode === "sfx" ? 10 : 180}
-            value={duration}
-            disabled={mode === "sfx" && smartDuration}
-            onChange={(event) => setDuration(Number(event.target.value))}
-          />
-        </label>
-        {mode === "sfx" ? (
-          <button
-            type="button"
-            className={smartDuration ? "active" : ""}
-            onClick={() => setSmartDuration((value) => !value)}
-          >
-            智能时长
-          </button>
-        ) : null}
-        {mode === "sfx" ? (
-          <label>
-            提示词影响 {Math.round(influence * 100)}%
-            <input
-              type="range"
-              min={0}
-              max={1}
-              step={0.05}
-              value={influence}
-              onChange={(event) => setInfluence(Number(event.target.value))}
-            />
-          </label>
-        ) : null}
-        <div className="audio-format-options">
-          {(["mp3", "wav"] as const).map((item) => (
-            <button
-              type="button"
-              className={format === item ? "active" : ""}
-              key={item}
-              onClick={() => setFormat(item as typeof format)}
-            >
-              {item.toUpperCase()}
-            </button>
-          ))}
-        </div>
-        <GenerationRequestControls pending={requestPending} busy={create.isPending} recover={recoverPending} allowNew={allowNewGeneration} />
-        {notice ? <span role="status">{notice}</span> : null}
-        <button
-          className="audio-generate-submit"
-          disabled={promptVersions.comparing || generating || create.isPending}
-          aria-busy={generating || create.isPending}
-        >
-          {create.isPending || generating ? (
-            <GenerationSpinner />
-          ) : (
-            <Sparkles aria-hidden />
-          )}
-          {generating ? "生成中" : create.isPending ? "提交中" : "生成"}
+        </DetailsPopover>
+        <button type="submit" className="video-composer-submit audio-generate-submit"
+          disabled={promptVersions.comparing || generating || create.isPending || (!requestPending && (!modelId || !prompt.trim()))}
+          aria-busy={generating || create.isPending}>
+          {create.isPending || generating ? <GenerationSpinner /> : <ArrowUp aria-hidden />}
+          <span>{generating ? "生成中" : create.isPending ? "提交中" : "生成"}</span>
         </button>
       </footer>
     </form>

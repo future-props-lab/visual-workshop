@@ -23,7 +23,7 @@ if (platform.python_version(), pydantic.__version__, pydantic_core.__version__) 
     "2.50.5",
 ):
     raise SystemExit("Use pinned Source Python/Pydantic")
-sys.path.insert(0, str(repo / "python"))
+sys.path.insert(0, str(repo / "maintenance/reference-python/python"))
 from fpl_visual.contracts.model_service.generation_tasks import (
     AudioGenerationTaskCreateIn,
     ImageGenerationTaskCreateIn,
@@ -39,7 +39,7 @@ from fpl_visual.contracts.visual_workshop.visual_generation_plan import (
     reference_ids,
 )
 
-source = repo / "python/fpl_visual/workshop/generation/generation_intake.py"
+source = repo / "maintenance/reference-python/python/fpl_visual/workshop/generation/generation_intake.py"
 klass = next(
     n
     for n in ast.parse(source.read_bytes()).body
@@ -180,8 +180,8 @@ async def main():
             )
     sources = [
         source,
-        repo / "python/fpl_visual/contracts/visual_workshop/visual_generation_plan.py",
-        repo / "python/fpl_visual/contracts/model_service/generation_tasks.py",
+        repo / "maintenance/reference-python/python/fpl_visual/contracts/visual_workshop/visual_generation_plan.py",
+        repo / "maintenance/reference-python/python/fpl_visual/contracts/model_service/generation_tasks.py",
     ]
     data = (
         json.dumps(

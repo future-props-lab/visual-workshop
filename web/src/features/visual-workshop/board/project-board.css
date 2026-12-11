@@ -18,12 +18,12 @@
 }
 .visual-project-board
   :is(button, input, textarea):not(
-    :where(.theme-toggle *, .acceptance-workspace *)
+    :where(.theme-toggle *, .acceptance-workspace *, .custom-select *)
   ) {
   font: inherit;
 }
 .visual-project-board
-  button:not(:where(.theme-toggle *, .acceptance-workspace *)),
+  button:not(:where(.theme-toggle *, .acceptance-workspace *, .custom-select *)),
 .board-upload {
   border: 1px solid var(--board-border);
   border-radius: 8px;
@@ -41,7 +41,7 @@
     box-shadow 140ms;
 }
 .visual-project-board
-  button:not(:where(.theme-toggle *, .acceptance-workspace *)):hover:not(
+  button:not(:where(.theme-toggle *, .acceptance-workspace *, .custom-select *)):hover:not(
     :disabled
   ) {
   background: var(--board-soft);

@@ -13,7 +13,7 @@ import (
 	"sort"
 	"syscall"
 
-	"github.com/future-props-lab/fpl-kit/privatefile"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/privatefile"
 )
 
 type sourceHeld struct {

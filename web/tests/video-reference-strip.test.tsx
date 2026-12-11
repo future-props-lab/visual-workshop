@@ -24,6 +24,7 @@ afterEach(() => { if (root) act(() => root!.unmount()); root = undefined; client
 const files = [
   ...["one", "two", "three", "first", "last"].map(id => ({ id, display_name: id, media_kind: "image", mime_type: "image/png", byte_size: 20 })),
   { id: "clip", display_name: "clip", media_kind: "video", mime_type: "video/mp4", byte_size: 20 },
+  { id: "voice", display_name: "voice-reference.wav", media_kind: "audio", mime_type: "audio/wav", byte_size: 20 },
 ];
 function controller(overrides: Partial<Controller> = {}): Controller {
   return {
@@ -55,7 +56,9 @@ it("shares compact tiles across modes, bans inactive references without arrows, 
   const c = controller();
   for (const videoMode of ["reference", "text", "image", "frames"] as const) {
     await render({ ...c, videoMode });
-    expect(host.querySelector(".video-reference-strip .reference-strip-toolbar")).not.toBeNull();
+    expect(host.querySelector(".video-reference-strip .reference-strip-toolbar")).toBeNull();
+    expect(host.querySelector(".reference-strip-media")).not.toBeNull();
+    expect(host.querySelectorAll(".reference-strip-add")).toHaveLength(videoMode === "image" || videoMode === "frames" ? 1 : 3);
     expect(host.querySelectorAll(".reference-order-actions")).toHaveLength(0);
     expect(host.querySelector(".reference-strip-status")).toBeNull();
     expect(picker("参考图片").querySelectorAll(".generation-media-card")).toHaveLength(3);
@@ -66,9 +69,9 @@ it("shares compact tiles across modes, bans inactive references without arrows, 
 it("keeps over-limit references available for manual choice and bans unsupported types", async () => {
   await render(controller({ referenceLimits: { image: 2, video: 0, audio: 0 }, videoReferences: ["clip"] }));
   expect(picker("参考图片").querySelectorAll(".generation-media-ban")).toHaveLength(0);
-  expect((picker("参考图片").querySelector('[aria-label="上传参考图片"]') as HTMLButtonElement).disabled).toBe(true);
+  expect((picker("参考图片").querySelector('input[type="file"]') as HTMLInputElement).disabled).toBe(true);
   expect(picker("参考视频").querySelectorAll(".generation-media-ban")).toHaveLength(1);
-  expect((picker("参考视频").querySelector('[aria-label="上传参考视频"]') as HTMLButtonElement).disabled).toBe(true);
+  expect((picker("参考视频").querySelector('input[type="file"]') as HTMLInputElement).disabled).toBe(true);
   expect([...host.querySelectorAll("legend")].some(el => el.textContent === "参考音频")).toBe(false);
 });
 it("bans incompatible formats without silently clearing the original selection", async () => {
@@ -111,17 +114,19 @@ it("shows linked frame-only inputs in their frame slots instead of duplicating t
   expect(c.persistDraft).not.toHaveBeenCalled();
 });
 
-it("uses one tile per fixed frame slot and restores the upload tile after removal", async () => {
+it("keeps frame slots and their replacement entry together in the image group", async () => {
   const c = controller({ videoMode: "frames" });
   await render(c);
   for (const label of ["首帧", "尾帧（可选）"]) {
     expect(picker(label).querySelectorAll(".generation-media-card")).toHaveLength(1);
     expect(picker(label).querySelector(".generation-media-add")).toBeNull();
   }
-  expect(picker("参考图片").querySelectorAll(".generation-media-add")).toHaveLength(1);
+  expect(picker("参考图片").querySelectorAll(".generation-media-add")).toHaveLength(0);
+  expect(host.querySelectorAll(".reference-strip-add")).toHaveLength(1);
   await render({ ...c, lastFrame: [] });
   expect(picker("首帧").querySelector(".generation-media-add")).toBeNull();
-  expect(picker("尾帧（可选）").querySelectorAll(".generation-media-add")).toHaveLength(1);
+  expect(picker("尾帧（可选）").querySelectorAll(".generation-media-add")).toHaveLength(0);
+  expect((picker("尾帧（可选）").querySelector('input[type="file"]') as HTMLInputElement).disabled).toBe(false);
   expect(c.persistDraft).not.toHaveBeenCalled();
 });
 
@@ -145,4 +150,59 @@ it("uses a ban overlay for omitted references and has no participation checkbox 
  expect(picker("参考图片").querySelector('[data-unavailable-reason="这次不用"]')?.textContent).toContain("two");
  expect(host.querySelector('.reference-participation')).toBeNull();
  expect(c.persistDraft).not.toHaveBeenCalled();
+});
+
+
+it("keeps actual filenames below every image, video and audio reference instead of type labels", async () => {
+  const audio = { id: "voice", display_name: "voice-reference.wav", media_kind: "audio", mime_type: "audio/wav", byte_size: 20 };
+  const c = controller({ firstFrame: [], lastFrame: [], videoReferences: ["clip"], audioReferences: ["voice"], availableReferenceFiles: [...files, audio] as Controller["availableReferenceFiles"] });
+  await render(c);
+  await act(async () => client.setQueryData(fileQueryKeys.list({ projectId: c.projectId, mediaKind: "audio", includeReferences: true }), { items: [audio] }));
+  const names = [...host.querySelectorAll(".reference-media-caption")].map(item => item.textContent);
+  expect(names).toEqual(["one", "two", "three", "clip", "voice-reference.wav"]);
+  expect(host.querySelector('[title="voice-reference.wav"].reference-media-caption')).not.toBeNull();
+  expect(host.querySelectorAll(".generation-media-add")).toHaveLength(0);
+  expect(host.querySelectorAll(".reference-strip-add")).toHaveLength(3);
+  expect(host.querySelectorAll('[aria-label="添加参考素材"]')).toHaveLength(0);
+});
+
+it("keeps empty and populated media queues separate with type-specific upload requests", async () => {
+  const c = controller({ firstFrame: [], lastFrame: [], references: [], imageReferences: [] });
+  await render(c);
+  expect([...host.querySelectorAll(".reference-media-group")].map(group => group.getAttribute("aria-label")))
+    .toEqual(["图片队列", "视频队列", "音频队列"]);
+  const uploadClick = vi.spyOn(HTMLInputElement.prototype, "click").mockImplementation(() => {});
+  try {
+    for (const label of ["参考图片", "参考视频", "参考音频"]) {
+      const group = picker(label).closest(".reference-media-group")!;
+      await act(async () => group.querySelector(".reference-strip-add")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })));
+      const items = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')];
+      expect(items.map(item => item.textContent)).toEqual(label === "参考图片"
+        ? ["本地上传", "本项目素材", "设定卡"] : ["本地上传", "本项目素材"]);
+      await act(async () => items.find(item => item.textContent === "本地上传")!.click());
+      expect(uploadClick.mock.instances.at(-1)).toBe(picker(label).querySelector('input[type="file"]'));
+    }
+    expect(uploadClick).toHaveBeenCalledTimes(3);
+    expect(c.persistDraft).not.toHaveBeenCalled();
+    await render({ ...c, references: ["one"], imageReferences: ["one"], videoReferences: ["clip"], audioReferences: ["voice"] });
+    for (const [kind, name] of [["image", "one"], ["video", "clip"], ["audio", "voice-reference.wav"]]) {
+      const group = host.querySelector(`[data-reference-kind="${kind}"]`)!;
+      expect([...group.querySelectorAll(".reference-media-caption")].map(item => item.textContent)).toEqual([name]);
+      expect(group.querySelectorAll(".reference-strip-add")).toHaveLength(1);
+    }
+  } finally { uploadClick.mockRestore(); }
+});
+
+it("retains missing and unsupported assets in their original queue without changing the draft", async () => {
+  const c = controller({ firstFrame: [], lastFrame: [], videoReferences: ["lost-clip"], referenceLimits: { image: 9, video: 0, audio: 0 } });
+  await render(c);
+  const group = host.querySelector('[data-reference-kind="video"]')!;
+  expect(group.querySelector(".reference-missing")?.textContent).toContain("素材暂不可读，保留引用");
+  expect((group.querySelector(".reference-strip-add") as HTMLButtonElement).disabled).toBe(true);
+  expect(host.querySelector('[data-reference-kind="audio"]')).toBeNull();
+  expect(c.persistDraft).not.toHaveBeenCalled();
+  await act(async () => (group.querySelector(".reference-missing button") as HTMLButtonElement).click());
+  expect(c.setVideoReferences).toHaveBeenCalledExactlyOnceWith([]);
+  expect(c.persistDraft).toHaveBeenCalledExactlyOnceWith({ video_asset_ids: [] }, true);
+  expect(c.setReferences).not.toHaveBeenCalled();
 });

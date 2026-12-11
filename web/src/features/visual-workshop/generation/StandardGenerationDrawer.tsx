@@ -1,4 +1,5 @@
 import { VideoReferenceStrip } from "./VideoReferenceStrip";
+import { VideoModelDescription } from "./VideoModelDescription";
 import { DeclaredModelParameters } from "./DeclaredModelParameters";
 import { ProjectReferenceIssues } from "./ProjectReferenceIssues";
 import { Image, Sparkles, Video, X } from "lucide-react";
@@ -113,6 +114,7 @@ export function StandardGenerationDrawer({
           <span>模型</span>
           <CustomSelect
             ariaLabel="生成模型"
+            tooltip={kind === "video" && selectedModel ? <VideoModelDescription model={selectedModel} /> : undefined}
             value={modelId}
             onChange={selectModel}
             disabled={options.isLoading}
@@ -133,11 +135,11 @@ export function StandardGenerationDrawer({
                 : [{ value: "", label: "暂无可用模型", disabled: true }]
             }
           />
-          {selectedModel?.description ? (
+          {kind !== "video" && selectedModel?.description ? (
             <small>{selectedModel.description}</small>
           ) : null}
         </label>
-        <div className="generation-form-prompt">
+        <div className={`generation-form-prompt${kind === "video" && controller.videoCapabilities?.supports_prompt === false ? " is-prompt-unused" : ""}`}>
           {kind === "video" ? null : controller.promptVersions ? (
             <PromptVersionControls versions={controller.promptVersions} />
           ) : (
@@ -146,6 +148,7 @@ export function StandardGenerationDrawer({
           <PromptField
             key={`${projectId}:${controller.canvasNodeId ?? ""}`}
             versions={kind === "video" ? controller.promptVersions : undefined}
+            {...(kind === "video" ? {unused: controller.videoCapabilities?.supports_prompt === false} : {})}
             value={prompt}
             assets={promptAssets}
             {...(kind === "video"
@@ -162,7 +165,7 @@ export function StandardGenerationDrawer({
         {kind === "image" ? (
           <>
             <div className="generation-form-grid">
-              <label>
+              {Boolean(selectedModel?.sizes?.length) && <label>
                 <span>尺寸</span>
                 <CustomSelect
                   ariaLabel="生成尺寸"
@@ -173,7 +176,7 @@ export function StandardGenerationDrawer({
                     label: option,
                   }))}
                 />
-              </label>
+              </label>}
               {selectedModel?.supports_seed === true && (
                 <label>
                   <span>种子（可选）</span>
@@ -196,7 +199,8 @@ export function StandardGenerationDrawer({
                 <span>时长</span>
                 <CustomSelect
                   ariaLabel="视频时长"
-                  value={String(duration)}
+                  value={duration == null ? "" : String(duration)}
+                  placeholder="请选择时长"
                   onChange={(value) => setDuration(Number(value))}
                   options={controller.videoOptions.durations}
                 />
@@ -219,8 +223,7 @@ export function StandardGenerationDrawer({
                   />
                 </label>
               )}
-              {(!workflowCapabilities ||
-                workflowCapabilities.supports_ratio) && (
+              {!workflowCapabilities && (
                 <label>
                   <span>比例</span>
                   <CustomSelect
@@ -244,7 +247,7 @@ export function StandardGenerationDrawer({
                 .filter(
                   (value) =>
                     (workflowCapabilities ? value === "text" || value === "reference" :
-                      controller.videoCapabilities?.supported_modes?.includes(value === "image" ? "frames" : value) === true),
+                      (!controller.framesOnly || value === "frames") && controller.videoCapabilities?.supported_modes?.includes(value === "image" ? "frames" : value) === true),
                 )
                 .map((value) => (
                   <button
@@ -290,6 +293,8 @@ export function StandardGenerationDrawer({
                 capabilities={workflowCapabilities}
                 values={controller.workflowValues}
                 onChange={controller.changeWorkflowValues}
+                ratio={controller.ratio}
+                onRatioChange={(value) => setRatio(value as typeof controller.ratio)}
               />
             )}
           </>

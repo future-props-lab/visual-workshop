@@ -68,7 +68,7 @@ func TestSourceBusinessPureSourceOracle(t *testing.T) {
 	if e != nil {
 		t.Fatal("Python is required for the Source function oracle")
 	}
-	source, e := filepath.Abs("../../python/fpl_visual/workshop")
+	source, e := filepath.Abs("../../maintenance/reference-python/python/fpl_visual/workshop")
 	if e != nil {
 		t.Fatal(e)
 	}

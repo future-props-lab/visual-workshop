@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/future-props-lab/fpl-core/apphost/dispatch"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/dispatch"
 	"github.com/future-props-lab/visual-workshop/internal/generation"
 	"github.com/future-props-lab/visual-workshop/internal/generationrun"
 	"github.com/google/uuid"
@@ -41,7 +41,7 @@ func TestCardGenerationCandidatesTaskAndReplays(t *testing.T) {
 	card := dataMap(raw)["id"].(string)
 	intake := &cardGenerationIntake{}
 	generations := CardGenerations{Projects: s, Intake: intake, Scheduler: cardGenerationScheduler{}}
-	input := CardGenerationInput{RequestID: uuid.NewString(), Expected: 0, ModelID: "model", Prompt: "  提示  ", Size: "1024x1024"}
+	input := CardGenerationInput{RequestID: uuid.NewString(), Expected: 0, ModelID: "model", Prompt: "  提示  "}
 	if _, err := generations.Generate(ctx, generationrun.Subject{Owner: "owner"}, p.ID, card, input); err != nil {
 		t.Fatal(err)
 	}
@@ -49,6 +49,9 @@ func TestCardGenerationCandidatesTaskAndReplays(t *testing.T) {
 	var arguments map[string]any
 	if err := json.Unmarshal(task, &arguments); err != nil {
 		t.Fatal(err)
+	}
+	if _, sentSize := arguments["size"]; sentSize {
+		t.Fatalf("unexpected size on a prompt-only image task: %v", arguments)
 	}
 	if arguments["prompt"] != "提示" || arguments["model_id"] != "model" || arguments["kind"] != "image" {
 		t.Fatal(arguments)

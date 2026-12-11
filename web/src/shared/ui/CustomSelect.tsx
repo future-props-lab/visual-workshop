@@ -6,6 +6,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
+import * as Tooltip from "@radix-ui/react-tooltip";
 import "@shared/ui/custom-select.css";
 import { useSelectPopover } from "./useSelectPopover";
 
@@ -35,6 +36,7 @@ export function CustomSelect({
   options,
   onChange,
   ariaLabel,
+  ariaInvalid,
   disabled = false,
   className = "",
   leadingIcon,
@@ -43,11 +45,13 @@ export function CustomSelect({
   escapeClipping = true,
   menuMinWidth = 180,
   renderOption,
+  tooltip,
 }: {
   value: string;
   options: SelectOption[];
   onChange: (value: string) => void;
   ariaLabel: string;
+  ariaInvalid?: boolean;
   disabled?: boolean;
   className?: string;
   leadingIcon?: ReactNode;
@@ -56,8 +60,10 @@ export function CustomSelect({
   escapeClipping?: boolean;
   menuMinWidth?: number;
   renderOption?: (option: SelectOption) => ReactNode;
+  tooltip?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const [tooltipOpen, setTooltipOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -130,29 +136,29 @@ export function CustomSelect({
   };
 
   useEffect(() => {
-    const close = (event: MouseEvent) => {
+    const close = (event: PointerEvent) => {
       if (!root.current?.contains(event.target as Node)) {
         setOpen(false);
         setActiveIndex(-1);
       }
     };
-    document.addEventListener("mousedown", close);
-    return () => document.removeEventListener("mousedown", close);
+    document.addEventListener("pointerdown", close, true);
+    return () => document.removeEventListener("pointerdown", close, true);
   }, []);
 
   useEffect(() => {
     if (open && activeIndex >= 0) optionRefs.current[activeIndex]?.focus();
   }, [activeIndex, open]);
 
-  return (
-    <div className={`custom-select ${className}`} ref={root}>
+  const triggerButton = (
       <button
         ref={trigger}
         type="button"
         role="combobox"
         className="custom-select-trigger"
         aria-label={ariaLabel}
-        title={selected?.label}
+        aria-invalid={ariaInvalid || undefined}
+        title={tooltip ? undefined : selected?.label}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={listId}
@@ -196,6 +202,20 @@ export function CustomSelect({
         </span>
         {showChevron ? <Chevron open={open} /> : null}
       </button>
+  );
+
+  return (
+    <div className={`custom-select ${className}`} ref={root}>
+      {tooltip ? <Tooltip.Provider delayDuration={350}>
+        <Tooltip.Root open={tooltipOpen && !open} onOpenChange={setTooltipOpen}>
+          <Tooltip.Trigger asChild>{triggerButton}</Tooltip.Trigger>
+          <Tooltip.Portal>
+            <Tooltip.Content className="custom-select-tooltip" side="top" align="start" sideOffset={8} collisionPadding={12}>
+              {tooltip}
+            </Tooltip.Content>
+          </Tooltip.Portal>
+        </Tooltip.Root>
+      </Tooltip.Provider> : triggerButton}
       {open ? (
         <div
           ref={menu}

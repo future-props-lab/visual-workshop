@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/future-props-lab/fpl-core/apphost/sourcebusiness"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/sourcebusiness"
 )
 
 func TestVisualSidefilesArchiveIsProviderOwnedAndIndependentOfFrozenSource(t *testing.T) {

@@ -9,12 +9,12 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/future-props-lab/fpl-core/apphost"
-	"github.com/future-props-lab/fpl-core/apphost/sourcebusiness"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/sourcebusiness"
 	coreoriginals "github.com/future-props-lab/fpl-core/maintenance/originals"
 	corepublication "github.com/future-props-lab/fpl-core/maintenance/publication"
-	"github.com/future-props-lab/fpl-kit/privatefile"
-	"github.com/future-props-lab/fpl-kit/sqlite"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/privatefile"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/sqlite"
 	"github.com/future-props-lab/visual-workshop/internal/schema"
 	"github.com/future-props-lab/visual-workshop/internal/storage"
 )

@@ -108,6 +108,6 @@ export function imageInputError(
     )
   )
     return "当前模型不支持所选参考图片格式，请按模型支持的格式重新上传。";
-  if (prompt.length > (model?.max_prompt_length ?? 2000))
-    return `当前模型提示词最多支持 ${model?.max_prompt_length ?? 2000} 个字符。`;
+  if (Array.from(prompt).length > (model?.max_prompt_length ?? 6000))
+    return `当前模型提示词最多支持 ${model?.max_prompt_length ?? 6000} 个字符。`;
 }

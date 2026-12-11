@@ -36,6 +36,7 @@ export function useUnsavedNavigation({
   useEffect(() => {
     if ((!protection && !registerNavigationGuard) || (!dirty && !busy)) return;
     const unload = (event: BeforeUnloadEvent) => {
+      if (!current.current.dirty && !current.current.busy) return;
       if (protection?.allowsUnload() || legacyApprovedUnload.current) return;
       event.preventDefault();
       event.returnValue = "";

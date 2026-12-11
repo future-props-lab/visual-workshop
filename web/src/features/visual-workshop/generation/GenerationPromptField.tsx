@@ -6,7 +6,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { Copy, Info, ScanText, Text } from "lucide-react";
+import { Ban, Copy, Info, ScanText, Text } from "lucide-react";
 import * as Tooltip from "@radix-ui/react-tooltip";
 import { CustomSelect } from "@shared/ui/CustomSelect";
 import { InputPromptDiff } from "./InputDiff";
@@ -24,10 +24,12 @@ import "./prompt-rendering.css";
 export function GenerationPromptField({
   versions,
   referenceSlots,
+  unused = false,
   ...props
 }: ComponentProps<typeof GenerationPromptEditor> & {
   versions?: ReturnType<typeof usePromptVersions>;
   referenceSlots?: PromptReferenceSlots;
+  unused?: boolean;
 }) {
   const [template, setTemplate] = useState("auto");
   const [displayMode, setDisplayMode] = useState<"rendered" | "plain">(
@@ -118,14 +120,21 @@ export function GenerationPromptField({
     }
   };
 
-  if (versions?.comparing) return <div className="generation-prompt-field" style={{ display: "flex", flexDirection: "column", minHeight: 0, flex: 1 }}>
+  const unusedMask = unused ? <div className="generation-prompt-unused-mask" role="status">
+    <Ban aria-hidden />
+    <strong>本次不用提示词</strong>
+    <span>当前模型不使用提示词，原内容已保留</span>
+  </div> : null;
+
+  if (versions?.comparing) return <><div className={`generation-prompt-field${unused ? " is-unused" : ""}`} inert={unused || undefined} style={{ display: "flex", flexDirection: "column", minHeight: 0, flex: 1 }}>
     <InputPromptDiff versions={versions} />
-  </div>;
+  </div>{unusedMask}</>;
 
   return (
-    <div
+    <><div
       ref={root}
-      className="generation-prompt-field"
+      className={`generation-prompt-field${unused ? " is-unused" : ""}`}
+      inert={unused || undefined}
       onFocusCapture={() => {
         ownsFocus.current = true;
       }}
@@ -270,6 +279,6 @@ export function GenerationPromptField({
           normalizeReferencesOnLoad={false}
         />
       )}
-    </div>
+    </div>{unusedMask}</>
   );
 }

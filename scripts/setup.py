@@ -16,12 +16,9 @@ def main():
     root = Path(__file__).resolve().parents[1]
     env = {
         **os.environ,
-        "UV_PROJECT_ENVIRONMENT": str(root / ".runtime/venv"),
-        "UV_CACHE_DIR": str(root / ".runtime/uv-cache"),
     }
     with setup_lock(root):
         core = prepare_core(root, options.core_source)
-        subprocess.run(["uv", "sync", "--locked", "--group", "dev", "--reinstall-package", "fpl-core"], cwd=root, env=env, check=True)
         subprocess.run(["pnpm", "install", "--frozen-lockfile"], cwd=core, check=True)
         subprocess.run(["pnpm", "--dir", "web", "exec", "vite", "build", "--config", "vite.library.config.ts"], cwd=core, check=True)
         subprocess.run(["pnpm", "install", "--frozen-lockfile"], cwd=root, check=True)

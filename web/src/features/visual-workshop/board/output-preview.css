@@ -1,11 +1,7 @@
 .board-large-preview {
   min-height: 300px;
   height: clamp(300px, 43vh, 520px);
-  background: radial-gradient(
-    ellipse at center,
-    color-mix(in srgb, var(--board-stage) 75%, var(--board-panel)),
-    var(--board-stage)
-  );
+  background: var(--board-stage);
   border-radius: 8px;
   overflow: hidden;
   display: flex;
@@ -17,9 +13,10 @@
   height: 100%;
   object-fit: contain;
 }
-.board-large-preview audio {
-  width: min(90%, 480px);
-}
+.board-large-preview.is-audio { min-height: 0; height: auto; background: transparent; overflow: visible; }
+.board-large-preview.is-image,
+.board-video-preview > .board-large-preview { min-height: 0; height: auto; aspect-ratio: 16 / 9; }
+.board-large-preview.is-text { height: auto; min-height: 260px; max-height: 55vh; align-items: stretch; }
 .board-preview-placeholder {
   display: flex;
   height: 100%;

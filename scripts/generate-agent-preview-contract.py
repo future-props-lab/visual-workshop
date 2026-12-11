@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 from fastapi import FastAPI
 root = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(root / "python"))
+sys.path.insert(0, str(root / "maintenance/reference-python/python"))
 from fpl_visual.agent_preview import install_agent_preview
 app = FastAPI()
 install_agent_preview(app, None, None, None)

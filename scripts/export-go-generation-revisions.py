@@ -12,7 +12,7 @@ import pydantic_core
 ROOT = Path(__file__).resolve().parents[1]
 if (platform.python_version(), pydantic.__version__, pydantic_core.__version__) != ("3.13.15", "2.14.4", "2.50.5"):
     raise SystemExit("Use pinned Source Python/Pydantic")
-sys.path.insert(0, str(ROOT / "python"))
+sys.path.insert(0, str(ROOT / "maintenance/reference-python/python"))
 from fpl_visual.workshop.outputs.input_revision import freeze_input
 from fpl_visual.contracts.model_service.generation_tasks import (
     ImageGenerationTaskCreateIn, VideoGenerationTaskCreateIn, AudioGenerationTaskCreateIn,
@@ -34,7 +34,7 @@ for base in source["cases"]:
         except (ValueError, TypeError, KeyError):
             case.update(valid=False, expected=None)
         cases.append(case)
-paths = ["python/fpl_visual/workshop/outputs/input_revision.py", "python/fpl_visual/contracts/model_service/generation_tasks.py", "internal/project/testdata/python-output-inputs.json"]
+paths = ["maintenance/reference-python/python/fpl_visual/workshop/outputs/input_revision.py", "maintenance/reference-python/python/fpl_visual/contracts/model_service/generation_tasks.py", "internal/project/testdata/python-output-inputs.json"]
 value = {"python": platform.python_version(), "pydantic": pydantic.__version__, "source_sha256": {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in paths}, "cases": cases}
 data = json.dumps(value, ensure_ascii=False, indent=2) + "\n"
 target = ROOT / "internal/project/testdata/python-generation-revisions.json"

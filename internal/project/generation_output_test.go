@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/future-props-lab/fpl-kit/entityedit"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/entityedit"
 )
 
 func TestGeneratedInputRebindingRetainsSourceOrderSubjectsAndExactNumbers(t *testing.T) {

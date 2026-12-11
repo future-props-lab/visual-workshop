@@ -10,10 +10,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/future-props-lab/fpl-core/apphost"
-	"github.com/future-props-lab/fpl-core/apphost/dispatch"
-	"github.com/future-props-lab/fpl-core/client"
-	"github.com/future-props-lab/fpl-core/protocol"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/dispatch"
+	"github.com/future-props-lab/fpl-core/packages/go/core-client"
+	"github.com/future-props-lab/fpl-core/packages/go/protocol"
 	"github.com/future-props-lab/visual-workshop/internal/generation"
 	"github.com/future-props-lab/visual-workshop/internal/generationinput"
 	"github.com/future-props-lab/visual-workshop/internal/generationrun"
@@ -64,7 +64,7 @@ func cancellationSpec(t *testing.T, count int, kind string) generationCancelFixt
 		if err != nil {
 			t.Fatal(err)
 		}
-		plan, err = generation.Build(plan.Project(), protocol.GenerationModel{ModelID: "model", ProviderID: "provider", ProviderKind: "volcengine_video", ProviderName: "Provider", ModelSlug: "model", ReferenceRules: protocol.GenerationReferenceRules{FrameConstraints: true}}, request, snap, 1)
+		plan, err = generation.Build(plan.Project(), protocol.GenerationModel{ModelID: "model", ProviderID: "provider", ProviderKind: "openai", ProviderName: "Provider", ModelSlug: "minimax_h3_801", ReferenceRules: protocol.GenerationReferenceRules{FrameConstraints: true}}, request, snap, 1)
 		if err != nil {
 			t.Fatal(err)
 		}

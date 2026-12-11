@@ -21,7 +21,7 @@ with TemporaryDirectory(prefix='fpl-project-copies-') as directory:
     host = prepare(root, 19371)
     app = create_app(root, port=19371, run_worker=False, embedded_core=host, launch_secret='isolated-copy-browser')
     uvicorn.run(app, host='127.0.0.1', port=19371, log_level='error')
-`], { env: { ...process.env, PYTHONPATH: product + "/python:" + product + "/.runtime/core-source/python" },
+`], { env: { ...process.env, PYTHONPATH: product + "/python:" + product + "/.runtime/core-source/maintenance/reference-python" },
   stdio: ["ignore", "ignore", "inherit"] });
 let browser;
 try {

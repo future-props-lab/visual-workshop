@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"slices"
 
-	"github.com/future-props-lab/fpl-kit/entityedit"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/entityedit"
 	"github.com/future-props-lab/visual-workshop/internal/contracts"
 )
 

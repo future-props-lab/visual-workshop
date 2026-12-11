@@ -5,7 +5,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/future-props-lab/fpl-core/apphost/mediarender"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/mediarender"
 )
 
 // Visual always displays image references and video covers. Opening its stores

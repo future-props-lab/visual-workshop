@@ -614,3 +614,9 @@
 .canvas-node-inspector.is-embedded:has(.video-node-composer.is-expanded) {
   height: min(680px, calc(100vh - 100px));
 }
+
+@media (min-width: 801px) {
+  .visual-canvas .canvas-node-inspector.is-embedded {
+    max-height: max(320px, calc(100dvh - 380px));
+  }
+}

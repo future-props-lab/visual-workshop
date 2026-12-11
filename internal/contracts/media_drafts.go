@@ -5,7 +5,7 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/future-props-lab/fpl-kit/fault"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
 )
 
 var mediaDraftNames = map[string]string{"image": "VisualCanvasImageGenerationDraft", "video": "VisualCanvasVideoGenerationDraft", "audio": "VisualCanvasAudioGenerationDraft"}

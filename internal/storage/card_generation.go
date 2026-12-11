@@ -7,11 +7,11 @@ import (
 	"errors"
 	"unicode/utf8"
 
-	"github.com/future-props-lab/fpl-core/apphost/operations"
-	"github.com/future-props-lab/fpl-kit/fault"
-	"github.com/future-props-lab/fpl-kit/jsonio"
-	"github.com/future-props-lab/fpl-kit/sqlite"
-	"github.com/future-props-lab/fpl-kit/textutil"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/operations"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/jsonio"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/sqlite"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/textutil"
 	"github.com/future-props-lab/visual-workshop/internal/generation"
 	"github.com/future-props-lab/visual-workshop/internal/generationrun"
 	"github.com/google/uuid"
@@ -58,7 +58,7 @@ func (s CardGenerations) Generate(ctx context.Context, subject generationrun.Sub
 		return nil, fault.New(422, "validation_error", "设定卡生成请求无效")
 	}
 	input.Prompt = textutil.Trim(input.Prompt)
-	if input.ModelID == "" || utf8.RuneCountInString(input.Prompt) < 1 || utf8.RuneCountInString(input.Prompt) > 6000 || input.Size == "" || len(input.Size) > 32 {
+	if input.ModelID == "" || utf8.RuneCountInString(input.Prompt) < 1 || utf8.RuneCountInString(input.Prompt) > 6000 || len(input.Size) > 32 {
 		return nil, fault.New(422, "validation_error", "设定卡生成请求无效")
 	}
 	if err := s.Scheduler.Ready(ctx); err != nil {
@@ -89,7 +89,10 @@ func (s CardGenerations) Generate(ctx context.Context, subject generationrun.Sub
 	if err := validateCardGeneration(row, input.Expected); err != nil {
 		return nil, err
 	}
-	arguments := map[string]any{"kind": "image", "model_id": input.ModelID, "prompt": input.Prompt, "size": input.Size, "reference_asset_ids": []string{}}
+	arguments := map[string]any{"kind": "image", "model_id": input.ModelID, "prompt": input.Prompt, "reference_asset_ids": []string{}}
+	if input.Size != "" {
+		arguments["size"] = input.Size
+	}
 	if parent := fieldString(row.data, "parent_asset_id"); parent != "" {
 		arguments["reference_asset_ids"] = []string{parent}
 	}

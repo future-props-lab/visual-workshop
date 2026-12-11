@@ -1,5 +1,49 @@
 version: 1
 features:
+  - id: generation-composer
+    title: 统一生成编辑器与输出预览
+    criteria:
+      - id: generation-composer.canvas-visibility
+        title: 边缘节点的浮动编辑器保持可见
+        expected: 右下边缘和大缩放下优先露出编辑面板，避开画布控制栏，只平移视口，不移动节点或改变缩放。
+        tests:
+          - {executor: generationComposer, file: web/tests/canvas-editor-visibility.test.tsx, title: "reveals an attached editor beside an edge node at large zoom without changing the graph"}
+        evidence: []
+        reviewRequired: false
+      - id: generation-composer.references
+        title: 参考素材名称、能力限制和帧替换
+        expected: 图像视频音频分别显示方块队列和添加入口，保留真实文件名；不支持和超限的引用保留并标记；首尾帧替换继续可用。
+        tests:
+          - {executor: generationComposer, file: web/tests/video-reference-strip.test.tsx, title: "shares compact tiles across modes, bans inactive references without arrows, and preserves saved inputs"}
+          - {executor: generationComposer, file: web/tests/video-reference-strip.test.tsx, title: "keeps over-limit references available for manual choice and bans unsupported types"}
+          - {executor: generationComposer, file: web/tests/video-reference-strip.test.tsx, title: "bans incompatible formats without silently clearing the original selection"}
+          - {executor: generationComposer, file: web/tests/video-reference-strip.test.tsx, title: "keeps frames image-only and single-select, respects required tails, and edits only the chosen frame"}
+          - {executor: generationComposer, file: web/tests/video-reference-strip.test.tsx, title: "blocks a disallowed tail slot even though single-image slots normally permit replacement"}
+          - {executor: generationComposer, file: web/tests/video-reference-strip.test.tsx, title: "shows linked frame-only inputs in their frame slots instead of duplicating them as banned reference images"}
+          - {executor: generationComposer, file: web/tests/video-reference-strip.test.tsx, title: "keeps frame slots and their replacement entry together in the image group"}
+          - {executor: generationComposer, file: web/tests/video-reference-strip.test.tsx, title: "keeps replacement upload available through the menu after hiding the occupied frame upload tile"}
+          - {executor: generationComposer, file: web/tests/video-reference-strip.test.tsx, title: "uses a ban overlay for omitted references and has no participation checkbox row"}
+          - {executor: generationComposer, file: web/tests/video-reference-strip.test.tsx, title: "keeps actual filenames below every image, video and audio reference instead of type labels"}
+        evidence: []
+        reviewRequired: false
+      - id: generation-composer.grouped-references
+        title: 图片视频音频独立入口与分组队列
+        expected: 按媒体类型分别提供添加入口；整条素材栏保持单行并统一横向滚动，组间仅用短竖线；空队列与已有素材均保持分组，上传路由到对应类型；不支持或缺失素材留在原组，音乐仅显示音频组且音效模式保留已选参考。
+        tests:
+          - {executor: generationComposer, file: web/tests/video-reference-strip.test.tsx, title: "keeps empty and populated media queues separate with type-specific upload requests"}
+          - {executor: generationComposer, file: web/tests/video-reference-strip.test.tsx, title: "retains missing and unsupported assets in their original queue without changing the draft"}
+          - {executor: generationComposer, file: web/tests/audio-composer.test.tsx, title: "keeps a named square reference and moves format into footer options while preserving the prompt"}
+        evidence: []
+        reviewRequired: false
+      - id: generation-composer.audio
+        title: 音频参数与播放交互
+        expected: 格式在底部高级设置选择，切换模式保留提示词与参考；输出播放器实际处理播放暂停静音与时间事件，波形来自音频采样并保留静音。
+        tests:
+          - {executor: generationComposer, file: web/tests/audio-composer.test.tsx, title: "keeps a named square reference and moves format into footer options while preserving the prompt"}
+          - {executor: generationComposer, file: web/tests/audio-output-player.test.tsx, title: "normalizes actual multichannel peaks and retains silence"}
+          - {executor: generationComposer, file: web/tests/audio-output-player.test.tsx, title: "plays, pauses, mutes and updates time with real media-element events"}
+        evidence: []
+        reviewRequired: false
   - id: public-history
     title: 原账号公共历史与正常重启
     criteria:

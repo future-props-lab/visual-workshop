@@ -1,0 +1,4 @@
+.details-popover > [popover] {
+  box-sizing: border-box;
+  overflow-y: auto;
+}

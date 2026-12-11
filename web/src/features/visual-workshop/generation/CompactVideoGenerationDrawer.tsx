@@ -1,6 +1,8 @@
+import { DetailsPopover } from "@shared/ui/DetailsPopover";
 import { DeclaredModelParameters } from "./DeclaredModelParameters";
 import { GenerationRequestControls } from "./generationRequestControls";
 import { VideoReferenceStrip } from "./VideoReferenceStrip";
+import { VideoModelDescription } from "./VideoModelDescription";
 import { ProjectReferenceIssues } from "./ProjectReferenceIssues";
 import { useId, useState, type CSSProperties } from "react";
 import {
@@ -40,7 +42,7 @@ export function CompactVideoGenerationDrawer({
     { value: "text", label: "文生视频" },
     { value: "image", label: "图生视频" },
     { value: "frames", label: "首尾帧" },
-    { value: "reference", label: "全能参考" },
+    { value: "reference", label: controller.videoCapabilities?.supports_prompt === false ? "素材驱动" : "全能参考" },
   ];
   const {
     projectId,
@@ -92,7 +94,7 @@ export function CompactVideoGenerationDrawer({
   const durationLabel = controller.videoCapabilities?.duration_label ?? "时长";
   const sliderDuration = Math.max(
     minimumDuration,
-    Math.min(maximumDuration, duration),
+    Math.min(maximumDuration, duration ?? minimumDuration),
   );
   const durationProgress =
     maximumDuration > minimumDuration
@@ -210,7 +212,7 @@ export function CompactVideoGenerationDrawer({
         .map((mode) => ({
           ...mode,
           disabled:
-            hasLinkedVideoReferences &&
+            hasLinkedVideoReferences && supportsReferenceMode &&
             !controller.framesOnly &&
             mode.value !== "reference",
         }))}
@@ -220,7 +222,7 @@ export function CompactVideoGenerationDrawer({
       }}
     />
   );
-  const expandControl = (
+  const expandControl = controller.layout !== "workbench" && (
     <button
       type="button"
       className="video-composer-close"
@@ -233,7 +235,7 @@ export function CompactVideoGenerationDrawer({
   );
   return (
     <aside
-      className={`canvas-generation-drawer is-compact video-node-composer${composerExpanded ? " is-expanded" : ""}`}
+      className={`canvas-generation-drawer is-compact video-node-composer generation-composer${composerExpanded ? " is-expanded" : ""}`}
       aria-label="节点 AI 生成"
     >
       <form className="video-node-composer-form" onSubmit={submit} inert={controller.promptVersions?.busy || undefined}>
@@ -245,7 +247,6 @@ export function CompactVideoGenerationDrawer({
             controller={controller}
             dropHandlers={acceptsReferenceDrop ? referenceDrop.handlers : undefined}
             dropActive={referenceDrop.active}
-            modeControl={modeControl}
             expandControl={expandControl}
           />
           </>}
@@ -261,9 +262,9 @@ export function CompactVideoGenerationDrawer({
                 onBlur={() => persistDraft({}, true)}
               />
             )}
-          {controller.videoCapabilities?.supports_prompt !== false && (
-            <div className="video-composer-prompt">
+            <div className={`video-composer-prompt${controller.videoCapabilities?.supports_prompt === false ? " is-prompt-unused" : ""}`}>
               <GenerationPromptField
+                unused={controller.videoCapabilities?.supports_prompt === false}
                 key={`${projectId}:${controller.canvasNodeId ?? ""}`}
                 versions={controller.promptVersions}
                 value={prompt}
@@ -283,7 +284,6 @@ export function CompactVideoGenerationDrawer({
                 onBlur={() => persistDraft({}, true)}
               />
             </div>
-          )}
         </div>
 
         <GenerationRequestControls pending={controller.requestPending} busy={controller.isSubmitting} recover={controller.recoverPending} allowNew={controller.allowNewGeneration} />
@@ -296,7 +296,7 @@ export function CompactVideoGenerationDrawer({
           </div>
         ) : null}
 
-        <footer className="video-composer-footer">
+        <footer className="video-composer-footer" inert={controller.promptVersions?.comparing || undefined}>
           <span className="video-composer-kind">
             <Video aria-hidden />
             视频生成
@@ -305,6 +305,7 @@ export function CompactVideoGenerationDrawer({
             className="video-composer-model"
             menuMinWidth={300}
             ariaLabel="生成模型"
+            tooltip={controller.selectedModel ? <VideoModelDescription model={controller.selectedModel} /> : undefined}
             value={modelId}
             disabled={options.isLoading || models.length === 0}
             options={
@@ -325,19 +326,27 @@ export function CompactVideoGenerationDrawer({
             }
             onChange={controller.selectModel}
           />
-          <details className="video-composer-parameters">
+          {modeControl}
+          <DetailsPopover className="video-composer-parameters">
             <summary role="button" aria-label="视频参数">
               <Settings2 aria-hidden />
-              {!Object.keys(controller.declaredFields).length ? "参数定义缺失" : controller.selectedModel?.parameter_fields ? "模型参数" : controller.videoCapabilities?.supports_duration === false
+              {!Object.keys(controller.declaredFields).length ? "参数定义缺失" : controller.selectedModel?.parameter_fields ? "高级设置" : controller.videoCapabilities?.supports_duration === false
                 ? `${resolution.replace("x", " × ")} · 随输入视频`
                 : workflowCapabilities
-                  ? `${duration}S · ${workflowCapabilities.supports_ratio ? ratio : `${controller.workflowValues.width ?? workflowCapabilities.parameters.width?.default} × ${controller.workflowValues.height ?? workflowCapabilities.parameters.height?.default}`}`
+                  ? `${duration == null ? "选择时长" : `${duration}S`} · ${workflowCapabilities.supports_ratio ? ratio : `${controller.workflowValues.width ?? workflowCapabilities.parameters.width?.default} × ${controller.workflowValues.height ?? workflowCapabilities.parameters.height?.default}`}`
                   : `${controller.effectiveRatio === "adaptive" ? "自适应" : controller.effectiveRatio} · ${duration === -1 ? "自动时长" : `${duration}S`} · ${resolution.toUpperCase()}`}
               <ChevronDown aria-hidden />
             </summary>
             <div className="video-parameter-popover">
-              {!Object.keys(controller.declaredFields).length ? <p role="alert">接口参数定义不完整，请补齐后生成。</p> : controller.selectedModel?.parameter_fields ? <DeclaredModelParameters fields={controller.declaredFields} values={controller.modelParameters} onChange={controller.setModelParameters} /> : <>
-              {controller.videoCapabilities?.supports_duration === false ? (
+              {!Object.keys(controller.declaredFields).length ? <p role="alert">接口参数定义不完整，请补齐后生成。</p> : controller.selectedModel?.parameter_fields ? <DeclaredModelParameters groupOptional={false} fields={controller.declaredFields} values={controller.modelParameters} onChange={controller.setModelParameters} /> : <>
+              {workflowCapabilities ? (
+                <label className="declared-parameter-field">
+                  <span>时长（秒）</span>
+                  <CustomSelect ariaLabel="视频时长" value={duration == null ? "" : String(duration)}
+                    placeholder="请选择时长" options={controller.videoOptions.durations}
+                    onChange={value => { setDuration(Number(value)); persistDraft({duration: Number(value)}, true); }} />
+                </label>
+              ) : controller.videoCapabilities?.supports_duration === false ? (
                 <p>时长随输入视频</p>
               ) : (
                 <div className="video-duration-control">
@@ -397,8 +406,7 @@ export function CompactVideoGenerationDrawer({
                 </div>
               )}
               {controller.videoCapabilities?.supports_ratio !== false &&
-                (!workflowCapabilities ||
-                  workflowCapabilities.supports_ratio) && (
+                !workflowCapabilities && (
                   <label>
                     <span>画面比例</span>
                     <CustomSelect
@@ -495,11 +503,17 @@ export function CompactVideoGenerationDrawer({
                   capabilities={workflowCapabilities}
                   values={controller.workflowValues}
                   onChange={controller.changeWorkflowValues}
+                  ratio={ratio}
+                  onRatioChange={(value) => {
+                    const next = value as typeof ratio;
+                    setRatio(next);
+                    persistDraft({ratio:next},true);
+                  }}
                 />
               )}
               </>}
             </div>
-          </details>
+          </DetailsPopover>
           <button
             className="video-composer-submit"
             disabled={

@@ -7,9 +7,9 @@ import (
 	"reflect"
 	"strings"
 
-	"github.com/future-props-lab/fpl-core/apphost/assets"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/assets"
 	coreoriginals "github.com/future-props-lab/fpl-core/maintenance/originals"
-	"github.com/future-props-lab/fpl-kit/sqlite"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/sqlite"
 )
 
 type SourceOrganizationChecks struct {

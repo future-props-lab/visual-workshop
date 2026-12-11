@@ -4,6 +4,7 @@ import { CompactImageGenerationDrawer } from "@features/visual-workshop/generati
 import { CompactVideoGenerationDrawer } from "@features/visual-workshop/generation/CompactVideoGenerationDrawer";
 import { StandardGenerationDrawer } from "@features/visual-workshop/generation/StandardGenerationDrawer";
 import { CompactAudioGenerationDrawer } from "@features/visual-workshop/generation/CompactAudioGenerationDrawer";
+import "./composer-layout.css";
 
 export function GenerationDrawer(props: GenerationDrawerProps) {
   const content =

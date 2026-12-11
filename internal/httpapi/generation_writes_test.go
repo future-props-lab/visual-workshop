@@ -11,9 +11,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/future-props-lab/fpl-core/apphost"
-	"github.com/future-props-lab/fpl-core/client"
-	"github.com/future-props-lab/fpl-kit/fault"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost"
+	"github.com/future-props-lab/fpl-core/packages/go/core-client"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
 	"github.com/future-props-lab/visual-workshop/internal/generation"
 	"github.com/future-props-lab/visual-workshop/internal/generationinput"
 	"github.com/future-props-lab/visual-workshop/internal/generationrun"
@@ -121,7 +121,7 @@ func TestGenerationBatchHTTPPreservesSourceConstructionAndRefusesUnwiredComposit
 		t.Fatal(w.Code, w.Body.String())
 	}
 	request, err := generationinput.Normalize(f.raw)
-	if err != nil || len(request.ExplicitFields) != 9 {
+	if err != nil || len(request.ExplicitFields) != 10 {
 		t.Fatal("Source batch fields lost", request.ExplicitFields, err)
 	}
 	f.calls = 0

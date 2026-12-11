@@ -45,6 +45,7 @@ export type VisualCanvasGenerationDraft =
   | VisualCanvasAudioGenerationDraft;
 export type GenerationModelOption =
   components["schemas"]["GenerationModelOptionOut"] & {
+    video_capabilities?: (components["schemas"]["VideoCapabilitiesOut"] & { max_reference_bytes?: number }) | null;
     parameter_fields?: Record<string, Field> | null;
     provider_kind?: string;
     icon?: string;
@@ -59,11 +60,11 @@ export type GenerationBatch = components["schemas"]["GenerationBatchOut"];
 export type GenerationBatchList =
   components["schemas"]["GenerationBatchListOut"];
 export type ImageGenerationBatchInput =
-  components["schemas"]["ImageGenerationBatchCreateIn"] & { omitted_asset_ids?: string[] };
+  Omit<components["schemas"]["ImageGenerationBatchCreateIn"], "size"> & { size?: string; omitted_asset_ids?: string[] };
 export type ImageCompositionInput =
   components["schemas"]["ImageCompositionCreateIn"];
 export type ImageGenerationTaskInput =
-  components["schemas"]["ImageGenerationTaskCreateIn"] & { omitted_asset_ids?: string[] };
+  Omit<components["schemas"]["ImageGenerationTaskCreateIn"], "size"> & { size?: string; omitted_asset_ids?: string[] };
 export type VideoGenerationTaskInput =
   Omit<components["schemas"]["VideoGenerationTaskCreateIn"], "duration"> & { duration?: number; model_parameters?: Record<string, unknown>; omitted_asset_ids?: string[] };
 export type AudioGenerationTaskInput =
@@ -308,12 +309,11 @@ export async function createGenerationBatch(
   operationId: string,
 ) {
   if (typeof operationId !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(operationId)) throw new Error("生成请求编号无效。");
-  return unwrap(
-    await api.POST(
-      "/v1/visual-workshop/projects/{project_id}/generation-batches",
-      { params: { path: { project_id: projectId } }, headers: { "X-FPL-Operation-ID": operationId }, body },
-    ),
-  );
+  return fetchApiJson<GenerationBatch>(`/v1/visual-workshop/projects/${encodeURIComponent(projectId)}/generation-batches`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-FPL-Operation-ID": operationId },
+    body: JSON.stringify(body),
+  });
 }
 
 export async function createImageComposition(

@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@fpl/core-ui':
-        specifier: file:../.runtime/core-source/packages/core-ui
-        version: file:../.runtime/core-source/packages/core-ui(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: file:../.runtime/core-source/packages/js/core-ui
+        version: file:../.runtime/core-source/packages/js/core-ui(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@fpl/http-errors':
         specifier: file:../.runtime/core-source/packages/js/sdk/http-errors
         version: file:../.runtime/core-source/packages/js/sdk/http-errors
@@ -450,8 +450,8 @@ packages:
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
 
-  '@fpl/core-ui@file:../.runtime/core-source/packages/core-ui':
-    resolution: {directory: ../.runtime/core-source/packages/core-ui, type: directory}
+  '@fpl/core-ui@file:../.runtime/core-source/packages/js/core-ui':
+    resolution: {directory: ../.runtime/core-source/packages/js/core-ui, type: directory}
     peerDependencies:
       '@tanstack/react-query': ^5
       react: ^19
@@ -2979,7 +2979,7 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
-  '@fpl/core-ui@file:../.runtime/core-source/packages/core-ui(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@fpl/core-ui@file:../.runtime/core-source/packages/js/core-ui(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@fpl/http-errors': file:../.runtime/core-source/packages/js/sdk/http-errors
       '@tanstack/react-query': 5.108.2(@types/react@19.3.0)(react@19.3.1)

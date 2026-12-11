@@ -17,13 +17,13 @@ if (platform.python_version(), pydantic.__version__, pydantic_core.__version__) 
     "3.13.15", "2.14.4", "2.50.5"
 ):
     raise SystemExit("Use pinned Source Python/Pydantic")
-sys.path.insert(0, str(ROOT / "python"))
+sys.path.insert(0, str(ROOT / "maintenance/reference-python/python"))
 # Source package has no runtime application imports.
 from fpl_visual.contracts.model_service.generation_tasks import (  # noqa: E402
     ImageGenerationTaskCreateIn,
 )
 
-path = ROOT / "python/fpl_visual/workshop/schemas/generation.py"
+path = ROOT / "maintenance/reference-python/python/fpl_visual/workshop/schemas/generation.py"
 source = path.read_bytes()
 tree = ast.parse(source)
 node = next(n for n in tree.body if isinstance(n, ast.ClassDef)

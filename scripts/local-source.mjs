@@ -9,11 +9,16 @@ import {isAbsolute,resolve} from 'node:path';
 const execute=promisify(execFile);
 const repo=fileURLToPath(new URL('../',import.meta.url));
 const args=process.argv.slice(2),action=args.shift()||'status';
-let manifest=resolve(repo,'.runtime/local-source.json'),discard=false;
+let manifest=resolve(repo,'.runtime/local-source.json');
+const discardIndex=args.indexOf('--discard');
+const discard=discardIndex!==-1;
+if(discard){
+ if(action!=='stop')throw Error('--discard 只适用于 stop');
+ args.splice(discardIndex,1);
+}
 if(args.length){
- const index=args.indexOf('--runtime'),rest=args.filter((_,i)=>i!==index&&i!==index+1);
- if(index<0||!args[index+1]||rest.length>1||(rest.length===1&&rest[0]!=='--discard'))throw Error('用法: node scripts/local-source.mjs start|open|status|stop --runtime <私有配置> [--discard]');
- manifest=resolve(args[index+1]);discard=rest.length===1;
+ if(args.length!==2||args[0]!=='--runtime'||!args[1]||args[1].startsWith('--'))throw Error('用法: start|open|status|stop|resume [--runtime <私有配置>] [--discard]');
+ manifest=resolve(args[1]);
 }
 if(!['start','open','status','stop','resume'].includes(action))throw Error('不支持的本地源码操作');
 const st=await lstat(manifest);
@@ -69,7 +74,7 @@ if(action==='stop'||action==='resume'){
   const electron=await (await import(createRequire(resolve(repo,'desktop/package.json')).resolve('@fpl/desktop-runtime/development-app'))).developmentDesktopExecutable({root:repo,id:'visual-workshop',title:'视觉创作工坊'});
 const state=resolve(q.visual_root,'desktop');await mkdir(state,{recursive:true,mode:0o700});
   const log=await open(resolve(state,'desktop.log'),'a',0o600);
-  const desktopEnv={...env,FPL_VISUAL_LOCAL_URL:url,FPL_VISUAL_LOCAL_STATE:state};delete desktopEnv.ELECTRON_RUN_AS_NODE;
+  const desktopEnv={...env,FPL_VISUAL_LOCAL_URL:url,FPL_VISUAL_LOCAL_STATE:state,FPL_VISUAL_SOURCE_RUNTIME:manifest,FPL_VISUAL_NORMAL_APP:'1'};delete desktopEnv.ELECTRON_RUN_AS_NODE;
   const child=spawn(electron,[resolve(repo,'desktop/local-source.mjs')],{cwd:repo,env:desktopEnv,detached:true,stdio:['ignore',log.fd,log.fd]});
   await new Promise((resolve,reject)=>{child.once('spawn',resolve);child.once('error',reject)});child.unref();await log.close();
  }

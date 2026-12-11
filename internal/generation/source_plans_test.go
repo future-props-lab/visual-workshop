@@ -4,8 +4,8 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"github.com/future-props-lab/fpl-core/protocol"
-	"github.com/future-props-lab/fpl-kit/entityedit"
+	"github.com/future-props-lab/fpl-core/packages/go/protocol"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/entityedit"
 	"github.com/future-props-lab/visual-workshop/internal/generationinput"
 	"github.com/future-props-lab/visual-workshop/internal/project"
 	"os"
@@ -85,6 +85,19 @@ func TestActualSourcePydanticPlanVectors(t *testing.T) {
 				if canonicalPlanJSON(payload["input_snapshot"]) != canonicalPlanJSON(expected.Inputs) {
 					t.Fatal("provenance differs from original plan")
 				}
+				// The current contract adds explicit participation and model parameters.
+				// Keep the frozen original vectors and project their declared new defaults.
+				var currentExpected map[string]json.RawMessage
+				if err := json.Unmarshal(expected.Arguments, &currentExpected); err != nil {
+					t.Fatal(err)
+				}
+				if string(currentExpected["kind"]) != `"audio"` {
+					currentExpected["omitted_asset_ids"] = json.RawMessage(`[]`)
+				}
+				if string(currentExpected["kind"]) == `"video"` {
+					currentExpected["model_parameters"] = json.RawMessage(`{}`)
+				}
+				expected.Arguments, _ = json.Marshal(currentExpected)
 				if canonicalPlanJSON(task.Request.Arguments) != canonicalPlanJSON(expected.Arguments) {
 					t.Fatalf("args Go=%s Source=%s", task.Request.Arguments, expected.Arguments)
 				}

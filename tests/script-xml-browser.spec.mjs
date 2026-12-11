@@ -25,7 +25,7 @@ with TemporaryDirectory(prefix='fpl-xml-proof-') as directory:
     app = create_app(root, port=port, run_worker=False, embedded_core=host, launch_secret='isolated-xml-proof')
     print(f'PROOF_BASE=http://127.0.0.1:{port}', flush=True)
     uvicorn.Server(uvicorn.Config(app, log_level='error')).run(sockets=[listener])
-`], { env: { ...process.env, PYTHONPATH: product + 'python:' + product + '.runtime/core-source/python' }, stdio: ['ignore', 'pipe', 'pipe'] });
+`], { env: { ...process.env, PYTHONPATH: product + 'python:' + product + '.runtime/core-source/maintenance/reference-python' }, stdio: ['ignore', 'pipe', 'pipe'] });
   server.stdout.on('data', chunk => { serverLog += chunk; });
   server.stderr.on('data', chunk => { serverLog += chunk; });
   await expect.poll(async () => {

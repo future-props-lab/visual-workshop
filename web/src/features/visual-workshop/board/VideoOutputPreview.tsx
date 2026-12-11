@@ -1,5 +1,6 @@
 import { LoadingState } from "@shared/ui/LoadingState";
 import { useEffect, useRef, useState } from "react";
+import { ChevronDown, Palette } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useApiBlobUrl } from "@platform/api/useApiBlobUrl";
 import { CustomColorPicker } from "@shared/ui/CustomColorPicker";
@@ -47,7 +48,7 @@ function MediaInfo({
   const data = info.data;
   return (
     <p className="board-video-info" role="status">
-      {label}：
+      {label && `${label}：`}
       {data ? (
         [
           data.container ?? "格式未知",
@@ -96,39 +97,6 @@ export function VideoOutputPreview({
       className="board-video-preview"
       style={{ backgroundColor: background }}
     >
-      <div className="board-video-tools" role="group" aria-label="视频预览背景">
-        <span>预览背景</span>
-        {COLORS.map(([name, color]) => (
-          <button
-            key={color}
-            type="button"
-            aria-label={`${name}色背景`}
-            aria-pressed={background === color}
-            onClick={() => onBackgroundChange(color)}
-          >
-            <i style={{ backgroundColor: color }} aria-hidden />
-            {name}
-          </button>
-        ))}
-        <CustomColorPicker
-          value={background}
-          onChange={onBackgroundChange}
-          ariaLabel="自定义预览背景"
-          compact
-          colors={COLORS.map(([, color]) => color)}
-        />
-      </div>
-      <div className="board-video-description">
-        <MediaInfo
-          assetId={activeId}
-          label={inspection ? "检查视频" : "视频格式"}
-        />
-        {inspection && <MediaInfo assetId={assetId} label="原输出" />}
-        <p>
-          背景仅显示在透明区域；旧 GIF 黑底 MP4 需重新上传原 GIF
-          才能检查透明边缘。
-        </p>
-      </div>
       <div className="board-large-preview" style={{ background: background }}>
         {failed ? (
           <div className="board-video-error" role="alert">
@@ -159,6 +127,26 @@ export function VideoOutputPreview({
             {activeId ? "加载素材…" : "暂无输出"}
           </div>
         )}
+      </div>
+      <div className="board-video-meta">
+        <MediaInfo assetId={activeId} label={inspection ? "检查视频" : ""} />
+        <details className="board-preview-background">
+          <summary aria-label="视频预览背景"><Palette size={14} aria-hidden />背景<ChevronDown size={12} aria-hidden /></summary>
+          <div className="board-background-popover">
+            <div className="board-video-tools" role="group" aria-label="选择视频预览背景">
+              {COLORS.map(([name, color]) => (
+                <button key={color} type="button" aria-label={`${name}色背景`}
+                  aria-pressed={background === color} onClick={() => onBackgroundChange(color)}>
+                  <i style={{ backgroundColor: color }} aria-hidden />{name}
+                </button>
+              ))}
+              <CustomColorPicker value={background} onChange={onBackgroundChange}
+                ariaLabel="自定义预览背景" compact colors={COLORS.map(([, color]) => color)} />
+            </div>
+            <p>背景仅显示在透明区域；旧 GIF 黑底 MP4 需重新上传原 GIF 才能检查透明边缘。</p>
+            {inspection && <MediaInfo assetId={assetId} label="原输出" />}
+          </div>
+        </details>
       </div>
     </div>
   );

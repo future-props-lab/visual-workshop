@@ -2,9 +2,9 @@
   "python": "3.13.15",
   "pydantic": "2.14.4",
   "source_sha256": {
-    "python/fpl_visual/workshop/generation/generation_intake.py": "13359884241243d57a42ebdc610a3b8723af229d7118ad19cf9370d14669a309",
-    "python/fpl_visual/contracts/visual_workshop/visual_generation_plan.py": "30a3bde687b273b5d7a2055b48d1be25ecf348cc48326ea604a61d11c3150858",
-    "python/fpl_visual/contracts/model_service/generation_tasks.py": "46c2f1bd15ab7baf8b9dbf5635f5b3aca23d396331269fed936a5ef6862d4b2f"
+    "maintenance/reference-python/python/fpl_visual/workshop/generation/generation_intake.py": "13359884241243d57a42ebdc610a3b8723af229d7118ad19cf9370d14669a309",
+    "maintenance/reference-python/python/fpl_visual/contracts/visual_workshop/visual_generation_plan.py": "30a3bde687b273b5d7a2055b48d1be25ecf348cc48326ea604a61d11c3150858",
+    "maintenance/reference-python/python/fpl_visual/contracts/model_service/generation_tasks.py": "46c2f1bd15ab7baf8b9dbf5635f5b3aca23d396331269fed936a5ef6862d4b2f"
   },
   "cases": [
     {

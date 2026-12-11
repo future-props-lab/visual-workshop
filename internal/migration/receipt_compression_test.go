@@ -3,7 +3,7 @@ package migration
 import (
 	"context"
 	"database/sql"
-	"github.com/future-props-lab/fpl-core/apphost/operations"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/operations"
 	"strings"
 	"testing"
 )

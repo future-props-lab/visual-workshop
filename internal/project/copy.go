@@ -7,8 +7,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/future-props-lab/fpl-kit/entityedit"
-	"github.com/future-props-lab/fpl-kit/fault"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/entityedit"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
 )
 
 // CopyWarning is the public design-copy warning shape.

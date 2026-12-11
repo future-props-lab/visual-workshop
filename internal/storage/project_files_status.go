@@ -5,8 +5,8 @@ import (
 	"database/sql"
 	"encoding/json"
 
-	"github.com/future-props-lab/fpl-core/apphost/assetapi"
-	"github.com/future-props-lab/fpl-kit/fault"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/assetapi"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
 )
 
 // ProjectUploadReceipt is observation only. The caller's current authority can

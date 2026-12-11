@@ -1,6 +1,6 @@
 package schema
 
-import "github.com/future-props-lab/fpl-kit/sqlite"
+import "github.com/future-props-lab/fpl-core/packages/go/toolkit/sqlite"
 
 // Native additions never edit the frozen Source prefix. Serve checks these;
 // only explicit init or stopped upgrade can apply them.

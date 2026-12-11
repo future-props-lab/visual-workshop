@@ -1,0 +1,283 @@
+/* Shared editor internals. Canvas positioning remains owned by its inspector. */
+.generation-composer {
+  --composer-control-height: 34px;
+  --reference-tile-size: 64px;
+  --reference-caption-height: 24px;
+  min-width: 0;
+  min-height: 0;
+  color: var(--text);
+}
+.generation-composer :is(.video-composer-body, .image-composer-body) {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 12px 12px 0;
+  gap: 8px;
+  border-radius: 0;
+  background: transparent;
+}
+.generation-composer :is(.video-composer-body, .image-composer-body):focus-within { box-shadow: none; }
+.generation-composer .image-composer-tools { min-height: 0; padding: 0; }
+.generation-composer .video-design-inline { min-width: 0; flex: none; }
+.generation-composer .video-reference-strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 8px;
+  padding: 0;
+  min-width: 0;
+  width: 100%;
+  flex: none;
+}
+.video-reference-strip .reference-strip-media {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 2px;
+  gap: 12px;
+  scrollbar-width: thin;
+}
+.reference-media-group {
+  --reference-tile-size: 64px;
+  --reference-caption-height: 24px;
+  display: flex;
+  position: relative;
+  flex: none;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  max-width: none;
+  box-sizing: border-box;
+  padding-block: 2px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.reference-media-group + .reference-media-group {
+  padding-inline-start: 12px;
+}
+.reference-media-group + .reference-media-group::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: calc((var(--reference-tile-size) - 52px) / 2 + 4px);
+  width: 1px;
+  height: 52px;
+  background: var(--border);
+  pointer-events: none;
+}
+.reference-media-queue {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  padding: 2px 2px 4px;
+  overflow: visible;
+}
+.reference-media-queue:not(:has(.generation-media-card, .generation-picker-state, .reference-missing)) { padding: 0; }
+.video-reference-strip .reference-strip-controls { display: flex; gap: 4px; padding-top: 2px; }
+.generation-composer .reference-strip-controls:empty { display: none; }
+.generation-composer .video-reference-strip > .reference-legacy-trigger { grid-column: 1 / -1; }
+.video-reference-strip .reference-strip-add {
+  flex: 0 0 var(--reference-tile-size);
+  width: var(--reference-tile-size);
+  min-width: var(--reference-tile-size);
+  height: var(--reference-tile-size);
+  min-height: var(--reference-tile-size);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+.video-reference-strip .reference-strip-add > svg { width: 20px; height: 20px; }
+.video-reference-strip .reference-strip-add:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); background: var(--surface-hover); }
+.video-reference-strip .reference-strip-add:disabled { opacity: .45; cursor: not-allowed; }
+.video-reference-strip .reference-strip-add:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.generation-composer .reference-media-caption { font-size: 11px; }
+.reference-frame-label { position: absolute; z-index: 3; top: 3px; left: 3px; max-width: calc(100% - 6px); padding: 2px 4px; border-radius: 4px; background: var(--surface); color: var(--text); font-size: 10px; pointer-events: none; }
+.reference-video-play { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.reference-video-play > svg { width: 20px; height: 20px; color: white; filter: drop-shadow(0 1px 3px #0008); }
+.generation-composer .generation-media-card:not(:has(> .reference-details-trigger)) > .reference-media-caption { grid-column: 1 / -1; }
+.generation-composer .video-reference-strip .generation-image-options .generation-media-card > .reference-subject-label {
+  position: absolute;
+  z-index: 3;
+  top: 3px;
+  right: 3px;
+  display: grid;
+  place-items: center;
+  width: 23px;
+  min-width: 23px;
+  height: 23px;
+  min-height: 23px;
+  padding: 4px;
+  border-radius: 5px;
+  background: var(--surface);
+}
+.generation-composer .reference-subject-label > span { display: none; }
+.generation-composer .video-composer-close {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 5px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted);
+}
+.generation-composer :is(.video-composer-prompt, .image-composer-prompt) {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 140px;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: transparent;
+}
+.generation-composer .generation-prompt-field { min-height: 0; }
+.generation-composer :is(.generation-prompt-editor-shell, .prompt-render-preview) { flex: 1 1 0; min-height: 0; overflow-y: auto; }
+.generation-composer .generation-prompt-editor { min-height: 100%; box-sizing: border-box; font-size: 13px; line-height: 1.8; }
+.generation-composer .prompt-version-controls { flex: none; margin: 0; padding: 6px 0; }
+.generation-composer .video-composer-footer {
+  flex: none;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 10px 12px 12px;
+  min-height: 0;
+  border: 0;
+  background: var(--surface);
+}
+.generation-composer .video-composer-footer :is(.custom-select-trigger, details > summary) {
+  height: var(--composer-control-height);
+  min-height: var(--composer-control-height);
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text);
+  font-size: 12px;
+}
+.generation-composer .video-composer-model { flex: 1 1 150px; max-width: 260px; }
+.generation-composer .video-composer-footer .video-composer-model .custom-select-trigger { border-radius: 7px; }
+.generation-composer :is(.video-mode-select, .audio-mode-select) { flex: 0 1 110px; min-width: 84px; max-width: 130px; }
+.generation-composer .video-composer-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: 6px;
+  width: auto;
+  height: var(--composer-control-height);
+  min-height: var(--composer-control-height);
+  min-width: 42px;
+  margin-left: auto;
+  padding: 0 12px;
+  border-radius: 7px;
+  box-shadow: none;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  color: white;
+}
+.generation-composer .video-composer-submit > svg { width: 17px; height: 17px; }
+.generation-composer .video-composer-submit:disabled { opacity: .55; cursor: not-allowed; }
+.generation-composer .video-composer-kind { flex: none; }
+.generation-composer .video-parameter-popover { max-height: min(480px, 65vh); overflow-y: auto; }
+.generation-composer.audio-generation-composer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+  height: 100%;
+  padding: 12px 12px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.audio-composer-tools { position: absolute; right: 10px; top: 12px; z-index: 2; }
+.generation-composer .audio-generation-reference-stack { flex: none; overflow: visible; padding-right: 36px; }
+.generation-composer .audio-generation-editor {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 140px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.generation-composer .audio-generation-editor > .prompt-version-controls { padding-right: 30px; }
+.generation-composer .audio-generation-editor textarea {
+  display: block;
+  flex: 1 1 0;
+  width: 100%;
+  height: auto;
+  min-height: 140px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-sizing: border-box;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.8;
+  resize: none;
+}
+.generation-composer .audio-generation-editor textarea:focus { border-color: var(--accent); outline: none; }
+.generation-composer .audio-composer-footer { padding-inline: 0; }
+.audio-parameter-popover > fieldset { grid-column: 1 / -1; border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 14px; }
+.audio-parameter-popover label { display: grid; min-width: 0; gap: 6px; font-size: 12px; }
+.audio-parameter-popover label > span { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); }
+.audio-parameter-popover input:not([type="range"]):not([type="checkbox"]) { min-width: 0; width: 100%; height: 34px; padding: 0 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); }
+.generation-composer .audio-parameter-popover input[type="range"] { width: 100%; }
+.audio-parameter-popover label.audio-parameter-toggle { display: flex; align-items: center; justify-content: space-between; }
+.audio-parameter-popover input[type="checkbox"] { accent-color: var(--accent); }
+.workbench-generation .generation-composer.canvas-generation-drawer { flex: 1 1 0; height: 100%; padding: 0; border: 0; border-radius: 10px; background: var(--board-panel); }
+.workbench-generation .generation-composer :is(.video-composer-body, .image-composer-body) { flex: 1 1 0; padding: 12px 12px 0; }
+.workbench-generation .generation-composer .video-node-composer-form { flex: 1 1 0; min-height: 0; height: 100%; }
+.visual-project-workspace .workbench-generation .generation-composer :is(.image-composer-prompt, .video-composer-prompt),
+.workbench-generation .generation-composer :is(.image-composer-prompt, .video-composer-prompt) { flex: 1 1 0; min-height: 140px; height: auto; margin: 0; border: 0; background: transparent; }
+.workbench-generation .generation-composer :is(.generation-prompt-editor-shell, .prompt-render-preview) { flex: 1 1 0; min-height: 0; }
+.workbench-generation .generation-composer .generation-prompt-editor { min-height: 100%; }
+.workbench-generation .generation-composer .video-composer-footer { background: var(--board-panel); }
+.workbench-generation .generation-composer.audio-generation-composer { flex: 1 1 0; height: 100%; background: var(--board-panel); }
+.workbench-generation .generation-composer.audio-generation-composer .audio-generation-editor { flex: 1 1 0; padding: 0; }
+.workbench-generation .generation-composer.audio-generation-composer textarea { height: auto; min-height: 140px; padding: 12px; }
+.visual-project-board .board-editor .canvas-node-inspector.is-embedded:has(.workbench-generation) { flex: 1 1 0; min-height: 400px; display: flex; flex-direction: column; }
+.board-editor .board-text-composer { flex: 1 1 0; min-height: 320px; display: flex; flex-direction: column; }
+.board-text-composer .board-text-editor { flex: 1; min-height: 0; }
+.board-text-composer .board-text-editor textarea { flex: 1; min-height: 200px; resize: none; }
+@media (max-width: 900px) {
+  .visual-project-workspace .visual-project-board .board-workbench { grid-template-columns: minmax(0, 1fr); overflow: auto; align-content: start; }
+  .visual-project-board .board-editor .canvas-node-inspector.is-embedded:has(.workbench-generation) { flex: none; min-height: 460px; height: min(700px, 78vh); }
+  .workbench-generation .generation-composer.is-expanded { min-height: 600px; }
+}
+@media (max-width: 600px) {
+  .generation-composer :is(.video-composer-body, .image-composer-body) { padding: 10px 10px 0; }
+  .generation-composer .video-composer-footer { padding: 8px 10px 10px; gap: 6px; }
+  .generation-composer .video-composer-kind { display: none; }
+  .generation-composer .video-composer-model { flex-basis: 140px; }
+  .generation-composer.audio-generation-composer { padding: 10px 10px 0; }
+  .generation-composer .audio-composer-footer { padding-inline: 0; }
+}

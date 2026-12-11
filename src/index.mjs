@@ -18,10 +18,8 @@ export const Config = Schema.object({
     .description("连接已启动的应用；高级启停须明确选择本应用的运行程序和数据"),
   goExecutable: Schema.string().description('高级：明确选择已安装 Go 应用可执行文件'),
   goDataRoot: Schema.string().description('对应的既有 Go 数据根；启动不初始化或迁移'),
+  goEnvironment: Schema.dict(Schema.string()).description('明确声明的私有引擎路径'),
   goWebRoot: Schema.string().description('可选的 Go 页面构建目录'),
-  serviceDirectory: Schema.string().description(
-    "独立服务安装目录；留空使用本机安装包登记",
-  ),
   endpoint: Schema.string()
     .description("独立工坊服务地址"),
   credentialFile: Schema.string().description(
@@ -45,13 +43,8 @@ export const apply = (ctx, config = {}) => {
     const service = ctx.dshCore.manageLocalService?.({
             id: "dsh-visual-workshop",
             endpoint: endpoint.href,
-            installation: new URL(
-              "./service-installation.json",
-              import.meta.url,
-            ),
-            serviceDirectory: config.serviceDirectory,
             nativeGo: config.goExecutable || config.goDataRoot || config.goWebRoot ? {
-              executable:config.goExecutable || '', dataRoot:config.goDataRoot || '', webRoot:config.goWebRoot,
+              executable:config.goExecutable || '', dataRoot:config.goDataRoot || '', webRoot:config.goWebRoot, environment:config.goEnvironment,
             } : undefined,
             manageService: config.manageService,
             keepRunningOnDispose: true,

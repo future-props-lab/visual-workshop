@@ -1,3 +1,41 @@
+.is-prompt-unused {
+  position: relative;
+  min-height: 180px;
+}
+
+.generation-prompt-field.is-unused {
+  opacity: 0.4;
+  filter: saturate(0.62) brightness(0.85);
+  pointer-events: none;
+  user-select: none;
+}
+
+.generation-prompt-unused-mask {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 16px;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--board-panel, var(--surface-soft)) 48%, transparent);
+  color: var(--board-text, var(--text));
+  text-align: center;
+  cursor: not-allowed;
+}
+
+.generation-prompt-unused-mask > svg {
+  width: 32px;
+  height: 32px;
+}
+
+.generation-prompt-unused-mask > span {
+  font-size: 12px;
+}
+
 .generation-prompt-field {
   --prompt-render-accent: var(--board-accent, var(--accent));
   --prompt-render-text: var(--board-text, var(--text));

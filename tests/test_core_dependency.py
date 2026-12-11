@@ -22,18 +22,16 @@ class CoreDependencyTests(unittest.TestCase):
         self.remote.mkdir()
         self.product = self.base / "product"
         self.product.mkdir()
-        self.write("python/pyproject.toml", '[project]\nname = "fpl-core"\nversion = "0.4.0"\n')
         self.write(".gitignore", "node_modules/\ndist/\n.runtime/\n")
-        for package in ["core-ui", "desktop-runtime"]:
-            self.write(f"packages/{package}/package.json", json.dumps({"name": "@fpl/" + package, "version": "0.1.0"}))
-        self.write("web/vite.library.config.ts", "// fixture")
-        self.write("scripts/package-desktop.py", "# fixture")
+        for package,path in {"core-ui":"packages/js/core-ui","desktop-runtime":"packages/js/runtime/desktop"}.items():
+            self.write(path+"/package.json",json.dumps({"name":"@fpl/"+package,"version":"0.1.0"}))
+        for path in ["web/vite.library.config.ts","packages/go/embedded/provider.go","packages/go/apphost/service.go","packages/go/toolkit/go.mod"]:self.write(path,"// fixture")
         self.run_git("init", "--quiet")
         self.run_git("add", ".")
         self.commit()
         self.pin = self.run_git("rev-parse", "HEAD")
         self.lock = {"schema": 1, "repository": str(self.remote), "revision": self.pin,
-                     "python_version": "0.4.0", "packages": {"core-ui": "0.1.0", "desktop-runtime": "0.1.0"}}
+                     "package_paths":{"core-ui":"packages/js/core-ui","desktop-runtime":"packages/js/runtime/desktop"},"architecture":"embedded-go", "packages": {"core-ui": "0.1.0", "desktop-runtime": "0.1.0"}}
         self.lockfile = self.product / "fpl-core.lock.json"
         self.lockfile.write_text(json.dumps(self.lock))
 
@@ -88,7 +86,7 @@ class CoreDependencyTests(unittest.TestCase):
 
     def test_wrong_local_version_preserves_selected_pin(self):
         pinned = dependency.prepare_core(self.product)
-        self.write("python/pyproject.toml", '[project]\nname = "fpl-core"\nversion = "9.0.0"\n')
+        self.write("packages/js/core-ui/package.json",json.dumps({"name":"@fpl/core-ui","version":"9.0.0"}))
         with self.assertRaisesRegex(ValueError, "version"):
             dependency.prepare_core(self.product, self.remote)
         self.assertEqual((self.product / ".runtime/core-source").resolve(), pinned)

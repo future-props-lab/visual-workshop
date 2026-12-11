@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/future-props-lab/fpl-core/apphost"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost"
 	"github.com/future-props-lab/visual-workshop/internal/project"
 )
 

@@ -1,0 +1,195 @@
+vite v7.3.8 building client environment for production...
+transforming...
+node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js (400:0): A comment
+
+"// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+
+in "node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/regexes.js (74:0): A comment
+
+"/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+ * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+ * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+
+in "node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+[plugin vite:resolve] Module "node:fs" has been externalized for browser compatibility, imported by "/Users/tonghao/Projects/fpl-workspace/repos/visual-workshop/web/node_modules/.pnpm/@gltf-transform+core@4.5.1/node_modules/@gltf-transform/core/dist/index.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "node:path" has been externalized for browser compatibility, imported by "/Users/tonghao/Projects/fpl-workspace/repos/visual-workshop/web/node_modules/.pnpm/@gltf-transform+core@4.5.1/node_modules/@gltf-transform/core/dist/index.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+✓ 13163 modules transformed.
+rendering chunks...
+computing gzip size...
+../.runtime/web/index.html                                              5.56 kB │ gzip:     1.31 kB
+../.runtime/web/assets/empty-stage-D7pVcKuv.webp                       43.66 kB
+../.runtime/web/assets/design-library-empty-46J4tqIA.webp              66.74 kB
+../.runtime/web/.vite/manifest.json                                    76.89 kB │ gzip:     8.02 kB
+../.runtime/web/assets/creative-ground-Dok-bH3Q.png                   719.02 kB
+../.runtime/web/assets/characterAnimationData-dkSOCB8J.json         1,182.48 kB │ gzip:   310.99 kB
+../.runtime/web/assets/creative-collage-CmkXCEcw.png                2,211.03 kB
+../.runtime/web/assets/assets-C7Ey4ktE.css                              0.43 kB │ gzip:     0.23 kB
+../.runtime/web/assets/read-only-page-amAiBvBj.css                      1.47 kB │ gzip:     0.57 kB
+../.runtime/web/assets/projectCollection-DWtCWrwb.css                   2.46 kB │ gzip:     0.83 kB
+../.runtime/web/assets/workshop-app-chrome-_wOW1Dm4.css                 2.61 kB │ gzip:     0.86 kB
+../.runtime/web/assets/projects-DfMNNpXC.css                            2.78 kB │ gzip:     0.90 kB
+../.runtime/web/assets/AssetProjectPicker-78lK-1vz.css                  3.10 kB │ gzip:     0.88 kB
+../.runtime/web/assets/generationActivityModel-CkhIE1BJ.css             3.14 kB │ gzip:     0.97 kB
+../.runtime/web/assets/base-CwMgO6Dh.css                                4.34 kB │ gzip:     1.09 kB
+../.runtime/web/assets/index-Bf8OfjrK.css                               5.12 kB │ gzip:     1.32 kB
+../.runtime/web/assets/ScriptPrevisDraft-9bkSah03.css                   5.25 kB │ gzip:     1.29 kB
+../.runtime/web/assets/creative-SMA_Io-S.css                            7.30 kB │ gzip:     1.89 kB
+../.runtime/web/assets/VisualWorkshopHome-CoSe4QNR.css                  8.01 kB │ gzip:     2.10 kB
+../.runtime/web/assets/previs-CV7rS_9Q.css                              9.09 kB │ gzip:     2.11 kB
+../.runtime/web/assets/index-B4-ZUj2A.css                              10.66 kB │ gzip:     2.70 kB
+../.runtime/web/assets/StoryboardWorkspace-B6aoxvSu.css                11.26 kB │ gzip:     2.31 kB
+../.runtime/web/assets/AssetCards-ETV00bHY.css                         26.10 kB │ gzip:     5.27 kB
+../.runtime/web/assets/visual-Cj9A7-yB.css                             29.91 kB │ gzip:     6.80 kB
+../.runtime/web/assets/ScriptWorkspace-B21zob87.css                    44.99 kB │ gzip:     7.79 kB
+../.runtime/web/assets/files-DnNiHAJ6.css                              49.71 kB │ gzip:     8.15 kB
+../.runtime/web/assets/canvas-Bzlwi6am.css                             55.99 kB │ gzip:     9.84 kB
+../.runtime/web/assets/VisualApplication-DGIVub47.css                  70.28 kB │ gzip:    11.78 kB
+../.runtime/web/assets/Window-CAYjn-cI.css                             72.85 kB │ gzip:    12.75 kB
+../.runtime/web/assets/visual-workshop-C6vwm0Od.css                    93.21 kB │ gzip:    15.03 kB
+../.runtime/web/assets/productionDraft-BcZAgKTd.css                   213.49 kB │ gzip:    34.00 kB
+../.runtime/web/assets/trumanHost-4R3P0fRd.css                        265.34 kB │ gzip:    35.63 kB
+../.runtime/web/assets/core-BLI7Ay68.css                              292.58 kB │ gzip:    48.08 kB
+../.runtime/web/assets/__vite-browser-external-BIHI7g3E.js              0.03 kB │ gzip:     0.05 kB
+../.runtime/web/assets/_commonjsHelpers-CqkleIqs.js                     0.12 kB │ gzip:     0.13 kB
+../.runtime/web/assets/check-DcRikVO8.js                                0.16 kB │ gzip:     0.16 kB
+../.runtime/web/assets/chevron-down-kQoQqYPf.js                         0.16 kB │ gzip:     0.16 kB
+../.runtime/web/assets/chevron-right-CDUZMQel.js                        0.16 kB │ gzip:     0.16 kB
+../.runtime/web/assets/chevron-down-B_8eU3fX-BwNgD74b.js                0.18 kB │ gzip:     0.18 kB
+../.runtime/web/assets/chevron-right-Ci5Zqobo-BXXyfRsl.js               0.18 kB │ gzip:     0.18 kB
+../.runtime/web/assets/plus-CKNskz6k.js                                 0.19 kB │ gzip:     0.17 kB
+../.runtime/web/assets/x-D7vkp3cL.js                                    0.19 kB │ gzip:     0.17 kB
+../.runtime/web/assets/arrow-left-BHFdsqwf.js                           0.20 kB │ gzip:     0.18 kB
+../.runtime/web/assets/search-CSadeJea.js                               0.20 kB │ gzip:     0.19 kB
+../.runtime/web/assets/play-CfPAdZGt.js                                 0.22 kB │ gzip:     0.20 kB
+../.runtime/web/assets/rotate-ccw-DaTLwMzu.js                           0.23 kB │ gzip:     0.20 kB
+../.runtime/web/assets/folder-BYaoES0j.js                               0.26 kB │ gzip:     0.21 kB
+../.runtime/web/assets/circle-check-Brvm0ydk-Cy4CVIv3.js                0.26 kB │ gzip:     0.23 kB
+../.runtime/web/assets/upload-BlMCXxoU.js                               0.26 kB │ gzip:     0.21 kB
+../.runtime/web/assets/copy-BKyWbvO5.js                                 0.27 kB │ gzip:     0.22 kB
+../.runtime/web/assets/maximize-2-BuvFch4h.js                           0.27 kB │ gzip:     0.21 kB
+../.runtime/web/assets/video-Bh2Q2f9k.js                                0.28 kB │ gzip:     0.24 kB
+../.runtime/web/assets/external-link-BzfgE6wk.js                        0.29 kB │ gzip:     0.23 kB
+../.runtime/web/assets/ellipsis-MIzuOyiW.js                             0.29 kB │ gzip:     0.21 kB
+../.runtime/web/assets/copy-zqDRiUB0-8IT5BpIn.js                        0.29 kB │ gzip:     0.24 kB
+../.runtime/web/assets/image-WLwA6LyX.js                                0.30 kB │ gzip:     0.24 kB
+../.runtime/web/assets/pencil-CKrosTGI.js                               0.31 kB │ gzip:     0.24 kB
+../.runtime/web/assets/file-CbDKKRr7-Cm4L4CdM.js                        0.32 kB │ gzip:     0.25 kB
+../.runtime/web/assets/AccountAccess-DaFu8XFL.js                        0.34 kB │ gzip:     0.23 kB
+../.runtime/web/assets/folder-search-DzDqiiz0.js                        0.35 kB │ gzip:     0.26 kB
+../.runtime/web/assets/date-BVks5Apw.js                                 0.36 kB │ gzip:     0.25 kB
+../.runtime/web/assets/triangle-exclamation-point-h5az9qIK.js           0.36 kB │ gzip:     0.26 kB
+../.runtime/web/assets/braces-DIY39KPN-BFpluAgX.js                      0.36 kB │ gzip:     0.26 kB
+../.runtime/web/assets/arrow-down-a-z-gv8hNTJo.js                       0.37 kB │ gzip:     0.26 kB
+../.runtime/web/assets/pin-DKEPa9Cy.js                                  0.38 kB │ gzip:     0.26 kB
+../.runtime/web/assets/trash-fnqSn-r9.js                                0.38 kB │ gzip:     0.25 kB
+../.runtime/web/assets/file-text-DRbB0i94.js                            0.42 kB │ gzip:     0.27 kB
+../.runtime/web/assets/QueryFeedback-Dz2VNZ2H-DBZLd5nm.js               0.42 kB │ gzip:     0.34 kB
+../.runtime/web/assets/volume-2-DCus-grU.js                             0.42 kB │ gzip:     0.29 kB
+../.runtime/web/assets/scan-text-BcGowym3.js                            0.44 kB │ gzip:     0.27 kB
+../.runtime/web/assets/layers-sgfgmj4V.js                               0.48 kB │ gzip:     0.27 kB
+../.runtime/web/assets/loader-circle-ChETswIL-RlGtt92J.js               0.49 kB │ gzip:     0.31 kB
+../.runtime/web/assets/creationLinks-COv1UJPm.js                        0.51 kB │ gzip:     0.32 kB
+../.runtime/web/assets/wrench-BPVIzNfZ-6RLhmEQ7.js                      0.53 kB │ gzip:     0.35 kB
+../.runtime/web/assets/pause-TgVMNRov.js                                0.53 kB │ gzip:     0.31 kB
+../.runtime/web/assets/palette-B4h_83J7.js                              0.54 kB │ gzip:     0.30 kB
+../.runtime/web/assets/sparkles-D7MLBULu.js                             0.55 kB │ gzip:     0.31 kB
+../.runtime/web/assets/useCardNameSort-C_3qz5-b.js                      0.58 kB │ gzip:     0.41 kB
+../.runtime/web/assets/image-plus-B9kWQywK-mAhuhHbH.js                  0.60 kB │ gzip:     0.37 kB
+../.runtime/web/assets/api-XOL0cMdI.js                                  0.61 kB │ gzip:     0.35 kB
+../.runtime/web/assets/zap-CWFvYnxJ-CNtHuBR3.js                         0.67 kB │ gzip:     0.39 kB
+../.runtime/web/assets/api-CJcQVWpM.js                                  0.77 kB │ gzip:     0.32 kB
+../.runtime/web/assets/Filter-BQ6ontak.js                               0.91 kB │ gzip:     0.48 kB
+../.runtime/web/assets/ReadOnlyMedia-CJXLAfEC.js                        0.92 kB │ gzip:     0.51 kB
+../.runtime/web/assets/useTransferProgress-Cq6E-p5U.js                  0.94 kB │ gzip:     0.57 kB
+../.runtime/web/assets/useVisibleApiBlobUrl-CYCoYAqc.js                 0.96 kB │ gzip:     0.59 kB
+../.runtime/web/assets/preload-helper-BXl3LOEh.js                       1.11 kB │ gzip:     0.65 kB
+../.runtime/web/assets/WorkshopAppChrome-CT22Mt3F.js                    1.16 kB │ gzip:     0.60 kB
+../.runtime/web/assets/sceneDocument-Ctzs_FeW.js                        1.25 kB │ gzip:     0.77 kB
+../.runtime/web/assets/useApiBlobUrl-DM9-CQap.js                        1.32 kB │ gzip:     0.68 kB
+../.runtime/web/assets/projectSettingsApi-DeH3CfK7.js                   1.36 kB │ gzip:     0.52 kB
+../.runtime/web/assets/useDrawerFocus-MltxvB8c.js                       1.73 kB │ gzip:     0.78 kB
+../.runtime/web/assets/ImagePreview-6ANhA_Ci.js                         1.74 kB │ gzip:     1.05 kB
+../.runtime/web/assets/projectModels-DavAOFTR.js                        1.76 kB │ gzip:     1.06 kB
+../.runtime/web/assets/previs-F2DDyhTZ.js                               1.87 kB │ gzip:     0.85 kB
+../.runtime/web/assets/CanvasPool-B_TFmkvo.js                           1.89 kB │ gzip:     0.84 kB
+../.runtime/web/assets/ReadOnlyPage-BYcdHdpG.js                         2.01 kB │ gzip:     0.98 kB
+../.runtime/web/assets/CardLibraryPage-7n397YDN.js                      2.17 kB │ gzip:     1.10 kB
+../.runtime/web/assets/VisualWorkshopEmptyPage-BdXq5ctV.js              2.27 kB │ gzip:     1.28 kB
+../.runtime/web/assets/useMutation-BgzysC1N.js                          2.29 kB │ gzip:     0.94 kB
+../.runtime/web/assets/useWorkspaceSidebarState-Cjzu8cJt.js             2.70 kB │ gzip:     1.24 kB
+../.runtime/web/assets/scriptSource-CRxJgOLC.js                         2.98 kB │ gzip:     1.58 kB
+../.runtime/web/assets/ConfirmDialog-nJtgmgiA-CReZzUhK.js               3.03 kB │ gzip:     1.45 kB
+../.runtime/web/assets/canvasPlacement-HwuWWbx1.js                      3.08 kB │ gzip:     1.46 kB
+../.runtime/web/assets/cardKinds-B5Yu4u7E.js                            3.10 kB │ gzip:     1.44 kB
+../.runtime/web/assets/index-C8zAFrMM.js                                3.31 kB │ gzip:     1.54 kB
+../.runtime/web/assets/AssetProjectPicker-DQ2Bu77b.js                   3.45 kB │ gzip:     1.56 kB
+../.runtime/web/assets/useQueries-DPguqS7L.js                           3.52 kB │ gzip:     1.56 kB
+../.runtime/web/assets/models-DxzuULVE-DhqbJmUL.js                      3.66 kB │ gzip:     1.52 kB
+../.runtime/web/assets/projectCollection-DQGuGFc6.js                    3.93 kB │ gzip:     1.89 kB
+../.runtime/web/assets/paths-DtEAuDxX.js                                4.02 kB │ gzip:     1.86 kB
+../.runtime/web/assets/files-Cf_W6lxx.js                                4.16 kB │ gzip:     1.42 kB
+../.runtime/web/assets/ShotPrevisEditor-CS3i3J-y.js                     4.56 kB │ gzip:     2.32 kB
+../.runtime/web/assets/TextModelSelect-DGY-bGJ8.js                      4.84 kB │ gzip:     2.53 kB
+../.runtime/web/assets/metadata-6fm7ObL1-Q7wfEx2w.js                    4.90 kB │ gzip:     1.63 kB
+../.runtime/web/assets/api-D08vZncQ.js                                  5.39 kB │ gzip:     2.23 kB
+../.runtime/web/assets/generationActivityModel-DrGvydfN.js              5.95 kB │ gzip:     2.72 kB
+../.runtime/web/assets/canvasUtils-Ctx7_-Z5.js                          6.06 kB │ gzip:     1.90 kB
+../.runtime/web/assets/base-CR1Dctot.js                                 6.47 kB │ gzip:     2.86 kB
+../.runtime/web/assets/ResponsiveImage-BkQohOSF.js                      6.49 kB │ gzip:     1.63 kB
+../.runtime/web/assets/VisualWorkshopHome-DQGPeqQY.js                   7.54 kB │ gzip:     3.01 kB
+../.runtime/web/assets/generation-BhtYaioj.js                           7.54 kB │ gzip:     3.32 kB
+../.runtime/web/assets/ReadOnlyVisual-hEzHrJe7.js                       8.16 kB │ gzip:     3.30 kB
+../.runtime/web/assets/queryKeys-Ds_PBz7G.js                            8.31 kB │ gzip:     2.50 kB
+../.runtime/web/assets/PrevisEditor-QkuItodK.js                         8.95 kB │ gzip:     4.17 kB
+../.runtime/web/assets/ScriptPrevisDraft-BxH-_sKI.js                   10.66 kB │ gzip:     4.20 kB
+../.runtime/web/assets/index-DdsPxCvU.js                               10.99 kB │ gzip:     4.71 kB
+../.runtime/web/assets/getTexelRangeRects-D0Nyiqtp.js                  11.49 kB │ gzip:     3.01 kB
+../.runtime/web/assets/core-CNwAniAA.js                                11.58 kB │ gzip:     4.67 kB
+../.runtime/web/assets/PrevisWorkspace-Zrd6XLgn.js                     12.92 kB │ gzip:     5.22 kB
+../.runtime/web/assets/index-B0jlDsA8.js                               13.35 kB │ gzip:     4.94 kB
+../.runtime/web/assets/CustomSelect-nHBNo83c.js                        14.18 kB │ gzip:     5.28 kB
+../.runtime/web/assets/visual-Dk8qakE_.js                              14.82 kB │ gzip:     5.97 kB
+../.runtime/web/assets/index-DMqvhz9J.js                               15.97 kB │ gzip:     5.14 kB
+../.runtime/web/assets/webworkerAll-BvFyWkrv.js                        17.09 kB │ gzip:     5.57 kB
+../.runtime/web/assets/StoryboardWorkspace-DXWfPWf4.js                 17.87 kB │ gzip:     6.85 kB
+../.runtime/web/assets/CodeAgentsPage-CL63lguU-Bt0rve3R.js             18.38 kB │ gzip:     6.99 kB
+../.runtime/web/assets/index-Cr7z2RGp.js                               18.72 kB │ gzip:     6.88 kB
+../.runtime/web/assets/index-CqnN6kOn.js                               21.45 kB │ gzip:     7.45 kB
+../.runtime/web/assets/projects-CuvsCN9O.js                            22.35 kB │ gzip:     7.81 kB
+../.runtime/web/assets/ModelCallLogsPage-tSX9XfpO-BelBZi5B.js          23.71 kB │ gzip:     8.57 kB
+../.runtime/web/assets/index-Cawkc-bq.js                               28.11 kB │ gzip:    10.79 kB
+../.runtime/web/assets/CanvasRenderer-DEIOJSHG.js                      28.68 kB │ gzip:     8.74 kB
+../.runtime/web/assets/ModelTestPage-9AHaRTox-BAf1O39g.js              30.62 kB │ gzip:    10.67 kB
+../.runtime/web/assets/BitmapFont-BZ1FIgvI.js                          34.85 kB │ gzip:    11.98 kB
+../.runtime/web/assets/ModelServicePage-BC_utXxC-C5Vbqykt.js           44.56 kB │ gzip:    14.22 kB
+../.runtime/web/assets/browserAll-CTf7Nqu5.js                          45.11 kB │ gzip:    12.00 kB
+../.runtime/web/assets/aiScene-CxwOUOdE.js                             46.25 kB │ gzip:    19.69 kB
+../.runtime/web/assets/index-BkLPHZ0z-eUxjiquC.js                      48.21 kB │ gzip:    14.94 kB
+../.runtime/web/assets/RenderTargetSystem-BOeejXPf.js                  54.99 kB │ gzip:    15.15 kB
+../.runtime/web/assets/assets-BUdwst61.js                              60.02 kB │ gzip:    18.24 kB
+../.runtime/web/assets/WebGPURenderer-lbc5RvWl.js                      62.57 kB │ gzip:    18.16 kB
+../.runtime/web/assets/AssetCards-BS4h3AyM.js                          64.51 kB │ gzip:    21.29 kB
+../.runtime/web/assets/dist-BwUbbyso.js                                75.60 kB │ gzip:    21.64 kB
+../.runtime/web/assets/IntegrationCenterPage-fFhMuTad-BgSuXfhF.js      76.21 kB │ gzip:    21.59 kB
+../.runtime/web/assets/WebGLRenderer-SafR9yEF.js                       77.92 kB │ gzip:    21.54 kB
+../.runtime/web/assets/runtime-dom.esm-bundler-BZ8uT3xj.js             87.66 kB │ gzip:    34.28 kB
+../.runtime/web/assets/index-DjmAm9PV.js                               98.63 kB │ gzip:    21.31 kB
+../.runtime/web/assets/schemas-ux-Bsz6G.js                            100.20 kB │ gzip:    28.37 kB
+../.runtime/web/assets/dist-Dg88PnsZ.js                               115.09 kB │ gzip:    35.34 kB
+../.runtime/web/assets/panel-left-open-CBJ5qrjp-B8WcJPIG.js           151.26 kB │ gzip:    48.09 kB
+../.runtime/web/assets/embedded-DQM3nq4N-iXYAeNNH.js                  162.87 kB │ gzip:    48.66 kB
+../.runtime/web/assets/VisualApplication-DzzGOx0V.js                  261.33 kB │ gzip:    87.50 kB
+../.runtime/web/assets/productionDraft-B1-8kAP9.js                    261.42 kB │ gzip:    84.04 kB
+../.runtime/web/assets/ScriptWorkspace-c1ztNk_m.js                    274.88 kB │ gzip:    87.48 kB
+../.runtime/web/assets/queryClient-C4sL13_b.js                        280.43 kB │ gzip:    88.49 kB
+../.runtime/web/assets/Window-GPw14rzT.js                             319.78 kB │ gzip:   104.23 kB
+../.runtime/web/assets/canvas-D6wfDaHx.js                             324.78 kB │ gzip:   106.07 kB
+../.runtime/web/assets/trumanHost-BrffbxoL.js                       1,550.96 kB │ gzip:   511.17 kB
+../.runtime/web/assets/setTemplates-jX3foqig.js                    11,457.23 kB │ gzip: 4,180.35 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 17.25s

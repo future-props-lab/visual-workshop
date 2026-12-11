@@ -194,6 +194,7 @@ export function ProjectMediaPicker({
   registerImage,
   dropTargetKey,
   compactStrip = false,
+  hideAddControl = false,
   hideUploadWhenSelected = false,
   addRequest,
   renderItemTools,
@@ -223,6 +224,8 @@ export function ProjectMediaPicker({
   registerImage?: RegisterReferenceImage;
   dropTargetKey?: string;
   compactStrip?: boolean;
+  /** A shared reference-list menu owns adding; keep inputs/dialogs available. */
+  hideAddControl?: boolean;
   /** Fixed single-frame slots show either their selected frame or the upload tile. */
   hideUploadWhenSelected?: boolean;
   addRequest?: { id: number; action: "upload" | "project" };
@@ -456,7 +459,7 @@ export function ProjectMediaPicker({
 
   const uploadDisabled =
     disabled || referenceDrop.pending || (remaining === 0 && !canReplaceManual);
-  const uploadButton = hideUploadWhenSelected && combinedValue.length > 0 ? null : (
+  const uploadButton = hideAddControl || (hideUploadWhenSelected && combinedValue.length > 0) ? null : (
     <span className="generation-media-add">
       <button
         type="button"

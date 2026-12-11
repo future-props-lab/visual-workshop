@@ -3,7 +3,7 @@ import { useLayoutEffect, type RefObject } from "react";
 /** Keep the custom menu inside its focus scope, but above scroll clipping. */
 export function useSelectPopover(
   open: boolean,
-  trigger: RefObject<HTMLButtonElement | null>,
+  trigger: RefObject<HTMLElement | null>,
   menu: RefObject<HTMLDivElement | null>,
   heightLimit = 280,
   widthLimit = 180,
@@ -74,6 +74,9 @@ export function useSelectPopover(
       element.style.top = `${Math.max(visibleTop + 12, Math.min(visibleBottom - element.offsetHeight - 12, upwards ? rect.top - element.offsetHeight - 5 : rect.bottom + 5))}px`;
     };
     position();
+    const resize = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(position);
+    resize?.observe(element);
+    resize?.observe(anchor);
     const scroll = (event: Event) => {
       if (!element.contains(event.target as Node)) position();
     };
@@ -82,6 +85,7 @@ export function useSelectPopover(
     window.addEventListener("resize", position);
     window.addEventListener("scroll", scroll, true);
     return () => {
+      resize?.disconnect();
       window.visualViewport?.removeEventListener("resize", position);
       window.visualViewport?.removeEventListener("scroll", position);
       window.removeEventListener("resize", position);

@@ -91,6 +91,7 @@ export function useCanvasSpatialActions({
       if (!area || !added.length) return;
       setViewport((current) => {
         let bounds = canvasBounds(added);
+        let editorBounds: typeof bounds | undefined;
         if (options?.includeEditor && element) {
           const surfaceBounds = element.getBoundingClientRect();
           const ids = new Set(added.map(({ id }) => id));
@@ -110,6 +111,8 @@ export function useCanvasSpatialActions({
                 (box.left - surfaceBounds.left - current.x) / current.zoom;
               const y =
                 (box.top - surfaceBounds.top - current.y) / current.zoom;
+              if (overlay.matches(".canvas-node-inspector"))
+                editorBounds = { x, y, width: box.width / current.zoom, height: box.height / current.zoom };
               const right = Math.max(
                 bounds.x + bounds.width,
                 x + box.width / current.zoom,
@@ -129,6 +132,10 @@ export function useCanvasSpatialActions({
             }
           }
         }
+        // At large zoom the card and editor may not fit together. Keep the
+        // editor reachable rather than centering a combined, clipped surface.
+        if (editorBounds && (bounds.width * current.zoom > area.width || bounds.height * current.zoom > area.height))
+          bounds = editorBounds;
         return revealCanvasBounds(bounds, area, current);
       });
     },

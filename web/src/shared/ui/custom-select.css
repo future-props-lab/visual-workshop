@@ -1,3 +1,22 @@
+.custom-select-tooltip {
+  z-index: 1000;
+  max-width: min(360px, calc(100vw - 24px));
+  padding: 12px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface-raised, var(--surface));
+  color: var(--text);
+  box-shadow: 0 8px 24px #0003;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.custom-select-tooltip p {
+  margin: 6px 0 0;
+  white-space: pre-wrap;
+}
+
 .custom-select {
   position: relative;
   min-width: 145px;
@@ -140,4 +159,50 @@
   padding: 6px 8px;
   color: var(--muted);
   font-size: 12px;
+}
+
+/* Parameter and generation-mode menus share the same spaced list style. */
+:is(.declared-parameter-select, .video-parameter-select, .video-mode-select, .audio-mode-select) .custom-select-menu {
+  box-sizing: border-box;
+  padding: 5px;
+  border-radius: 10px;
+}
+
+:is(.declared-parameter-select, .video-parameter-select, .video-mode-select, .audio-mode-select) .custom-select-menu button {
+  position: relative;
+  height: auto;
+  min-height: 38px;
+  margin: 0;
+  padding: 9px 26px 9px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: left;
+  align-items: flex-start;
+}
+
+:is(.declared-parameter-select, .video-parameter-select, .video-mode-select, .audio-mode-select) .custom-select-menu button + button {
+  margin-top: 3px;
+}
+
+:is(.declared-parameter-select, .video-parameter-select, .video-mode-select, .audio-mode-select) .custom-select-menu button:is(:hover, .selected) {
+  background: var(--surface-hover);
+}
+
+:is(.declared-parameter-select, .video-parameter-select, .video-mode-select, .audio-mode-select) .custom-select-menu button[aria-selected="true"] {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 500;
+}
+
+:is(.declared-parameter-select, .video-parameter-select, .video-mode-select, .audio-mode-select) .custom-select-menu button[aria-selected="true"]::after {
+  content: "✓";
+  position: absolute;
+  top: 50%;
+  right: 9px;
+  transform: translateY(-50%);
 }

@@ -62,10 +62,10 @@ export function CanvasNodeInspector({
 }) {
   const client = useQueryClient();
   const [narrow, setNarrow] = useState(
-    () => window.matchMedia("(max-width: 700px)").matches,
+    () => window.matchMedia("(max-width: 800px)").matches,
   );
   useEffect(() => {
-    const media = window.matchMedia("(max-width: 700px)");
+    const media = window.matchMedia("(max-width: 800px)");
     const change = () => setNarrow(media.matches);
     media.addEventListener("change", change);
     return () => media.removeEventListener("change", change);

@@ -16,7 +16,7 @@ if (platform.python_version(),pydantic.__version__,pydantic_core.__version__) !=
     raise SystemExit("Use pinned Source Python/Pydantic")
 sys.path.insert(0,str(ROOT/"python"))
 from fpl_visual.contracts.model_service.generation_tasks import ImageGenerationTaskCreateIn, VideoGenerationTaskCreateIn, AudioGenerationTaskCreateIn
-source_path=ROOT/"python/fpl_visual/core_models.py"
+source_path=ROOT/"maintenance/reference-python/python/fpl_visual/core_models.py"
 module=ast.parse(source_path.read_text())
 loops=[n for n in ast.walk(module) if isinstance(n,ast.For) and isinstance(n.target,ast.Name) and n.target.id=="task" and ast.unparse(n.iter)=="body.tasks"]
 if len(loops)!=1: raise ValueError("Source execution loop changed")

@@ -2,6 +2,7 @@ export default {
   name: "visual-workshop",
   root: '.',
   executors: {
+    generationComposer: { type: "vitest", command: "node", args: ["web/node_modules/vitest/vitest.mjs", "run", "--root", "web", "tests/audio-composer.test.tsx", "tests/audio-output-player.test.tsx", "tests/video-reference-strip.test.tsx", "tests/canvas-editor-visibility.test.tsx"], dependencies: "mocked", timeoutMs: 120000 },
     cardDeletionSource: {type:"playwright",command:"node",args:["web/node_modules/@playwright/test/cli.js","test","--config","tests/card-deletion-source.playwright.config.mjs","--grep","original account impact preview"],dependencies:"real",timeoutMs:240000},
     cardDeletionGo: {type:"playwright",command:"node",args:["web/node_modules/@playwright/test/cli.js","test","--config","tests/card-deletion-go.playwright.config.mjs","--grep","complete Go card deletion"],dependencies:"real",timeoutMs:420000},
     cardDeletionOriginal: {type:"playwright",command:"node",args:["web/node_modules/@playwright/test/cli.js","test","--config","tests/card-deletion-go.playwright.config.mjs","--grep","original account impact preview"],dependencies:"real",timeoutMs:240000},

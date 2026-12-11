@@ -120,9 +120,19 @@
     border-radius: 18px;
     transform: none;
   }
-  .image-composer-footer,
-  .video-composer-footer {
+  .visual-project-workspace .visual-canvas .canvas-node-inspector.is-embedded {
+    left: 66px;
+    right: 10px;
+    width: auto;
+    height: auto;
+    max-width: none;
+  }
+  .image-composer-footer {
     overflow-x: auto;
+  }
+  .video-composer-footer {
+    flex-wrap: wrap;
+    overflow: visible;
   }
   .image-composer-body {
     margin: 10px 10px 0;

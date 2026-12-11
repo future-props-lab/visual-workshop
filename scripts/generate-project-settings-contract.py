@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 from fastapi import FastAPI
 root = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(root / 'python'))
+sys.path.insert(0, str(root / 'maintenance/reference-python/python'))
 from fpl_visual.workshop.transport.creative_workflow_http import router
 app = FastAPI()
 app.include_router(router, prefix='/v1')

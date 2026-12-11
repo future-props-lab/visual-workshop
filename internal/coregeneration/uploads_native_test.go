@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/future-props-lab/fpl-core/apphost"
-	"github.com/future-props-lab/fpl-core/client"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost"
+	"github.com/future-props-lab/fpl-core/packages/go/core-client"
 )
 
 // Explicit provider-CLI fixture only. Its Core is a real committed binary; the

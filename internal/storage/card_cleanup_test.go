@@ -7,7 +7,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/future-props-lab/fpl-core/apphost/assets"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/assets"
 )
 
 func insertCleanup(t *testing.T, s *Projects, owner, id, refs string) {

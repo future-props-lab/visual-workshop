@@ -1,3 +1,4 @@
+import { DetailsPopover } from "@shared/ui/DetailsPopover";
 import { VideoReferenceStrip } from "./VideoReferenceStrip";
 import { GenerationRequestControls } from "./generationRequestControls";
 import { InputReferenceDiff, InputPromptDiff } from "./InputDiff";
@@ -69,7 +70,7 @@ export function CompactImageGenerationDrawer({
   const [dropNotice, setDropNotice] = useState<ReferenceDropNoticeState | null>(
     null,
   );
-  const expandControl = (
+  const expandControl = controller.layout !== "workbench" && (
     <button
       type="button"
       className="video-composer-close"
@@ -82,7 +83,7 @@ export function CompactImageGenerationDrawer({
   );
   return (
     <aside
-      className={`canvas-generation-drawer is-compact image-node-composer${composerExpanded ? " is-expanded" : ""}`}
+      className={`canvas-generation-drawer is-compact image-node-composer generation-composer${composerExpanded ? " is-expanded" : ""}`}
       aria-label="节点 AI 生成"
     >
       <form className="video-node-composer-form" onSubmit={submit} inert={controller.promptVersions?.busy || undefined}>
@@ -90,17 +91,8 @@ export function CompactImageGenerationDrawer({
           <ProjectReferenceIssues issues={controller.referenceIssues} />
           {controller.promptVersions?.comparing ? <InputReferenceDiff versions={controller.promptVersions}
             current={controller.inputReferences} projectId={projectId} context={controller.referenceContext} /> : <>
-          {controller.layout === "workbench" && (
-            <div className="image-workbench-heading">
-              <span>
-                参考图片 <small>可选</small>
-              </span>
-              {expandControl}
-            </div>
-          )}
           <div className="image-composer-tools">
-            <VideoReferenceStrip controller={controller} modeControl={<span>输入素材</span>} expandControl={null} />
-            {controller.layout !== "workbench" && expandControl}
+            <VideoReferenceStrip controller={controller} expandControl={expandControl} />
           </div>
           </>}
           <ReferenceDropNotice notice={dropNotice} />
@@ -130,7 +122,7 @@ export function CompactImageGenerationDrawer({
           </div>
         ) : null}
 
-        <footer className="video-composer-footer image-composer-footer">
+        <footer className="video-composer-footer image-composer-footer" inert={controller.promptVersions?.comparing || undefined}>
           <span className="video-composer-kind">
             <Image aria-hidden />
             图片生成
@@ -159,7 +151,7 @@ export function CompactImageGenerationDrawer({
             }
             onChange={controller.selectModel}
           />
-          <details className="video-composer-parameters image-composer-parameters">
+          {(availableImageSizes.length > 0 || selectedModel?.supports_seed === true) && <DetailsPopover width={650} className="video-composer-parameters image-composer-parameters">
             <summary role="button" aria-label="图片参数">
               <span
                 className="image-parameter-summary-icon"
@@ -167,11 +159,11 @@ export function CompactImageGenerationDrawer({
               />
               {selectedImageSize
                 ? `${selectedImageSize.ratio} / ${selectedImageSize.clarity}`
-                : "选择尺寸"}
+                : "图片参数"}
               <ChevronDown aria-hidden />
             </summary>
             <div className="image-parameter-popover">
-              <fieldset className="image-ratio-options">
+              {availableImageSizes.length > 0 && <><fieldset className="image-ratio-options">
                 <legend>比例</legend>
                 <div role="group" aria-label="图片比例">
                   {IMAGE_RATIO_OPTIONS.map((option) => {
@@ -235,7 +227,8 @@ export function CompactImageGenerationDrawer({
                   })}
                 </div>
               </fieldset>
-              {selectedModel?.supports_seed !== false && (
+              </>}
+              {selectedModel?.supports_seed === true && (
                 <label className="image-seed-control">
                   <span>种子（可选）</span>
                   <input
@@ -261,8 +254,8 @@ export function CompactImageGenerationDrawer({
                 </label>
               )}
             </div>
-          </details>
-          <details className="image-composer-count">
+          </DetailsPopover>}
+          <DetailsPopover width={168} className="image-composer-count">
             <summary role="button" aria-label="生成数量">
               {gridSize === 1 ? `×${imageCount}` : `${gridSize}宫格`}
               <ChevronDown aria-hidden />
@@ -309,9 +302,9 @@ export function CompactImageGenerationDrawer({
                 </button>
               ))}
             </div>
-          </details>
+          </DetailsPopover>
           {gridSize > 1 ? (
-            <details className="image-composer-count image-grid-output">
+            <DetailsPopover width={168} className="image-composer-count image-grid-output">
               <summary role="button" aria-label="宫格输出方式">
                 {gridOutput === "nodes" ? "独立节点" : "合成大图"}
                 <ChevronDown aria-hidden />
@@ -341,7 +334,7 @@ export function CompactImageGenerationDrawer({
                   </button>
                 ))}
               </div>
-            </details>
+            </DetailsPopover>
           ) : null}
           <button
             className="video-composer-submit"

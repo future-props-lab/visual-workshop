@@ -2,6 +2,8 @@ import * as Menu from "@radix-ui/react-dropdown-menu";
 import { useState, type ReactNode, type HTMLAttributes } from "react";
 import { ChevronDown, Link2 } from "lucide-react";
 import { ProjectMediaPicker } from "./ProjectMediaPicker";
+import { ReferenceAddMenu } from "./ReferenceAddMenu";
+import { ReferenceMediaGroup } from "./ReferenceMediaGroup";
 import { VideoDesignReferences } from "./VideoDesignReferences";
 import { ReferenceSubjectEditor } from "./ReferenceSubjectEditor";
 import { ReferenceAssetDetails } from "./ReferenceAssetDetails";
@@ -17,13 +19,12 @@ type Media = "image" | "video" | "audio";
 type Frame = "first" | "last";
 export function VideoReferenceStrip({
   controller: c,
-  modeControl,
   expandControl,
   dropHandlers,
   dropActive = false,
 }: {
   controller: ReturnType<typeof useGenerationDrawerController>;
-  modeControl: ReactNode;
+  modeControl?: ReactNode;
   expandControl: ReactNode;
   dropHandlers?: HTMLAttributes<HTMLElement>;
   dropActive?: boolean;
@@ -154,6 +155,15 @@ export function VideoReferenceStrip({
       ids(kind).length > 0 ||
         (!frameMode && (referenceMode || supportsReferenceMode) && c.referenceLimits[kind] > 0),
   );
+  const groupedKinds = (["image", "video", "audio"] as Media[]).filter(
+    kind => activeKinds.includes(kind) || (kind === "image" && frames.length > 0),
+  );
+  const addDisabled = (kind: Media) =>
+    frameMode && kind === "image"
+      ? !frames.some(frame => frameActive(frame) && c.referenceLimits.image > (frame === "first" ? 0 : 1))
+      : !activeKinds.includes(kind) || !supportsReferenceMode ||
+        (!referenceMode && (frameMode || ids(kind).length > 0)) ||
+        ids(kind).length >= c.referenceLimits[kind];
   const toggleParticipation = (id: string) => {
     c.setOmittedAssetIds(current => current.includes(id)
       ? current.filter(assetId => assetId !== id)
@@ -179,8 +189,6 @@ export function VideoReferenceStrip({
           aria-label="参考素材"
           {...dropHandlers}
         >
-          <div className="reference-strip-toolbar">
-            {modeControl}
             {referenceMode && supportsSubjects &&
               c.referenceSubjects === null &&
               c.effectiveSubject.trim() && (
@@ -192,72 +200,6 @@ export function VideoReferenceStrip({
                   onSave={c.replaceReferenceSubjects}
                 />
               )}
-            <Menu.Root>
-              <Menu.Trigger asChild>
-                <button
-                  type="button"
-                  className="reference-add"
-                  aria-label="添加参考素材"
-                >
-                  <Link2 size={14} />
-                  引用
-                  <ChevronDown size={12} />
-                </button>
-              </Menu.Trigger>
-              <Menu.Portal>
-                <Menu.Content className="reference-menu" sideOffset={5}>
-                  {([["project", "本项目素材"]] as const).map(
-                    ([action, label]) => (
-                      <Menu.Sub key={action}>
-                        <Menu.SubTrigger>
-                          {label}
-                          <ChevronDown size={12} />
-                        </Menu.SubTrigger>
-                        <Menu.Portal>
-                          <Menu.SubContent
-                            className="reference-menu"
-                            sideOffset={5}
-                          >
-                            {frames.filter(frameActive).map((frame) => (
-                              <Menu.Item key={frame} disabled={c.referenceLimits.image <= (frame === "first" ? 0 : 1)} onSelect={() => setRequest({ id: Date.now(), kind: frame, action })}>
-                                {frameLabels[frame]}
-                              </Menu.Item>
-                            ))}
-                            {activeKinds.map((kind) => (
-                              <Menu.Item
-                                key={kind}
-                                disabled={
-                                  frameMode || !supportsReferenceMode || ids(kind).length >= c.referenceLimits[kind]
-                                }
-                                onSelect={() =>
-                                  setRequest({ id: Date.now(), kind, action })
-                                }
-                              >
-                                {labels[kind]}
-                              </Menu.Item>
-                            ))}
-                          </Menu.SubContent>
-                        </Menu.Portal>
-                      </Menu.Sub>
-                    ),
-                  )}
-                  <Menu.Item
-                    disabled={frameMode || !supportsReferenceMode || images.length >= c.referenceLimits.image}
-                    onSelect={open}
-                  >
-                    设定卡
-                  </Menu.Item>
-                  {c.referenceContext && (
-                    <Menu.Item onSelect={() => setTaskDialog({})}>
-                      引用任务输出
-                    </Menu.Item>
-                  )}
-                </Menu.Content>
-              </Menu.Portal>
-            </Menu.Root>
-            <span role="status">{(["image", "audio", "video"] as Media[]).filter(kind => ids(kind).length || c.referenceLimits[kind] > 0).map(kind => `${{image:"图",audio:"音频",video:"视频"}[kind]} ${c.participation.counts[kind] ?? 0}/${c.referenceLimits[kind] ?? 0}`).join(" · ")}</span>
-            {expandControl}
-          </div>
           <div
             className={`reference-strip-media${dropActive ? " is-reference-dragover" : ""}`}
             role="group"
@@ -265,128 +207,160 @@ export function VideoReferenceStrip({
             onDragOverCapture={dropHandlers?.onDragOver}
             onDropCapture={dropHandlers?.onDrop}
           >
-            {frames.map((frame) => (
-              <ProjectMediaPicker
-                key={frame}
-                compactStrip
-                hideUploadWhenSelected
-                minimal
-                label={frameLabels[frame]}
-                projectId={c.projectId}
-                registerImage={c.referenceContext?.registerReferenceImage}
-                referenceCardIds={referenceCardIdsForInputs(c)}
-                dropTargetKey={c.canvasNodeId}
-                value={frameValue(frame)}
-                linkedValue={c.framesOnly ? frameValue(frame).filter(id => c.linkedAssetIds.image.includes(id)) : []}
-                disabled={!frameActive(frame)}
-                max={c.referenceLimits.image > (frame === "first" ? 0 : 1) ? 1 : 0}
-                itemUnavailableReason={(file) => {
-                  if (!frameActive(frame)) return "当前生成模式不使用此画面";
-                  if (c.omittedAssetIds.includes(file.id)) return "这次不用";
-                  if (c.referenceLimits.image <= (frame === "first" ? 0 : 1)) return "超过当前模型的图片数量上限";
-                  const accepted = c.videoCapabilities?.reference_mime_types?.image;
-                  if (accepted?.length && !accepted.includes(file.mime_type)) return "当前模型不支持此素材格式";
-                }}
-                excludedAssetIds={c.excludedAssetIds}
-                addRequest={request?.kind === frame ? request : undefined}
-                onFilesLoaded={c.rememberPromptFiles}
-                onInvalidSelection={c.invalidSelection}
-                onChange={(next) => changeFrame(frame, next)}
-                uploadLabel={frameLabels[frame]}
-                renderItemTools={(file) => <>
-                  <span className="reference-media-caption" title={titleFor(file.id)}>{frameLabels[frame]}</span>
-                  <ReferenceAssetDetails
-                    title={titleFor(file.id)}
-                    omitted={c.omittedAssetIds.includes(file.id)}
-                    onToggleUse={frameActive(frame) && c.referenceLimits.image > (frame === "first" ? 0 : 1)
-                      ? () => toggleParticipation(file.id) : undefined}
-                    onRemove={() => removeFrame(frame)}
-                    onReplace={frameActive(frame) &&
-                      c.referenceLimits.image > (frame === "first" ? 0 : 1) &&
-                      !(c.framesOnly && c.linkedAssetIds.image.includes(file.id))
-                      ? (action) => setRequest({ id: Date.now(), kind: frame, action })
-                      : undefined}
-                  />
-                </>}
-              />
-            ))}
-            {activeKinds.map((kind) => (
-              <ProjectMediaPicker
-                key={kind}
-                compactStrip
-                referenceCardIds={referenceCardIdsForInputs(c)}
-                minimal
-                label={labels[kind]}
-                kind={kind}
-                projectId={c.projectId}
-                registerImage={c.referenceContext?.registerReferenceImage}
-                dropTargetKey={c.canvasNodeId}
-                value={kind === "image" ? ids(kind) : selections[kind]}
-                linkedValue={c.linkedAssetIds[kind]}
-                max={c.referenceLimits[kind] ?? 0}
-                multiple
-                disabled={!referenceMode && (frameMode || ids(kind).length > 0 || !supportsReferenceMode)}
-                itemUnavailableReason={file => unavailableReason(kind, file.id, file.mime_type)}
-                excludedAssetIds={c.excludedAssetIds}
-                addRequest={request?.kind === kind ? request : undefined}
-                onFilesLoaded={c.rememberPromptFiles}
-                onInvalidSelection={c.invalidSelection}
-                onChange={(next, design) => change(kind, next, design)}
-                onRemove={
-                  c.referenceContext ? (id) => remove(kind, id) : undefined
-                }
-                onReorder={kind === "image" ? c.reorderImages : undefined}
-                renderItemTools={(file, order) => {
-                  const input = c.referenceInputs.find(
-                    (item) => item.assetId === file.id,
-                  );
-                  const value =
-                    c.referenceSubjects?.[c.subjectKey(file.id)] ??
-                    c.referenceSubjects?.[`asset:${file.id}`] ??
-                    "";
-                  return (
-                    <>
-                      {referenceMode && kind === "image" && supportsSubjects ? (
-                        <ReferenceSubjectEditor
-                          disabled={
-                            c.referenceSubjects === null &&
-                            Boolean(c.effectiveSubject.trim())
-                          }
-                          value={value}
-                          title={titleFor(file.id)}
-                          onChange={(target) =>
-                            c.changeReferenceSubject(file.id, target)
-                          }
-                        />
-                      ) : (
-                        <span
-                          className="reference-media-caption"
-                          title={titleFor(file.id)}
-                        >
-                          {kind === "image" ? titleFor(file.id) : labels[kind]}
-                        </span>
-                      )}
+            {groupedKinds.map(kind => (
+              <ReferenceMediaGroup key={kind} kind={kind} addControl={
+                <ReferenceAddMenu kind={kind} label={labels[kind]} disabled={addDisabled(kind)}>
+                  {frameMode && kind === "image" ? (
+                    ([["upload", "本地上传"], ["project", "本项目素材"]] as const).map(([action, label]) => (
+                      <Menu.Sub key={action}>
+                        <Menu.SubTrigger>{label}<ChevronDown size={12} /></Menu.SubTrigger>
+                        <Menu.Portal>
+                          <Menu.SubContent className="reference-menu" sideOffset={5}>
+                            {frames.filter(frameActive).map(frame => (
+                              <Menu.Item key={frame} disabled={c.referenceLimits.image <= (frame === "first" ? 0 : 1)}
+                                onSelect={() => setRequest({ id: Date.now(), kind: frame, action })}>
+                                {frameLabels[frame]}
+                              </Menu.Item>
+                            ))}
+                          </Menu.SubContent>
+                        </Menu.Portal>
+                      </Menu.Sub>
+                    ))
+                  ) : <>
+                    <Menu.Item onSelect={() => setRequest({ id: Date.now(), kind, action: "upload" })}>本地上传</Menu.Item>
+                    <Menu.Item onSelect={() => setRequest({ id: Date.now(), kind, action: "project" })}>本项目素材</Menu.Item>
+                    {kind === "image" && <Menu.Item onSelect={open}>设定卡</Menu.Item>}
+                  </>}
+                </ReferenceAddMenu>
+              }>
+                {kind === "image" && frames.map((frame) => (
+                  <ProjectMediaPicker
+                    key={frame}
+                    compactStrip
+                    hideAddControl
+                    hideUploadWhenSelected
+                    minimal
+                    label={frameLabels[frame]}
+                    projectId={c.projectId}
+                    registerImage={c.referenceContext?.registerReferenceImage}
+                    referenceCardIds={referenceCardIdsForInputs(c)}
+                    dropTargetKey={c.canvasNodeId}
+                    value={frameValue(frame)}
+                    linkedValue={c.framesOnly ? frameValue(frame).filter(id => c.linkedAssetIds.image.includes(id)) : []}
+                    disabled={!frameActive(frame)}
+                    max={c.referenceLimits.image > (frame === "first" ? 0 : 1) ? 1 : 0}
+                    itemUnavailableReason={(file) => {
+                      if (!frameActive(frame)) return "当前生成模式不使用此画面";
+                      if (c.omittedAssetIds.includes(file.id)) return "这次不用";
+                      if (c.referenceLimits.image <= (frame === "first" ? 0 : 1)) return "超过当前模型的图片数量上限";
+                      const accepted = c.videoCapabilities?.reference_mime_types?.image;
+                      if (accepted?.length && !accepted.includes(file.mime_type)) return "当前模型不支持此素材格式";
+                    }}
+                    excludedAssetIds={c.excludedAssetIds}
+                    addRequest={request?.kind === frame ? request : undefined}
+                    onFilesLoaded={c.rememberPromptFiles}
+                    onInvalidSelection={c.invalidSelection}
+                    onChange={(next) => changeFrame(frame, next)}
+                    uploadLabel={frameLabels[frame]}
+                    renderItemTools={(file) => <>
+                      <span className="reference-frame-label">{frameLabels[frame]}</span>
+                      <span className="reference-media-caption" title={titleFor(file.id)}>{titleFor(file.id)}</span>
                       <ReferenceAssetDetails
                         title={titleFor(file.id)}
                         omitted={c.omittedAssetIds.includes(file.id)}
-                        onToggleUse={referenceMode && c.referenceLimits[kind] > 0
+                        onToggleUse={frameActive(frame) && c.referenceLimits.image > (frame === "first" ? 0 : 1)
                           ? () => toggleParticipation(file.id) : undefined}
-                        input={input}
-                        subject={value ? subjectLabel(value) : undefined}
-                        order={kind === "image" ? order : undefined}
-                        onManage={
-                          input
-                            ? () => setTaskDialog({ edge: input.edge })
-                            : undefined
-                        }
-                        onRemove={() => remove(kind, file.id)}
-                      >
-                        {details(file.id)}
-                      </ReferenceAssetDetails>
-                    </>
-                  );
-                }}
-              />
+                        onRemove={() => removeFrame(frame)}
+                        onReplace={frameActive(frame) &&
+                          c.referenceLimits.image > (frame === "first" ? 0 : 1) &&
+                          !(c.framesOnly && c.linkedAssetIds.image.includes(file.id))
+                          ? (action) => setRequest({ id: Date.now(), kind: frame, action })
+                          : undefined}
+                      />
+                    </>}
+                  />
+                ))}
+                {activeKinds.includes(kind) && (
+                  <ProjectMediaPicker
+                    key={kind}
+                    compactStrip
+                    hideAddControl
+                    referenceCardIds={referenceCardIdsForInputs(c)}
+                    minimal
+                    label={c.videoCapabilities?.reference_minimums?.[kind] ? `${labels[kind]}（至少 ${c.videoCapabilities.reference_minimums[kind]} 个）` : labels[kind]}
+                    kind={kind}
+                    projectId={c.projectId}
+                    registerImage={c.referenceContext?.registerReferenceImage}
+                    dropTargetKey={c.canvasNodeId}
+                    value={kind === "image" ? ids(kind) : selections[kind]}
+                    linkedValue={c.linkedAssetIds[kind]}
+                    max={c.referenceLimits[kind] ?? 0}
+                    multiple
+                    disabled={!referenceMode && (frameMode || ids(kind).length > 0 || !supportsReferenceMode)}
+                    itemUnavailableReason={file => unavailableReason(kind, file.id, file.mime_type)}
+                    excludedAssetIds={c.excludedAssetIds}
+                    addRequest={request?.kind === kind ? request : undefined}
+                    onFilesLoaded={c.rememberPromptFiles}
+                    onInvalidSelection={c.invalidSelection}
+                    onChange={(next, design) => change(kind, next, design)}
+                    onRemove={
+                      c.referenceContext ? (id) => remove(kind, id) : undefined
+                    }
+                    onReorder={kind === "image" ? c.reorderImages : undefined}
+                    renderItemTools={(file, order) => {
+                      const input = c.referenceInputs.find(
+                        (item) => item.assetId === file.id,
+                      );
+                      const value =
+                        c.referenceSubjects?.[c.subjectKey(file.id)] ??
+                        c.referenceSubjects?.[`asset:${file.id}`] ??
+                        "";
+                      return (
+                        <>
+                          <span className="reference-media-caption" title={titleFor(file.id)}>{titleFor(file.id)}</span>
+                          {referenceMode && kind === "image" && supportsSubjects ? (
+                            <ReferenceSubjectEditor
+                              disabled={
+                                c.referenceSubjects === null &&
+                                Boolean(c.effectiveSubject.trim())
+                              }
+                              value={value}
+                              title={titleFor(file.id)}
+                              onChange={(target) =>
+                                c.changeReferenceSubject(file.id, target)
+                              }
+                            />
+                          ) : null}
+                          <ReferenceAssetDetails
+                            title={titleFor(file.id)}
+                            omitted={c.omittedAssetIds.includes(file.id)}
+                            onToggleUse={referenceMode && c.referenceLimits[kind] > 0
+                              ? () => toggleParticipation(file.id) : undefined}
+                            input={input}
+                            subject={value ? subjectLabel(value) : undefined}
+                            order={kind === "image" ? order : undefined}
+                            onManage={
+                              input
+                                ? () => setTaskDialog({ edge: input.edge })
+                                : undefined
+                            }
+                            onRemove={() => remove(kind, file.id)}
+                          >
+                            {details(file.id)}
+                          </ReferenceAssetDetails>
+                        </>
+                      );
+                    }}
+                  />
+                )}
+                {ids(kind).filter(id => !c.availableReferenceFiles.some(file => file.id === id)).map(id => (
+                  <span key={id} className="reference-missing">
+                    {titleFor(id)}
+                    <small>素材暂不可读，保留引用</small>
+                    <button type="button" onClick={() => remove(kind, id)}>移除</button>
+                  </span>
+                ))}
+              </ReferenceMediaGroup>
             ))}
             {missing.map((input) => (
               <button
@@ -405,32 +379,15 @@ export function VideoReferenceStrip({
                 </small>
               </button>
             ))}
-            {activeKinds
-              .flatMap((kind) =>
-                ids(kind).filter(
-                  (id) =>
-                    !c.availableReferenceFiles.some((file) => file.id === id),
-                ),
-              )
-              .map((id) => (
-                <span key={id} className="reference-missing">
-                  {titleFor(id)}
-                  <small>素材暂不可读，保留引用</small>
-                  {activeKinds
-                    .filter((kind) => ids(kind).includes(id))
-                    .map((kind) => (
-                      <button
-                        type="button"
-                        key={kind}
-                        onClick={() => remove(kind, id)}
-                      >
-                        移除
-                      </button>
-                    ))}
-                </span>
-              ))}
           </div>
-          {c.participation.error && <p role="alert">{c.participation.error}</p>}
+          <div className="reference-strip-controls">
+            {c.referenceContext && <button type="button" className="video-composer-close"
+              aria-label="引用任务输出" title="引用任务输出" onClick={() => setTaskDialog({})}>
+              <Link2 aria-hidden />
+            </button>}
+            {expandControl}
+          </div>
+            <span className="sr-only" role="status">{(["image", "audio", "video"] as Media[]).filter(kind => ids(kind).length || c.referenceLimits[kind] > 0).map(kind => `${{image:"图",audio:"音频",video:"视频"}[kind]} ${c.participation.counts[kind] ?? 0}/${c.referenceLimits[kind] ?? 0}`).join(" · ")}</span>
           {taskDialog && c.referenceContext && c.canvasNodeId && (
             <TaskOutputReferenceDialog
               projectId={c.projectId}

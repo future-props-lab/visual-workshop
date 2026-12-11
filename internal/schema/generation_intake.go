@@ -1,8 +1,8 @@
 package schema
 
 import (
-	"github.com/future-props-lab/fpl-core/apphost/dispatch"
-	"github.com/future-props-lab/fpl-kit/sqlite"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/dispatch"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/sqlite"
 )
 
 // The frozen Source prefix stays untouched. Common dispatch and native private

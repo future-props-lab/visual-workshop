@@ -1,9 +1,9 @@
 {
   "x-fpl-source-sha256": {
-    "python/fpl_visual/contracts/model_service/workflow_video.py": "a0120da5b9adeecf956dfc0df22a86d73f9dfbf058c91037f9b0ab2658d650ab",
-    "python/fpl_visual/workshop/schemas/input_references.py": "920da46fa167d75b04847eea1bfba0a9e7f2fd0a88df90c29c9041fbebfee9f2",
-    "python/fpl_visual/workshop/schemas/prompts.py": "5e5bab488f4117c938ef5b36d80da4b3fc980cdf03c4f53f236f06fbfd0ef788",
-    "python/fpl_visual/workshop/schemas/workshop.py": "54e7586426d9d4827a1e026698c55814fcb3d5859ccd3483c6077ccb3b34c278"
+    "maintenance/reference-python/python/fpl_visual/contracts/model_service/workflow_video.py": "a0120da5b9adeecf956dfc0df22a86d73f9dfbf058c91037f9b0ab2658d650ab",
+    "maintenance/reference-python/python/fpl_visual/workshop/schemas/input_references.py": "920da46fa167d75b04847eea1bfba0a9e7f2fd0a88df90c29c9041fbebfee9f2",
+    "maintenance/reference-python/python/fpl_visual/workshop/schemas/prompts.py": "5e5bab488f4117c938ef5b36d80da4b3fc980cdf03c4f53f236f06fbfd0ef788",
+    "maintenance/reference-python/python/fpl_visual/workshop/schemas/workshop.py": "54e7586426d9d4827a1e026698c55814fcb3d5859ccd3483c6077ccb3b34c278"
   },
   "x-fpl-generator-sha256": "98fcb6923fb5bee0b379e1fcaa023aab60609c9d44477ddf1af7af76ca32b16b",
   "$schema": "https://json-schema.org/draft/2020-12/schema",

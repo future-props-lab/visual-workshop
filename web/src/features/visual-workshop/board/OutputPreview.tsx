@@ -3,17 +3,20 @@ import "./output-preview.css";
 import { FileText, Image, Music, Video } from "lucide-react";
 import { useApiBlobUrl } from "@platform/api/useApiBlobUrl";
 import { visualAssetDownloadPath } from "../api";
+import { AudioOutputPlayer } from "./AudioOutputPlayer";
 
 export function OutputPreview({
   kind,
   assetId,
   text,
   compact = false,
+  title,
 }: {
   kind: "text" | "image" | "audio" | "video";
   assetId?: string | null;
   text?: string | null;
   compact?: boolean;
+  title?: string;
 }) {
   const blob = useApiBlobUrl(
     assetId && kind !== "image" && !compact
@@ -41,7 +44,7 @@ export function OutputPreview({
   if (blob.url && kind === "video")
     return <video src={blob.url} controls={!compact} preload="metadata" />;
   if (blob.url && kind === "audio" && !compact)
-    return <audio src={blob.url} controls />;
+    return <AudioOutputPlayer src={blob.url} title={title} />;
   return (
     <div className="board-preview-placeholder">
       <Icon aria-hidden />

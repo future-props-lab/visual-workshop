@@ -1,5 +1,6 @@
 import type { ModelTestGenerationOption } from "@features/models/api";
 import type { components } from "@generated/api";
+import { parameterError, type Field } from "./modelInput";
 
 export type VideoCapabilities = components["schemas"]["VideoCapabilitiesOut"];
 
@@ -189,7 +190,7 @@ export function workflowSelectionError(
   >,
 ) {
   if (!prompt.trim()) return "请输入生成提示词。";
-  if (duration < 4 || duration > 15) return "工作流视频时长必须为 4 至 15 秒。";
+  if (!Number.isInteger(duration) || duration < 4 || duration > 15) return "工作流视频时长必须为 4 至 15 秒。";
   if (mode === "frames" || mode === "image")
     return "当前工作流请使用文生视频或全能参考。";
   let bytes = 0;
@@ -221,16 +222,9 @@ export function numericWorkflowParameters(
       .filter(([, value]) => value !== "")
       .map(([key, value]) => [key, Number(value)]),
   );
-  return Object.entries(parameters).every(([key, value]) => {
-    const spec = capabilities?.parameters[key];
-    return (
-      spec &&
-      Number.isFinite(value) &&
-      value >= spec.minimum &&
-      value <= spec.maximum &&
-      (spec.step !== 32 || value % 32 === 0)
-    );
-  })
-    ? parameters
-    : null;
+  const fields: Record<string, Field> = Object.fromEntries(
+    Object.entries(capabilities?.parameters ?? {}).map(([key, spec]) =>
+      [key, { ...spec, label: key, type: "number" }]),
+  );
+  return parameterError(fields, parameters) ? null : parameters;
 }
