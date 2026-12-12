@@ -9,6 +9,8 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@fpl/loading": "file:../.runtime/core-source/packages/js/design/loading",
+    "@fpl/responsive-image": "file:../.runtime/core-source/packages/js/design/responsive-image",
     "@fpl/project-library": "file:../.runtime/core-source/packages/js/design/project-library",
     "@fpl/account-client": "file:../.runtime/core-source/packages/js/sdk/account-client",
     "@fpl/account-ui": "file:../.runtime/core-source/packages/js/design/account-ui",

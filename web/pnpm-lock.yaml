@@ -18,7 +18,7 @@ importers:
         version: file:../.runtime/core-source/packages/js/design/account-ui(@fpl/controls@file:../.runtime/core-source/packages/js/design/controls(@radix-ui/react-tooltip@1.4.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.77.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@fpl/http-errors@file:../.runtime/core-source/packages/js/sdk/http-errors)(@fpl/navigation@file:../.runtime/core-source/packages/js/design/navigation(react@19.3.1))(lucide-react@1.77.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@fpl/assistant-runtime':
         specifier: file:../.runtime/core-source/packages/js/design/assistant-runtime
-        version: file:../.runtime/core-source/packages/js/design/assistant-runtime(@fpl/core-ui@file:../.runtime/core-source/packages/js/core-ui(@fpl/navigation@file:../.runtime/core-source/packages/js/design/navigation(react@19.3.1))(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@fpl/navigation@file:../.runtime/core-source/packages/js/design/navigation(react@19.3.1))(@radix-ui/react-dialog@1.3.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.1))(lucide-react@1.77.0(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)
+        version: file:../.runtime/core-source/packages/js/design/assistant-runtime(@fpl/core-ui@file:../.runtime/core-source/packages/js/core-ui(@fpl/navigation@file:../.runtime/core-source/packages/js/design/navigation(react@19.3.1))(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@fpl/live2d-pose@file:../.runtime/core-source/packages/js/design/live2d-pose)(@fpl/navigation@file:../.runtime/core-source/packages/js/design/navigation(react@19.3.1))(@radix-ui/react-dialog@1.3.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.1))(lucide-react@1.77.0(@types/react@19.3.0)(react@19.3.1))(pixi.js@8.23.0)(react@19.3.1)
       '@fpl/controls':
         specifier: file:../.runtime/core-source/packages/js/design/controls
         version: file:../.runtime/core-source/packages/js/design/controls(@radix-ui/react-tooltip@1.4.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.77.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -31,12 +31,18 @@ importers:
       '@fpl/live2d-pose':
         specifier: file:../.runtime/core-source/packages/js/design/live2d-pose
         version: file:../.runtime/core-source/packages/js/design/live2d-pose
+      '@fpl/loading':
+        specifier: file:../.runtime/core-source/packages/js/design/loading
+        version: file:../.runtime/core-source/packages/js/design/loading(@fpl/transfer@file:../.runtime/core-source/packages/js/sdk/transfer(react@19.3.1))(react@19.3.1)
       '@fpl/navigation':
         specifier: file:../.runtime/core-source/packages/js/design/navigation
         version: file:../.runtime/core-source/packages/js/design/navigation(react@19.3.1)
       '@fpl/project-library':
         specifier: file:../.runtime/core-source/packages/js/design/project-library
         version: file:../.runtime/core-source/packages/js/design/project-library(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)
+      '@fpl/responsive-image':
+        specifier: file:../.runtime/core-source/packages/js/design/responsive-image
+        version: file:../.runtime/core-source/packages/js/design/responsive-image(react@19.3.1)
       '@fpl/transfer':
         specifier: file:../.runtime/core-source/packages/js/sdk/transfer
         version: file:../.runtime/core-source/packages/js/sdk/transfer(react@19.3.1)
@@ -489,12 +495,16 @@ packages:
     version: 0.1.0
     peerDependencies:
       '@fpl/core-ui': ^0.1.0
+      '@fpl/live2d-pose': ^0.1.0
       '@fpl/navigation': ^0.1.0
       '@radix-ui/react-dialog': ^1.1.23
       '@tanstack/react-query': ^5.83.0
       lucide-react: ^1.28.0
+      pixi.js: ^8.21.0
       react: ^19
     peerDependenciesMeta:
+      '@fpl/live2d-pose':
+        optional: true
       '@fpl/navigation':
         optional: true
       '@radix-ui/react-dialog':
@@ -502,6 +512,8 @@ packages:
       '@tanstack/react-query':
         optional: true
       lucide-react:
+        optional: true
+      pixi.js:
         optional: true
 
   '@fpl/controls@file:../.runtime/core-source/packages/js/design/controls':
@@ -530,6 +542,18 @@ packages:
     resolution: {directory: ../.runtime/core-source/packages/js/design/live2d-pose, type: directory}
     version: 0.1.0
 
+  '@fpl/loading@file:../.runtime/core-source/packages/js/design/loading':
+    resolution: {directory: ../.runtime/core-source/packages/js/design/loading, type: directory}
+    version: 0.1.0
+    peerDependencies:
+      '@fpl/transfer': ^0.1.0
+      react: ^19
+    peerDependenciesMeta:
+      '@fpl/transfer':
+        optional: true
+      react:
+        optional: true
+
   '@fpl/navigation@file:../.runtime/core-source/packages/js/design/navigation':
     resolution: {directory: ../.runtime/core-source/packages/js/design/navigation, type: directory}
     version: 0.1.0
@@ -542,6 +566,15 @@ packages:
     peerDependencies:
       '@tanstack/react-query': ^5.83.0
       react: ^19
+
+  '@fpl/responsive-image@file:../.runtime/core-source/packages/js/design/responsive-image':
+    resolution: {directory: ../.runtime/core-source/packages/js/design/responsive-image, type: directory}
+    version: 0.1.0
+    peerDependencies:
+      react: ^19
+    peerDependenciesMeta:
+      react:
+        optional: true
 
   '@fpl/transfer@file:../.runtime/core-source/packages/js/sdk/transfer':
     resolution: {directory: ../.runtime/core-source/packages/js/sdk/transfer, type: directory}
@@ -2791,15 +2824,17 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@fpl/assistant-runtime@file:../.runtime/core-source/packages/js/design/assistant-runtime(@fpl/core-ui@file:../.runtime/core-source/packages/js/core-ui(@fpl/navigation@file:../.runtime/core-source/packages/js/design/navigation(react@19.3.1))(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@fpl/navigation@file:../.runtime/core-source/packages/js/design/navigation(react@19.3.1))(@radix-ui/react-dialog@1.3.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.1))(lucide-react@1.77.0(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)':
+  '@fpl/assistant-runtime@file:../.runtime/core-source/packages/js/design/assistant-runtime(@fpl/core-ui@file:../.runtime/core-source/packages/js/core-ui(@fpl/navigation@file:../.runtime/core-source/packages/js/design/navigation(react@19.3.1))(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@fpl/live2d-pose@file:../.runtime/core-source/packages/js/design/live2d-pose)(@fpl/navigation@file:../.runtime/core-source/packages/js/design/navigation(react@19.3.1))(@radix-ui/react-dialog@1.3.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.1))(lucide-react@1.77.0(@types/react@19.3.0)(react@19.3.1))(pixi.js@8.23.0)(react@19.3.1)':
     dependencies:
       '@fpl/core-ui': file:../.runtime/core-source/packages/js/core-ui(@fpl/navigation@file:../.runtime/core-source/packages/js/design/navigation(react@19.3.1))(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
     optionalDependencies:
+      '@fpl/live2d-pose': file:../.runtime/core-source/packages/js/design/live2d-pose
       '@fpl/navigation': file:../.runtime/core-source/packages/js/design/navigation(react@19.3.1)
       '@radix-ui/react-dialog': 1.3.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-query': 5.108.2(@types/react@19.3.0)(react@19.3.1)
       lucide-react: 1.77.0(@types/react@19.3.0)(react@19.3.1)
+      pixi.js: 8.23.0
 
   '@fpl/controls@file:../.runtime/core-source/packages/js/design/controls(@radix-ui/react-tooltip@1.4.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.77.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
@@ -2820,6 +2855,11 @@ snapshots:
 
   '@fpl/live2d-pose@file:../.runtime/core-source/packages/js/design/live2d-pose': {}
 
+  '@fpl/loading@file:../.runtime/core-source/packages/js/design/loading(@fpl/transfer@file:../.runtime/core-source/packages/js/sdk/transfer(react@19.3.1))(react@19.3.1)':
+    optionalDependencies:
+      '@fpl/transfer': file:../.runtime/core-source/packages/js/sdk/transfer(react@19.3.1)
+      react: 19.3.1
+
   '@fpl/navigation@file:../.runtime/core-source/packages/js/design/navigation(react@19.3.1)':
     dependencies:
       react: 19.3.1
@@ -2827,6 +2867,10 @@ snapshots:
   '@fpl/project-library@file:../.runtime/core-source/packages/js/design/project-library(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@tanstack/react-query': 5.108.2(@types/react@19.3.0)(react@19.3.1)
+      react: 19.3.1
+
+  '@fpl/responsive-image@file:../.runtime/core-source/packages/js/design/responsive-image(react@19.3.1)':
+    optionalDependencies:
       react: 19.3.1
 
   '@fpl/transfer@file:../.runtime/core-source/packages/js/sdk/transfer(react@19.3.1)':

@@ -1,4 +1,4 @@
-import { startBootLoading } from "./bootLoading";
+import { startBootLoading } from "@fpl/loading/boot";
 
 if (import.meta.env.VITE_FPL_LOCAL_BRAND === "1") {
   const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
