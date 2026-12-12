@@ -1,14 +1,28 @@
 {
   "schema": 1,
   "repository": "https://github.com/future-props-lab/fpl-core.git",
-  "revision": "84fb2d2cc9c29f490e2febaf459d57226968ab15",
+  "revision": "1e4d37982962e86c1e5f7e978c821dab468e8115",
   "packages": {
+    "account-ui": "0.1.0",
+    "assistant-runtime": "0.1.0",
+    "controls": "0.1.0",
     "core-ui": "0.1.0",
-    "desktop-runtime": "0.1.0"
+    "desktop-runtime": "0.1.0",
+    "editor-session": "0.1.0",
+    "file-picker": "0.1.0",
+    "http-errors": "0.1.0",
+    "navigation": "0.1.0"
   },
   "package_paths": {
+    "account-ui": "packages/js/design/account-ui",
+    "assistant-runtime": "packages/js/design/assistant-runtime",
+    "controls": "packages/js/design/controls",
     "core-ui": "packages/js/core-ui",
-    "desktop-runtime": "packages/js/runtime/desktop"
+    "desktop-runtime": "packages/js/runtime/desktop",
+    "editor-session": "packages/js/design/editor-session",
+    "file-picker": "packages/js/design/file-picker",
+    "http-errors": "packages/js/sdk/http-errors",
+    "navigation": "packages/js/design/navigation"
   },
   "architecture": "embedded-go"
 }
