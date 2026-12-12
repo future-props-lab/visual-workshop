@@ -9,10 +9,10 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/future-props-lab/fpl-core/packages/go/apphost"
-	"github.com/future-props-lab/fpl-core/packages/go/apphost/sourcebusiness"
 	coreoriginals "github.com/future-props-lab/fpl-core/maintenance/originals"
 	corepublication "github.com/future-props-lab/fpl-core/maintenance/publication"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/sourcebusiness"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/privatefile"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/sqlite"
 	"github.com/future-props-lab/visual-workshop/internal/schema"
@@ -139,7 +139,7 @@ func VerifySourceVisualPublication(ctx context.Context, r SourceBusinessRequest,
 			return err
 		}
 		defer assetsDB.Close()
-		store := storage.SourceOriginalBindings{DB: assetsDB}
+		store := storage.NewSourceOriginalBindings(assetsDB)
 		if err = store.VerifySourceOrganization(ctx, bound.AccountID, organization.Facts, organization.AssetIDs); err != nil {
 			return err
 		}

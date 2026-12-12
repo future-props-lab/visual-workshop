@@ -59,7 +59,7 @@ func verifyActivationOrganization(ctx context.Context, root string, organization
 		return err
 	}
 	defer db.Close()
-	store := storage.SourceOriginalBindings{DB: db}
+	store := storage.NewSourceOriginalBindings(db)
 	if err = store.VerifySourceOrganization(ctx, p.AccountID, organization.Facts, organization.AssetIDs); err != nil {
 		return err
 	}

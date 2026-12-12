@@ -8,18 +8,16 @@ import (
 	"errors"
 	"fmt"
 	"strings"
-	"sync"
-	"sync/atomic"
 	"testing"
+	"time"
 
 	coreoriginals "github.com/future-props-lab/fpl-core/maintenance/originals"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/assets"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/sourceassets"
-	"github.com/future-props-lab/fpl-core/packages/go/toolkit/sqlite"
 	"github.com/google/uuid"
 )
 
-func sourceOriginalInput(n int) SourceOriginalImport {
+func sourceOriginalInput(n int) sourceassets.SourceOriginalImport {
 	ids := make([]string, n)
 	for i := range ids {
 		ids[i] = uuid.NewString()
@@ -27,10 +25,10 @@ func sourceOriginalInput(n int) SourceOriginalImport {
 	return sourceOriginalInputIDs(ids...)
 }
 
-func sourceOriginalInputIDs(ids ...string) SourceOriginalImport {
-	in := SourceOriginalImport{Origin: SourceOriginalImportOrigin{ManifestSHA256: strings.Repeat("a", 64), ProviderReceiptSHA256: strings.Repeat("b", 64), TargetInstance: "synthetic-instance"}}
+func sourceOriginalInputIDs(ids ...string) sourceassets.SourceOriginalImport {
+	in := sourceassets.SourceOriginalImport{Origin: sourceassets.SourceOriginalImportOrigin{ManifestSHA256: strings.Repeat("a", 64), ProviderReceiptSHA256: strings.Repeat("b", 64), TargetInstance: "synthetic-instance"}}
 	for i, id := range ids {
-		fp := sourceOriginalDigest([]byte(fmt.Sprintf("verified source asset %s", id)))
+		fp := digest(fmt.Sprintf("verified source asset %s", id))
 		b := sourceassets.Binding{Schema: 1, Owner: "historical-owner", AssetID: id, Application: "dsh-visual-workshop", Locator: "source-" + fp, Filename: fmt.Sprintf("原件%d.png", i), Kind: "image", MIME: "image/png", ByteSize: 128, SHA256: strings.Repeat("d", 64), SourceFingerprint: fp}
 		old := assets.Asset{ID: id, OwnerID: b.Owner, OriginalFilename: b.Filename, DisplayName: "Source 展示名", Kind: "image", MIMEType: "image/png", ByteSize: b.ByteSize, StorageVersion: 2, StorageKey: "actual-old-storage-key-" + id, Revision: 4, CreatedAt: "2026-01-01 00:00:00", UpdatedAt: "2026-01-02 00:00:00"}
 		target := old
@@ -39,19 +37,19 @@ func sourceOriginalInputIDs(ids ...string) SourceOriginalImport {
 		raw := []byte(fmt.Sprintf("{\n\"table\":\"visual_assets\",\"rowid\":%d,\"cells\":{\"id\":{\"type\":\"text\",\"value\":%q},\"unknown\":{\"type\":\"integer\",\"value\":\"9007199254740993\"}},\"sha256\":%q}\n", i, id, strings.Repeat("e", 64)))
 		// This is deliberately not SHA(raw): Source's trusted RowID/Cells
 		// canonical digest is independently verified by the external callback.
-		in.Items = append(in.Items, SourceOriginalImportItem{SourceRow: raw, SourceAssetRowSHA256: strings.Repeat("e", 64), Original: SnapshotSourceOriginal(old), Projection: SnapshotSourceOriginal(target), Binding: b})
+		in.Items = append(in.Items, sourceassets.SourceOriginalImportItem{SourceRow: raw, SourceAssetRowSHA256: strings.Repeat("e", 64), Original: sourceassets.SnapshotSourceOriginal(old), Projection: sourceassets.SnapshotSourceOriginal(target), Binding: b})
 	}
 	return in
 }
 
-func sourceOriginalChecks(db *sql.DB) SourceOriginalImportChecks {
-	return SourceOriginalImportChecks{CheckStaging: func(ctx context.Context, origin SourceOriginalImportOrigin) error {
-		if !sourceOriginalOriginValid(origin) {
+func sourceOriginalChecks(db *sql.DB) sourceassets.SourceOriginalImportChecks {
+	return sourceassets.SourceOriginalImportChecks{CheckStaging: func(ctx context.Context, origin sourceassets.SourceOriginalImportOrigin) error {
+		if origin.TargetInstance != "synthetic-instance" {
 			return errors.New("synthetic staging rejected")
 		}
 		var n int
 		return db.QueryRowContext(ctx, `SELECT count(*) FROM asset_upload_receipts`).Scan(&n)
-	}, VerifySource: func(ctx context.Context, origin SourceOriginalImportOrigin, item SourceOriginalImportItem) error {
+	}, VerifySource: func(ctx context.Context, origin sourceassets.SourceOriginalImportOrigin, item sourceassets.SourceOriginalImportItem) error {
 		if !json.Valid(item.SourceRow) || item.SourceAssetRowSHA256 != strings.Repeat("e", 64) {
 			return errors.New("synthetic source mismatch")
 		}
@@ -59,18 +57,9 @@ func sourceOriginalChecks(db *sql.DB) SourceOriginalImportChecks {
 	}}
 }
 
-func sourceOriginalCount(t *testing.T, db *sql.DB, table string) int {
-	t.Helper()
-	var n int
-	if e := db.QueryRow(`SELECT count(*) FROM ` + table).Scan(&n); e != nil {
-		t.Fatal(e)
-	}
-	return n
-}
-
 func TestSourceOriginalBindingsAtomicImportExactSnapshotsAndMutableOrganization(t *testing.T) {
 	_, _, db := fixtureAssets(t)
-	store := SourceOriginalBindings{DB: db}
+	store := NewSourceOriginalBindings(db)
 	input := sourceOriginalInput(2)
 	ctx := context.Background()
 	result, err := store.ImportSourceOriginals(ctx, input, sourceOriginalChecks(db))
@@ -82,8 +71,18 @@ func TestSourceOriginalBindingsAtomicImportExactSnapshotsAndMutableOrganization(
 		if e != nil || binding != item.Binding {
 			t.Fatal(binding, e)
 		}
-		receipt, e := loadSourceOriginal(ctx, db, binding.Owner, binding.AssetID)
-		if e != nil {
+		// Check the stored payload without using the reader under test.
+		var body, created string
+		if e := db.QueryRowContext(ctx, "SELECT result, CAST(created_at AS TEXT) FROM asset_upload_receipts WHERE owner_user_id=? AND asset_id=?", binding.Owner, binding.AssetID).Scan(&body, &created); e != nil {
+			t.Fatal(e)
+		}
+		if _, e := time.Parse("2006-01-02T15:04:05.000000Z", created); e != nil {
+			t.Fatal(e)
+		}
+		var receipt struct {
+			Item sourceassets.SourceOriginalImportItem
+		}
+		if e := json.Unmarshal([]byte(body), &receipt); e != nil {
 			t.Fatal(e)
 		}
 		if !bytes.Equal(receipt.Item.SourceRow, item.SourceRow) || receipt.Item.Original != item.Original || receipt.Item.Projection != item.Projection {
@@ -122,207 +121,9 @@ func TestSourceOriginalBindingsAtomicImportExactSnapshotsAndMutableOrganization(
 	}
 }
 
-func TestSourceOriginalBindingsEightConcurrentBatchesHaveOneKnownImporter(t *testing.T) {
-	_, _, db := fixtureAssets(t)
-	store := SourceOriginalBindings{DB: db}
-	input := sourceOriginalInput(3)
-	var group sync.WaitGroup
-	var imported, existing atomic.Int32
-	for range 8 {
-		group.Go(func() {
-			out, e := store.ImportSourceOriginals(context.Background(), input, sourceOriginalChecks(db))
-			if e != nil {
-				t.Error(e)
-				return
-			}
-			imported.Add(int32(out.Imported))
-			existing.Add(int32(out.Existing))
-		})
-	}
-	group.Wait()
-	if imported.Load() != 3 || existing.Load() != 21 || sourceOriginalCount(t, db, "visual_assets") != 3 || sourceOriginalCount(t, db, "asset_upload_receipts") != 3 {
-		t.Fatal("batch duplicated or partially applied", imported.Load(), existing.Load())
-	}
-}
-
-func TestSourceOriginalBindingsRejectMissingChecksDeniedSourceAndNativeCollision(t *testing.T) {
-	for _, kind := range []string{"check-missing", "source-missing", "staging-denied", "source-denied", "late-stage-denied", "native-collision", "duplicate-id", "mixed-owner", "bad-projection", "row-sha-missing"} {
-		t.Run(kind, func(t *testing.T) {
-			_, _, db := fixtureAssets(t)
-			store := SourceOriginalBindings{DB: db}
-			input := sourceOriginalInput(2)
-			checks := sourceOriginalChecks(db)
-			switch kind {
-			case "check-missing":
-				checks.CheckStaging = nil
-			case "source-missing":
-				checks.VerifySource = nil
-			case "staging-denied":
-				checks.CheckStaging = func(context.Context, SourceOriginalImportOrigin) error { return errors.New("denied") }
-			case "source-denied":
-				checks.VerifySource = func(context.Context, SourceOriginalImportOrigin, SourceOriginalImportItem) error {
-					return errors.New("denied")
-				}
-			case "late-stage-denied":
-				var calls int
-				checks.CheckStaging = func(context.Context, SourceOriginalImportOrigin) error {
-					calls++
-					if calls == 2 {
-						return errors.New("staging revoked")
-					}
-					return nil
-				}
-			case "duplicate-id":
-				input.Items[1] = input.Items[0]
-			case "mixed-owner":
-				input.Items[1].Binding.Owner = "other"
-			case "bad-projection":
-				input.Items[0].Projection.StorageVersion = 2
-			case "row-sha-missing":
-				input.Items[0].SourceAssetRowSHA256 = ""
-			case "native-collision":
-				a := input.Items[1].Original.Asset()
-				if _, e := db.Exec(`INSERT INTO visual_assets(id,owner_user_id,original_filename,display_name,media_kind,mime_type,byte_size,revision,storage_key,storage_version,created_at,updated_at)VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`, a.ID, a.OwnerID, a.OriginalFilename, a.DisplayName, a.Kind, a.MIMEType, a.ByteSize, a.Revision, a.StorageKey, a.StorageVersion, a.CreatedAt, a.UpdatedAt); e != nil {
-					t.Fatal(e)
-				}
-			}
-			out, err := store.ImportSourceOriginals(context.Background(), input, checks)
-			if err == nil || out.Imported != 0 || len(out.ReceiptIDs) != 0 {
-				t.Fatal("failed candidate acknowledged", out, err)
-			}
-			want := 0
-			if kind == "native-collision" {
-				want = 1
-			}
-			if sourceOriginalCount(t, db, "visual_assets") != want || sourceOriginalCount(t, db, "asset_upload_receipts") != 0 {
-				t.Fatal("failed batch leaked metadata or receipt")
-			}
-		})
-	}
-}
-
-func TestSourceOriginalBindingsIgnoredAndRewrittenRowsNeverAcknowledge(t *testing.T) {
-	for _, trigger := range []string{
-		`CREATE TRIGGER source_ignore_asset BEFORE INSERT ON visual_assets BEGIN SELECT RAISE(IGNORE);END`,
-		`CREATE TRIGGER source_ignore_receipt BEFORE INSERT ON asset_upload_receipts BEGIN SELECT RAISE(IGNORE);END`,
-		`CREATE TRIGGER source_rewrite_asset AFTER INSERT ON visual_assets BEGIN UPDATE visual_assets SET display_name='rewritten' WHERE id=NEW.id;END`,
-		`CREATE TRIGGER source_rewrite_receipt AFTER INSERT ON asset_upload_receipts BEGIN UPDATE asset_upload_receipts SET result=result||' ' WHERE id=NEW.id;END`,
-	} {
-		t.Run(trigger[15:35], func(t *testing.T) {
-			_, _, db := fixtureAssets(t)
-			store := SourceOriginalBindings{DB: db}
-			input := sourceOriginalInput(2)
-			if _, e := db.Exec(trigger); e != nil {
-				t.Fatal(e)
-			}
-			out, e := store.ImportSourceOriginals(context.Background(), input, sourceOriginalChecks(db))
-			if e == nil || out.Imported != 0 {
-				t.Fatal("ignored/rewrite import acknowledged", out, e)
-			}
-			if sourceOriginalCount(t, db, "visual_assets") != 0 || sourceOriginalCount(t, db, "asset_upload_receipts") != 0 {
-				t.Fatal("trigger failure did not roll back complete batch")
-			}
-		})
-	}
-}
-
-func TestSourceOriginalBindingsUnknownCommitRetainsFactsAndDoesNotOverwriteOnRetry(t *testing.T) {
-	_, _, db := fixtureAssets(t)
-	input := sourceOriginalInput(2)
-	var seq int
-	var label, path string
-	if e := db.QueryRow(`PRAGMA database_list`).Scan(&seq, &label, &path); e != nil {
-		t.Fatal(e)
-	}
-	lost := &atomic.Bool{}
-	lost.Store(true)
-	uncertain := sql.OpenDB(uploadLostConnector{driver: db.Driver(), path: path, lost: lost})
-	uncertain.SetMaxOpenConns(1)
-	store := SourceOriginalBindings{DB: uncertain}
-	out, e := store.ImportSourceOriginals(context.Background(), input, sourceOriginalChecks(uncertain))
-	var commit *sqlite.CommitError
-	if !errors.As(e, &commit) || out.Imported != 0 || len(out.ReceiptIDs) != 0 {
-		t.Fatal("lost commit acknowledged", out, e)
-	}
-	uncertain.Close()
-	store = SourceOriginalBindings{DB: db}
-	for _, item := range input.Items {
-		if b, e := store.LookupSourceOriginal(context.Background(), item.Binding.Owner, item.Binding.AssetID); e != nil || b != item.Binding {
-			t.Fatal("confirmed source facts lost", b, e)
-		}
-	}
-	out, e = store.ImportSourceOriginals(context.Background(), input, sourceOriginalChecks(db))
-	if e != nil || out.Imported != 0 || out.Existing != 2 {
-		t.Fatal("explicit reconcile did not observe existing metadata", out, e)
-	}
-}
-
-func TestSourceOriginalBindingsRejectsPostImportEvidenceOrPhysicalReplacement(t *testing.T) {
-	for _, statement := range []string{
-		`UPDATE visual_assets SET original_filename='other.png'`,
-		`UPDATE visual_assets SET mime_type='image/jpeg'`,
-		`UPDATE visual_assets SET media_kind='video'`,
-		`UPDATE visual_assets SET storage_version=2`,
-		`UPDATE visual_assets SET storage_key='unverified-native-key'`,
-		`UPDATE visual_assets SET byte_size=byte_size+1`,
-		`UPDATE visual_assets SET created_at='different-created-time'`,
-		`UPDATE asset_upload_receipts SET fingerprint='forged'`,
-		`UPDATE asset_upload_receipts SET asset_id='different-id'`,
-		`UPDATE asset_upload_receipts SET result='{}'`,
-	} {
-		t.Run(statement[7:28], func(t *testing.T) {
-			_, _, db := fixtureAssets(t)
-			store := SourceOriginalBindings{DB: db}
-			input := sourceOriginalInput(1)
-			if _, e := store.ImportSourceOriginals(context.Background(), input, sourceOriginalChecks(db)); e != nil {
-				t.Fatal(e)
-			}
-			if _, e := db.Exec(statement); e != nil {
-				t.Fatal(e)
-			}
-			if _, e := store.LookupSourceOriginal(context.Background(), input.Items[0].Binding.Owner, input.Items[0].Binding.AssetID); e == nil {
-				t.Fatal("replaced evidence or physical descriptor accepted")
-			}
-		})
-	}
-}
-
-func TestSourceOriginalBindingsFrozenCallbackInputsBatchLimitsAndReadNeverImports(t *testing.T) {
-	_, _, db := fixtureAssets(t)
-	store := SourceOriginalBindings{DB: db}
-	input := sourceOriginalInput(1)
-	checks := sourceOriginalChecks(db)
-	checks.VerifySource = func(ctx context.Context, _ SourceOriginalImportOrigin, item SourceOriginalImportItem) error {
-		for i := range item.SourceRow {
-			item.SourceRow[i] = 'X'
-		}
-		return nil
-	}
-	if _, e := store.LookupSourceOriginal(context.Background(), input.Items[0].Binding.Owner, input.Items[0].Binding.AssetID); e == nil {
-		t.Fatal("read initialized an import")
-	}
-	if sourceOriginalCount(t, db, "visual_assets") != 0 || sourceOriginalCount(t, db, "asset_upload_receipts") != 0 {
-		t.Fatal("lookup wrote rows")
-	}
-	if _, e := store.ImportSourceOriginals(context.Background(), input, checks); e != nil {
-		t.Fatal(e)
-	}
-	r, e := loadSourceOriginal(context.Background(), db, input.Items[0].Binding.Owner, input.Items[0].Binding.AssetID)
-	if e != nil || !bytes.Equal(r.Item.SourceRow, input.Items[0].SourceRow) {
-		t.Fatal("callback mutated canonical evidence", e)
-	}
-	tooMany := sourceOriginalInput(513)
-	if out, e := store.ImportSourceOriginals(context.Background(), tooMany, checks); e == nil || out.Imported != 0 {
-		t.Fatal("batch limit ignored", e)
-	}
-	if sourceOriginalCount(t, db, "visual_assets") != 1 {
-		t.Fatal("oversized batch partially imported")
-	}
-}
-
 func TestSourceOriginalProjectionVerifierReadsCommittedPlanAndFullBinding(t *testing.T) {
 	_, _, db := fixtureAssets(t)
-	store := SourceOriginalBindings{DB: db}
+	store := NewSourceOriginalBindings(db)
 	input := sourceOriginalInput(1)
 	input.Items[0].SourcePlanSHA256 = strings.Repeat("c", 64)
 	item := input.Items[0]

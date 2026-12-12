@@ -25,7 +25,7 @@ func configureSourceOriginals(ctx context.Context, runtime apphost.Runtime, db *
 		return files, nil
 	}
 	resolver, err := sourceassets.New(sourceassets.Config{
-		Bindings: storage.SourceOriginalBindings{DB: db}, Core: runtime.Core,
+		Bindings: storage.NewSourceOriginalBindings(db), Core: runtime.Core,
 		CacheRoot: filepath.Join(runtime.Root, "source-original-cache"), MaxBytes: sourceOriginalMaxBytes,
 		Subject: func(ctx context.Context) (sourceassets.Subject, error) {
 			p, err := apphost.Current(ctx)

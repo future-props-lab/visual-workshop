@@ -42,10 +42,10 @@ func (s *visualOriginalSDK) CopySourceOriginal(ctx context.Context, session stri
 func TestSourceOriginalVisualReceiptAndCachedRead(t *testing.T) {
 	ctx := context.Background()
 	_, files, db := fixtureAssets(t)
-	bindings := SourceOriginalBindings{DB: db}
+	bindings := NewSourceOriginalBindings(db)
 	input := sourceOriginalInputIDs("e26a9842-ab52-4ced-b101-de1530204f00")
 	data := bytes.Repeat([]byte("data"), 32)
-	input.Items[0].Binding.SHA256 = sourceOriginalDigest(data)
+	input.Items[0].Binding.SHA256 = digest(string(data))
 	b := input.Items[0].Binding
 	result, err := bindings.ImportSourceOriginals(ctx, input, sourceOriginalChecks(db))
 	if err != nil || len(result.ReceiptIDs) != 1 {
@@ -119,10 +119,14 @@ func TestSourceOriginalVisualReceiptAndCachedRead(t *testing.T) {
 }
 
 func TestSourceOriginalVisualRejectsOtherCoreApplications(t *testing.T) {
+	_, _, db := fixtureAssets(t)
+	store := NewSourceOriginalBindings(db)
 	input := sourceOriginalInput(1)
-	item := input.Items[0]
-	item.Binding.Application = "dsh-video-editor"
-	if err := validateSourceOriginalItem(item); err == nil {
+	input.Items[0].Binding.Application = "dsh-video-editor"
+	if _, err := store.ImportSourceOriginals(t.Context(), input, sourceOriginalChecks(db)); err == nil {
 		t.Fatal("a valid Core application is not sufficient for a Visual receipt")
+	}
+	if _, err := store.LookupSourceOriginal(t.Context(), input.Items[0].Binding.Owner, input.Items[0].Binding.AssetID); err == nil {
+		t.Fatal("foreign import wrote a readable receipt")
 	}
 }

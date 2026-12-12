@@ -37,7 +37,7 @@ type OriginalAssemblyResult struct {
 
 const originalAssemblyPlanName = "visual-source-originals-plan.json"
 
-func originalItem(e coreoriginals.Evidence) storage.SourceOriginalImportItem {
+func originalItem(e coreoriginals.Evidence) sourceassets.SourceOriginalImportItem {
 	a, p := e.Asset(), e.Provenance()
 	projection := a
 	projection.StorageVersion = assets.ImportedStorageVersion
@@ -48,7 +48,7 @@ func originalItem(e coreoriginals.Evidence) storage.SourceOriginalImportItem {
 	// remains in that receipt until the owning folder import is settled.
 	projection.GalgameProjectID, projection.VideoProjectID, projection.MotionProjectID, projection.FolderID = sql.NullString{}, sql.NullString{}, sql.NullString{}, sql.NullString{}
 	binding := sourceassets.Binding{Schema: 1, Owner: a.OwnerID, AssetID: a.ID, Application: sourceBusinessProvider, Locator: projection.StorageKey, Filename: a.OriginalFilename, Kind: p.Kind, MIME: p.MIME, SHA256: p.ContentSHA256, SourceFingerprint: p.SourceFingerprint, ByteSize: a.ByteSize}
-	return storage.SourceOriginalImportItem{SourceRow: e.SourceRow(), SourceAssetRowSHA256: p.SourceAssetRowSHA256, SourcePlanSHA256: p.PlanSHA256, Original: storage.SnapshotSourceOriginal(a), Projection: storage.SnapshotSourceOriginal(projection), Binding: binding}
+	return sourceassets.SourceOriginalImportItem{SourceRow: e.SourceRow(), SourceAssetRowSHA256: p.SourceAssetRowSHA256, SourcePlanSHA256: p.PlanSHA256, Original: sourceassets.SnapshotSourceOriginal(a), Projection: sourceassets.SnapshotSourceOriginal(projection), Binding: binding}
 }
 
 // AssembleSourceOriginals publishes provider-owned projection receipts only.
@@ -170,8 +170,8 @@ func AssembleSourceOriginals(ctx context.Context, r SourceBusinessRequest, root 
 		} else {
 			return err
 		}
-		origin := storage.SourceOriginalImportOrigin{ManifestSHA256: r.BundleID, ProviderReceiptSHA256: planSHA, TargetInstance: bound.Instance}
-		check := func(ctx context.Context, o storage.SourceOriginalImportOrigin) error {
+		origin := sourceassets.SourceOriginalImportOrigin{ManifestSHA256: r.BundleID, ProviderReceiptSHA256: planSHA, TargetInstance: bound.Instance}
+		check := func(ctx context.Context, o sourceassets.SourceOriginalImportOrigin) error {
 			if o != origin {
 				return ErrSourceBusiness
 			}
@@ -196,7 +196,7 @@ func AssembleSourceOriginals(ctx context.Context, r SourceBusinessRequest, root 
 			return err
 		}
 		defer db.Close()
-		store := storage.SourceOriginalBindings{DB: db}
+		store := storage.NewSourceOriginalBindings(db)
 		result.Expected = len(ids)
 		result.UnavailableAssets = len(absent)
 		result.PlanSHA256 = planSHA
@@ -273,14 +273,14 @@ func verifyUnavailableHistory(ctx context.Context, r SourceBusinessRequest, owne
 
 // One original is committed through the same evidence/receipt protocol for
 // primary/history restoration and later owned organization additions.
-func assembleOriginal(ctx context.Context, core *coreoriginals.Store, store storage.SourceOriginalBindings, origin storage.SourceOriginalImportOrigin, owner, id string, check func(context.Context, storage.SourceOriginalImportOrigin) error) (result storage.SourceOriginalImportResult, resultErr error) {
+func assembleOriginal(ctx context.Context, core *coreoriginals.Store, store sourceassets.SourceOriginalBindings, origin sourceassets.SourceOriginalImportOrigin, owner, id string, check func(context.Context, sourceassets.SourceOriginalImportOrigin) error) (result sourceassets.SourceOriginalImportResult, resultErr error) {
 	err := core.WithOriginal(ctx, owner, id, func(e coreoriginals.Evidence) error {
 		expected := originalItem(e)
 		if expected.Original.OwnerID != owner || e.Provenance().ManifestSHA256 != origin.ManifestSHA256 {
 			return ErrSourceBusiness
 		}
 		var err error
-		result, err = store.ImportSourceOriginals(ctx, storage.SourceOriginalImport{Origin: origin, Items: []storage.SourceOriginalImportItem{expected}}, storage.SourceOriginalImportChecks{CheckStaging: check, VerifySource: func(ctx context.Context, o storage.SourceOriginalImportOrigin, item storage.SourceOriginalImportItem) error {
+		result, err = store.ImportSourceOriginals(ctx, sourceassets.SourceOriginalImport{Origin: origin, Items: []sourceassets.SourceOriginalImportItem{expected}}, sourceassets.SourceOriginalImportChecks{CheckStaging: check, VerifySource: func(ctx context.Context, o sourceassets.SourceOriginalImportOrigin, item sourceassets.SourceOriginalImportItem) error {
 			if o != origin || !reflect.DeepEqual(item, expected) {
 				return ErrSourceBusiness
 			}

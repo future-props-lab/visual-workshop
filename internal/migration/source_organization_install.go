@@ -12,9 +12,10 @@ import (
 	"reflect"
 	"sort"
 
+	coreoriginals "github.com/future-props-lab/fpl-core/maintenance/originals"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/assets"
-	coreoriginals "github.com/future-props-lab/fpl-core/maintenance/originals"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/sourceassets"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/privatefile"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/sqlite"
 	"github.com/future-props-lab/visual-workshop/internal/schema"
@@ -32,7 +33,7 @@ type OrganizationAssemblyResult struct {
 	PlanSHA256                                                              string `json:"plan_sha256"`
 	Assets                                                                  int    `json:"assets"`
 	AdditionalOriginals, ExistingAdditionalOriginals, AdditionalProjections int
-	Organization                                                            storage.SourceOrganizationResult `json:"organization"`
+	Organization                                                            sourceassets.SourceOrganizationResult `json:"organization"`
 }
 
 const organizationPlanName = "visual-source-organization-plan.json"
@@ -204,14 +205,14 @@ func AssembleSourceOrganization(ctx context.Context, r SourceBusinessRequest, ro
 			}
 			return held.check()
 		}
-		store := storage.SourceOriginalBindings{DB: db}
+		store := storage.NewSourceOriginalBindings(db)
 		for _, id := range base.AssetIDs {
 			if _, err = store.LookupSourceOriginal(ctx, bound.AccountID, id); err != nil {
 				return err
 			}
 		}
-		origin := storage.SourceOriginalImportOrigin{ManifestSHA256: r.BundleID, ProviderReceiptSHA256: planSHA, TargetInstance: bound.Instance}
-		checkOriginal := func(ctx context.Context, o storage.SourceOriginalImportOrigin) error {
+		origin := sourceassets.SourceOriginalImportOrigin{ManifestSHA256: r.BundleID, ProviderReceiptSHA256: planSHA, TargetInstance: bound.Instance}
+		checkOriginal := func(ctx context.Context, o sourceassets.SourceOriginalImportOrigin) error {
 			if o != origin {
 				return ErrSourceBusiness
 			}
@@ -242,7 +243,7 @@ func AssembleSourceOrganization(ctx context.Context, r SourceBusinessRequest, ro
 			selectedEvidence = append(selectedEvidence, e)
 			expected[key] = d
 		}
-		result.Organization, err = store.ImportSourceOrganization(ctx, bound.AccountID, selectedEvidence, plan.AssetIDs, storage.SourceOrganizationChecks{CheckStaging: check, VerifyScope: func(ctx context.Context, d coreoriginals.OrganizationSnapshot) error {
+		result.Organization, err = store.ImportSourceOrganization(ctx, bound.AccountID, selectedEvidence, plan.AssetIDs, sourceassets.SourceOrganizationChecks{CheckStaging: check, VerifyScope: func(ctx context.Context, d coreoriginals.OrganizationSnapshot) error {
 			value, ok := expected[d.Table+"\x00"+d.RowSHA256]
 			if !ok || !reflect.DeepEqual(value, d) || d.ManifestSHA256 != r.BundleID {
 				return ErrSourceBusiness
