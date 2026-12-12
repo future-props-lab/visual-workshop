@@ -103,7 +103,7 @@ func TestSourceOriginalBindingsAtomicImportExactSnapshotsAndMutableOrganization(
 	if err != nil || result.Existing != 2 || result.Imported != 0 {
 		t.Fatal("same-source replay", result, err)
 	}
-	actual, err := resultAsset(ctx, db, item.Binding.Owner, item.Binding.AssetID)
+	actual, err := ownedAssetRow(ctx, db, item.Binding.Owner, item.Binding.AssetID)
 	if err != nil || actual.DisplayName != "Renamed" || actual.Revision != item.Projection.Revision+1 {
 		t.Fatal("retry overwrote mutable edits", actual, err)
 	}

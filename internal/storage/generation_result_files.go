@@ -30,18 +30,7 @@ func resultConflict() error {
 	return fault.New(409, "generation_result_conflict", "生成原件回执与原任务或资产不匹配")
 }
 func resultWriteOne(ctx context.Context, tx *sql.Tx, statement string, args ...any) error {
-	r, err := tx.ExecContext(ctx, statement, args...)
-	if err != nil {
-		return err
-	}
-	n, err := r.RowsAffected()
-	if err != nil {
-		return err
-	}
-	if n != 1 {
-		return resultConflict()
-	}
-	return nil
+	return writeAssetRow(ctx, tx, resultConflict, statement, args...)
 }
 func resultProjectWritable(ctx context.Context, q query, r generationresult.Request) error {
 	var id string
@@ -61,11 +50,6 @@ func resultProjectWritable(ctx context.Context, q query, r generationresult.Requ
 		return fault.New(409, "visual_canvas_pending", "画布存在未完成引用变更")
 	}
 	return nil
-}
-func resultAsset(ctx context.Context, q query, owner, id string) (assets.Asset, error) {
-	var a assets.Asset
-	err := q.QueryRowContext(ctx, `SELECT id,owner_user_id,original_filename,display_name,media_kind,mime_type,byte_size,revision,storage_key,storage_version,project_id,galgame_project_id,video_editor_project_id,motion_compositor_project_id,folder_id,CAST(created_at AS TEXT),CAST(updated_at AS TEXT) FROM visual_assets WHERE owner_user_id=? AND id=?`, owner, id).Scan(&a.ID, &a.OwnerID, &a.OriginalFilename, &a.DisplayName, &a.Kind, &a.MIMEType, &a.ByteSize, &a.Revision, &a.StorageKey, &a.StorageVersion, &a.ProjectID, &a.GalgameProjectID, &a.VideoProjectID, &a.MotionProjectID, &a.FolderID, &a.CreatedAt, &a.UpdatedAt)
-	return a, err
 }
 func lookupResultFile(ctx context.Context, q query, r generationresult.Request) (*generationresult.Record, error) {
 	fp, err := r.Fingerprint()
@@ -103,7 +87,7 @@ func lookupResultFile(ctx context.Context, q query, r generationresult.Request) 
 		return nil, resultConflict()
 	}
 	if record.State == "published" {
-		row, err := resultAsset(ctx, q, r.Owner, assetID)
+		row, err := ownedAssetRow(ctx, q, r.Owner, assetID)
 		if err != nil {
 			return nil, err
 		}
@@ -215,7 +199,7 @@ func (r *GenerationResultFileStore) Publish(ctx context.Context, scope generatio
 		if err = resultProjectWritable(ctx, tx, scope); err != nil {
 			return err
 		}
-		if err = resultWriteOne(ctx, tx, `INSERT INTO visual_assets(id,owner_user_id,project_id,original_filename,display_name,storage_key,storage_version,media_kind,mime_type,byte_size,revision,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,0,?,?)`, asset.ID, asset.OwnerID, asset.ProjectID.String, asset.OriginalFilename, asset.DisplayName, asset.StorageKey, asset.StorageVersion, asset.Kind, asset.MIMEType, asset.ByteSize, asset.CreatedAt, asset.UpdatedAt); err != nil {
+		if err = insertOwnedAsset(ctx, tx, asset, resultConflict); err != nil {
 			return err
 		}
 		next := generationresult.Record{Request: scope, State: "published", Asset: &asset}

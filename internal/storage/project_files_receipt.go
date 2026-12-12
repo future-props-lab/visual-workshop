@@ -99,7 +99,7 @@ func projectUploadRead(ctx context.Context, q query, in projectUploadScope) (*pr
 			return nil, err
 		}
 		if out.State == "published" {
-			row, e := resultAsset(ctx, q, in.Owner, id)
+			row, e := ownedAssetRow(ctx, q, in.Owner, id)
 			if e != nil {
 				return nil, e
 			}
@@ -205,7 +205,7 @@ func (s *ProjectFiles) publishUpload(ctx context.Context, in projectUploadScope,
 		if e = projectFolder(ctx, tx, in.Owner, in.Project, in.Folder); e != nil {
 			return e
 		}
-		if e = resultWriteOne(ctx, tx, `INSERT INTO visual_assets(id,owner_user_id,project_id,folder_id,original_filename,display_name,storage_key,storage_version,media_kind,mime_type,byte_size,revision,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,0,?,?)`, a.ID, a.OwnerID, a.ProjectID, a.FolderID, a.OriginalFilename, a.DisplayName, a.StorageKey, a.StorageVersion, a.Kind, a.MIMEType, a.ByteSize, a.CreatedAt, a.UpdatedAt); e != nil {
+		if e = insertOwnedAsset(ctx, tx, a, resultConflict); e != nil {
 			return e
 		}
 		prior.State = "published"

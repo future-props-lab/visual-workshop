@@ -53,41 +53,53 @@ func (s *ProjectFiles) verifyUpload(ctx context.Context, in projectUploadScope, 
 		return assets.File{}, projectUploadPending()
 	}
 	expected := r.Original.asset()
-	f, current, e := s.Originals.Content(ctx, in.Owner, expected.ID)
+	if err := validateProjectUploadAsset(in, expected); err != nil {
+		return assets.File{}, err
+	}
+	check := func(ctx context.Context) error { return s.check(ctx, in.Owner, in.Project, fresh) }
+	if err := s.verifyOriginal(ctx, expected, in.SHA256, check, projectUploadConflict); err != nil {
+		return assets.File{}, err
+	}
+	return expected.File(), nil
+}
+
+// A receipt never authorizes reading another user's file or a replaced original.
+func (s *ProjectFiles) verifyOriginal(ctx context.Context, expected assets.Asset, digest string, fresh func(context.Context) error, conflict func() error) error {
+	f, current, e := s.Originals.Content(ctx, expected.OwnerID, expected.ID)
 	if e != nil {
-		return assets.File{}, e
+		return e
 	}
 	defer f.Close()
 	if current != expected {
-		return assets.File{}, projectUploadConflict()
+		return conflict()
 	}
 	before, e := f.Stat()
 	if e != nil {
-		return assets.File{}, e
+		return e
 	}
-	sha, e := projectUploadSHA(ctx, f, in.Bytes)
+	sha, e := projectUploadSHA(ctx, f, expected.ByteSize)
 	if e != nil {
-		return assets.File{}, e
+		return e
 	}
-	if sha != in.SHA256 {
-		return assets.File{}, projectUploadConflict()
+	if sha != digest {
+		return conflict()
 	}
-	if e = s.check(ctx, in.Owner, in.Project, fresh); e != nil {
-		return assets.File{}, e
+	if e = fresh(ctx); e != nil {
+		return e
 	}
-	again, latest, e := s.Originals.Content(ctx, in.Owner, expected.ID)
+	again, latest, e := s.Originals.Content(ctx, expected.OwnerID, expected.ID)
 	if e != nil {
-		return assets.File{}, e
+		return e
 	}
 	defer again.Close()
 	after, e := again.Stat()
 	if e != nil {
-		return assets.File{}, e
+		return e
 	}
 	if latest != current || !mediarender.SameOriginalVersion(before, after) {
-		return assets.File{}, projectUploadConflict()
+		return conflict()
 	}
-	return current.File(), fresh(ctx)
+	return fresh(ctx)
 }
 
 // UploadProject reserves a private intent before staging. Only this invocation's

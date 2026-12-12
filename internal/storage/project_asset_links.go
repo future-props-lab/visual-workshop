@@ -8,7 +8,6 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/future-props-lab/fpl-core/packages/go/apphost/assetapi"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/assets"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/sqlite"
@@ -101,7 +100,7 @@ func linkFile(asset assets.Asset, link assetLink) assets.File {
 }
 
 func (s ProjectAssetLinks) check(ctx context.Context, owner, project string, fresh func(context.Context) error) error {
-	if s.Files == nil {
+	if s.DB == nil || s.Files == nil {
 		return fault.New(503, "project_files_unavailable", "项目文件提供方尚未连接")
 	}
 	return s.Files.check(ctx, owner, project, fresh)
@@ -272,43 +271,29 @@ func (s ProjectAssetLinks) DeleteReference(ctx context.Context, owner, project, 
 	return map[string]any{"deleted": true}, nil
 }
 
-func (s ProjectAssetLinks) ImportAssets(ctx context.Context, owner, project string, in AssetImportInput, fresh func(context.Context) error) ([]assets.File, error) {
-	if in.SourceScope != "library" && in.SourceScope != "project" {
-		return nil, fault.New(422, "validation_error", "素材来源范围无效")
-	}
-	if len(in.AssetIDs) < 1 || len(in.AssetIDs) > 100 {
+func selectedAssets(ids []string) (map[string]bool, error) {
+	if len(ids) < 1 || len(ids) > 100 {
 		return nil, fault.New(422, "validation_error", "需要 1 到 100 个素材编号")
 	}
 	seen := map[string]bool{}
-	for _, id := range in.AssetIDs {
+	for _, id := range ids {
 		if strings.TrimSpace(id) == "" || seen[id] {
 			return nil, fault.New(422, "validation_error", "素材编号不能为空或重复")
 		}
 		seen[id] = true
 	}
-	if err := s.check(ctx, owner, project, fresh); err != nil {
-		return nil, err
-	}
-	source := ""
-	if in.SourceScope == "project" {
-		if in.SourceProjectID == nil || *in.SourceProjectID == "" {
-			return nil, fault.New(422, "validation_error", "项目来源必须指定 source_project_id")
-		}
-		if *in.SourceProjectID == project {
-			return nil, fault.New(422, "scope_mismatch", "不能从当前项目重复导入素材")
-		}
-		if err := s.check(ctx, owner, *in.SourceProjectID, fresh); err != nil {
-			return nil, err
-		}
-		source = *in.SourceProjectID
-	}
-	ordered := make([]assets.Asset, 0, len(in.AssetIDs))
-	for _, id := range in.AssetIDs {
+	return seen, nil
+}
+
+// Collect and authorize the full selection before copying or linking any original.
+func (s ProjectAssetLinks) importSources(ctx context.Context, owner, source string, ids []string) ([]assets.Asset, error) {
+	ordered := make([]assets.Asset, 0, len(ids))
+	for _, id := range ids {
 		asset, err := s.Files.Originals.Describe(ctx, owner, id)
 		if err != nil {
 			return nil, err
 		}
-		if in.SourceScope == "project" {
+		if source != "" {
 			if !assetInProject(asset, source) {
 				return nil, fault.New(422, "scope_mismatch", "素材不属于所选来源项目")
 			}
@@ -317,18 +302,51 @@ func (s ProjectAssetLinks) ImportAssets(ctx context.Context, owner, project stri
 		}
 		ordered = append(ordered, asset)
 	}
+	return ordered, nil
+}
+
+func (s ProjectAssetLinks) ImportAssets(ctx context.Context, owner, project, request string, in AssetImportInput, fresh func(context.Context) error) ([]assets.File, error) {
+	if in.SourceScope != "library" && in.SourceScope != "project" {
+		return nil, fault.New(422, "validation_error", "素材来源范围无效")
+	}
 	if in.SourceScope == "project" {
-		return s.copyOriginals(ctx, owner, project, ordered, fresh)
+		if in.SourceProjectID == nil || *in.SourceProjectID == "" {
+			return nil, fault.New(422, "validation_error", "项目来源必须指定 source_project_id")
+		}
+		if project == "" || project == *in.SourceProjectID {
+			return nil, fault.New(422, "scope_mismatch", "请选择另一个项目作为导入目标")
+		}
+		return s.copyOriginals(ctx, owner, project, request, LibraryImportInput{
+			SourceProjectID: *in.SourceProjectID,
+			AssetIDs:        in.AssetIDs,
+		}, fresh)
+	}
+	if _, err := selectedAssets(in.AssetIDs); err != nil {
+		return nil, err
+	}
+	if err := s.check(ctx, owner, project, fresh); err != nil {
+		return nil, err
+	}
+	ordered, err := s.importSources(ctx, owner, "", in.AssetIDs)
+	if err != nil {
+		return nil, err
 	}
 	out := make([]assets.File, 0, len(ordered))
-	err := sqlite.Transaction(ctx, s.DB, func(tx *sql.Tx) error {
+	err = sqlite.Transaction(ctx, s.DB, func(tx *sql.Tx) error {
 		if err := projectWritable(ctx, tx, owner, project); err != nil {
 			return err
 		}
 		for _, asset := range ordered {
+			current, err := ownedAssetRow(ctx, tx, owner, asset.ID)
+			if err != nil {
+				return err
+			}
+			if current != asset {
+				return fault.New(409, "source_changed", "导入前来源素材已变化")
+			}
 			var link assetLink
 			found := true
-			err := tx.QueryRowContext(ctx, `SELECT id,project_id,asset_id,folder_id,display_name,revision,CAST(created_at AS TEXT),CAST(updated_at AS TEXT) FROM asset_visual_project_links WHERE owner_user_id=? AND project_id=? AND asset_id=?`, owner, project, asset.ID).Scan(&link.ID, &link.ProjectID, &link.AssetID, &link.Folder, &link.DisplayName, &link.Revision, &link.CreatedAt, &link.UpdatedAt)
+			err = tx.QueryRowContext(ctx, `SELECT id,project_id,asset_id,folder_id,display_name,revision,CAST(created_at AS TEXT),CAST(updated_at AS TEXT) FROM asset_visual_project_links WHERE owner_user_id=? AND project_id=? AND asset_id=?`, owner, project, asset.ID).Scan(&link.ID, &link.ProjectID, &link.AssetID, &link.Folder, &link.DisplayName, &link.Revision, &link.CreatedAt, &link.UpdatedAt)
 			if errors.Is(err, sql.ErrNoRows) {
 				found = false
 			} else if err != nil {
@@ -343,35 +361,10 @@ func (s ProjectAssetLinks) ImportAssets(ctx context.Context, owner, project stri
 			}
 			out = append(out, linkFile(asset, link))
 		}
-		return nil
+		return fresh(ctx)
 	})
-	return out, err
-}
-
-func (s ProjectAssetLinks) copyOriginals(ctx context.Context, owner, project string, ordered []assets.Asset, fresh func(context.Context) error) ([]assets.File, error) {
-	if s.Files == nil || s.Files.Originals == nil {
-		return nil, fault.New(503, "project_files_unavailable", "项目文件提供方尚未连接")
-	}
-	out := make([]assets.File, 0, len(ordered))
-	for _, asset := range ordered {
-		content, file, err := s.Files.Originals.Content(ctx, owner, asset.ID)
-		if err != nil {
-			return nil, fault.New(404, "file_missing", "来源素材文件不存在")
-		}
-		copied, err := s.Files.UploadProject(ctx, owner, project, assetapi.ProjectUpload{
-			RequestID:   uuid.NewString(),
-			Filename:    file.OriginalFilename,
-			MIME:        file.MIMEType,
-			DisplayName: file.DisplayName,
-			Source:      content,
-			ByteSize:    file.ByteSize,
-			MaxBytes:    file.ByteSize,
-		}, fresh)
-		content.Close()
-		if err != nil {
-			return nil, err
-		}
-		out = append(out, copied)
+	if err != nil {
+		return nil, err
 	}
 	return out, nil
 }

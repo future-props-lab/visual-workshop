@@ -119,14 +119,14 @@ func TestAssetImportsLinkLibraryAndCopyProjectOriginals(t *testing.T) {
 	ctx := context.Background()
 	first := libraryAsset(t, files, "library-import-1", data)
 	second := libraryAsset(t, files, "library-import-2", data)
-	items, err := links.ImportAssets(ctx, "owner", projectID, AssetImportInput{SourceScope: "library", AssetIDs: []string{first.ID, second.ID}}, projectFresh)
+	items, err := links.ImportAssets(ctx, "owner", projectID, "library", AssetImportInput{SourceScope: "library", AssetIDs: []string{first.ID, second.ID}}, projectFresh)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if len(items) != 2 || items[0].ID != first.ID || items[1].ID != second.ID || !items[0].IsReference || items[0].Source != "library" {
 		t.Fatal(items)
 	}
-	replay, err := links.ImportAssets(ctx, "owner", projectID, AssetImportInput{SourceScope: "library", AssetIDs: []string{first.ID}}, projectFresh)
+	replay, err := links.ImportAssets(ctx, "owner", projectID, "link-replay", AssetImportInput{SourceScope: "library", AssetIDs: []string{first.ID}}, projectFresh)
 	if err != nil || replay[0].ReferenceID == nil || *replay[0].ReferenceID != *items[0].ReferenceID {
 		t.Fatal(replay, err)
 	}
@@ -136,7 +136,7 @@ func TestAssetImportsLinkLibraryAndCopyProjectOriginals(t *testing.T) {
 		t.Fatal(err)
 	}
 	original := uploadProjectImage(t, files, source.ID, "source-image", data)
-	copied, err := links.ImportAssets(ctx, "owner", projectID, AssetImportInput{SourceScope: "project", SourceProjectID: &source.ID, AssetIDs: []string{original}}, projectFresh)
+	copied, err := links.ImportAssets(ctx, "owner", projectID, "copy", AssetImportInput{SourceScope: "project", SourceProjectID: &source.ID, AssetIDs: []string{original}}, projectFresh)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -148,17 +148,17 @@ func TestAssetImportsLinkLibraryAndCopyProjectOriginals(t *testing.T) {
 		t.Fatal(err)
 	}
 	content.Close()
-	if _, err := links.ImportAssets(ctx, "owner", projectID, AssetImportInput{SourceScope: "project", SourceProjectID: &projectID, AssetIDs: []string{original}}, projectFresh); err == nil {
+	if _, err := links.ImportAssets(ctx, "owner", projectID, "same-project", AssetImportInput{SourceScope: "project", SourceProjectID: &projectID, AssetIDs: []string{original}}, projectFresh); err == nil {
 		t.Fatal("self import accepted")
 	} else {
 		referenceProblem(t, err, "scope_mismatch")
 	}
-	if _, err := links.ImportAssets(ctx, "owner", projectID, AssetImportInput{SourceScope: "project", SourceProjectID: &source.ID, AssetIDs: []string{first.ID}}, projectFresh); err == nil {
+	if _, err := links.ImportAssets(ctx, "owner", projectID, "wrong-source", AssetImportInput{SourceScope: "project", SourceProjectID: &source.ID, AssetIDs: []string{first.ID}}, projectFresh); err == nil {
 		t.Fatal("foreign project asset accepted")
 	} else {
 		referenceProblem(t, err, "scope_mismatch")
 	}
-	if _, err := links.ImportAssets(ctx, "owner", projectID, AssetImportInput{SourceScope: "library", AssetIDs: []string{original}}, projectFresh); err == nil {
+	if _, err := links.ImportAssets(ctx, "owner", projectID, "not-library", AssetImportInput{SourceScope: "library", AssetIDs: []string{original}}, projectFresh); err == nil {
 		t.Fatal("project asset accepted as library import")
 	} else {
 		referenceProblem(t, err, "scope_mismatch")

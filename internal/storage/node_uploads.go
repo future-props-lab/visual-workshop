@@ -103,7 +103,7 @@ func (s *NodeUploads) Status(ctx context.Context, owner, projectID, request stri
 	if e = fresh(ctx); e != nil {
 		return MaterialUploadStatus{}, e
 	}
-	return MaterialUploadStatus{request, r.State, r.Canvas}, nil
+	return MaterialUploadStatus{RequestID: request, State: r.State, Canvas: r.Canvas}, nil
 }
 
 // Material stages the original through the project's existing upload journal,

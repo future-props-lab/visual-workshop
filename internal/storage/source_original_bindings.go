@@ -50,7 +50,7 @@ func sourceOriginalDigest(raw []byte) string {
 }
 
 // loadSourceOriginal uses an application's own Assets rows and receipt namespace.
-// The existing generic resultAsset row decoder performs no generation I/O.
+// The row decoder requires no generation service.
 func loadSourceOriginal(ctx context.Context, q query, owner, id string) (*sourceOriginalReceipt, error) {
 	var fingerprint, assetID, body string
 	err := q.QueryRowContext(ctx, `SELECT fingerprint,asset_id,result FROM asset_upload_receipts WHERE owner_user_id=? AND id=?`, owner, sourceOriginalReceiptID(owner, id)).Scan(&fingerprint, &assetID, &body)
@@ -77,7 +77,7 @@ func loadSourceOriginal(ctx context.Context, q query, owner, id string) (*source
 	if err != nil || !bytes.Equal(raw, []byte(body)) || receipt.Schema != 1 || receipt.Kind != sourceOriginalReceiptKind || !sourceOriginalOriginValid(receipt.Origin) || receipt.Item.Binding.Owner != owner || receipt.Item.Binding.AssetID != id || validateSourceOriginalItem(receipt.Item) != nil {
 		return nil, sourceOriginalConflict()
 	}
-	current, err := resultAsset(ctx, q, owner, id)
+	current, err := ownedAssetRow(ctx, q, owner, id)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, sourceOriginalConflict()
 	}
@@ -223,7 +223,7 @@ func (s SourceOriginalBindings) ImportSourceOriginals(ctx context.Context, input
 			if e = sourceOriginalWriteOne(ctx, tx, `INSERT INTO asset_upload_receipts(id,owner_user_id,fingerprint,asset_id,result,created_at) VALUES(?,?,?,?,?,?)`, id, b.Owner, sourceOriginalDigest(body), b.AssetID, string(body), stamp()); e != nil {
 				return e
 			}
-			actual, e := resultAsset(ctx, tx, b.Owner, b.AssetID)
+			actual, e := ownedAssetRow(ctx, tx, b.Owner, b.AssetID)
 			if e != nil {
 				return e
 			}
