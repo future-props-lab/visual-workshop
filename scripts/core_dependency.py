@@ -21,7 +21,14 @@ def validate_packages(source, lock):
         metadata = json.loads((source / lock["package_paths"][package] / "package.json").read_text())
         if metadata["name"] != "@fpl/" + package or metadata["version"] != version:
             raise ValueError("Core package version differs from fpl-core.lock.json: " + package)
-    for name in ["web/vite.library.config.ts", "packages/go/embedded/provider.go", "packages/go/apphost/service.go", "packages/go/toolkit/go.mod"]:
+    for name in (
+        "web/vite.library.config.ts",
+        "packages/go/embedded/provider.go",
+        "packages/go/apphost/service.go",
+        "packages/go/toolkit/go.mod",
+        "packages/js/runtime/workshop-build/build-web.mjs",
+        "packages/js/runtime/workshop-build/install.py",
+    ):
         if not (source / name).is_file():
             raise ValueError("Incomplete Core source: " + name)
 

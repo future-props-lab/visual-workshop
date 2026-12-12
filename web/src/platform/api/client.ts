@@ -14,11 +14,7 @@ import {
   withEditorRequest,
 } from "@fpl/core-ui/lifecycle";
 
-export { ApiError, type ProblemDetail } from "@platform/api/errors";
-export {
-  filenameFromContentDisposition,
-  type ApiDownload,
-} from "@fpl/transfer/workshop";
+export { ApiError } from "@platform/api/errors";
 
 const client = createWorkshopClient({
   baseUrl: import.meta.env.VITE_API_BASE || "",

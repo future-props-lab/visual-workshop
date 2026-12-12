@@ -3,6 +3,7 @@
 import importlib.util
 import json
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -26,6 +27,8 @@ class CoreDependencyTests(unittest.TestCase):
         for package,path in {"core-ui":"packages/js/core-ui","desktop-runtime":"packages/js/runtime/desktop"}.items():
             self.write(path+"/package.json",json.dumps({"name":"@fpl/"+package,"version":"0.1.0"}))
         for path in ["web/vite.library.config.ts","packages/go/embedded/provider.go","packages/go/apphost/service.go","packages/go/toolkit/go.mod"]:self.write(path,"// fixture")
+        self.write("packages/js/runtime/workshop-build/build-web.mjs", "// fixture")
+        self.write("packages/js/runtime/workshop-build/install.py", "# fixture")
         self.run_git("init", "--quiet")
         self.run_git("add", ".")
         self.commit()
@@ -68,6 +71,40 @@ class CoreDependencyTests(unittest.TestCase):
         self.assertEqual(dependency.prepare_core(self.product), pinned)
         self.assertTrue((self.remote / "uncommitted.txt").exists())
         self.assertEqual(self.lockfile.read_bytes(), before)
+
+    def test_incomplete_build_source_preserves_selection(self):
+        pinned = dependency.prepare_core(self.product)
+        for name in ("build-web.mjs", "install.py"):
+            path = self.remote / "packages/js/runtime/workshop-build" / name
+            path.unlink()
+            with self.assertRaisesRegex(ValueError, "Incomplete Core source"):
+                dependency.prepare_core(self.product, self.remote)
+            self.assertEqual((self.product / ".runtime/core-source").resolve(), pinned)
+            path.write_text("")
+
+    def test_setup_runs_selected_installer_under_lock(self):
+        scripts = self.product / "scripts"
+        scripts.mkdir()
+        for name in ("setup.py", "core_dependency.py"):
+            (scripts / name).write_bytes(SCRIPT.with_name(name).read_bytes())
+        self.write("packages/js/runtime/workshop-build/install.py", """
+from core_dependency import setup_lock
+def install_workshop(root, *, desktop):
+    assert desktop
+    try:
+        with setup_lock(root):
+            raise AssertionError("setup did not hold its lock")
+    except RuntimeError as error:
+        assert "Another setup" in str(error)
+    (root / "installed").write_text("selected")
+""")
+        subprocess.run(
+            [sys.executable, "-B", str(scripts / "setup.py"),
+             "--core-source", str(self.remote), "--desktop"], cwd=self.base, check=True,
+        )
+        self.assertEqual((self.product / "installed").read_text(), "selected")
+        with dependency.setup_lock(self.product):
+            pass
 
     def test_modified_cached_source_is_rejected(self):
         source = dependency.prepare_core(self.product)
