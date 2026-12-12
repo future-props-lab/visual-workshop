@@ -13,10 +13,10 @@
     "lib"
   ],
   "scripts": {
-    "test:plugin": "node --test tests/*.test.mjs",
+    "test:plugin": "pnpm build:connector && node --test tests/*.test.mjs",
     "build:web": "node scripts/build-web.mjs",
     "build": "pnpm build:connector && node scripts/build-web.mjs",
-    "test": "node --test tests/*.test.mjs",
+    "test": "pnpm run test:plugin",
     "start": "node scripts/local-source.mjs start",
     "stop": "node scripts/local-source.mjs stop",
     "status": "node scripts/local-source.mjs status",
