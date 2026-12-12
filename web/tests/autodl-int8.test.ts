@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { autodlPresets } from "../src/features/models/catalog/autodlPresets";
 import {
   videoChoices,
   videoRequestParameters,
@@ -48,9 +47,7 @@ const valid = {
 };
 
 describe("AutoDL H3 INT8 video options", () => {
-  it("offers the new preset and renders only supported duration and size choices", () => {
-    expect(autodlPresets.find(({ value }) => value === "minimax_h3_adl_int8"))
-      .toMatchObject({ label: "H3极速生视频(质量高并发高)" });
+  it("renders only supported duration and size choices", () => {
     const choices = videoChoices(caps, false, "768p");
     expect(choices.resolutions).toEqual(["768p"]);
     expect(choices.ratios).toEqual(["9:16", "16:9"]);

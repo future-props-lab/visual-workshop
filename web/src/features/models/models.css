@@ -1,6 +1,59 @@
-@import "./styles/catalog.css";
-@import "./styles/provider-editor.css";
-@import "./styles/playground.css";
-@import "./styles/generation-logs.css";
-@import "./styles/transcription.css";
-@import "./styles/model-high-fidelity.css";
+.provider-brand-icon {
+  display: block;
+}
+
+.generation-task-copy,
+.generation-task-copy > * {
+  min-width: 0;
+  display: block;
+}
+
+.generation-task-copy > strong {
+  overflow: hidden;
+  color: var(--text);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.generation-task-copy > small {
+  margin-top: 5px;
+  color: var(--faint);
+  font-size: 9px;
+}
+
+.generation-task-status {
+  margin-top: 7px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 650;
+}
+
+.generation-task-status.completed {
+  color: var(--ok);
+}
+
+.generation-task-status.failed {
+  color: var(--danger);
+}
+
+.generation-task-status svg {
+  width: 12px;
+  height: 12px;
+}
+
+.generation-switches {
+  display: grid;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+@media (max-width: 1180px) {
+  .generation-prompt-field,
+  .generation-switches {
+    grid-column: 1 / -1;
+  }
+}

@@ -3,12 +3,8 @@ export { modelQueryKeys } from "@features/models/queryKeys";
 export { VideoSeedControl } from "./generation/VideoSeedControl";
 export { WorkflowVideoControls } from "./generation/WorkflowVideoControls";
 
-export { ModelCatalogEditor } from "./catalog";
-export type {
-  ModelCatalogValue,
-  ModelCatalogActions,
-  ModelCatalogPermissions,
-} from "./catalog";
+import "@fpl/controls/forms.css";
+import "./models.css";
 
 export {
   videoRequestParameters,
@@ -18,5 +14,4 @@ export {
   videoSelectionError,
 } from "./generation/videoCapabilities";
 
-export { LocalModelsPanel } from "./catalog/LocalModelsPanel";
 export { VideoSubjectControl } from "./generation/VideoSubjectControl";
