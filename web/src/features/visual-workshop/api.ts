@@ -1,5 +1,5 @@
 import type { Field } from "@features/models/generation/modelInput";
-import { type TransferOptions } from "@platform/api/transfer";
+import type { TransferOptions } from "@fpl/transfer";
 import { getMe } from "@features/accounts/api";
 import { ProjectUploadRecovery } from "@features/files/projectUploadRecovery";
 import type { components } from "@generated/api";

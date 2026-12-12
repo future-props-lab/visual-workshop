@@ -5,7 +5,7 @@ import type {
 import { ReferenceKindTag } from "./ReferenceKindTag";
 import { CardReferencePicker } from "../creative/CardReferencePicker";
 import { LoadingScene } from "@shared/ui/LoadingScene";
-import { useTransferProgress } from "@platform/api/useTransferProgress";
+import { useTransferProgress } from "@fpl/transfer/react";
 import { TransferFeedback } from "@shared/ui/TransferFeedback";
 import { ResponsiveImage } from "@shared/ui/ResponsiveImage";
 import { LoadingState } from "@shared/ui/LoadingState";

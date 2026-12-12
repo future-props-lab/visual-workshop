@@ -1,10 +1,10 @@
 import { getMe } from "@features/accounts/api";
 import { ProjectUploadRecovery, type ProjectUploadReceipt } from "./projectUploadRecovery";
-import { createUploadTransfer } from "@platform/api/transfer";
-import { type TransferOptions } from "@platform/api/transfer";
+import type { TransferOptions } from "@fpl/transfer";
 import type { components } from "@generated/api";
 import {
   api,
+  createUploadTransfer,
   fetchApiDownload,
   fetchApiJson,
   requestApi,

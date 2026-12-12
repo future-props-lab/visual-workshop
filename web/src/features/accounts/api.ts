@@ -1,7 +1,6 @@
-import { createUploadTransfer } from "@platform/api/transfer";
-import { type TransferOptions } from "@platform/api/transfer";
+import type { TransferOptions } from "@fpl/transfer";
 import type { components } from "@generated/api";
-import { api, unwrap } from "@platform/api/client";
+import { api, createUploadTransfer, unwrap } from "@platform/api/client";
 
 export type AuthMe = components["schemas"]["AuthMeOut"];
 export type AccountSession = components["schemas"]["AccountSessionOut"];

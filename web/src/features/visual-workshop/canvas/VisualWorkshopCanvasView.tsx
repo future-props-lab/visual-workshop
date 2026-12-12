@@ -4,7 +4,7 @@ import type { Card, CardKind } from "../creative/api";
 import { canvasBounds } from "./canvasPlacement";
 import { ToonflowCanvas } from "./ToonflowCanvas";
 import { LoadingState } from "@shared/ui/LoadingState";
-import { useTransferProgress } from "@platform/api/useTransferProgress";
+import { useTransferProgress } from "@fpl/transfer/react";
 import { TransferFeedback } from "@shared/ui/TransferFeedback";
 import { CanvasSelectionActions } from "./CanvasSelectionActions";
 import { CanvasContextMenu } from "./CanvasContextMenu";

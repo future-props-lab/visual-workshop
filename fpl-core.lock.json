@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "repository": "https://github.com/future-props-lab/fpl-core.git",
-  "revision": "54ab9f9f17191f3f597a6c7619b17b5307c9ab3c",
+  "revision": "ab2e3571eb083ad8778ae63c4db6a31487c7b77a",
   "packages": {
     "account-ui": "0.1.0",
     "assistant-runtime": "0.1.0",
@@ -12,7 +12,8 @@
     "file-picker": "0.1.0",
     "http-errors": "0.1.0",
     "live2d-pose": "0.1.0",
-    "navigation": "0.1.0"
+    "navigation": "0.1.0",
+    "transfer": "0.1.0"
   },
   "package_paths": {
     "account-ui": "packages/js/design/account-ui",
@@ -24,7 +25,8 @@
     "file-picker": "packages/js/design/file-picker",
     "http-errors": "packages/js/sdk/http-errors",
     "live2d-pose": "packages/js/design/live2d-pose",
-    "navigation": "packages/js/design/navigation"
+    "navigation": "packages/js/design/navigation",
+    "transfer": "packages/js/sdk/transfer"
   },
   "architecture": "embedded-go"
 }

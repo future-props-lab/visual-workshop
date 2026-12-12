@@ -1,4 +1,4 @@
-import type { TransferOptions } from "@platform/api/transfer";
+import type { TransferOptions } from "@fpl/transfer";
 import { fetchApiDownload } from "@platform/api/client";
 import { visualAssetDownloadPath, type VisualCanvasNode } from "../api";
 

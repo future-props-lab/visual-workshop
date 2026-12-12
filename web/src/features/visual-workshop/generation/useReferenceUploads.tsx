@@ -3,7 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import * as Dialog from "@radix-ui/react-dialog";
 import { CustomSelect } from "@fpl/controls";
 import { SearchablePickerDialog } from "@shared/ui/SearchablePickerDialog";
-import { useTransferProgress } from "@platform/api/useTransferProgress";
+import { useTransferProgress } from "@fpl/transfer/react";
 import { ApiError, apiErrorMessage } from "@platform/api/errors";
 import {
   invalidateFileScope,

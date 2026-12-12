@@ -1,5 +1,5 @@
 import { LoadingState } from "@shared/ui/LoadingState";
-import { useTransferProgress } from "@platform/api/useTransferProgress";
+import { useTransferProgress } from "@fpl/transfer/react";
 import { TransferFeedback } from "@shared/ui/TransferFeedback";
 import {
   CancelQueuedTasks,

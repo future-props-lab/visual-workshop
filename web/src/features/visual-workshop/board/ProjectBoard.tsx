@@ -2,7 +2,7 @@ import { VisualProjectHeader } from "../canvas/VisualProjectHeader";
 import { useWorkspaceSidebarState } from "../useWorkspaceSidebarState";
 import { NodeApproval } from "../NodeApproval";
 import { BoardNodeEditor } from "./BoardNodeEditor";
-import { useTransferProgress } from "@platform/api/useTransferProgress";
+import { useTransferProgress } from "@fpl/transfer/react";
 import { TransferFeedback } from "@shared/ui/TransferFeedback";
 import { LoadingState } from "@shared/ui/LoadingState";
 import { invalidateFileScope, type ManagedFile } from "@features/files";

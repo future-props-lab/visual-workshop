@@ -31,6 +31,9 @@ importers:
       '@fpl/navigation':
         specifier: file:../.runtime/core-source/packages/js/design/navigation
         version: file:../.runtime/core-source/packages/js/design/navigation(react@19.3.1)
+      '@fpl/transfer':
+        specifier: file:../.runtime/core-source/packages/js/sdk/transfer
+        version: file:../.runtime/core-source/packages/js/sdk/transfer(react@19.3.1)
       '@gltf-transform/core':
         specifier: ^4.5.1
         version: 4.5.1
@@ -520,6 +523,15 @@ packages:
     version: 0.1.0
     peerDependencies:
       react: ^19
+
+  '@fpl/transfer@file:../.runtime/core-source/packages/js/sdk/transfer':
+    resolution: {directory: ../.runtime/core-source/packages/js/sdk/transfer, type: directory}
+    version: 0.1.0
+    peerDependencies:
+      react: ^19
+    peerDependenciesMeta:
+      react:
+        optional: true
 
   '@gltf-transform/core@4.5.1':
     resolution: {integrity: sha512-OWgBYssKHKoXMIrMb2N20jXqWRnMP9HdtcTFQBEAJtz4P+OOxx5fozl5eAeK7nktIs5uDE/lu4NbkE5VCZaR9g==}
@@ -2787,6 +2799,10 @@ snapshots:
 
   '@fpl/navigation@file:../.runtime/core-source/packages/js/design/navigation(react@19.3.1)':
     dependencies:
+      react: 19.3.1
+
+  '@fpl/transfer@file:../.runtime/core-source/packages/js/sdk/transfer(react@19.3.1)':
+    optionalDependencies:
       react: 19.3.1
 
   '@gltf-transform/core@4.5.1':

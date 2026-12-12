@@ -1,5 +1,5 @@
 import { AccountPanel as SharedAccountPanel } from "@fpl/account-ui";
-import { useTransferProgress } from "@platform/api/useTransferProgress";
+import { useTransferProgress } from "@fpl/transfer/react";
 import { LoadingState } from "@shared/ui/LoadingState";
 import { ResponsiveImage } from "@shared/ui/ResponsiveImage";
 import { TransferFeedback } from "@shared/ui/TransferFeedback";
