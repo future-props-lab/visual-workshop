@@ -18,7 +18,7 @@ import { AmadeusPageContext } from "./PageContext";
 import { createPageBridge } from "./pageBridge";
 import { DshSourceBridge } from './DshSourceBridge';
 import { AmadeusSourceHost } from "./SourceHost";
-import { SplitResizeHandle } from "./SplitResizeHandle";
+import { SplitResizeHandle } from "@fpl/core-ui/assistant-ui";
 import "./sidebar.css";
 
 const Assistant = lazy(() =>
