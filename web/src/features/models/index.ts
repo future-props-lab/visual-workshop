@@ -1,4 +1,3 @@
-export { getCatalog, getModelCategories } from "@features/models/api";
 export { modelQueryKeys } from "@features/models/queryKeys";
 export { VideoSeedControl } from "./generation/VideoSeedControl";
 export { WorkflowVideoControls } from "./generation/WorkflowVideoControls";
