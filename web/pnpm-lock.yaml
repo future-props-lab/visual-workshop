@@ -43,6 +43,9 @@ importers:
       '@fpl/responsive-image':
         specifier: file:../.runtime/core-source/packages/js/design/responsive-image
         version: file:../.runtime/core-source/packages/js/design/responsive-image(react@19.3.1)
+      '@fpl/theme':
+        specifier: file:../.runtime/core-source/packages/js/design/theme
+        version: file:../.runtime/core-source/packages/js/design/theme(react@19.3.1)
       '@fpl/transfer':
         specifier: file:../.runtime/core-source/packages/js/sdk/transfer
         version: file:../.runtime/core-source/packages/js/sdk/transfer(react@19.3.1)
@@ -524,6 +527,13 @@ packages:
       lucide-react: ^1.28.0
       react: ^19
       react-dom: ^19
+    peerDependenciesMeta:
+      '@radix-ui/react-tooltip':
+        optional: true
+      lucide-react:
+        optional: true
+      react-dom:
+        optional: true
 
   '@fpl/core-ui@file:../.runtime/core-source/packages/js/core-ui':
     resolution: {directory: ../.runtime/core-source/packages/js/core-ui, type: directory}
@@ -569,6 +579,15 @@ packages:
 
   '@fpl/responsive-image@file:../.runtime/core-source/packages/js/design/responsive-image':
     resolution: {directory: ../.runtime/core-source/packages/js/design/responsive-image, type: directory}
+    version: 0.1.0
+    peerDependencies:
+      react: ^19
+    peerDependenciesMeta:
+      react:
+        optional: true
+
+  '@fpl/theme@file:../.runtime/core-source/packages/js/design/theme':
+    resolution: {directory: ../.runtime/core-source/packages/js/design/theme, type: directory}
     version: 0.1.0
     peerDependencies:
       react: ^19
@@ -2838,9 +2857,10 @@ snapshots:
 
   '@fpl/controls@file:../.runtime/core-source/packages/js/design/controls(@radix-ui/react-tooltip@1.4.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.77.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
+      react: 19.3.1
+    optionalDependencies:
       '@radix-ui/react-tooltip': 1.4.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       lucide-react: 1.77.0(@types/react@19.3.0)(react@19.3.1)
-      react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
   '@fpl/core-ui@file:../.runtime/core-source/packages/js/core-ui(@fpl/navigation@file:../.runtime/core-source/packages/js/design/navigation(react@19.3.1))(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
@@ -2870,6 +2890,10 @@ snapshots:
       react: 19.3.1
 
   '@fpl/responsive-image@file:../.runtime/core-source/packages/js/design/responsive-image(react@19.3.1)':
+    optionalDependencies:
+      react: 19.3.1
+
+  '@fpl/theme@file:../.runtime/core-source/packages/js/design/theme(react@19.3.1)':
     optionalDependencies:
       react: 19.3.1
 

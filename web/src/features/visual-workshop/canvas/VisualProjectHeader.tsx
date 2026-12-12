@@ -6,7 +6,7 @@ import {
 } from "../ProjectCreativeTools";
 import { ResponsiveImage } from "@shared/ui/ResponsiveImage";
 import { AppWindow, ArrowLeft, Pencil, Sun, Moon } from "lucide-react";
-import { useTheme } from "@shared/ui/theme";
+import { useTheme } from "@fpl/theme/react";
 import { BoardMenu } from "../board/BoardMenu";
 import { WorkbenchViewToggle } from "../WorkbenchViewToggle";
 import { useSyncExternalStore } from "react";

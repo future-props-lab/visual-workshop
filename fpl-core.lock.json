@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "repository": "https://github.com/future-props-lab/fpl-core.git",
-  "revision": "09914153ff7efbbf084702b5ea118587a0525976",
+  "revision": "46b80d0de43ae3df67eebb33d52582788354a191",
   "packages": {
     "account-client": "0.1.0",
     "account-ui": "0.1.0",
@@ -17,6 +17,7 @@
     "navigation": "0.1.0",
     "project-library": "0.1.0",
     "responsive-image": "0.1.0",
+    "theme": "0.1.0",
     "transfer": "0.1.0"
   },
   "package_paths": {
@@ -34,6 +35,7 @@
     "navigation": "packages/js/design/navigation",
     "project-library": "packages/js/design/project-library",
     "responsive-image": "packages/js/design/responsive-image",
+    "theme": "packages/js/design/theme",
     "transfer": "packages/js/sdk/transfer"
   },
   "architecture": "embedded-go"

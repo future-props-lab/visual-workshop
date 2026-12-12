@@ -1,5 +1,5 @@
 import "./studio-global-header.css";
-import { ThemeToggle } from "@shared/ui/ThemeToggle";
+import { ThemeToggle } from "@fpl/theme/react";
 
 export function StudioGlobalHeader() {
   return (
