@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { nodeLabel } from "./geometry";
 import { visualAssetDownloadPath, type VisualCanvasNode } from "../api";
-import { useVisibleApiBlobUrl } from "@platform/api/useVisibleApiBlobUrl";
+import { useVisibleApiBlobUrl } from "@platform/api/useApiBlobUrl";
 
 type MediaNode = Exclude<VisualCanvasNode, { kind: "text" }>;
 

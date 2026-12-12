@@ -2,7 +2,7 @@ import { LoadingScene } from "@shared/ui/LoadingScene";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { FileText } from "lucide-react";
-import { useVisibleApiBlobUrl } from "@platform/api/useVisibleApiBlobUrl";
+import { useVisibleApiBlobUrl } from "@platform/api/useApiBlobUrl";
 import { ResponsiveImage } from "@shared/ui/ResponsiveImage";
 import { getFilePreview, type ManagedFile } from "./api";
 import { fileQueryKeys } from "./queryKeys";
