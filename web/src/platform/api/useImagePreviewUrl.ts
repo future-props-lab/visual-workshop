@@ -1,5 +1,5 @@
 import { useVisibleApiBlobUrl } from "./useApiBlobUrl";
-import { imagePreviewSource, type ImageSize } from "@shared/lib/imageSources";
+import { imagePreviewSource, type ImageSize } from "@fpl/responsive-image/sources";
 
 /** Image-only preview hook. Exports and pixel editing keep using the original path. */
 export function useImagePreviewUrl(

@@ -5,7 +5,7 @@ import {
   type AccountSessionContext,
 } from "@features/accounts";
 import { fetchApiBlob, fetchApiJson } from "@platform/api/client";
-import { imageVariants } from "@shared/lib/imageVariants";
+import { imageVariants } from "@fpl/responsive-image/workshop-variants";
 import { AmadeusAvatar } from "./Avatar";
 import { ProjectPicker } from "./ProjectPicker";
 import { useAppearance } from "./useAppearance";
