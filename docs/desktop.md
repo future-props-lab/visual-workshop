@@ -2,6 +2,8 @@
 
 本工坊运行一个 Go 业务进程，进程内装配自己的 Core。默认端口 9361；账号、密钥、模型、任务和文件属于本工坊的数据根。公共桌面壳来自 Core 的 `packages/js/runtime/desktop`。
 
+在 `web/` 下单独运行 `pnpm exec vite --host 127.0.0.1` 时，`/v1` 默认代理到本工坊的 `http://127.0.0.1:9361`。显式指定的开发代理目标仍优先。单独运行 Vite 不会启动 Go 服务，也不会代办登录。验证账号和写入时，请从本工坊 Go 服务提供的同源页面进入，使用实际配置的端口。
+
 ```sh
 pnpm run setup --desktop --core-source ../fpl-core
 pnpm build:web

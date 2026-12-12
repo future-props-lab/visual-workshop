@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { visualWorkshopQueryKeys } from "../src/features/visual-workshop/queryKeys";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -98,4 +99,46 @@ it("retains an unknown copy request through remount and retries the same receipt
   await flush();
   expect(api.copy.mock.calls[1][1]).toBe(requestId);
   expect(host.querySelectorAll("h2")).toHaveLength(2);
+});
+
+it("keeps the old receipt and isolates late copies after switching accounts on the same client", async () => {
+  let resolve!: (value: unknown) => void;
+  api.copy.mockImplementationOnce(() => new Promise(done => { resolve = done; }));
+  await mount();
+  const copy = button("复制“原项目”项目设计");
+  act(() => { copy.click(); copy.click(); });
+  expect(api.copy).toHaveBeenCalledTimes(1);
+  const requestId = api.copy.mock.calls[0][1];
+  const other = { ...source, title: "新账号项目" };
+  act(() => root.render(null));
+  client.clear();
+  items = [other];
+  await act(async () => root.render(
+    <AccountAccessProvider userId="second-owner" permissions={["content.write"]}>
+      <QueryClientProvider client={client}>
+        <VisualWorkshopProjectsPage onOpenProject={onOpen} />
+      </QueryClientProvider>
+    </AccountAccessProvider>,
+  ));
+  await flush();
+  await act(async () => resolve({ project: copied, copy_scope: "full", warnings: [] }));
+  expect(client.getQueryData(visualWorkshopQueryKeys.projects)).toEqual({ items: [other] });
+  expect(sessionStorage.getItem("project-copy:copy-owner:original")).toBe(requestId);
+  expect(host.textContent).not.toContain("完整副本");
+  expect(onOpen).not.toHaveBeenCalled();
+});
+
+it("keeps a newer ticket and reports a recovered legacy full copy with its warnings", async () => {
+  const key = "project-copy:copy-owner:original";
+  api.copy.mockImplementationOnce(async () => {
+    sessionStorage.setItem(key, "newer-operation");
+    items = [copied, source];
+    return { project: copied, copy_scope: "full", warnings: [{ message: "检查输出" }] };
+  });
+  await mount();
+  await act(async () => button("复制“原项目”项目设计").click());
+  await flush();
+  expect(host.textContent).toContain("已恢复此前完成的完整副本");
+  expect(host.textContent).toContain("检查输出");
+  expect(sessionStorage.getItem(key)).toBe("newer-operation");
 });

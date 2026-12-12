@@ -1,28 +1,24 @@
-import { createAmadeusController } from "@fpl/assistant-runtime";
+import {
+  createWorkshopAssistant,
+  executionControls,
+} from "@fpl/assistant-runtime/workshop";
 import { ApiError, fetchApiJson, requestApi } from "@platform/api/client";
+import { APPLICATION_DEFINITIONS } from "@features/applications";
 import { getAgents } from "@features/code-agents";
-import { selectedProjectContexts, useProjectSelection } from "./projectScope";
-import { mergeReferences } from "./elementReferences";
 import { useAmadeusBridge } from "./PageContext";
-import { approvalTarget, useApproval } from "./approval";
-import { useAmadeusAttachments } from "./useAmadeusAttachments";
-import { groupConversations } from "./conversationGroups";
 
-export const useAmadeusController = createAmadeusController(
+export const useAmadeusController = createWorkshopAssistant(
   {
     service: import.meta.env.VITE_FPL_SERVICE,
     fetchApiJson,
     requestApi,
     getAgents,
-    approvalTarget,
-    mergeReferences,
     apiError: (error) => (error instanceof ApiError ? error : undefined),
   },
   {
     useBridge: useAmadeusBridge,
-    useApproval,
-    useAttachments: useAmadeusAttachments,
-    projects: { useProjectSelection, selectedProjectContexts },
-    groupConversations,
+    applications: APPLICATION_DEFINITIONS,
+    previewMode: "media",
+    approvalControls: executionControls,
   },
 );

@@ -25,10 +25,9 @@ import { visualWorkshopPath } from "../paths";
 import { visualWorkshopQueryKeys } from "../queryKeys";
 import { ProjectCoverPreview } from "@shared/ui/project-library/cards";
 import {
-  prependProject,
   upsertProject,
   type ProjectCollection,
-} from "@shared/ui/project-library/projectCollection";
+} from "@fpl/project-library/collection";
 import { relativeTime } from "@shared/lib/date";
 import collage from "./assets/creative-collage.png";
 import ground from "./assets/creative-ground.png";
@@ -58,7 +57,7 @@ function HomeContent({ mascot, account }: CoreHomeProps) {
     onSuccess: (project) => {
       client.setQueryData<ProjectCollection<VisualWorkshopProject>>(
         visualWorkshopQueryKeys.projects,
-        (current) => prependProject(current, project),
+        (current) => upsertProject(current, project),
       );
       openPage("visual-workshop-canvas", project.id);
     },

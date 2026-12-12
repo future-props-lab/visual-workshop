@@ -2,7 +2,7 @@ import { lazy } from "react";
 import { createAssistantPageLayout } from "@fpl/assistant-runtime/page-layout";
 import { SplitResizeHandle } from "@fpl/core-ui/assistant-ui";
 import type { AccountSessionContext } from "@features/accounts";
-import { AssistantElements } from "@platform/assistantElements";
+import { AssistantElements } from "@fpl/assistant-runtime/elements";
 import { LoadingState } from "@shared/ui/LoadingState";
 import { AmadeusPageContext, createPageBridge } from "./PageContext";
 import { AmadeusSourceHost } from "./SourceHost";

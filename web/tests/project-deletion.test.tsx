@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
+import { visualWorkshopQueryKeys } from "../src/features/visual-workshop/queryKeys";
 import { act } from "react";
+import { AccountAccessProvider } from "../src/platform/auth/AccountAccess";
 import { createRoot, type Root } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -22,6 +24,8 @@ let onDeleted: ReturnType<typeof vi.fn>, onCancel: ReturnType<typeof vi.fn>;
 let data: { confirmation: string; project_revision: number; cards: ReturnType<typeof definition>[] };
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.stubGlobal("matchMedia", () => ({ matches: false }));
+  vi.spyOn(HTMLElement.prototype, "getClientRects").mockReturnValue([new DOMRect(0, 0, 1, 1)] as unknown as DOMRectList);
   data = { confirmation: "token", project_revision: 3, cards: [definition("可删除卡"), {
     ...definition("共享卡"), used_by: [{ id: "other", title: "其他项目" }],
   }] };
@@ -31,7 +35,7 @@ beforeEach(() => {
   query = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   onDeleted = vi.fn(); onCancel = vi.fn();
 });
-afterEach(() => { act(() => root.unmount()); query.clear(); host.remove(); });
+afterEach(() => { act(() => root.unmount()); query.clear(); host.remove(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 async function flush() { await act(async () => { await new Promise(done => setTimeout(done, 15)); }); }
 async function mount() {
   await act(async () => root.render(<QueryClientProvider client={query}>
@@ -130,5 +134,102 @@ it("handles an empty preview with the existing concise confirmation", async () =
   data.cards = []; await mount();
   expect(host.querySelectorAll("input")).toHaveLength(0);
   expect(host.textContent).toContain("项目私有素材和文件夹");
+  expect(button("确认删除").disabled).toBe(false);
+});
+
+it("issues one confirmed deletion and ignores its late result after leaving the dialog", async () => {
+  let resolve!: (value: unknown) => void;
+  api.remove.mockImplementationOnce(() => new Promise(done => { resolve = done; }));
+  await mount();
+  const confirm = button("确认删除");
+  act(() => {
+    confirm.click();
+    confirm.click();
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+  });
+  expect(api.remove).toHaveBeenCalledTimes(1);
+  expect(onCancel).not.toHaveBeenCalled();
+  expect(document.activeElement).toBe(host.querySelector('[role="dialog"]'));
+  act(() => root.render(null));
+  query.clear();
+  const replacement = { items: [{ ...project, title: "另一个账号的同名项目" }] };
+  query.setQueryData(visualWorkshopQueryKeys.projects, replacement);
+  await act(async () => resolve({ deleted: true }));
+  expect(query.getQueryData(visualWorkshopQueryKeys.projects)).toEqual(replacement);
+  expect(onDeleted).not.toHaveBeenCalled();
+});
+
+it.each(["new impact", "replaced cache", "invalidated"])("requires fresh review on same-tick cache change (%s)", async (change) => {
+  await mount();
+  act(() => checkboxes()[0].click());
+  const confirm = button("确认删除");
+  const key = ["visual-project-deletion", project.id, null];
+  act(() => {
+    if (change === "replaced cache") query.removeQueries({ queryKey: key });
+    if (change === "invalidated") void query.invalidateQueries({ queryKey: key, refetchType: "none" });
+    else {
+      if (change === "new impact") data = { ...data, confirmation: "changed", project_revision: 4 };
+      query.setQueryData(key, data);
+    }
+    confirm.click();
+  });
+  await flush();
+  expect(api.remove).not.toHaveBeenCalled();
+  expect(checkboxes()[0].checked).toBe(true);
+  expect(host.textContent).toContain("重新核对");
+  await act(async () => button("确认删除").click());
+  expect(api.remove).toHaveBeenCalledExactlyOnceWith({ ...project, revision: data.project_revision }, {
+    confirmation: data.confirmation, delete_card_ids: [], main_card_replacements: {},
+  });
+});
+
+it("keeps focus inside, blocks pending Tab and returns to the opener", async () => {
+  const opener = document.createElement("button");
+  document.body.append(opener);
+  try {
+    opener.focus();
+    api.remove.mockImplementationOnce(() => new Promise(() => {}));
+    await mount();
+    const close = host.querySelector('[aria-label="关闭"]')!;
+    expect(document.activeElement).toBe(close);
+    const tab = (shiftKey: boolean) => {
+      const event = new KeyboardEvent("keydown", { key: "Tab", shiftKey, bubbles: true, cancelable: true });
+      act(() => { document.activeElement!.dispatchEvent(event); });
+      expect(event.defaultPrevented).toBe(true);
+    };
+    tab(true);
+    expect(document.activeElement).toBe(button("确认删除"));
+    tab(false);
+    expect(document.activeElement).toBe(close);
+    act(() => button("确认删除").click());
+    tab(false);
+    tab(true);
+    expect(document.activeElement).toBe(host.querySelector('[role="dialog"]'));
+    act(() => root.render(null));
+    expect(document.activeElement).toBe(opener);
+  } finally {
+    opener.remove();
+  }
+});
+
+it("never reuses a previous account's choices or completion for an equal token", async () => {
+  const render = async (userId: string) => {
+    await act(async () => root.render(<QueryClientProvider client={query}>
+      <AccountAccessProvider userId={userId} permissions={["content.write"]}>
+        <ProjectDeletionDialog project={project} onCancel={onCancel} onDeleted={onDeleted} />
+      </AccountAccessProvider>
+    </QueryClientProvider>));
+    await flush();
+  };
+  let finish!: () => void;
+  api.remove.mockImplementationOnce(() => new Promise<void>(resolve => { finish = resolve; }));
+  await render("a");
+  act(() => checkboxes()[0].click());
+  act(() => button("确认删除").click());
+  query.setQueryData(["visual-project-deletion", project.id, "b"], data);
+  await render("b");
+  expect(checkboxes()[0].checked).toBe(true);
+  await act(async () => finish());
+  expect(onDeleted).not.toHaveBeenCalled();
   expect(button("确认删除").disabled).toBe(false);
 });

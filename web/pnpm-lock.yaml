@@ -42,7 +42,7 @@ importers:
         version: file:../.runtime/core-source/packages/js/design/navigation(react@19.3.1)
       '@fpl/project-library':
         specifier: file:../.runtime/core-source/packages/js/design/project-library
-        version: file:../.runtime/core-source/packages/js/design/project-library(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)
+        version: file:../.runtime/core-source/packages/js/design/project-library(@fpl/controls@file:../.runtime/core-source/packages/js/design/controls(@radix-ui/react-tooltip@1.4.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.77.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.1))(lucide-react@1.77.0(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)
       '@fpl/responsive-image':
         specifier: file:../.runtime/core-source/packages/js/design/responsive-image
         version: file:../.runtime/core-source/packages/js/design/responsive-image(react@19.3.1)
@@ -598,8 +598,15 @@ packages:
     resolution: {directory: ../.runtime/core-source/packages/js/design/project-library, type: directory}
     version: 0.1.0
     peerDependencies:
+      '@fpl/controls': ^0.1.0
       '@tanstack/react-query': ^5.83.0
+      lucide-react: ^1.28.0
       react: ^19
+    peerDependenciesMeta:
+      '@fpl/controls':
+        optional: true
+      lucide-react:
+        optional: true
 
   '@fpl/responsive-image@file:../.runtime/core-source/packages/js/design/responsive-image':
     resolution: {directory: ../.runtime/core-source/packages/js/design/responsive-image, type: directory}
@@ -2916,10 +2923,13 @@ snapshots:
     dependencies:
       react: 19.3.1
 
-  '@fpl/project-library@file:../.runtime/core-source/packages/js/design/project-library(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)':
+  '@fpl/project-library@file:../.runtime/core-source/packages/js/design/project-library(@fpl/controls@file:../.runtime/core-source/packages/js/design/controls(@radix-ui/react-tooltip@1.4.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.77.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.1))(lucide-react@1.77.0(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@tanstack/react-query': 5.108.2(@types/react@19.3.0)(react@19.3.1)
       react: 19.3.1
+    optionalDependencies:
+      '@fpl/controls': file:../.runtime/core-source/packages/js/design/controls(@radix-ui/react-tooltip@1.4.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.77.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      lucide-react: 1.77.0(@types/react@19.3.0)(react@19.3.1)
 
   '@fpl/responsive-image@file:../.runtime/core-source/packages/js/design/responsive-image(react@19.3.1)':
     optionalDependencies:

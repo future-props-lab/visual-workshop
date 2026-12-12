@@ -12,11 +12,10 @@ import { LoadingState } from "@shared/ui/LoadingState";
 import { useAccountId } from "@platform/auth/AccountAccess";
 import "../project-workspace.css";
 import "../workspace-controls.css";
-import { subscribeAmadeusMutation } from "@platform/assistant";
 import {
   assistantElementSource,
   useAssistantElements,
-} from "@platform/assistantElements";
+} from "@fpl/assistant-runtime/elements";
 import { TransferFeedback } from "@shared/ui/TransferFeedback";
 import { useUnsavedNavigation } from "@shared/ui/useUnsavedNavigation";
 import type { VisualWorkshopCanvasPageProps } from "@features/visual-workshop/canvas/visualCanvasTypes";
@@ -125,18 +124,6 @@ function ProjectWorkspacePage(props: VisualWorkshopCanvasPageProps) {
     title: "画布尚未保存",
     description: "画布仍有未保存的修改，离开会丢失这些修改。",
   });
-  useEffect(
-    () =>
-      subscribeAmadeusMutation({ resource: "visual", projectId }, async () => {
-        if (dirty || editorState.dirty) return "dirty";
-        await Promise.all([
-          refetchProject({ throwOnError: true }),
-          refetchCanvas({ throwOnError: true }),
-        ]);
-        return "updated";
-      }),
-    [projectId, dirty, editorState.dirty, refetchProject, refetchCanvas],
-  );
   const projectTitle = title || projectQuery.data?.title || "视觉创作工坊";
   const selected =
     nodes.find((node) => node.id === selectedId) ??
@@ -148,6 +135,14 @@ function ProjectWorkspacePage(props: VisualWorkshopCanvasPageProps) {
         projectId,
         application: "视觉创作工坊",
         unsaved: dirty || editorState.dirty,
+        refresh: async () => {
+          if (dirty || editorState.dirty) return "dirty";
+          await Promise.all([
+            refetchProject({ throwOnError: true }),
+            refetchCanvas({ throwOnError: true }),
+          ]);
+          return "updated";
+        },
         locate: ({ element_id }) => {
           const node = nodes.find((item) => item.id === element_id);
           if (!node) return false;

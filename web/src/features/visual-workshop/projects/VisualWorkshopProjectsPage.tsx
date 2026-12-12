@@ -5,6 +5,7 @@ import { TransferFeedback } from "@shared/ui/TransferFeedback";
 import { ProjectCertification } from "@features/accounts";
 import { useState } from "react";
 import {
+  Copy,
   FolderOpen,
   Maximize2,
   Pencil,
@@ -16,19 +17,19 @@ import {
 import { ApiError } from "@platform/api/client";
 import {
   ProjectEditorDialog,
-  ProjectLibraryCard,
   ProjectSnapshotCardActions,
   ProjectSnapshotImportButton,
   useProjectLibraryController,
-} from "@shared/ui/project-library";
+} from "@fpl/project-library/management";
+import { ProjectLibraryCard } from "@shared/ui/project-library/cards";
+import { LoadingScene } from "@shared/ui/LoadingScene";
+import { useAccountId } from "@platform/auth/AccountAccess";
 import {
   WorkshopAppChrome,
   WorkshopSearch,
 } from "@shared/ui/WorkshopAppChrome";
 import {
   createVisualWorkshopProject,
-  copyVisualWorkshopProject,
-  deleteVisualWorkshopProject,
   exportVisualWorkshopProjectSnapshot,
   getVisualWorkshopProjects,
   importVisualWorkshopProjectSnapshot,
@@ -37,6 +38,7 @@ import {
 } from "@features/visual-workshop/api";
 import { visualWorkshopQueryKeys } from "@features/visual-workshop/queryKeys";
 import "@features/visual-workshop/visual-workshop.css";
+import { useProjectCopy } from "./useProjectCopy";
 import { ProjectDeletionDialog } from "./ProjectDeletionDialog";
 
 function errorMessage(error: unknown) {
@@ -57,37 +59,36 @@ export function VisualWorkshopProjectsPage({
   const { run: runTransfer, progress: activeTransferProgress } =
     useTransferProgress();
 
+  const owner = useAccountId();
   const [query, setQuery] = useState("");
   const {
     projectsQuery,
+    editorProps,
     editor,
     setEditor,
     notice,
     setNotice,
     createMutation,
-    patchMutation,
-    deleteMutation,
     importMutation,
     exportMutation,
-    copyMutation,
-    pending,
   } = useProjectLibraryController<VisualWorkshopProject>({
+    owner,
+    isConflict: (error) =>
+      error instanceof ApiError && error.problem.code === "revision_conflict",
     queryKey: visualWorkshopQueryKeys.projects,
     listProjects: getVisualWorkshopProjects,
     createProject: () => createVisualWorkshopProject("未命名项目", "canvas"),
-    patchProject: ({ project, changes }) =>
-      patchVisualWorkshopProject(project, changes),
-    deleteProject: deleteVisualWorkshopProject,
+    renameProject: (project, title) =>
+      patchVisualWorkshopProject(project, { title }),
     importSnapshot: importVisualWorkshopProjectSnapshot,
     exportSnapshot: (project) =>
       runTransfer((onProgress) =>
         exportVisualWorkshopProjectSnapshot(project.id, { onProgress }),
       ),
-    copyProject: (project, requestId) => copyVisualWorkshopProject(project.id, requestId),
-    onCopied: () => setQuery(""),
     onOpenProject,
     errorMessage,
   });
+  const copyMutation = useProjectCopy(owner, setNotice, () => setQuery(""));
   const search = query.trim().toLocaleLowerCase("zh-CN");
   const filtered = (projectsQuery.data?.items ?? []).filter((project) =>
     project.title.toLocaleLowerCase("zh-CN").includes(search),
@@ -110,6 +111,7 @@ export function VisualWorkshopProjectsPage({
               onChange={setQuery}
             />
             <ProjectSnapshotImportButton
+              loading={<LoadingScene />}
               pending={importMutation.isPending}
               onImport={(file) => importMutation.mutate(file)}
             />
@@ -181,19 +183,32 @@ export function VisualWorkshopProjectsPage({
                   queryKey={visualWorkshopQueryKeys.projects}
                 />
                 <ProjectSnapshotCardActions
-                  title={project.title}
-                  exporting={
-                    exportMutation.isPending &&
-                    exportMutation.variables?.id === project.id
-                  }
-                  copying={
-                    copyMutation.isPending &&
-                    copyMutation.variables?.id === project.id
-                  }
-                  copyDisabled={copyMutation.isPending}
-                  onExport={() => exportMutation.mutate(project)}
-                  onCopy={() => copyMutation.mutate(project)}
+                  project={project}
+                  loading={<LoadingScene />}
+                  exportSnapshot={exportMutation}
                 />
+                <button
+                  type="button"
+                  aria-label={
+                    copyMutation.variables?.id === project.id
+                      ? `正在复制“${project.title}”的设计`
+                      : `复制“${project.title}”项目设计`
+                  }
+                  title={
+                    copyMutation.variables?.id === project.id
+                      ? "正在复制项目设计…"
+                      : "复制项目设计（不含产出）"
+                  }
+                  aria-busy={copyMutation.variables?.id === project.id}
+                  disabled={copyMutation.isPending}
+                  onClick={() => copyMutation.mutate(project)}
+                >
+                  {copyMutation.variables?.id === project.id ? (
+                    <LoadingScene />
+                  ) : (
+                    <Copy aria-hidden />
+                  )}
+                </button>
                 <button
                   aria-label="重命名"
                   title="重命名"
@@ -242,27 +257,17 @@ export function VisualWorkshopProjectsPage({
         </div>
       )}
       {editor?.mode === "delete" ? (
-        <ProjectDeletionDialog key={editor.project.id} project={editor.project}
-          onCancel={() => setEditor(null)} onDeleted={(message) => { setEditor(null); if (message) setNotice(message); }} />
-      ) : editor ? (
-        <ProjectEditorDialog
-          editor={editor}
-          noun="项目"
-          pending={pending}
-          deleteDescription="删除项目时会一并删除项目私有素材和文件夹；其他项目的引用与保留的原件不会受到影响。"
-          onTitleChange={(title) =>
-            editor.mode === "rename" && setEditor({ ...editor, title })
-          }
+        <ProjectDeletionDialog
+          key={JSON.stringify([owner, editor.project.id])}
+          project={editor.project}
           onCancel={() => setEditor(null)}
-          onRename={() =>
-            editor.mode === "rename" &&
-            patchMutation.mutate({
-              project: editor.project,
-              changes: { title: editor.title },
-            })
-          }
-          onDelete={() => deleteMutation.mutate(editor.project)}
+          onDeleted={(message) => {
+            setEditor(null);
+            if (message) setNotice(message);
+          }}
         />
+      ) : editorProps ? (
+        <ProjectEditorDialog {...editorProps} noun="项目" />
       ) : null}
     </section>
   );

@@ -1,5 +1,8 @@
-import { useEffect, useId, useRef, useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useLayoutEffect, useId, useMemo, useState } from "react";
+import { useDrawerFocus } from "@fpl/controls/dialog-focus";
+import { useProjectAction } from "@fpl/project-library/management";
+import { useAccountId } from "@platform/auth/AccountAccess";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Trash2, X } from "lucide-react";
 import { ApiError } from "@platform/api/client";
 import { CustomSelect } from "@fpl/controls";
@@ -33,22 +36,29 @@ export function ProjectDeletionDialog({ project, onCancel, onDeleted }: {
   onDeleted: (notice?: string) => void;
 }) {
   const id = useId();
-  const dialog = useRef<HTMLDivElement>(null);
-  const cancel = useRef(onCancel);
-  cancel.current = onCancel;
   const client = useQueryClient();
-  const [deleting, setDeleting] = useState<Set<string>>(new Set());
-  const [replacements, setReplacements] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
+  const owner = useAccountId();
+  const queryKey = ["visual-project-deletion", project.id, owner];
   const impact = useQuery({
-    queryKey: ["visual-project-deletion", project.id],
+    queryKey,
     queryFn: ({ signal }) => getProjectDeletionImpact(project.id, signal),
     retry: false, refetchOnMount: "always", refetchOnWindowFocus: false,
   });
-  useEffect(() => {
-    setDeleting(new Set());
-    setReplacements({});
-  }, [impact.data?.confirmation]);
+  const entry = () => client.getQueryCache().find({ queryKey, exact: true });
+  const cached = entry();
+  const confirmation = impact.data?.confirmation;
+  const revision = impact.data?.project_revision;
+  // Never render a new impact with the previous preview's choices, even for one commit.
+  const review = useMemo(() => ({ cached, data: impact.data, confirmation, revision }),
+    [cached, impact.data, confirmation, revision]);
+  const [choices, setChoices] = useState<{
+    review: typeof review;
+    deleting: Set<string>;
+    replacements: Record<string, string>;
+  } | null>(null);
+  const deleting = choices?.review === review ? choices.deleting : new Set<string>();
+  const replacements = choices?.review === review ? choices.replacements : {};
   const finish = (notice?: string) => {
     client.setQueryData<{ items: VisualWorkshopProject[] }>(visualWorkshopQueryKeys.projects,
       (current) => current ? { ...current, items: current.items.filter(item => item.id !== project.id) } : current);
@@ -58,44 +68,29 @@ export function ProjectDeletionDialog({ project, onCancel, onDeleted }: {
     } });
     onDeleted(notice);
   };
-  const mutation = useMutation({
-    mutationFn: () => deleteVisualWorkshopProject(
-      { ...project, revision: impact.data!.project_revision },
-      { confirmation: impact.data!.confirmation, delete_card_ids: [...deleting], main_card_replacements: replacements }),
+  const mutation = useProjectAction({ owner, queryKey }, {
+    mutationFn: (checked: ProjectDeletionImpact) => deleteVisualWorkshopProject(
+      { ...project, revision: checked.project_revision },
+      { confirmation: checked.confirmation, delete_card_ids: [...deleting], main_card_replacements: replacements }),
     onSuccess: () => finish(),
-    onError: async (reason) => {
+    onError: (reason) => {
       if (reason instanceof ApiError && reason.problem.code === "project_deletion_committed_pending") {
         finish("项目已删除，原件转存正在确认，可稍后在设定库查看。");
         return;
       }
       setError(reason instanceof Error ? reason.message : "删除失败，请重试。");
       if (reason instanceof ApiError && ["project_deletion_changed", "project_contents_changed", "revision_conflict"].includes(String(reason.problem.code))) {
-        setDeleting(new Set());
-        setReplacements({});
-        await impact.refetch();
+        setChoices(null);
+        void impact.refetch();
       }
     },
   });
-  const pending = useRef(false);
-  pending.current = mutation.isPending;
-  useEffect(() => {
-    const previous = document.activeElement as HTMLElement | null;
-    const element = dialog.current;
-    element?.querySelector<HTMLButtonElement>("button")?.focus();
-    const keyboard = (event: KeyboardEvent) => {
-      if (event.defaultPrevented) return;
-      if (event.key === "Escape" && !pending.current) cancel.current();
-      if (event.key !== "Tab" || !element) return;
-      const controls = Array.from(element.querySelectorAll<HTMLElement>(
-        'button:not(:disabled), input:not(:disabled), select:not(:disabled), a[href], audio[controls], video[controls]',
-      ));
-      const first = controls[0], last = controls.at(-1);
-      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
-      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
-    };
-    document.addEventListener("keydown", keyboard);
-    return () => { document.removeEventListener("keydown", keyboard); previous?.focus(); };
-  }, []);
+  const cancel = () => { if (!mutation.running()) onCancel(); };
+  const dialog = useDrawerFocus<HTMLDivElement>(cancel, true, false);
+  useLayoutEffect(() => {
+    if (mutation.isPending) dialog.current?.focus();
+    else if (document.activeElement === dialog.current) dialog.current?.querySelector<HTMLButtonElement>("button")?.focus();
+  }, [dialog, mutation.isPending]);
   const items = impact.data?.cards ?? [];
   const scoped = items.filter(item => item.in_scope);
   const successors = items.filter(item => deleting.has(item.card.id) &&
@@ -106,16 +101,39 @@ export function ProjectDeletionDialog({ project, onCancel, onDeleted }: {
       !next.card.archived && Boolean(next.card.adopted_asset_id);
   });
   const selectDeleting = (next: Set<string>) => {
-    setDeleting(next);
     // Never retain a hidden or now-deleted successor in the submitted request.
-    setReplacements(current => Object.fromEntries(Object.entries(current).filter(([old, replacement]) =>
-      next.has(old) && !next.has(replacement) && items.some(item => item.card.parent_id === old && !next.has(item.card.id)))));
+    const kept = Object.entries(replacements).filter(([old, replacement]) =>
+      next.has(old) && !next.has(replacement) && items.some(item => item.card.parent_id === old && !next.has(item.card.id)));
+    setChoices({ review, deleting: next, replacements: Object.fromEntries(kept) });
   };
-  return <div className="workshop-dialog-backdrop project-deletion-backdrop">
-    <div ref={dialog} className="workshop-dialog project-deletion-dialog" role="dialog" aria-modal="true"
+  const submit = () => {
+    if (mutation.running() || !valid || !review.data) return;
+    // Query notifications are batched. The cache can already differ from this button's render.
+    const current = entry();
+    if (!current || current !== review.cached || current.state.data !== review.data ||
+        current.state.status !== "success" || current.state.isInvalidated || current.state.fetchStatus !== "idle" ||
+        review.data.confirmation !== review.confirmation || review.data.project_revision !== review.revision) {
+      setChoices(null);
+      setError("关联内容已变化，请重新核对后再确认删除。");
+      void impact.refetch({ cancelRefetch: false });
+      return;
+    }
+    setError("");
+    mutation.mutate(review.data);
+  };
+  return <div className="workshop-dialog-backdrop project-deletion-backdrop"
+    onMouseDown={event => { if (event.target === event.currentTarget) event.preventDefault(); }}>
+    <div ref={dialog} tabIndex={-1}
+      onKeyDownCapture={event => {
+        if (event.key === "Tab" && mutation.running()) {
+          event.preventDefault();
+          event.currentTarget.focus();
+        }
+      }}
+      className="workshop-dialog project-deletion-dialog" role="dialog" aria-modal="true"
       aria-labelledby={`${id}-title`} aria-describedby={`${id}-description`}>
       <header><div><span>删除项目</span><h2 id={`${id}-title`}>删除“{project.title}”？</h2></div>
-        <button type="button" aria-label="关闭" disabled={mutation.isPending} onClick={onCancel}><X aria-hidden /></button></header>
+        <button type="button" aria-label="关闭" disabled={mutation.isPending} onClick={cancel}><X aria-hidden /></button></header>
       <div className="project-deletion-body" aria-busy={impact.isFetching}>
         <p id={`${id}-description`}>{scoped.length
           ? "选择要保留的设定卡。保留卡所需原件将转存到文件库，取消保留会删除整张卡。项目其余私有素材和文件夹将一并删除。"
@@ -144,7 +162,7 @@ export function ProjectDeletionDialog({ project, onCancel, onDeleted }: {
               const candidates = items.filter(child => child.card.parent_id === item.card.id && !deleting.has(child.card.id) && !child.card.archived && child.card.adopted_asset_id);
               return <label key={item.card.id} className="project-deletion-successor">为“{item.card.title}”选择新主卡
                 <CustomSelect ariaLabel={`为“${item.card.title}”选择新主卡`} disabled={mutation.isPending || !candidates.length}
-                  value={replacements[item.card.id] ?? ""} onChange={value => setReplacements(current => ({ ...current, [item.card.id]: value }))}
+                  value={replacements[item.card.id] ?? ""} onChange={value => setChoices({ review, deleting, replacements: { ...replacements, [item.card.id]: value } })}
                   options={[{ value: "", label: "请选择保留变体" }, ...candidates.map(child => ({ value: child.card.id, label: child.card.title }))]} />
                 <small>{candidates.length ? "其余保留变体将转挂到新主卡，各卡自身内容保留。" : "没有已有采用图、未归档的保留变体，请保留原主卡。"}</small>
               </label>;
@@ -154,9 +172,9 @@ export function ProjectDeletionDialog({ project, onCancel, onDeleted }: {
       </div>
       <footer className="project-deletion-footer">
         <span aria-live="polite">{scoped.length > 0 ? `保留 ${scoped.length - deleting.size} 张 · 删除 ${deleting.size} 张` : ""}</span>
-        <div className="workshop-dialog-actions"><button type="button" disabled={mutation.isPending} onClick={onCancel}>取消</button>
+        <div className="workshop-dialog-actions"><button type="button" disabled={mutation.isPending} onClick={cancel}>取消</button>
           <button type="button" className="danger" disabled={mutation.isPending || impact.isFetching || impact.isError || !impact.data || !valid}
-            onClick={() => { setError(""); mutation.mutate(); }}><Trash2 aria-hidden />{mutation.isPending ? "正在删除…" : "确认删除"}</button></div>
+            onClick={submit}><Trash2 aria-hidden />{mutation.isPending ? "正在删除…" : "确认删除"}</button></div>
       </footer>
     </div>
   </div>;
