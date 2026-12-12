@@ -2,7 +2,7 @@ import type {
   AssistantElement,
   AssistantElementSource,
 } from "@platform/assistantElements";
-import type { Reference } from "./protocol";
+import type { Reference } from "@fpl/core-ui/assistant-model";
 
 export function elementReference(
   source: AssistantElementSource,

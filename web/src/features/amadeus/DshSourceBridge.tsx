@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { requestApi } from '@platform/api/client';
 import { useAmadeusBridge } from './PageContext';
-import type { Reference } from './protocol';
+import type { Reference } from '@fpl/core-ui/assistant-model';
 
 const endpoint='/v1/visual-workshop/interaction';
 /** Connect the existing object picker to a single desktop request; no assistant panel. */

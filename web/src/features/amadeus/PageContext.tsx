@@ -4,7 +4,7 @@ import type {
   AssistantElementSource,
   RegisterAssistantElements,
 } from "@platform/assistantElements";
-import type { Context, Reference } from "./protocol";
+import type { Context, Reference } from "@fpl/core-ui/assistant-model";
 
 export type ReferenceLocation =
   "found" | "wrong-project" | "missing" | "failed";

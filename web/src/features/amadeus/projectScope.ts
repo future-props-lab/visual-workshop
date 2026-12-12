@@ -1,4 +1,4 @@
-import type { Context } from "./protocol";
+import type { Context } from "@fpl/core-ui/assistant-model";
 
 import {workshopProjects} from "./projectCatalog";
 export {workshopProjects} from "./projectCatalog";

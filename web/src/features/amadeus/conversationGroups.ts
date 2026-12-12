@@ -1,6 +1,6 @@
 import { APPLICATION_DEFINITIONS } from "@features/applications";
 import { workshopProjects } from "./projectScope";
-import type { Conversation } from "./protocol";
+import type { Conversation } from "@fpl/core-ui/assistant-model";
 
 export function groupConversations(
   conversations: Conversation[],

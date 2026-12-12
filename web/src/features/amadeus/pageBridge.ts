@@ -1,7 +1,7 @@
 import type { AmadeusPageBridge, ReferenceLocation } from "./PageContext";
 import type { RegisterAssistantElements } from "@platform/assistantElements";
 import { elementReference } from "./elementReferences";
-import type { Context, Reference } from "./protocol";
+import type { Context, Reference } from "@fpl/core-ui/assistant-model";
 
 /** Every signed-in account owns its own bus. No browser or module-global mutable state. */
 export function createPageBridge(
