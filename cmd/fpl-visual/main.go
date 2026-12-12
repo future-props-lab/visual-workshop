@@ -8,6 +8,7 @@ import (
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/assetapi"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/assets"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/operations"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/projectcertification"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/retention"
 	"github.com/future-props-lab/fpl-core/packages/go/embedded"
 	"github.com/future-props-lab/visual-workshop/internal/coregeneration"
@@ -124,6 +125,7 @@ func definition() apphost.Definition {
 		(httpapi.SegmentHandoffs{Connections: connections, Editors: runtime.Editors, Records: &storage.SegmentHandoffs{Projects: store, Files: files}, Root: runtime.Root}).Install(mux)
 
 		(httpapi.Projects{Service: project.Service{Repository: store}}).Install(mux)
+		(projectcertification.Handler{Kind: "visual", Apply: store.CertifyProject}).Install(mux)
 		(httpapi.ProjectDeletion{Repository: deletions}).Install(mux)
 		(httpapi.FileBrowser{Store: store}).Install(mux)
 		(httpapi.Canvas{Writer: store}).Install(mux)

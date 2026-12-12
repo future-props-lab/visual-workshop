@@ -12,6 +12,7 @@ import (
 	"sort"
 
 	sharedassets "github.com/future-props-lab/fpl-core/packages/go/apphost/assets"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/projectcertification"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/privatefile"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/sqlite"
 )
@@ -36,6 +37,9 @@ func Registries() map[string][]sqlite.Migration {
 	result["visual"] = append(result["visual"], generationUploadMigrations()...)
 	result["visual"] = append(result["visual"], generationIntakeMigrations()...)
 	result["visual"] = append(result["visual"], projectRemovalMigrations()...)
+	result["visual"] = append(result["visual"], sqlite.Migration{
+		ID: "0031_go_project_certification", SQL: projectcertification.Schema,
+	})
 	return result
 }
 func Open(ctx context.Context, root, service string) (*sql.DB, error) {

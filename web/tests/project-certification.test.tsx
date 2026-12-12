@@ -4,6 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { AccountAccessProvider } from "../src/platform/auth/AccountAccess";
+import { ApiError } from "@fpl/http-errors";
 import { ProjectCertification } from "../src/features/accounts/ProjectCertification";
 
 const patch = vi.hoisted(() => vi.fn());
@@ -98,6 +99,7 @@ it("locks one submission, retains the error, then refreshes only after explicit 
     "/v1/account/project-certification/{kind}/{project_id}",
     {
       params: { path: { kind: "visual", project_id: "p" } },
+      headers: { "X-FPL-Operation-ID": expect.any(String) },
       body: { expected_revision: 5, is_official: true },
     },
   );
@@ -109,13 +111,14 @@ it("locks one submission, retains the error, then refreshes only after explicit 
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
   });
   expect(dialog()).toBeTruthy();
-  await act(async () => finish({ error: new Error("修订冲突") }));
+  await act(async () => finish({ error: new ApiError("修订冲突", { code: "revision_conflict" }, 409) }));
   expect(dialog()!.querySelector('[role="alert"]')?.textContent).toBe(
     "修订冲突",
   );
   expect(cache.invalidateQueries).not.toHaveBeenCalled();
   await act(async () => button.click());
   expect(patch).toHaveBeenCalledTimes(2);
+  expect(patch.mock.calls[1][1].headers).toEqual(patch.mock.calls[0][1].headers);
   expect(dialog()).toBeNull();
   expect(cache.invalidateQueries).toHaveBeenCalledExactlyOnceWith({ queryKey });
 });
@@ -160,3 +163,17 @@ it.each(["account", "permission", "id", "revision", "official", "unmount"])(
     expect(cache.invalidateQueries).not.toHaveBeenCalled();
   },
 );
+
+it.each(["transport", "commit"])("refreshes an uncertain %s result without resubmitting or replacing the operation ID", async (failure) => {
+  if (failure === "transport") patch.mockRejectedValueOnce(new TypeError("fetch failed"));
+  else patch.mockResolvedValueOnce({ error: new ApiError("unknown", { code: "project_certification_commit_unknown" }, 503) });
+  patch.mockResolvedValueOnce({});
+  render(); open();
+  await act(async () => confirm().click());
+  expect(cache.invalidateQueries).toHaveBeenCalledExactlyOnceWith({ queryKey });
+  expect(patch).toHaveBeenCalledTimes(1);
+  expect(dialog()!.querySelector('[role="alert"]')?.textContent).toContain("提交结果未确认");
+  const operation = patch.mock.calls[0][1].headers["X-FPL-Operation-ID"];
+  await act(async () => confirm().click());
+  expect(patch.mock.calls[1][1].headers["X-FPL-Operation-ID"]).toBe(operation);
+});

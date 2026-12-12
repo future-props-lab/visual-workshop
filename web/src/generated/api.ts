@@ -10246,7 +10246,10 @@ export interface components {
         };
         /** CertificationIn */
         CertificationIn: {
-            /** Expected Revision */
+            /**
+             * Expected Revision
+             * Format: int64
+             */
             expected_revision: number;
             /** Is Official */
             is_official: boolean;
@@ -25617,6 +25620,16 @@ export interface components {
             /** Detached References */
             detached_references: number;
         };
+        CertificationProblem: {
+            code: string;
+            detail: string;
+            status: number;
+            current?: {
+                [key: string]: unknown;
+            };
+            current_revision?: number;
+            expected_revision?: number;
+        };
     };
     responses: never;
     parameters: never;
@@ -26095,9 +26108,12 @@ export interface operations {
     certification_v1_account_project_certification__kind___project_id__patch: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Reuse the same operation identifier and payload when reconciling an uncertain result. The server supplies a UUID if omitted. */
+                "X-FPL-Operation-ID"?: string;
+            };
             path: {
-                kind: "visual" | "galgame";
+                kind: "visual";
                 project_id: string;
             };
             cookie?: never;
@@ -26111,19 +26127,85 @@ export interface operations {
             /** @description Successful Response */
             200: {
                 headers: {
+                    "X-FPL-Operation-ID"?: string;
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["CertificationOut"];
                 };
             };
-            /** @description Validation Error */
+            /** @description Browser session expired or missing */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CertificationProblem"];
+                };
+            };
+            /** @description Certification permission or browser write access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CertificationProblem"];
+                };
+            };
+            /** @description Project not owned by this account or unsupported kind */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CertificationProblem"];
+                };
+            };
+            /** @description Project revision changed or operation identifier reused for different input */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CertificationProblem"];
+                };
+            };
+            /** @description Request exceeds 32 KiB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CertificationProblem"];
+                };
+            };
+            /** @description Invalid certification request */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["CertificationProblem"];
+                };
+            };
+            /** @description Project update or audit failed */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CertificationProblem"];
+                };
+            };
+            /** @description Authority unavailable or project_certification_commit_unknown. Refresh the project before deciding whether to retry. Never replay with a new operation identifier. */
+            503: {
+                headers: {
+                    /** @description Present after operation validation, including an unconfirmed commit. */
+                    "X-FPL-Operation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CertificationProblem"];
                 };
             };
         };

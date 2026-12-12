@@ -4771,7 +4771,9 @@
           "expected_revision": {
             "minimum": 0.0,
             "title": "Expected Revision",
-            "type": "integer"
+            "type": "integer",
+            "format": "int64",
+            "maximum": 9223372036854775806
           },
           "is_official": {
             "title": "Is Official",
@@ -4783,7 +4785,8 @@
           "expected_revision"
         ],
         "title": "CertificationIn",
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "CertificationOut": {
         "properties": {
@@ -45548,6 +45551,35 @@
           "detached_references"
         ],
         "title": "DetachedDocument"
+      },
+      "CertificationProblem": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "current": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "current_revision": {
+            "type": "integer"
+          },
+          "expected_revision": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code",
+          "detail",
+          "status"
+        ]
       }
     }
   },
@@ -46186,8 +46218,7 @@
             "required": true,
             "schema": {
               "enum": [
-                "visual",
-                "galgame"
+                "visual"
               ],
               "title": "Kind",
               "type": "string"
@@ -46199,7 +46230,18 @@
             "required": true,
             "schema": {
               "title": "Project Id",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-FPL-Operation-ID",
+            "required": false,
+            "description": "Reuse the same operation identifier and payload when reconciling an uncertain result. The server supplies a UUID if omitted.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
             }
           }
         ],
@@ -46222,17 +46264,102 @@
                 }
               }
             },
-            "description": "Successful Response"
+            "description": "Successful Response",
+            "headers": {
+              "X-FPL-Operation-ID": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
-          "422": {
+          "401": {
+            "description": "Browser session expired or missing",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/CertificationProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Certification permission or browser write access denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CertificationProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Project not owned by this account or unsupported kind",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CertificationProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Project revision changed or operation identifier reused for different input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CertificationProblem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request exceeds 32 KiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CertificationProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid certification request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CertificationProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Project update or audit failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CertificationProblem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Authority unavailable or project_certification_commit_unknown. Refresh the project before deciding whether to retry. Never replay with a new operation identifier.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CertificationProblem"
                 }
               }
             },
-            "description": "Validation Error"
+            "headers": {
+              "X-FPL-Operation-ID": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Present after operation validation, including an unconfirmed commit."
+              }
+            }
           }
         },
         "summary": "Certification",

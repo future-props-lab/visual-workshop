@@ -39,6 +39,13 @@ func TestExplicitUpgradeRetainsHistoricalRegistryAndAssetReceipts(t *testing.T) 
 		if err := sqlite.Apply(ctx, db, name, migrations); err != nil {
 			t.Fatal(err)
 		}
+		if name == "visual" {
+			_, err = db.Exec(`INSERT INTO visual_certification_receipts(owner_user_id,id,fingerprint,result,audit_event_id,audit_proof,created_at)
+                VALUES ('original-owner','prior','original-fingerprint','{"revision":1}','previous-event','historical-proof','2026-12-01')`)
+			if err != nil {
+				t.Fatal(err)
+			}
+		}
 		if name == "assets" {
 			_, err = db.Exec(`INSERT INTO asset_reference_receipts(id,owner_user_id,service_id,request_id,payload_sha256,result,created_at) VALUES('prior','original-owner','source-service','old-request','original-fingerprint','{"state":"unknown","extension":9007199254740993}','2026-12-01')`)
 			if err != nil {
@@ -63,6 +70,15 @@ func TestExplicitUpgradeRetainsHistoricalRegistryAndAssetReceipts(t *testing.T) 
 		db, err := Open(ctx, root, name)
 		if err != nil {
 			t.Fatal(name, err)
+		}
+		if name == "visual" {
+			var proof string
+			var events int
+			err := db.QueryRow(`SELECT audit_proof, (SELECT count(*) FROM project_certification_events)
+                FROM visual_certification_receipts WHERE owner_user_id='original-owner' AND id='prior'`).Scan(&proof, &events)
+			if err != nil || proof != "historical-proof" || events != 0 {
+				t.Fatal("upgrade changed or reissued historical certification", err)
+			}
 		}
 		if name == "assets" {
 			var owner, request, fingerprint, result string
