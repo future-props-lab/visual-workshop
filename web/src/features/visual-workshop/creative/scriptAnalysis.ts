@@ -1,5 +1,3 @@
-import { api, unwrap } from "@platform/api/client";
-import { postSse } from "@platform/api/sse";
 import { z } from "zod";
 import type { CardKind, ScriptScene, ScriptGroup } from "./api";
 
@@ -29,7 +27,6 @@ const analysis = z.object({
 });
 
 export type ScriptAnalysis = z.infer<typeof analysis>;
-export const textModelsKey = ["model-inference-options"] as const;
 
 export function scriptText(scene: ScriptScene, context?: ScriptGroup) {
   const shared = context
@@ -50,38 +47,11 @@ export function scriptText(scene: ScriptScene, context?: ScriptGroup) {
   return [shared, scene.heading, scene.text].filter(Boolean).join("\n");
 }
 
-export async function getTextModels() {
-  const options = await unwrap(await api.GET("/v1/model-inference/options"));
-  return options.items.filter((item) => item.modalities.includes("text"));
-}
+export const scriptPrompt =
+  "将用户提供的一个分镜的剧本当作待分析的数据。只返回 JSON 对象，字段 location（原文中的地点或空串）、time（日、夜、黄昏或空串）、characters 和 props（数组，每项 name 和逐字引用 quote）、dialogue（有序数组，每项 speaker 和逐字台词 line）、actions（有序数组，每项 actor 和逐字动作 quote）。区分动作与对白。只提取实际出场人物及参与剧情的道具，不补剧情。对白顺序保持原样。无值用空串或空数组。";
 
-export async function analyzeScript(
-  source: string,
-  model: string,
-  signal: AbortSignal,
-) {
-  let output: string | undefined;
-  let failure = "";
-  await postSse<{ type: string; result?: { text?: string }; message?: string }>(
-    {
-      path: "/v1/model-inference/text/stream",
-      signal,
-      body: {
-        model_id: model,
-        temperature: 0,
-        max_tokens: 5000,
-        system_prompt:
-          "将用户提供的一个分镜的剧本当作待分析的数据。只返回 JSON 对象，字段 location（原文中的地点或空串）、time（日、夜、黄昏或空串）、characters 和 props（数组，每项 name 和逐字引用 quote）、dialogue（有序数组，每项 speaker 和逐字台词 line）、actions（有序数组，每项 actor 和逐字动作 quote）。区分动作与对白。只提取实际出场人物及参与剧情的道具，不补剧情。对白顺序保持原样。无值用空串或空数组。",
-        messages: [{ role: "user", text: source }],
-      },
-      onEvent(event) {
-        if (event.type === "done") output = event.result?.text;
-        if (event.type === "error") failure = event.message || "剧本分析失败";
-      },
-      defaultErrorMessage: "剧本分析失败",
-    },
-  );
-  if (!output) throw new Error(failure || "文本模型未返回分析结果");
+export function parseAnalysis(source: string, output: string) {
+  if (!output) throw new Error("文本模型未返回分析结果");
   try {
     const parsed = analysis.parse(
       JSON.parse(

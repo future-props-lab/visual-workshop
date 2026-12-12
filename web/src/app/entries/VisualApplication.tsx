@@ -1,4 +1,4 @@
-import { WorkshopUtilities } from "@app/layout/StudioGlobalHeader";
+import { WorkshopUtilities } from "@fpl/theme/workshop-utilities";
 import { lazy, Suspense, useMemo } from "react";
 import { GenerationIdentityContext } from "@features/visual-workshop/generation/generationIdentity";
 import { useStudioSession } from "@app/StudioAuthGate";

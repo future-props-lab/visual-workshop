@@ -2,10 +2,13 @@ import { useBackdropDismiss } from "@fpl/controls";
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { apiErrorMessage } from "@platform/api/errors";
-import { useAccountPermission } from "@platform/auth/AccountAccess";
+import {
+  useAccountPermission,
+  useAccountId,
+} from "@platform/auth/AccountAccess";
 import { cardsKey, createCard, listCards, type ScriptSeed } from "./api";
-import { analyzeScript, extractCards, scriptText } from "./scriptAnalysis";
-import { TextModelSelect } from "./TextModelSelect";
+import { extractCards, scriptText } from "./scriptAnalysis";
+import { ScriptAnalysisControls } from "./ScriptAnalysisControls";
 
 const cardNames = {
   character: "角色卡",
@@ -13,20 +16,33 @@ const cardNames = {
   prop: "道具卡",
 };
 
-export function ScriptCardExtraction({
-  project,
-  seed,
-  onClose,
-}: {
+type ExtractionProps = {
   project: string;
   seed: ScriptSeed;
   onClose: () => void;
-}) {
+};
+export function ScriptCardExtraction(props: ExtractionProps) {
+  const owner = useAccountId();
+  const allowed = useAccountPermission("models.use");
+  const { project, seed } = props;
+  return (
+    <ExtractionDialog
+      key={JSON.stringify([
+        owner,
+        allowed,
+        project,
+        seed.scene.id,
+        seed.source.revision,
+      ])}
+      {...props}
+    />
+  );
+}
+
+function ExtractionDialog({ project, seed, onClose }: ExtractionProps) {
   const client = useQueryClient();
-  const canUseModels = useAccountPermission("models.use");
+  const writable = useAccountPermission("content.write");
   const modal = useRef<HTMLDialogElement>(null);
-  const abort = useRef<AbortController>(null);
-  const [model, setModel] = useState("");
   const [drafts, setDrafts] = useState<ReturnType<typeof extractCards>>([]);
   const [checked, setChecked] = useState<Set<number>>(new Set());
   const [busy, setBusy] = useState(false);
@@ -36,7 +52,6 @@ export function ScriptCardExtraction({
     const opener = document.activeElement;
     element?.showModal();
     return () => {
-      abort.current?.abort();
       element?.close();
       if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
     };
@@ -66,55 +81,38 @@ export function ScriptCardExtraction({
         </button>
       </header>
       <div className="creative-dialog-body">
-        {canUseModels ? (
-          <div className="creative-inline">
-            <TextModelSelect
-              value={model}
-              onChange={setModel}
-              disabled={busy}
-            />
-            <button
-              className="creative-quiet"
-              disabled={!model || busy}
-              onClick={async () => {
-                const controller = new AbortController();
-                abort.current = controller;
-                setBusy(true);
-                setError("");
-                try {
-                  const items = extractCards(
-                    await analyzeScript(
-                      scriptText(seed.scene, seed.context),
-                      model,
-                      controller.signal,
-                    ),
-                  );
-                  const records = await listCards(controller.signal);
-                  const existing = new Set(
-                    records
-                      .filter((card) => !card.archived)
-                      .map((card) => `${card.kind}:${card.title}`),
-                  );
-                  const next = items.filter(
-                    (item) => !existing.has(`${item.kind}:${item.name}`),
-                  );
-                  setDrafts(next);
-                  setChecked(new Set(next.map((_, index) => index)));
-                  if (!next.length) setError("本分镜没有新的设定可添加。");
-                } catch (failure) {
-                  if (!controller.signal.aborted)
-                    setError(apiErrorMessage(failure));
-                } finally {
-                  if (!controller.signal.aborted) setBusy(false);
-                }
-              }}
-            >
-              {busy ? "处理中…" : "提取"}
-            </button>
-          </div>
-        ) : (
-          <p>当前账号没有模型使用权限。</p>
-        )}
+        <div className="creative-inline">
+          <ScriptAnalysisControls
+            purpose="cards"
+            project={project}
+            scene={seed.scene.id}
+            revision={seed.source.revision}
+            source={scriptText(seed.scene, seed.context)}
+            disabled={busy || !writable}
+            onBusy={setBusy}
+            onBegin={() => {
+              setDrafts([]);
+              setChecked(new Set());
+              setError("");
+            }}
+            onResult={async (analysis, signal) => {
+              const items = extractCards(analysis);
+              const records = await listCards(signal);
+              signal.throwIfAborted();
+              const existing = new Set(
+                records
+                  .filter((card) => !card.archived)
+                  .map((card) => `${card.kind}:${card.title}`),
+              );
+              const next = items.filter(
+                (item) => !existing.has(`${item.kind}:${item.name}`),
+              );
+              setDrafts(next);
+              setChecked(new Set(next.map((_, index) => index)));
+              if (!next.length) setError("本分镜没有新的设定可添加。");
+            }}
+          />
+        </div>
         {drafts.map((entry, index) => (
           <label
             key={`${entry.kind}:${entry.name}`}
@@ -144,7 +142,7 @@ export function ScriptCardExtraction({
       <footer className="creative-toolbar">
         <button
           className="creative-primary"
-          disabled={!checked.size || busy}
+          disabled={!writable || !checked.size || busy}
           onClick={async () => {
             setBusy(true);
             setError("");

@@ -429,13 +429,3 @@
 :root[data-theme="dark"] {
   --canvas-grid-dot: rgb(236 234 225 / 30%);
 }
-
-.workshop-shell {
-  height: 100dvh;
-  width: 100%;
-  max-width: 100%;
-  overflow: hidden;
-  display: grid;
-  grid-template-columns: 260px minmax(0, 1fr);
-  background: var(--bg);
-}

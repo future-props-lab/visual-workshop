@@ -1,16 +1,7 @@
 import { createPortal } from "react-dom";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import {
-  Clapperboard,
-  FileText,
-  Play,
-  Plus,
-  ScanText,
-  Sparkles,
-  X,
-} from "lucide-react";
-import { useAccountPermission } from "@platform/auth/AccountAccess";
+import { Clapperboard, FileText, Play, Plus, ScanText, X } from "lucide-react";
 import { apiErrorMessage } from "@platform/api/errors";
 import { CustomSelect } from "@fpl/controls";
 import { createSceneDocument } from "../../../../vendor/toonflow/trumanScene";
@@ -22,12 +13,11 @@ import {
 } from "../../../../vendor/toonflow/trumanHost";
 import { getScript, scriptKey, type ScriptSeed } from "../creative/api";
 import {
-  analyzeScript,
   analyzeWithRules,
   scriptText,
   type ScriptAnalysis,
 } from "../creative/scriptAnalysis";
-import { TextModelSelect } from "../creative/TextModelSelect";
+import { ScriptAnalysisControls } from "../creative/ScriptAnalysisControls";
 import { createPrevis, type PrevisScene } from "./api";
 import "../creative/creative.css";
 import "./script-previs-draft.css";
@@ -72,14 +62,12 @@ export default function ScriptPrevisDraft({
   onCancel: () => void;
   onBusy: (busy: boolean) => void;
 }) {
-  const canUseModels = useAccountPermission("models.use");
   const [mode, setMode] = useState<"script" | "paste">(
     seed ? "script" : "paste",
   );
   const [chosen, setChosen] = useState(seed?.scene.id ?? "");
   const [paste, setPaste] = useState("");
   const [title, setTitle] = useState(seed?.scene.title ?? "");
-  const [model, setModel] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<ScriptAnalysis>();
@@ -95,7 +83,6 @@ export default function ScriptPrevisDraft({
     characters: string[];
     notice?: string;
   }>();
-  const abort = useRef<AbortController>(null);
   const root = useRef<HTMLDivElement>(null);
   const host = useRef<ReturnType<typeof mountTrumanMap>>(null);
   const previewSnapshot = useRef(preview);
@@ -150,7 +137,6 @@ export default function ScriptPrevisDraft({
 
   useEffect(
     () => () => {
-      abort.current?.abort();
       host.current?.dispose();
     },
     [],
@@ -219,25 +205,15 @@ export default function ScriptPrevisDraft({
     }
   }
 
-  function analyze(useAI: boolean) {
-    void run(async () => {
-      invalidate();
-      const controller = new AbortController();
-      abort.current = controller;
-      const next = useAI
-        ? await analyzeScript(raw.trim(), model, controller.signal)
-        : analyzeWithRules(raw.trim());
-      controller.signal.throwIfAborted();
-      const normalized = useAI ? transcriptFromAnalysis(raw, next) : raw;
-      const choice = scriptSetOptions(normalized).suggested;
-      const preferred =
-        choice || (/咖啡|室内|内景/.test(normalized) ? "conversation" : "");
-      setResult(next);
-      setAnalyzedInput({ raw, source });
-      setTranscript(normalized);
-      setTemplate(preferred);
-      await build(normalized, preferred);
-    });
+  async function previewAnalysis(next: ScriptAnalysis, normalized: string) {
+    const choice = scriptSetOptions(normalized).suggested;
+    const preferred =
+      choice || (/咖啡|室内|内景/.test(normalized) ? "conversation" : "");
+    setResult(next);
+    setAnalyzedInput({ raw, source });
+    setTranscript(normalized);
+    setTemplate(preferred);
+    await build(normalized, preferred);
   }
 
   const currentPreview =
@@ -351,33 +327,37 @@ export default function ScriptPrevisDraft({
             />
           </label>
           <div className="script-previs-analysis">
-            {canUseModels && (
-              <TextModelSelect
-                value={model}
-                onChange={setModel}
-                disabled={busy}
-              />
-            )}
-            {canUseModels && (
+            <ScriptAnalysisControls
+              purpose="previs"
+              project={project}
+              scene={mode === "script" ? chosen : undefined}
+              revision={source?.revision}
+              source={raw.trim()}
+              disabled={busy}
+              onBusy={(active) => {
+                setBusy(active);
+                onBusy(active);
+              }}
+              onBegin={invalidate}
+              onResult={(analysis) =>
+                previewAnalysis(analysis, transcriptFromAnalysis(raw, analysis))
+              }
+            >
               <button
                 type="button"
-                className="creative-primary"
-                disabled={busy || !raw.trim() || !model}
-                onClick={() => analyze(true)}
+                className="creative-quiet"
+                disabled={busy || !raw.trim()}
+                onClick={() =>
+                  void run(async () => {
+                    invalidate();
+                    await previewAnalysis(analyzeWithRules(raw.trim()), raw);
+                  })
+                }
               >
-                <Sparkles size={14} aria-hidden />
-                AI 解析
+                <ScanText size={14} aria-hidden />
+                规则解析
               </button>
-            )}
-            <button
-              type="button"
-              className="creative-quiet"
-              disabled={busy || !raw.trim()}
-              onClick={() => analyze(false)}
-            >
-              <ScanText size={14} aria-hidden />
-              规则解析
-            </button>
+            </ScriptAnalysisControls>
           </div>
         </div>
         <div className="script-previs-preview">
