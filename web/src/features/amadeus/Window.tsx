@@ -40,7 +40,7 @@ function AccountWindow({
       : undefined,
   );
   const controller = useAmadeusController(
-    session,
+    session.me.user.id,
     initialConversation,
     standalone,
   );

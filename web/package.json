@@ -9,6 +9,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@fpl/account-client": "file:../.runtime/core-source/packages/js/sdk/account-client",
     "@fpl/account-ui": "file:../.runtime/core-source/packages/js/design/account-ui",
     "@fpl/assistant-runtime": "file:../.runtime/core-source/packages/js/design/assistant-runtime",
     "@fpl/controls": "file:../.runtime/core-source/packages/js/design/controls",

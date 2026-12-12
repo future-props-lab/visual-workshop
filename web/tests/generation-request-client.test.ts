@@ -2,7 +2,14 @@ import { afterEach, expect, it, vi } from "vitest";
 import { createGenerationTask, createGenerationBatch } from "../src/features/visual-workshop/api";
 import { getGenerationRequest } from "../src/features/visual-workshop/generation/generationRequestClient";
 const transport = vi.hoisted(() => ({ request: vi.fn(async () => ({ id: "accepted" })), post: vi.fn(async () => ({data:{id:"accepted"}})) }));
-vi.mock("../src/platform/api/client", () => ({ api: {POST: transport.post}, unwrap: (value: {data:unknown}) => value.data, fetchApiJson: transport.request }));
+vi.mock("../src/platform/api/client", () => ({
+  api: { POST: transport.post },
+  unwrap: (value: { data: unknown }) => value.data,
+  fetchApiJson: transport.request,
+  createUploadTransfer() {
+    throw new Error("Generation request and receipt tests must not initiate uploads");
+  },
+}));
 afterEach(() => vi.clearAllMocks());
 it("preserves task and batch fields with the operation identity", async () => {
   const task = { kind: "image" as const, model_id: "model", prompt: "prompt", seed: null, reference_asset_ids: [], omitted_asset_ids: ["excluded"] };

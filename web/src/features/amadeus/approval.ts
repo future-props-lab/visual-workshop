@@ -1,26 +1,36 @@
 import {
   decideAssistantApproval,
   createAssistantApprovalTransport,
-  type ApprovalOptions,
+  useAssistantActionExecution,
 } from "@fpl/core-ui/assistant-ui";
+import type { ActionLookup, ApprovalDecision } from "@fpl/assistant-runtime";
 import { fetchApiJson, requestApi } from "@platform/api/client";
-import type { AccountSessionContext } from "@features/accounts";
+import type { AmadeusPageBridge } from "./PageContext";
 export { approvalTarget } from "@fpl/core-ui/assistant-ui";
 
-export const approvalTransport = createAssistantApprovalTransport({
+const transport = createAssistantApprovalTransport({
   readJson: fetchApiJson,
   request: requestApi,
 });
 
-type Options = Omit<ApprovalOptions, "owner" | "transport"> & {
-  session: AccountSessionContext;
-};
-
-/** The app supplies its original session transport; Core owns the approval flow. */
-export function decideAmadeusApproval({ session, ...options }: Options) {
-  return decideAssistantApproval({
-    ...options,
-    owner: session.me.user.id,
-    transport: approvalTransport,
-  });
+export function useApproval(owner: string, bridge: AmadeusPageBridge) {
+  const execution = useAssistantActionExecution(owner, transport);
+  return {
+    activeActionRef: execution.activeActionRef,
+    decide: (decision: ApprovalDecision) =>
+      decideAssistantApproval({
+        ...decision,
+        owner,
+        bridge,
+        execution,
+        transport,
+      }),
+    controls: (lookup: ActionLookup) => ({
+      actionExecution: execution.state,
+      cancelApproval: async (actionId: string) => {
+        const scope = lookup(actionId);
+        if (scope) await execution.cancel(scope);
+      },
+    }),
+  };
 }
