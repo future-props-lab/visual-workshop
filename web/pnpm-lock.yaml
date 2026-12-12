@@ -34,6 +34,9 @@ importers:
       '@fpl/navigation':
         specifier: file:../.runtime/core-source/packages/js/design/navigation
         version: file:../.runtime/core-source/packages/js/design/navigation(react@19.3.1)
+      '@fpl/project-library':
+        specifier: file:../.runtime/core-source/packages/js/design/project-library
+        version: file:../.runtime/core-source/packages/js/design/project-library(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)
       '@fpl/transfer':
         specifier: file:../.runtime/core-source/packages/js/sdk/transfer
         version: file:../.runtime/core-source/packages/js/sdk/transfer(react@19.3.1)
@@ -531,6 +534,13 @@ packages:
     resolution: {directory: ../.runtime/core-source/packages/js/design/navigation, type: directory}
     version: 0.1.0
     peerDependencies:
+      react: ^19
+
+  '@fpl/project-library@file:../.runtime/core-source/packages/js/design/project-library':
+    resolution: {directory: ../.runtime/core-source/packages/js/design/project-library, type: directory}
+    version: 0.1.0
+    peerDependencies:
+      '@tanstack/react-query': ^5.83.0
       react: ^19
 
   '@fpl/transfer@file:../.runtime/core-source/packages/js/sdk/transfer':
@@ -2812,6 +2822,11 @@ snapshots:
 
   '@fpl/navigation@file:../.runtime/core-source/packages/js/design/navigation(react@19.3.1)':
     dependencies:
+      react: 19.3.1
+
+  '@fpl/project-library@file:../.runtime/core-source/packages/js/design/project-library(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      '@tanstack/react-query': 5.108.2(@types/react@19.3.0)(react@19.3.1)
       react: 19.3.1
 
   '@fpl/transfer@file:../.runtime/core-source/packages/js/sdk/transfer(react@19.3.1)':

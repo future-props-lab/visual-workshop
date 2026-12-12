@@ -1,7 +1,4 @@
-export {
-  ProjectLibraryCard,
-  type ProjectLibraryItem,
-} from "./ProjectLibraryCard";
+export { ProjectLibraryCard } from "./cards";
 export {
   ProjectEditorDialog,
   type ProjectEditorState,

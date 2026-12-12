@@ -1,4 +1,4 @@
-import type { ApplicationDefinition } from "./catalog";
+import type { ApplicationDefinition } from "./definitions";
 import type { LucideIcon } from "lucide-react";
 
 export type ApplicationRouteMatch = {
@@ -10,18 +10,7 @@ export type ApplicationRouteMatch = {
 export type ApplicationModule = {
   definition: ApplicationDefinition;
   supportsProjects: boolean;
-  shell:
-    | "spreadsheet-workshop"
-    | "agent-workbench"
-    | "visual-workshop"
-    | "galgame-workshop"
-    | "video-editor"
-    | "motion-compositor"
-    | "thought-workshop"
-    | "presentation-workshop"
-    | "audio-annotation"
-    | "director-desk"
-    | "interview-assistant";
+  shell: ApplicationDefinition["id"];
   shellConfig: {
     className?: string;
     brandClassName?: string;

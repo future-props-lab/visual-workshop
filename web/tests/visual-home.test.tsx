@@ -16,7 +16,7 @@ vi.mock("../src/features/visual-workshop/api", () => ({
   createVisualWorkshopProject: api.create,
   patchVisualWorkshopProject: api.patch,
 }));
-vi.mock("../src/shared/ui/project-library/ProjectCoverPreview", () => ({
+vi.mock("../src/shared/ui/project-library/cards", () => ({
   ProjectCoverPreview: () => <span data-preview-owner={useAccountId()} />,
 }));
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });

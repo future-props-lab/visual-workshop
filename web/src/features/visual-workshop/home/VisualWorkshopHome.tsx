@@ -23,7 +23,7 @@ import {
 } from "../api";
 import { visualWorkshopPath } from "../paths";
 import { visualWorkshopQueryKeys } from "../queryKeys";
-import { ProjectCoverPreview } from "@shared/ui/project-library/ProjectCoverPreview";
+import { ProjectCoverPreview } from "@shared/ui/project-library/cards";
 import {
   prependProject,
   upsertProject,
