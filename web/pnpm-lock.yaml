@@ -4,6 +4,8 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+pnpmfileChecksum: sha256-vnizn38ahffBZP2gYEDLNjD2BdstGo+p7oN2XaBToyQ=
+
 importers:
 
   .:
@@ -23,6 +25,9 @@ importers:
       '@fpl/http-errors':
         specifier: file:../.runtime/core-source/packages/js/sdk/http-errors
         version: file:../.runtime/core-source/packages/js/sdk/http-errors
+      '@fpl/live2d-pose':
+        specifier: file:../.runtime/core-source/packages/js/design/live2d-pose
+        version: file:../.runtime/core-source/packages/js/design/live2d-pose
       '@fpl/navigation':
         specifier: file:../.runtime/core-source/packages/js/design/navigation
         version: file:../.runtime/core-source/packages/js/design/navigation(react@19.3.1)
@@ -455,6 +460,7 @@ packages:
 
   '@fpl/account-ui@file:../.runtime/core-source/packages/js/design/account-ui':
     resolution: {directory: ../.runtime/core-source/packages/js/design/account-ui, type: directory}
+    version: 0.1.0
     peerDependencies:
       '@fpl/controls': ^0.1.0
       '@fpl/http-errors': ^0.1.0
@@ -465,6 +471,7 @@ packages:
 
   '@fpl/assistant-runtime@file:../.runtime/core-source/packages/js/design/assistant-runtime':
     resolution: {directory: ../.runtime/core-source/packages/js/design/assistant-runtime, type: directory}
+    version: 0.1.0
     peerDependencies:
       '@fpl/core-ui': ^0.1.0
       '@fpl/navigation': ^0.1.0
@@ -484,6 +491,7 @@ packages:
 
   '@fpl/controls@file:../.runtime/core-source/packages/js/design/controls':
     resolution: {directory: ../.runtime/core-source/packages/js/design/controls, type: directory}
+    version: 0.1.0
     peerDependencies:
       '@radix-ui/react-tooltip': ^1.2.16
       lucide-react: ^1.28.0
@@ -492,6 +500,7 @@ packages:
 
   '@fpl/core-ui@file:../.runtime/core-source/packages/js/core-ui':
     resolution: {directory: ../.runtime/core-source/packages/js/core-ui, type: directory}
+    version: 0.1.0
     peerDependencies:
       '@fpl/navigation': ^0.1.0
       '@tanstack/react-query': ^5
@@ -500,9 +509,15 @@ packages:
 
   '@fpl/http-errors@file:../.runtime/core-source/packages/js/sdk/http-errors':
     resolution: {directory: ../.runtime/core-source/packages/js/sdk/http-errors, type: directory}
+    version: 0.1.0
+
+  '@fpl/live2d-pose@file:../.runtime/core-source/packages/js/design/live2d-pose':
+    resolution: {directory: ../.runtime/core-source/packages/js/design/live2d-pose, type: directory}
+    version: 0.1.0
 
   '@fpl/navigation@file:../.runtime/core-source/packages/js/design/navigation':
     resolution: {directory: ../.runtime/core-source/packages/js/design/navigation, type: directory}
+    version: 0.1.0
     peerDependencies:
       react: ^19
 
@@ -1488,6 +1503,7 @@ packages:
 
   '@vue-flow/core@1.48.2':
     resolution: {integrity: sha512-raxhgKWE+G/mcEvXJjGFUDYW9rAI3GOtiHR3ZkNpwBWuIaCC1EYiBmKGwJOoNzVFgwO7COgErnK7i08i287AFA==}
+    deprecated: This package moved to a new home. Please use @xyflow/vue from now on https://vueflow.dev/learn/troubleshooting/migrate-to-v2
     peerDependencies:
       vue: ^3.3.0
 
@@ -2766,6 +2782,8 @@ snapshots:
       react-dom: 19.3.1(react@19.3.1)
 
   '@fpl/http-errors@file:../.runtime/core-source/packages/js/sdk/http-errors': {}
+
+  '@fpl/live2d-pose@file:../.runtime/core-source/packages/js/design/live2d-pose': {}
 
   '@fpl/navigation@file:../.runtime/core-source/packages/js/design/navigation(react@19.3.1)':
     dependencies:

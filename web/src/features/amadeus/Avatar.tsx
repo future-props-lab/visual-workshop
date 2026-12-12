@@ -8,10 +8,14 @@ import {
   AMADEUS_STAGE_POSTER_URL,
 } from "@shared/live2d/bundled";
 import { renderStaticPose } from "@shared/live2d/fallback";
-import { idlePose } from "@shared/live2d/idle";
 import { createPoseMeshes } from "@shared/live2d/mesh";
-import { evaluate, parameterValues } from "@shared/live2d/pose";
-import type { Camera, CharacterDocument } from "@shared/live2d/types";
+import {
+  blendParameters,
+  evaluate,
+  motionPose,
+  parameterValues,
+  viewCamera,
+} from "@fpl/live2d-pose";
 import { boundPose, loadCharacterModel } from "./avatarModel";
 import { avatarStateLabels, type AvatarState } from "./protocol";
 
@@ -21,57 +25,6 @@ type Playback = {
   transition: number;
   from: Record<string, number> | null;
 };
-
-function viewCamera(
-  model: CharacterDocument,
-  name: "avatar" | "stage",
-  width: number,
-  height: number,
-): Camera {
-  const camera = model.cameras?.[name] ?? {
-    x: 0,
-    y: 0,
-    width: model.width,
-    height: model.height,
-  };
-  if (name === "avatar") return camera;
-  const ratio = width / height;
-  if (ratio < camera.width / camera.height) {
-    const cropWidth = camera.height * ratio;
-    return {
-      ...camera,
-      x: camera.x + (camera.width - cropWidth) / 2,
-      width: cropWidth,
-    };
-  }
-  const cropHeight = camera.width / ratio;
-  return {
-    ...camera,
-    y: camera.y + camera.height - cropHeight,
-    height: cropHeight,
-  };
-}
-
-function statePose(
-  model: CharacterDocument,
-  state: AvatarState,
-  elapsedMs: number,
-  still: boolean,
-) {
-  const { motion, expressionId } = boundPose(model, state);
-  const once = model.stateBindings[state]?.playback === "onceHold";
-  const frame = still
-    ? once
-      ? motion.duration
-      : 0
-    : once
-      ? Math.min(motion.duration, (elapsedMs * motion.fps) / 1000)
-      : ((elapsedMs * motion.fps) / 1000) % motion.loopEnd;
-  const base = parameterValues(model, frame, motion.id, expressionId);
-  return still
-    ? { values: base, rotations: {} as Record<string, number> }
-    : idlePose(model, base, performance.now(), motion.id, expressionId);
-}
 
 export function AmadeusAvatar({
   state,
@@ -121,14 +74,9 @@ export function AmadeusAvatar({
     let current = true;
     void loadCharacterModel(sourceUrl)
       .then(async ({ document: model, urls }) => {
-        const { motion, expressionId } = boundPose(model, state);
-        const frame =
-          model.stateBindings[state]?.playback === "onceHold"
-            ? motion.duration
-            : 0;
         const pose = evaluate(
           model,
-          parameterValues(model, frame, motion.id, expressionId),
+          motionPose(model, boundPose(model, state), 0).values,
         );
         const width = camera === "avatar" ? 256 : 360;
         const height = camera === "avatar" ? 256 : 720;
@@ -180,7 +128,7 @@ export function AmadeusAvatar({
       if (!bundledPortrait || fallbackState !== "idle") {
         const fallbackWidth = camera === "avatar" ? 256 : 360;
         const fallbackHeight = camera === "avatar" ? 256 : 720;
-        const stillPose = statePose(model, fallbackState, 0, true);
+        const stillPose = motionPose(model, boundPose(model, fallbackState), 0);
         const stillImage = await renderStaticPose(
           evaluate(model, stillPose.values).parts,
           urls,
@@ -252,17 +200,17 @@ export function AmadeusAvatar({
         const current = playback.current;
         current.elapsed += delta;
         current.transition += delta;
-        const target = statePose(model, current.state, current.elapsed, false);
-        const blend = Math.min(1, current.transition / 180);
-        const values =
-          current.from && blend < 1
-            ? Object.fromEntries(
-                Object.entries(target.values).map(([key, value]) => [
-                  key,
-                  (current.from?.[key] ?? value) * (1 - blend) + value * blend,
-                ]),
-              )
-            : target.values;
+        const target = motionPose(
+          model,
+          boundPose(model, current.state),
+          current.elapsed,
+          performance.now(),
+        );
+        const values = blendParameters(
+          current.from,
+          target.values,
+          current.transition / 180,
+        );
         lastValues.current = values;
         scene.update(evaluate(model, values, target.rotations).parts);
         application.render();

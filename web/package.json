@@ -12,6 +12,7 @@
     "@fpl/account-ui": "file:../.runtime/core-source/packages/js/design/account-ui",
     "@fpl/assistant-runtime": "file:../.runtime/core-source/packages/js/design/assistant-runtime",
     "@fpl/controls": "file:../.runtime/core-source/packages/js/design/controls",
+    "@fpl/live2d-pose": "file:../.runtime/core-source/packages/js/design/live2d-pose",
     "@fpl/navigation": "file:../.runtime/core-source/packages/js/design/navigation",
     "@gltf-transform/core": "^4.5.1",
     "@gltf-transform/extensions": "^4.5.1",

@@ -1,5 +1,4 @@
-import type { PosedPart } from "./pose";
-import type { Camera } from "./types";
+import type { Camera, PosedPart } from "@fpl/live2d-pose";
 
 function affine(source: number[][], target: number[][]) {
   const [[x1, y1], [x2, y2], [x3, y3]] = source;

@@ -5,7 +5,7 @@ import {
   MeshGeometry,
   type Texture,
 } from "pixi.js";
-import type { PosedPart } from "./pose";
+import type { PosedPart } from "@fpl/live2d-pose";
 
 function positions(part: PosedPart): Float32Array {
   return new Float32Array(

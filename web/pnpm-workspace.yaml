@@ -1,4 +1,5 @@
 packages: []
+pnpmfile: ../.runtime/core-source/packages/js/pnpmfile.cjs
 allowBuilds:
   esbuild@0.28.2: true
   "vue-demi@0.14.10": true
