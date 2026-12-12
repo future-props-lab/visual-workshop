@@ -1,8 +1,8 @@
 import { useMemo, useState, type CSSProperties } from "react";
 import { Images, TextAlignStart, ChevronDown } from "lucide-react";
 import { PromptVersionControls } from "./PromptVersionControls";
-import { useQueries, useQuery } from "@tanstack/react-query";
-import { getFiles } from "@features/files";
+import { useQueries } from "@tanstack/react-query";
+import { useProjectFileIndex } from "@features/files";
 import { ImagePreview } from "@shared/ui/ImagePreview";
 import { getNodeOutput } from "../api";
 import type { CanvasReferenceContext } from "./generationDrawerTypes";
@@ -72,7 +72,7 @@ export function InputReferenceDiff({ versions, current, context, projectId }: {
     before: visibleRows.filter(row => row.before).sort((a, b) => a.before!.position - b.before!.position),
     after: visibleRows.filter(row => row.after).sort((a, b) => a.after!.position - b.after!.position),
   };
-  const files = useQuery({ queryKey: ["input-diff-files", projectId], queryFn: () => getFiles({ projectId, includeReferences: true }), staleTime: 30000 });
+  const files = useProjectFileIndex(projectId, { staleTime: 30000, enabled: rows.length > 0 });
   const entries = rows.flatMap(row => [row.before, row.after]).filter((item): item is ReferenceEntry => Boolean(item));
   const linked = entries.filter(item => item.sourceId);
   const outputs = useQueries({ queries: linked.map(item => {
@@ -88,8 +88,8 @@ export function InputReferenceDiff({ versions, current, context, projectId }: {
     const index = linked.indexOf(entry);
     const output = index >= 0 ? outputs[index] : undefined;
     const id = entry.assetId ?? output?.data?.asset_id ?? (!entry.outputId && source?.kind !== "text" ? source?.asset_id : undefined);
-    const file = files.data?.items.find(item => item.id === id);
-    const title = entry.label || source?.title || file?.display_name || (files.isPending || output?.isPending ? "素材读取中…" : "原引用不可用");
+    const file = id ? files.byId.get(id) : undefined;
+    const title = entry.label || source?.title || file?.display_name || (files.loading || output?.isPending ? "素材读取中…" : files.failed ? "素材读取失败" : "原引用不可用");
     return <span className={`input-diff-reference ${moved ? "moved" : changed ? side : ""}`}>
       {changed && <b className="input-diff-sign" aria-label={moved ? "引用位置变化" : side === "before" ? "替换前" : "替换后"}>{moved ? "↔" : side === "before" ? "−" : "+"}</b>}
       {id && (file?.media_kind === "image" || file?.media_kind === "video" || entry.kind === "image")

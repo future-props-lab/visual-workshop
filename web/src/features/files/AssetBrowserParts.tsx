@@ -12,31 +12,10 @@ import {
   Video,
 } from "lucide-react";
 import { type SelectOption } from "@fpl/controls";
-import type {
-  ManagedFile,
-  ManagedFolder,
-  MediaKind,
-} from "@features/files/api";
+import type { ManagedFile, MediaKind } from "@features/files/api";
 
-export type AssetViewMode = "grid" | "list";
-export type UploadStatus = "queued" | "uploading" | "success" | "error";
-export type UploadItem = {
-  id: string;
-  name: string;
-  status: UploadStatus;
-  error?: string;
-};
-export type FileEditor =
-  | { kind: "create-folder"; name: string }
-  | { kind: "rename-folder"; folder: ManagedFolder; name: string }
-  | { kind: "rename-file"; file: ManagedFile; name: string }
-  | { kind: "move-folder"; folder: ManagedFolder; target: string }
-  | { kind: "move-file"; file: ManagedFile; target: string }
-  | { kind: "delete-folder"; folder: ManagedFolder }
-  | { kind: "delete-file"; file: ManagedFile }
-  | null;
+import type { UploadStatus } from "./useAssetBrowserController";
 
-export const VIEW_KEY = "fpl_file_browser_view";
 export const ACCEPT =
   ".svg,.jpg,.jpeg,.png,.webp,.gif,.avif,.mp4,.webm,.mov,.mp3,.wav,.m4a,.ogg,.pdf,.txt,.md,.json,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.zip";
 export const KIND_OPTIONS: SelectOption[] = [
@@ -88,13 +67,6 @@ export function extensionLabel(file: ManagedFile) {
     ? extension.toUpperCase()
     : kindLabel(file.media_kind);
 }
-
-export {
-  originalExtension,
-  stripOriginalExtension,
-  fileDisplayName,
-  fileDownloadName,
-} from "./fileNames";
 
 export function FileKindIcon({ kind }: { kind: MediaKind }) {
   const Icon =

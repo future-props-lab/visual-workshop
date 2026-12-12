@@ -1,3 +1,4 @@
+import { projectFileTarget } from "@platform/api/projectFileTarget";
 import { getMe } from "@features/accounts/api";
 import { ProjectUploadRecovery, type ProjectUploadReceipt } from "./projectUploadRecovery";
 import type { TransferOptions } from "@fpl/transfer";
@@ -29,9 +30,10 @@ export async function getFilePreview(assetId: string, signal?: AbortSignal) {
   );
 }
 
-export async function getFolders(projectId?: string) {
+export async function getFolders(projectId?: string, signal?: AbortSignal) {
   return unwrap(
     await api.GET("/v1/file-folders", {
+      signal,
       params: { query: { project_id: projectId } },
     }),
   );
@@ -81,16 +83,19 @@ export async function deleteFolder(folder: ManagedFolder) {
   );
 }
 
-export async function getFiles(options: {
+export type FileListOptions = {
   projectId?: string;
   folderId?: string;
   query?: string;
   mediaKind?: MediaKind;
   sort?: "updated" | "name";
   includeReferences?: boolean;
-}) {
+};
+
+export async function getFiles(options: FileListOptions, signal?: AbortSignal) {
   return unwrap(
     await api.GET("/v1/files", {
+      signal,
       params: {
         query: {
           project_id: options.projectId,
@@ -156,7 +161,16 @@ export async function uploadManagedFile(
   });
 }
 
+const referenceRoute = "/v1/visual-workshop/projects/{project_id}/asset-references/{reference_id}";
+
+function writeTarget(file: ManagedFile, projectId: string) {
+  const target = projectFileTarget(file, projectId);
+  if (!target) throw Error("文件或引用信息已变化，请刷新后重试。");
+  return target;
+}
+
 export async function patchManagedFile(
+  projectId: string,
   file: ManagedFile,
   changes: {
     display_name?: string;
@@ -164,63 +178,23 @@ export async function patchManagedFile(
     move_to_root?: boolean;
   },
 ) {
-  if (file.is_reference && file.project_id && file.reference_id) {
-    return unwrap(
-      await api.PATCH(
-        "/v1/visual-workshop/projects/{project_id}/asset-references/{reference_id}",
-        {
-          params: {
-            path: {
-              project_id: file.project_id,
-              reference_id: file.reference_id,
-            },
-          },
-          body: {
-            ...changes,
-            move_to_root: changes.move_to_root ?? false,
-            expected_revision: file.revision,
-          },
-        },
-      ),
-    );
-  }
-  return unwrap(
-    await api.PATCH("/v1/files/{asset_id}", {
-      params: { path: { asset_id: file.id } },
-      body: {
-        ...changes,
-        move_to_root: changes.move_to_root ?? false,
-        expected_revision: file.revision,
-      },
-    }),
-  );
+  const path = writeTarget(file, projectId);
+  const body = {
+    ...changes,
+    move_to_root: changes.move_to_root ?? false,
+    expected_revision: file.revision,
+  };
+  if ("reference_id" in path)
+    return unwrap(await api.PATCH(referenceRoute, { params: { path }, body }));
+  return unwrap(await api.PATCH("/v1/files/{asset_id}", { params: { path }, body }));
 }
 
-export async function deleteManagedFile(file: ManagedFile) {
-  if (file.is_reference && file.project_id && file.reference_id) {
-    return unwrap(
-      await api.DELETE(
-        "/v1/visual-workshop/projects/{project_id}/asset-references/{reference_id}",
-        {
-          params: {
-            path: {
-              project_id: file.project_id,
-              reference_id: file.reference_id,
-            },
-            query: { expected_revision: file.revision },
-          },
-        },
-      ),
-    );
-  }
-  return unwrap(
-    await api.DELETE("/v1/files/{asset_id}", {
-      params: {
-        path: { asset_id: file.id },
-        query: { expected_revision: file.revision },
-      },
-    }),
-  );
+export async function deleteManagedFile(projectId: string, file: ManagedFile) {
+  const path = writeTarget(file, projectId);
+  const query = { expected_revision: file.revision };
+  if ("reference_id" in path)
+    return unwrap(await api.DELETE(referenceRoute, { params: { path, query } }));
+  return unwrap(await api.DELETE("/v1/files/{asset_id}", { params: { path, query } }));
 }
 
 export type AssetImport =

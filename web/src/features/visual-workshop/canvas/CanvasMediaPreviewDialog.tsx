@@ -26,11 +26,9 @@ import {
   Video,
   X,
 } from "lucide-react";
-import { useInfiniteQuery, useQueries, useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import {
-  fileQueryKeys,
-  getFiles,
-  getFolders,
+  useProjectFileIndex,
   type ManagedFile,
 } from "@features/files";
 import {
@@ -165,38 +163,6 @@ function taskParameters(task?: GenerationTask) {
   return entries.filter((entry): entry is [string, string | number] =>
     ["string", "number"].includes(typeof entry[1]),
   );
-}
-
-function useProjectFiles(projectId: string) {
-  const folders = useQuery({
-    queryKey: fileQueryKeys.folders(projectId),
-    queryFn: () => getFolders(projectId),
-  });
-  const folderIds = useMemo(
-    () => [
-      undefined,
-      ...(folders.data?.items.map((folder) => folder.id) ?? []),
-    ],
-    [folders.data?.items],
-  );
-  const files = useQueries({
-    queries: folderIds.map((folderId) => ({
-      queryKey: fileQueryKeys.list({
-        projectId,
-        folderId,
-        includeReferences: true,
-      }),
-      queryFn: () => getFiles({ projectId, folderId, includeReferences: true }),
-      enabled: !folders.isLoading,
-    })),
-  });
-  return useMemo(() => {
-    const result = new Map<string, ManagedFile>();
-    files.forEach((query) =>
-      query.data?.items.forEach((file) => result.set(file.id, file)),
-    );
-    return result;
-  }, [files]);
 }
 
 function AssetPreview({
@@ -370,7 +336,7 @@ export function CanvasMediaPreviewDialog({
   const [selectedKey, setSelectedKey] = useState("current");
   const [metrics, setMetrics] = useState<MediaMetrics>({});
   const [copied, setCopied] = useState(false);
-  const files = useProjectFiles(projectId);
+  const { byId: files } = useProjectFileIndex(projectId);
   const history = useInfiniteQuery({
     queryKey: visualWorkshopQueryKeys.generationTaskHistory(projectId, node.id),
     initialPageParam: 1,

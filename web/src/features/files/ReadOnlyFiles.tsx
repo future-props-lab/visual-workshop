@@ -3,9 +3,9 @@ import { useQuery } from "@tanstack/react-query";
 import { ReadOnlyPage } from "@shared/ui/ReadOnlyPage";
 import { FileThumbnail } from "./FileThumbnail";
 import { FilePreviewDialog } from "./FilePreviewDialog";
-import { getFiles, getFolders, type ManagedFile, type MediaKind } from "./api";
+import type { ManagedFile, MediaKind } from "./api";
 import { CustomSelect } from "@fpl/controls";
-import { fileQueryKeys } from "./queryKeys";
+import { fileQueries } from "./fileQueries";
 export function ReadOnlyFiles({ projectId }: { projectId: string }) {
   const [mediaKind, setMediaKind] = useState<MediaKind>();
   const [folderId, setFolderId] = useState<string>();
@@ -18,14 +18,8 @@ export function ReadOnlyFiles({ projectId }: { projectId: string }) {
     mediaKind,
     includeReferences: true,
   };
-  const files = useQuery({
-    queryKey: fileQueryKeys.list(options),
-    queryFn: () => getFiles(options),
-  });
-  const folders = useQuery({
-    queryKey: fileQueryKeys.folders(projectId),
-    queryFn: () => getFolders(projectId),
-  });
+  const files = useQuery(fileQueries.list(options));
+  const folders = useQuery(fileQueries.folders(projectId));
   return (
     <ReadOnlyPage
       loading={files.isPending}

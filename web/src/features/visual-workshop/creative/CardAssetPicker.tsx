@@ -2,9 +2,7 @@ import { useMemo, useState } from "react";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { apiErrorMessage } from "@platform/api/errors";
 import {
-  fileQueryKeys,
-  getFiles,
-  getFolders,
+  fileQueries,
   pathToFolder,
   type ManagedFile,
 } from "@features/files";
@@ -36,10 +34,7 @@ export function CardAssetPicker({
 }) {
   const [source, setSource] = useState(project ?? "");
   const projectId = source || undefined;
-  const folders = useQuery({
-    queryKey: fileQueryKeys.folders(projectId),
-    queryFn: () => getFolders(projectId),
-  });
+  const folders = useQuery(fileQueries.folders(projectId));
   const listedFolders = folders.data?.items;
   const includeReferences = kind !== "model" && !!projectId;
   const mediaKind = kind === "model" ? "document" : kind;
@@ -47,18 +42,9 @@ export function CardAssetPicker({
     queries: [
       undefined,
       ...(listedFolders?.map((folder) => folder.id) ?? []),
-    ].map((folderId) => {
-      const options = {
-        projectId,
-        folderId,
-        mediaKind,
-        includeReferences,
-      } as const;
-      return {
-        queryKey: fileQueryKeys.list(options),
-        queryFn: () => getFiles(options),
-      };
-    }),
+    ].map((folderId) =>
+      fileQueries.list({ projectId, folderId, mediaKind, includeReferences }),
+    ),
     combine: (queries) => ({
       assets: queries.flatMap((query) => query.data?.items ?? []),
       pending: queries.some((query) => query.isPending),

@@ -1,14 +1,6 @@
-import { folderOptionLabel, isFolderWithin, pathToFolder } from "./folderPaths";
+import { pathToFolder } from "./folderPaths";
 import { useTransferProgress } from "@fpl/transfer/react";
-import {
-  type FormEvent,
-  useEffect,
-  useLayoutEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   useMutation,
   useQueries,
@@ -16,29 +8,26 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { fetchApiBlob } from "@platform/api/client";
-import { type SelectOption } from "@fpl/controls";
+import type { FileEditor } from "./fileEditor";
+import { fileDownloadName } from "./fileNames";
 import {
-  createFolder,
-  deleteFolder,
-  deleteManagedFile,
-  getFiles,
-  getFolders,
-  patchFolder,
-  patchManagedFile,
   uploadManagedFile,
   type ManagedFile,
   type MediaKind,
 } from "@features/files/api";
-import {
-  type AssetViewMode,
-  type FileEditor,
-  type UploadItem,
-  VIEW_KEY,
-  fileDownloadName,
-  stripOriginalExtension,
-} from "@features/files/AssetBrowserParts";
 import { useProjectAssetImport } from "./useAssetImports";
-import { fileQueryKeys, invalidateFileScope } from "@features/files/queryKeys";
+import { fileQueries } from "./fileQueries";
+import { invalidateFileScope } from "@features/files/queryKeys";
+
+const VIEW_KEY = "fpl_file_browser_view";
+type AssetViewMode = "grid" | "list";
+export type UploadStatus = "queued" | "uploading" | "success" | "error";
+export type UploadItem = {
+  id: string;
+  name: string;
+  status: UploadStatus;
+  error?: string;
+};
 
 export type AssetBrowserProps = {
   projectId: string;
@@ -70,7 +59,6 @@ export function useAssetBrowserController({
   const client = useQueryClient();
   const imports = useProjectAssetImport(projectId);
   const fileInput = useRef<HTMLInputElement>(null);
-  const dialogTitleId = useId();
   const [folderId, setFolderId] = useState<string>();
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<"all" | MediaKind>("all");
@@ -82,7 +70,7 @@ export function useAssetBrowserController({
   const [uploads, setUploads] = useState<UploadItem[]>([]);
   const [openMenu, setOpenMenu] = useState<string>();
   const [previewFile, setPreviewFile] = useState<ManagedFile>();
-  const [editor, setEditor] = useState<FileEditor>(null);
+  const [editor, setEditor] = useState<FileEditor | null>(null);
   const [editorError, setEditorError] = useState("");
   const showImport = importSource === "cross-project";
   const canManage = !showImport;
@@ -92,39 +80,24 @@ export function useAssetBrowserController({
     browseAllCross ||
     sourceProjects.some((p) => p.id === browseProjectId);
   const sourceProjectId = showImport ? browseProjectId : projectId;
-  const includeReferences = canManage;
-  const mediaKindFilter = kind === "all" ? undefined : kind;
+  const filter = { query, mediaKind: kind === "all" ? undefined : kind, sort };
   const foldersQuery = useQuery({
-    queryKey: fileQueryKeys.folders(sourceProjectId),
-    queryFn: () => getFolders(sourceProjectId),
+    ...fileQueries.folders(sourceProjectId),
     enabled: sourceReady && !browseAllCross,
   });
   const filesQuery = useQuery({
-    queryKey: fileQueryKeys.list({
+    ...fileQueries.list({
+      ...filter,
       projectId: sourceProjectId,
       folderId,
-      query,
-      mediaKind: mediaKindFilter,
-      sort,
-      includeReferences,
+      includeReferences: canManage,
     }),
-    queryFn: () =>
-      getFiles({
-        projectId: sourceProjectId,
-        folderId,
-        query,
-        mediaKind: mediaKindFilter,
-        sort,
-        includeReferences,
-      }),
     enabled: sourceReady && !browseAllCross,
   });
   const crossFolderQueries = useQueries({
-    queries: sourceProjects.map((project) => ({
-      queryKey: fileQueryKeys.folders(project.id),
-      queryFn: () => getFolders(project.id),
-      enabled: browseAllCross && sourceReady,
-    })),
+    queries: browseAllCross
+      ? sourceProjects.map((project) => fileQueries.folders(project.id))
+      : [],
   });
   const crossFolderScopes = useMemo(() => {
     if (!browseAllCross || !sourceReady) return [];
@@ -141,31 +114,15 @@ export function useAssetBrowserController({
     });
   }, [browseAllCross, crossFolderQueries, sourceProjects, sourceReady]);
   const crossFileQueries = useQueries({
-    queries: crossFolderScopes.map((scope) => ({
-      queryKey: fileQueryKeys.list({
-        projectId: scope.projectId,
-        folderId: scope.folderId,
-        query,
-        mediaKind: mediaKindFilter,
-        sort,
-        includeReferences: false,
-      }),
-      queryFn: () =>
-        getFiles({
-          projectId: scope.projectId,
-          folderId: scope.folderId,
-          query,
-          mediaKind: mediaKindFilter,
-          sort,
-          includeReferences: false,
-        }),
-      enabled: browseAllCross && sourceReady,
-    })),
+    queries: crossFolderScopes.map((scope) =>
+      fileQueries.list({ ...filter, ...scope, includeReferences: false }),
+    ),
   });
   const refresh = () => {
     if (active.current && canManage)
       void invalidateFileScope(client, projectId, { folders: true });
   };
+  const submitting = useRef(false);
   const act = useMutation({
     mutationFn: async (operation: () => Promise<unknown>) =>
       active.current ? operation() : undefined,
@@ -177,22 +134,23 @@ export function useAssetBrowserController({
       setOpenMenu(undefined);
       refresh();
     },
+    onSettled: () => {
+      submitting.current = false;
+    },
     onError: (error) => {
+      if (!active.current) return;
       const message = error instanceof Error ? error.message : "操作失败";
       setEditorError(message);
       setNotice(message);
     },
   });
-  const importing = useRef(false);
+  const submit = (operation: () => Promise<unknown>) => {
+    if (!active.current || submitting.current || act.isPending) return;
+    submitting.current = true;
+    act.mutate(operation);
+  };
   const importFileToProject = (file: ManagedFile) => {
-    if (
-      !active.current ||
-      !showImport ||
-      !sourceReady ||
-      importing.current ||
-      act.isPending
-    )
-      return;
+    if (!showImport || !sourceReady) return;
     const sourceId = browseProjectId || file.project_id;
     if (
       !sourceId ||
@@ -203,24 +161,19 @@ export function useAssetBrowserController({
       setNotice("来源项目已变化，请重新选择文件。");
       return;
     }
-    importing.current = true;
-    act.mutate(async () => {
-      try {
-        await imports.run(
-          {
-            sourceScope: "project",
-            sourceProjectId: sourceId,
-            assetIds: [file.id],
-          },
-          async (_, signal) => {
-            await invalidateFileScope(client, projectId);
-            if (!signal.aborted && active.current) onImported?.();
-          },
-        );
-      } finally {
-        importing.current = false;
-      }
-    });
+    submit(() =>
+      imports.run(
+        {
+          sourceScope: "project",
+          sourceProjectId: sourceId,
+          assetIds: [file.id],
+        },
+        async (_, signal) => {
+          await invalidateFileScope(client, projectId);
+          if (!signal.aborted && active.current) onImported?.();
+        },
+      ),
+    );
   };
   const upload = useMutation({
     retry: false,
@@ -334,99 +287,20 @@ export function useAssetBrowserController({
   const completedUploads = uploads.filter(
     (item) => item.status === "success" || item.status === "error",
   ).length;
-  const moveTargetOptions = useMemo<SelectOption[]>(() => {
-    if (!editor || !editor.kind.startsWith("move-")) return [];
-    const available =
-      editor.kind === "move-folder"
-        ? folders.filter(
-            (folder) => !isFolderWithin(folder, editor.folder.id, folders),
-          )
-        : folders;
-    return [
-      { value: "root", label: "根目录" },
-      ...available.map((folder) => ({
-        value: folder.id,
-        label: folderOptionLabel(folder, folders),
-      })),
-    ];
-  }, [editor, folders]);
-
   useEffect(() => {
     window.localStorage.setItem(VIEW_KEY, view);
   }, [view]);
 
-  const openEditor = (next: Exclude<FileEditor, null>) => {
+  const openEditor = (next: FileEditor) => {
+    if (!canManage || submitting.current) return;
     setOpenMenu(undefined);
     setEditorError("");
     setEditor(next);
   };
   const closeEditor = () => {
-    if (act.isPending) return;
+    if (submitting.current || act.isPending) return;
     setEditor(null);
     setEditorError("");
-  };
-  const updateEditorName = (name: string) => {
-    setEditor((current) => {
-      if (
-        !current ||
-        !["create-folder", "rename-folder", "rename-file"].includes(
-          current.kind,
-        )
-      )
-        return current;
-      return { ...current, name };
-    });
-  };
-  const updateEditorTarget = (target: string) => {
-    setEditor((current) => {
-      if (
-        !current ||
-        (current.kind !== "move-folder" && current.kind !== "move-file")
-      )
-        return current;
-      return { ...current, target };
-    });
-  };
-  const submitEditor = (event?: FormEvent) => {
-    event?.preventDefault();
-    if (!editor || act.isPending) return;
-    if (editor.kind === "create-folder") {
-      const name = editor.name.trim();
-      if (name) act.mutate(() => createFolder(name, sourceProjectId, folderId));
-    } else if (editor.kind === "rename-folder") {
-      const name = editor.name.trim();
-      if (name && name !== editor.folder.name)
-        act.mutate(() => patchFolder(editor.folder, { name }));
-    } else if (editor.kind === "rename-file") {
-      const name = stripOriginalExtension(editor.name, editor.file);
-      if (
-        name &&
-        name !== stripOriginalExtension(editor.file.display_name, editor.file)
-      )
-        act.mutate(() => patchManagedFile(editor.file, { display_name: name }));
-    } else if (editor.kind === "move-folder") {
-      act.mutate(() =>
-        patchFolder(
-          editor.folder,
-          editor.target === "root"
-            ? { move_to_root: true }
-            : { parent_id: editor.target },
-        ),
-      );
-    } else if (editor.kind === "move-file") {
-      act.mutate(() =>
-        patchManagedFile(
-          editor.file,
-          editor.target === "root"
-            ? { move_to_root: true }
-            : { folder_id: editor.target },
-        ),
-      );
-    } else if (editor.kind === "delete-folder") {
-      act.mutate(() => deleteFolder(editor.folder));
-    } else if (editor.kind === "delete-file") {
-      act.mutate(() => deleteManagedFile(editor.file));
-    }
   };
   const uploadFiles = (selectedFiles: FileList | null) => {
     if (
@@ -470,56 +344,10 @@ export function useAssetBrowserController({
   const showContent = hasItems || canManage;
   const noMatches = !hasItems && Boolean(query.trim() || kind !== "all");
 
-  const editorTitle = editor
-    ? {
-        "create-folder": "新建文件夹",
-        "rename-folder": "重命名文件夹",
-        "rename-file": "重命名文件",
-        "move-folder": "移动文件夹",
-        "move-file": "移动文件",
-        "delete-folder": "删除文件夹",
-        "delete-file":
-          editor.kind === "delete-file" && editor.file.is_reference
-            ? "移除文件引用"
-            : "删除文件",
-      }[editor.kind]
-    : "";
-  const editorSubmitLabel = editor
-    ? {
-        "create-folder": "创建文件夹",
-        "rename-folder": "保存名称",
-        "rename-file": "保存名称",
-        "move-folder": "确认移动",
-        "move-file": "确认移动",
-        "delete-folder": "确认删除",
-        "delete-file":
-          editor.kind === "delete-file" && editor.file.is_reference
-            ? "移除引用"
-            : "确认删除",
-      }[editor.kind]
-    : "";
-  const editorSubmitDisabled = (() => {
-    if (!editor) return true;
-    if (editor.kind === "create-folder") return !editor.name.trim();
-    if (editor.kind === "rename-folder")
-      return !editor.name.trim() || editor.name.trim() === editor.folder.name;
-    if (editor.kind === "rename-file")
-      return (
-        !stripOriginalExtension(editor.name, editor.file) ||
-        stripOriginalExtension(editor.name, editor.file) ===
-          stripOriginalExtension(editor.file.display_name, editor.file)
-      );
-    if (editor.kind === "move-folder")
-      return editor.target === (editor.folder.parent_id ?? "root");
-    if (editor.kind === "move-file")
-      return editor.target === (editor.file.folder_id ?? "root");
-    return false;
-  })();
   return {
     transferProgress: activeTransferProgress,
     importFileToProject,
     fileInput,
-    dialogTitleId,
     setFolderId,
     query,
     setQuery,
@@ -529,21 +357,30 @@ export function useAssetBrowserController({
     setSort,
     view,
     notice,
-    setNotice,
+    clearNotice: () => setNotice(""),
     uploads,
-    setUploads,
+    clearUploads: () => setUploads([]),
     openMenu,
     setOpenMenu,
     previewFile,
     setPreviewFile,
-    editor,
-    editorError,
-    foldersLoading,
-    filesLoading,
-    foldersFailed,
-    filesFailed,
-    act,
-    upload,
+    dialog:
+      editor && canManage
+        ? {
+            initial: editor,
+            projectId,
+            folderId,
+            folders,
+            editorError,
+            pending: act.isPending,
+            onClose: closeEditor,
+            onConfirm: submit,
+          }
+        : null,
+    loading: foldersLoading || filesLoading,
+    failed: foldersFailed || filesFailed,
+    pending: act.isPending,
+    uploading: upload.isPending,
     canManage,
     showImport,
     browseAllCross,
@@ -552,19 +389,11 @@ export function useAssetBrowserController({
     childFolders,
     path,
     completedUploads,
-    moveTargetOptions,
     setView,
     openEditor,
-    closeEditor,
-    updateEditorName,
-    updateEditorTarget,
-    submitEditor,
     uploadFiles,
     downloadFile,
     showContent,
     noMatches,
-    editorTitle,
-    editorSubmitLabel,
-    editorSubmitDisabled,
   };
 }

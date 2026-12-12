@@ -1,41 +1,64 @@
 import { LoadingState } from "@shared/ui/LoadingState";
 import { Trash2, X } from "lucide-react";
-import { CustomSelect, type SelectOption } from "@fpl/controls";
-import {
-  type FileEditor,
-  fileDisplayName,
-} from "@features/files/AssetBrowserParts";
-import type { FormEvent, RefObject } from "react";
+import { CustomSelect, useDrawerFocus, type SelectOption } from "@fpl/controls";
+import { useId, useMemo, useState, type FormEvent } from "react";
+import { editorAction, type FileEditor } from "./fileEditor";
+import { fileDisplayName } from "./fileNames";
+import { folderOptionLabel, isFolderWithin } from "./folderPaths";
+import type { ManagedFolder } from "./api";
 
 export function AssetBrowserEditorDialog({
-  dialogRef,
-  dialogTitleId,
-  editor,
-  editorTitle,
+  initial,
+  projectId,
+  folderId,
+  folders,
   editorError,
-  editorSubmitLabel,
-  editorSubmitDisabled,
   pending,
-  moveTargetOptions,
   onClose,
-  onSubmit,
-  onUpdateName,
-  onUpdateTarget,
+  onConfirm,
 }: {
-  dialogRef: RefObject<HTMLDivElement | null>;
-  dialogTitleId: string;
-  editor: Exclude<FileEditor, null>;
-  editorTitle: string;
+  initial: FileEditor;
+  projectId: string;
+  folderId?: string;
+  folders: ManagedFolder[];
   editorError: string;
-  editorSubmitLabel: string;
-  editorSubmitDisabled: boolean;
   pending: boolean;
-  moveTargetOptions: SelectOption[];
   onClose: () => void;
-  onSubmit: (event?: FormEvent) => void;
-  onUpdateName: (name: string) => void;
-  onUpdateTarget: (target: string) => void;
+  onConfirm: (operation: () => Promise<unknown>) => void;
 }) {
+  const [editor, setEditor] = useState(initial);
+  const dialogRef = useDrawerFocus<HTMLDivElement>(onClose, true, false);
+  const dialogTitleId = useId();
+  const moveTargetOptions = useMemo<SelectOption[]>(() => {
+    if (editor.kind !== "move-folder" && editor.kind !== "move-file") return [];
+    const available =
+      editor.kind === "move-folder"
+        ? folders.filter(
+            (folder) => !isFolderWithin(folder, editor.folder.id, folders),
+          )
+        : folders;
+    return [
+      { value: "root", label: "根目录" },
+      ...available.map((folder) => ({
+        value: folder.id,
+        label: folderOptionLabel(folder, folders),
+      })),
+    ];
+  }, [editor, folders]);
+
+  const {
+    title: editorTitle,
+    label: editorSubmitLabel,
+    run,
+  } = editorAction(editor, projectId, folderId);
+  const editorSubmitDisabled =
+    !run ||
+    ("target" in editor &&
+      !moveTargetOptions.some((option) => option.value === editor.target));
+  const onSubmit = (event?: FormEvent) => {
+    event?.preventDefault();
+    if (!pending && !editorSubmitDisabled && run) onConfirm(run);
+  };
   return (
     <div
       className="file-dialog-backdrop"
@@ -78,7 +101,9 @@ export function AssetBrowserEditorDialog({
                 required
                 maxLength={120}
                 value={editor.name}
-                onChange={(event) => onUpdateName(event.target.value)}
+                onChange={(event) =>
+                  setEditor({ ...editor, name: event.target.value })
+                }
                 placeholder="请输入名称"
               />
             </label>
@@ -111,7 +136,7 @@ export function AssetBrowserEditorDialog({
                 value={editor.target}
                 options={moveTargetOptions}
                 disabled={pending}
-                onChange={onUpdateTarget}
+                onChange={(target) => setEditor({ ...editor, target })}
               />
             </label>
             <small>移动后可通过上方路径继续访问该内容。</small>

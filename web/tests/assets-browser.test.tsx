@@ -8,6 +8,8 @@ import { VisualWorkshopAssetsPage } from "@features/visual-workshop/assets/Visua
 
 const io = vi.hoisted(() => ({
   import: vi.fn(),
+  read: vi.fn(),
+  createFolder: vi.fn(),
   upload: vi.fn(),
   projects: vi.fn(),
 }));
@@ -17,23 +19,25 @@ vi.mock("@features/visual-workshop/api", () => ({
 vi.mock("@features/files/FileThumbnail", () => ({ FileThumbnail: () => null }));
 vi.mock("@features/files/api", async (original) => ({
   ...(await original<object>()),
+  createFolder: io.createFolder,
   getFolders: async () => ({ items: [] }),
-  getFiles: async ({ projectId }: { projectId: string }) => ({
-    items:
-      projectId === "source"
-        ? [
-            {
-              id: "photo",
-              project_id: "source",
-              display_name: "summer.png",
-              original_filename: "summer.png",
-              media_kind: "image",
-              byte_size: 3,
-              updated_at: "2025-08-01T00:00:00Z",
-            },
-          ]
-        : [],
-  }),
+  getFiles: async (options: { projectId: string }, signal?: AbortSignal) =>
+    io.read(options, signal) ?? {
+      items:
+        options.projectId === "source"
+          ? [
+              {
+                id: "photo",
+                project_id: "source",
+                display_name: "summer.png",
+                original_filename: "summer.png",
+                media_kind: "image",
+                byte_size: 3,
+                updated_at: "2025-08-01T00:00:00Z",
+              },
+            ]
+          : [],
+    },
   importManagedFiles: io.import,
   uploadManagedFile: io.upload,
 }));
@@ -206,4 +210,93 @@ it("keeps the current page on an invalid receipt and reuses its operation on man
   expect(io.import.mock.calls[0][2].operationId).toEqual(
     io.import.mock.calls[1][2].operationId,
   );
+});
+
+it("retires pending project file requests when the cross-project picker is closed", async () => {
+  let pending: AbortSignal | undefined;
+  io.read.mockImplementation(
+    ({ projectId }: { projectId: string }, signal?: AbortSignal) => {
+      if (projectId !== "source") return;
+      pending = signal;
+      return new Promise((_, reject) =>
+        signal?.addEventListener("abort", () => reject(signal.reason), {
+          once: true,
+        }),
+      );
+    },
+  );
+  render();
+  await click("跨项目");
+  await waitForRender(() =>
+    io.read.mock.calls.some(([options]) => options.projectId === "source"),
+  );
+  expect(pending?.aborted).toBe(false);
+  await click("文件");
+  expect(pending?.aborted).toBe(true);
+  expect(selected()).toBe("文件");
+});
+
+it("submits one folder change per confirmation and allows a retry after a rejected write", async () => {
+  const first = Promise.withResolvers<void>();
+  io.createFolder.mockReturnValueOnce(first.promise).mockResolvedValueOnce({});
+  render();
+  await click("新建文件夹");
+  const form = document.querySelector<HTMLFormElement>(".file-dialog form")!;
+  const name = form.querySelector("input")!;
+  const submit = () =>
+    form.dispatchEvent(
+      new Event("submit", { bubbles: true, cancelable: true }),
+    );
+  const input = (value: string) =>
+    act(() => {
+      Object.getOwnPropertyDescriptor(
+        HTMLInputElement.prototype,
+        "value",
+      )!.set!.call(name, value);
+      name.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  input("    ");
+  await act(async () => {
+    submit();
+  });
+  expect(io.createFolder).not.toHaveBeenCalled();
+  input("  分镜  ");
+  await act(async () => {
+    submit();
+    submit();
+  });
+  expect(io.createFolder).toHaveBeenCalledTimes(1);
+  expect(io.createFolder).toHaveBeenCalledWith("分镜", "target", undefined);
+  await act(async () => first.reject(Error("重复名称")));
+  await waitForRender(() => !!form.textContent?.includes("重复名称"));
+  input("改名");
+  await act(async () => {
+    submit();
+  });
+  await waitForRender(() => !form.isConnected);
+  expect(io.createFolder).toHaveBeenCalledTimes(2);
+  expect(io.createFolder).toHaveBeenLastCalledWith("改名", "target", undefined);
+});
+
+it("keeps one upload queue when two file-change events arrive before the next render", async () => {
+  const task = Promise.withResolvers<void>();
+  io.upload.mockReturnValue(task.promise);
+  render();
+  const input = document.querySelector('input[type="file"]')!;
+  Object.defineProperty(input, "files", { value: [new File(["a"], "a.png")] });
+  const select = () =>
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  await act(async () => {
+    select();
+    select();
+  });
+  expect(io.upload).toHaveBeenCalledTimes(1);
+  await act(async () => task.resolve());
+  await waitForRender(
+    () => !!document.body.textContent?.includes("已成功上传 1 个文件"),
+  );
+  await act(async () => {
+    select();
+  });
+  expect(io.upload).toHaveBeenCalledTimes(2);
 });

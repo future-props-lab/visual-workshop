@@ -4,7 +4,7 @@ import { LoadingState } from "@shared/ui/LoadingState";
 import { TransferFeedback } from "@shared/ui/TransferFeedback";
 import { FileEmptyState } from "./FileEmptyState";
 import { AssetBrowserEditorDialog } from "./AssetBrowserEditorDialog";
-import { useDrawerFocus, CustomSelect } from "@fpl/controls";
+import { CustomSelect } from "@fpl/controls";
 import { createPortal } from "react-dom";
 import {
   AlertCircle,
@@ -28,11 +28,11 @@ import {
   KIND_OPTIONS,
   SORT_OPTIONS,
   extensionLabel,
-  fileDisplayName,
   kindLabel,
   relativeUpdatedAt,
   uploadStatusLabel,
 } from "@features/files/AssetBrowserParts";
+import { fileDisplayName } from "./fileNames";
 import { formatFileSize } from "@shared/lib/fileSize";
 import {
   type AssetBrowserProps,
@@ -50,7 +50,6 @@ export function AssetBrowser(props: AssetBrowserProps) {
     transferProgress,
     importFileToProject,
     fileInput,
-    dialogTitleId,
     setFolderId,
     query,
     setQuery,
@@ -60,21 +59,18 @@ export function AssetBrowser(props: AssetBrowserProps) {
     setSort,
     view,
     notice,
-    setNotice,
+    clearNotice,
     uploads,
-    setUploads,
+    clearUploads,
     openMenu,
     setOpenMenu,
     previewFile,
     setPreviewFile,
-    editor,
-    editorError,
-    foldersLoading,
-    filesLoading,
-    foldersFailed,
-    filesFailed,
-    act,
-    upload,
+    dialog,
+    loading,
+    failed,
+    pending,
+    uploading,
     canManage,
     showImport,
     browseAllCross,
@@ -83,26 +79,13 @@ export function AssetBrowser(props: AssetBrowserProps) {
     childFolders,
     path,
     completedUploads,
-    moveTargetOptions,
     setView,
     openEditor,
-    closeEditor,
-    updateEditorName,
-    updateEditorTarget,
-    submitEditor,
     uploadFiles,
     downloadFile,
     showContent,
     noMatches,
-    editorTitle,
-    editorSubmitLabel,
-    editorSubmitDisabled,
   } = useAssetBrowserController(props);
-  const fileDialog = useDrawerFocus<HTMLDivElement>(
-    closeEditor,
-    !!editor,
-    false,
-  );
   const noSourceProjects = showImport && sourceProjects.length === 0;
   const sourceProjectOptions = [
     { value: "", label: "全部" },
@@ -128,7 +111,7 @@ export function AssetBrowser(props: AssetBrowserProps) {
             path={path}
             folderCount={childFolders.length}
             fileCount={files.length}
-            loading={foldersLoading || filesLoading}
+            loading={loading}
             onOpenFolder={setFolderId}
           />
           {canManage ? (
@@ -210,7 +193,7 @@ export function AssetBrowser(props: AssetBrowserProps) {
           type="file"
           accept={ACCEPT}
           aria-label="选择要上传的文件"
-          disabled={upload.isPending}
+          disabled={uploading}
           onChange={(event) => {
             uploadFiles(event.target.files);
             event.target.value = "";
@@ -220,11 +203,7 @@ export function AssetBrowser(props: AssetBrowserProps) {
       {notice ? (
         <div className="file-notice" role="status">
           <span>{notice}</span>
-          <button
-            type="button"
-            aria-label="关闭提示"
-            onClick={() => setNotice("")}
-          >
+          <button type="button" aria-label="关闭提示" onClick={clearNotice}>
             <X aria-hidden />
           </button>
         </div>
@@ -238,21 +217,21 @@ export function AssetBrowser(props: AssetBrowserProps) {
           <header>
             <div>
               <strong>
-                {upload.isPending
+                {uploading
                   ? `正在上传 ${Math.min(completedUploads + 1, uploads.length)}/${uploads.length}`
                   : "失败详情"}
               </strong>
               <span>
-                {upload.isPending
+                {uploading
                   ? "支持图片、视频、音频、PDF、Office、文本、CSV、JSON 与 ZIP，可一次选择多个"
                   : "请检查失败原因后重新上传"}
               </span>
             </div>
-            {!upload.isPending ? (
+            {!uploading ? (
               <button
                 type="button"
                 aria-label="关闭上传状态"
-                onClick={() => setUploads([])}
+                onClick={clearUploads}
               >
                 <X aria-hidden />
               </button>
@@ -285,13 +264,13 @@ export function AssetBrowser(props: AssetBrowserProps) {
         <FileEmptyState
           label={noSourceProjects ? "暂无其他可导入的项目" : "所选项目已不可用"}
         />
-      ) : foldersLoading || filesLoading ? (
+      ) : loading ? (
         <LoadingState
           label="正在读取文件…"
           variant="region"
           className="file-empty"
         />
-      ) : foldersFailed || filesFailed ? (
+      ) : failed ? (
         <div className="file-empty">文件暂时无法读取，请稍后重试。</div>
       ) : showContent ? (
         <div className={`file-items ${view}`}>
@@ -300,15 +279,15 @@ export function AssetBrowser(props: AssetBrowserProps) {
               <button
                 type="button"
                 className="file-upload-card-main"
-                disabled={upload.isPending}
+                disabled={uploading}
                 onClick={() => fileInput.current?.click()}
               >
                 <span className="file-upload-card-icon">
-                  {upload.isPending ? <LoadingScene /> : <Upload aria-hidden />}
+                  {uploading ? <LoadingScene /> : <Upload aria-hidden />}
                 </span>
                 <span className="file-upload-card-copy">
                   <strong>
-                    {upload.isPending
+                    {uploading
                       ? `正在上传 ${completedUploads}/${uploads.length}`
                       : "上传文件"}
                   </strong>
@@ -420,7 +399,7 @@ export function AssetBrowser(props: AssetBrowserProps) {
                       <button
                         type="button"
                         className="file-item-primary-action"
-                        disabled={act.isPending}
+                        disabled={pending}
                         onClick={() => importFileToProject(file)}
                       >
                         <Plus aria-hidden /> 导入
@@ -487,7 +466,7 @@ export function AssetBrowser(props: AssetBrowserProps) {
           }
         />
       )}
-      {act.isPending ? (
+      {pending ? (
         <LoadingState
           label="正在处理…"
           variant="region"
@@ -503,23 +482,7 @@ export function AssetBrowser(props: AssetBrowserProps) {
             document.body,
           )
         : null}
-      {editor ? (
-        <AssetBrowserEditorDialog
-          dialogRef={fileDialog}
-          dialogTitleId={dialogTitleId}
-          editor={editor}
-          editorTitle={editorTitle}
-          editorError={editorError}
-          editorSubmitLabel={editorSubmitLabel}
-          editorSubmitDisabled={editorSubmitDisabled}
-          pending={act.isPending}
-          moveTargetOptions={moveTargetOptions}
-          onClose={closeEditor}
-          onSubmit={submitEditor}
-          onUpdateName={updateEditorName}
-          onUpdateTarget={updateEditorTarget}
-        />
-      ) : null}
+      {dialog && <AssetBrowserEditorDialog {...dialog} />}
     </section>
   );
 }

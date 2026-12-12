@@ -1,14 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query";
-import type { MediaKind } from "./api";
-
-export type FileListKeyOptions = {
-  projectId?: string;
-  folderId?: string;
-  query?: string;
-  mediaKind?: MediaKind;
-  sort?: "updated" | "name";
-  includeReferences?: boolean;
-};
+import type { FileListOptions } from "./api";
 
 const scope = (projectId?: string) => projectId ?? "library";
 
@@ -24,8 +15,8 @@ export const fileQueryKeys = {
     query = "",
     mediaKind,
     sort = "updated",
-    includeReferences = false,
-  }: FileListKeyOptions) =>
+    includeReferences = Boolean(projectId),
+  }: FileListOptions) =>
     [
       "managed-files",
       scope(projectId),

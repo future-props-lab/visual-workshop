@@ -5,10 +5,8 @@ import { useMutation, useQueries, useQuery } from "@tanstack/react-query";
 import { Check, ChevronRight, Folder, Search, Upload, X } from "lucide-react";
 import { LoadingState } from "@shared/ui/LoadingState";
 import {
-  fileQueryKeys,
+  fileQueries,
   pathToFolder,
-  getFiles,
-  getFolders,
   useProjectAssetImport,
   type ManagedFile,
   type MediaKind,
@@ -124,8 +122,7 @@ export function ProjectMediaSourceDialog({
         ? sourceProjectId || undefined
         : undefined;
   const folders = useQuery({
-    queryKey: fileQueryKeys.folders(effectiveProjectId),
-    queryFn: () => getFolders(effectiveProjectId),
+    ...fileQueries.folders(effectiveProjectId),
     enabled: sourceReady,
   });
   const libraryFolders = folders.data?.items ?? [];
@@ -142,28 +139,20 @@ export function ProjectMediaSourceDialog({
         : [],
     [activeFolderId, folders.data, folders.isSuccess, source, normalized, sourceReady],
   );
-  const fileQueries = useQueries({
-    queries: folderIds.map((folderId) => ({
-      queryKey: fileQueryKeys.list({
+  const pages = useQueries({
+    queries: folderIds.map((folderId) =>
+      fileQueries.list({
         projectId: effectiveProjectId,
         folderId,
         mediaKind: kind,
         sort: "name",
         includeReferences: source === "current",
       }),
-      queryFn: () =>
-        getFiles({
-          projectId: effectiveProjectId,
-          folderId,
-          mediaKind: kind,
-          sort: "name",
-          includeReferences: source === "current",
-        }),
-    })),
+    ),
   });
   const available = useMemo(() => {
     const unique = new Map<string, ManagedFile>();
-    fileQueries.forEach((fileQuery) =>
+    pages.forEach((fileQuery) =>
       fileQuery.data?.items.forEach((file) => unique.set(file.id, file)),
     );
     return [...unique.values()]
@@ -175,7 +164,7 @@ export function ProjectMediaSourceDialog({
       .sort((left, right) =>
         left.display_name.localeCompare(right.display_name, "zh-CN"),
       );
-  }, [fileQueries, excludedAssetIds, mode]);
+  }, [pages, excludedAssetIds, mode]);
   const files = available.filter((file) =>
     [file.display_name, file.original_filename].some((name) =>
       name?.toLocaleLowerCase("zh-CN").includes(normalized),
@@ -200,9 +189,9 @@ export function ProjectMediaSourceDialog({
   const loading =
     !sourceReady ||
     folders.isLoading ||
-    fileQueries.some((fileQuery) => fileQuery.isLoading);
+    pages.some((fileQuery) => fileQuery.isLoading);
   const failed =
-    folders.isError || fileQueries.some((fileQuery) => fileQuery.isError);
+    folders.isError || pages.some((fileQuery) => fileQuery.isError);
   const importMutation = useMutation({
     mutationFn: async () => {
       if (unavailable)

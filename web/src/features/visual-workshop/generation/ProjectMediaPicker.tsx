@@ -18,7 +18,7 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
-import { useMutation, useQueries, useQuery } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import {
   Check,
   Ban,
@@ -34,9 +34,7 @@ import {
   X,
 } from "lucide-react";
 import {
-  fileQueryKeys,
-  getFiles,
-  getFolders,
+  useProjectFileIndex,
   type ManagedFile,
   type MediaKind,
 } from "@features/files";
@@ -293,48 +291,15 @@ export function ProjectMediaPicker({
   const manualLimit = Math.max(0, max - linkedIds.length);
   const remaining = Math.max(0, max - combinedValue.length);
   const canReplaceManual = max > 0 && !multiple && linkedIds.length === 0;
-  const folders = useQuery({
-    queryKey: fileQueryKeys.folders(projectId),
-    queryFn: () => getFolders(projectId),
-  });
-  const folderIds = useMemo(
-    () => [undefined, ...(folders.data?.items.map((item) => item.id) ?? [])],
-    [folders.data],
-  );
-  const fileQueries = useQueries({
-    queries: folderIds.map((folderId) => ({
-      queryKey: fileQueryKeys.list({
-        projectId,
-        folderId,
-        mediaKind: kind,
-        includeReferences: true,
-      }),
-      queryFn: () =>
-        getFiles({
-          projectId,
-          folderId,
-          mediaKind: kind,
-          includeReferences: true,
-        }),
-      enabled: !folders.isLoading,
-    })),
-  });
+  const { byId: projectFiles, loading, ready: selectionReady, failed, refetch } =
+    useProjectFileIndex(projectId, { mediaKind: kind });
   const files = useMemo(() => {
-    const unique = new Map<string, ManagedFile>();
-    fileQueries.forEach((query) =>
-      query.data?.items.forEach((file) => unique.set(file.id, file)),
-    );
+    const unique = new Map(projectFiles);
     optimisticFiles.forEach((file) => unique.set(file.id, file));
     return [...unique.values()].sort((left, right) =>
       left.display_name.localeCompare(right.display_name, "zh-CN"),
     );
-  }, [fileQueries, optimisticFiles]);
-  const loading =
-    folders.isLoading || fileQueries.some((query) => query.isLoading);
-  const selectionReady =
-    folders.isSuccess &&
-    !folders.isFetching &&
-    fileQueries.every((query) => query.isSuccess && !query.isFetching);
+  }, [projectFiles, optimisticFiles]);
   useEffect(() => {
     if (!selectionReady) return;
     onFilesLoaded?.(files);
@@ -825,15 +790,12 @@ export function ProjectMediaPicker({
       {referenceDrop.dialogs}
       {referenceDrop.feedback}
       {compactStrip &&
-        (folders.isError || fileQueries.some((query) => query.isError)) && (
+        failed && (
           <small role="alert" className="generation-picker-error">
             素材读取失败，原引用已保留。
             <button
               type="button"
-              onClick={() => {
-                void folders.refetch();
-                fileQueries.forEach((query) => void query.refetch());
-              }}
+              onClick={refetch}
             >
               重试
             </button>
