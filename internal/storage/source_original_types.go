@@ -9,8 +9,8 @@ import (
 	"unicode/utf8"
 
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/assets"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/sourceassets"
 	"github.com/future-props-lab/fpl-core/packages/go/protocol"
-	"github.com/future-props-lab/visual-workshop/internal/sourceassets"
 	"github.com/google/uuid"
 )
 
@@ -57,6 +57,8 @@ type SourceOriginalImportResult struct {
 	ReceiptIDs         []string
 }
 
+// The shared resolver reads our binding. The receipt key and canonical
+// envelope remain Visual-owned, including for previously imported originals.
 const sourceOriginalReceiptKind = "visual-source-original-binding-v1"
 
 type sourceOriginalReceipt struct {

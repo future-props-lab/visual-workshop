@@ -12,17 +12,24 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/future-props-lab/fpl-core/packages/go/apphost/assets"
 	coreoriginals "github.com/future-props-lab/fpl-core/maintenance/originals"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/assets"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/sourceassets"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/sqlite"
-	"github.com/future-props-lab/visual-workshop/internal/sourceassets"
 	"github.com/google/uuid"
 )
 
 func sourceOriginalInput(n int) SourceOriginalImport {
+	ids := make([]string, n)
+	for i := range ids {
+		ids[i] = uuid.NewString()
+	}
+	return sourceOriginalInputIDs(ids...)
+}
+
+func sourceOriginalInputIDs(ids ...string) SourceOriginalImport {
 	in := SourceOriginalImport{Origin: SourceOriginalImportOrigin{ManifestSHA256: strings.Repeat("a", 64), ProviderReceiptSHA256: strings.Repeat("b", 64), TargetInstance: "synthetic-instance"}}
-	for i := 0; i < n; i++ {
-		id := uuid.NewString()
+	for i, id := range ids {
 		fp := sourceOriginalDigest([]byte(fmt.Sprintf("verified source asset %s", id)))
 		b := sourceassets.Binding{Schema: 1, Owner: "historical-owner", AssetID: id, Application: "dsh-visual-workshop", Locator: "source-" + fp, Filename: fmt.Sprintf("原件%d.png", i), Kind: "image", MIME: "image/png", ByteSize: 128, SHA256: strings.Repeat("d", 64), SourceFingerprint: fp}
 		old := assets.Asset{ID: id, OwnerID: b.Owner, OriginalFilename: b.Filename, DisplayName: "Source 展示名", Kind: "image", MIMEType: "image/png", ByteSize: b.ByteSize, StorageVersion: 2, StorageKey: "actual-old-storage-key-" + id, Revision: 4, CreatedAt: "2026-01-01 00:00:00", UpdatedAt: "2026-01-02 00:00:00"}

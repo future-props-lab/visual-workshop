@@ -7,7 +7,7 @@ import (
 
 	"github.com/future-props-lab/fpl-core/packages/go/apphost"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/assets"
-	"github.com/future-props-lab/visual-workshop/internal/sourceassets"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/sourceassets"
 	"github.com/future-props-lab/visual-workshop/internal/storage"
 )
 

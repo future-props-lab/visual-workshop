@@ -10,11 +10,11 @@ import (
 	"errors"
 	"io"
 
-	"github.com/future-props-lab/fpl-core/packages/go/apphost/assets"
 	coreoriginals "github.com/future-props-lab/fpl-core/maintenance/originals"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/assets"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/sourceassets"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/sqlite"
-	"github.com/future-props-lab/visual-workshop/internal/sourceassets"
 )
 
 type SourceOriginalBindings struct{ DB *sql.DB }
