@@ -3,9 +3,12 @@ import {
   createAssistantApprovalTransport,
   useAssistantActionExecution,
 } from "@fpl/core-ui/assistant-ui";
-import type { ActionLookup, ApprovalDecision } from "@fpl/assistant-runtime";
+import type {
+  ActionLookup,
+  ApprovalDecision,
+  ConversationBridge,
+} from "@fpl/assistant-runtime";
 import { fetchApiJson, requestApi } from "@platform/api/client";
-import type { AmadeusPageBridge } from "./PageContext";
 export { approvalTarget } from "@fpl/core-ui/assistant-ui";
 
 const transport = createAssistantApprovalTransport({
@@ -13,7 +16,10 @@ const transport = createAssistantApprovalTransport({
   request: requestApi,
 });
 
-export function useApproval(owner: string, bridge: AmadeusPageBridge) {
+export function useApproval(
+  owner: string,
+  bridge: Pick<ConversationBridge, "publishAmadeusMutation">,
+) {
   const execution = useAssistantActionExecution(owner, transport);
   return {
     activeActionRef: execution.activeActionRef,

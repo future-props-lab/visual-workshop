@@ -14,8 +14,7 @@ import {
   type ReactNode,
 } from "react";
 import type { AccountSessionContext } from "@features/accounts";
-import { AmadeusPageContext } from "./PageContext";
-import { createPageBridge } from "./pageBridge";
+import { AmadeusPageContext, createPageBridge } from "./PageContext";
 import { DshSourceBridge } from './DshSourceBridge';
 import { AmadeusSourceHost } from "./SourceHost";
 import { SplitResizeHandle } from "@fpl/core-ui/assistant-ui";
