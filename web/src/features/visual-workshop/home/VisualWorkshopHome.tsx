@@ -1,5 +1,11 @@
 import { useRef, useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
+import {
+  ProjectCreateRecovery,
+  useProjectAction,
+  useProjectHome,
+} from "@fpl/project-library/management";
+import { visualProjectCreation } from "../projects/projectCreation";
 import * as Menu from "@radix-ui/react-dropdown-menu";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
@@ -16,7 +22,6 @@ import type { CoreHomeProps } from "@fpl/core-ui";
 import { AccountAccessProvider } from "@platform/auth/AccountAccess";
 import { ApiError } from "@platform/api/client";
 import {
-  createVisualWorkshopProject,
   getVisualWorkshopProjects,
   patchVisualWorkshopProject,
   type VisualWorkshopProject,
@@ -38,60 +43,79 @@ function openPage(page: string, id?: string) {
   if (path) window.location.assign(path);
 }
 
-function HomeContent({ mascot, account }: CoreHomeProps) {
+function HomeContent({
+  mascot,
+  account,
+  writable,
+}: CoreHomeProps & { writable: boolean }) {
   const client = useQueryClient();
-  const writable = account.permissions.includes("content.write");
   const [notice, setNotice] = useState("");
   const [rename, setRename] = useState<VisualWorkshopProject | null>(null);
   const [title, setTitle] = useState("");
   const [renameError, setRenameError] = useState("");
   const menuButtons = useRef(new Map<string, HTMLButtonElement>());
   const renameSource = useRef<string | null>(null);
-  const projects = useQuery({
+  const { projects, create, queryKey } = useProjectHome({
+    owner: account.id,
+    enabled: writable,
     queryKey: visualWorkshopQueryKeys.projects,
-    queryFn: getVisualWorkshopProjects,
-    refetchOnMount: "always",
-  });
-  const create = useMutation({
-    mutationFn: () => createVisualWorkshopProject("未命名项目", "canvas"),
-    onSuccess: (project) => {
-      client.setQueryData<ProjectCollection<VisualWorkshopProject>>(
-        visualWorkshopQueryKeys.projects,
-        (current) => upsertProject(current, project),
-      );
-      openPage("visual-workshop-canvas", project.id);
-    },
+    listProjects: (signal) => getVisualWorkshopProjects({ signal }),
+    ...visualProjectCreation,
+    onOpen: (id) => openPage("visual-workshop-canvas", id),
     onError: (error) =>
       setNotice(error instanceof Error ? error.message : "创建失败，请重试。"),
+    onUnconfirmed: () => setNotice(""),
   });
-  const patch = useMutation({
-    mutationFn: ({
-      project,
-      nextTitle,
-    }: {
-      project: VisualWorkshopProject;
-      nextTitle: string;
-    }) => patchVisualWorkshopProject(project, { title: nextTitle }),
-    onSuccess: (project) => {
-      client.setQueryData<ProjectCollection<VisualWorkshopProject>>(
-        visualWorkshopQueryKeys.projects,
-        (current) => upsertProject(current, project),
-      );
-      setRename(null);
+  type Rename = { project: VisualWorkshopProject; nextTitle: string };
+  const patch = useProjectAction(
+    { owner: account.id, queryKey, enabled: writable },
+    {
+      mutationFn: async ({ project, nextTitle }: Rename) => {
+        const updated = await patchVisualWorkshopProject(project, {
+          title: nextTitle,
+        });
+        if (
+          updated.id !== project.id ||
+          !Number.isSafeInteger(updated.revision) ||
+          updated.revision <= project.revision
+        )
+          throw new Error("改名回执与当前项目不符，请核对项目列表。");
+        return updated;
+      },
+      onSuccess: (project) => {
+        void client.cancelQueries({ queryKey, exact: true });
+        client.setQueryData<ProjectCollection<VisualWorkshopProject>>(
+          queryKey,
+          (current) => {
+            const cached = current?.items.find(
+              (item) => item.id === project.id,
+            );
+            return cached && cached.revision < project.revision
+              ? upsertProject(current, project)
+              : current;
+          },
+        );
+        void client.invalidateQueries({
+          queryKey: visualWorkshopQueryKeys.projects,
+          exact: true,
+        });
+        setRename(null);
+      },
+      onError: (error) => {
+        setRenameError(
+          error instanceof ApiError &&
+            error.problem.code === "revision_conflict"
+            ? "项目已在其他页面更新。请关闭后重新打开重命名，输入的名称仍保留在此。"
+            : error instanceof Error
+              ? error.message
+              : "保存失败，请重试。",
+        );
+        void client.invalidateQueries({
+          queryKey: visualWorkshopQueryKeys.projects,
+        });
+      },
     },
-    onError: (error) => {
-      setRenameError(
-        error instanceof ApiError && error.problem.code === "revision_conflict"
-          ? "项目已在其他页面更新。请关闭后重新打开重命名，输入的名称仍保留在此。"
-          : error instanceof Error
-            ? error.message
-            : "保存失败，请重试。",
-      );
-      void client.invalidateQueries({
-        queryKey: visualWorkshopQueryKeys.projects,
-      });
-    },
-  });
+  );
   const recent = [...(projects.data?.items ?? [])]
     .sort(
       (a, b) =>
@@ -137,7 +161,7 @@ function HomeContent({ mascot, account }: CoreHomeProps) {
           {writable ? (
             <button
               className="visual-home__primary"
-              disabled={create.isPending}
+              disabled={create.isPending || create.needsReview}
               onClick={() => {
                 setNotice("");
                 create.mutate();
@@ -176,6 +200,7 @@ function HomeContent({ mascot, account }: CoreHomeProps) {
           <div className="visual-home__mascot">{mascot}</div>
         </div>
       </div>
+      <ProjectCreateRecovery create={create} />
       {notice && (
         <div className="visual-home__notice" role="alert">
           <span>{notice}</span>
@@ -310,7 +335,7 @@ function HomeContent({ mascot, account }: CoreHomeProps) {
       <Dialog.Root
         open={!!rename}
         onOpenChange={(open) => {
-          if (!open && !patch.isPending) setRename(null);
+          if (!open && !patch.running()) setRename(null);
         }}
       >
         <Dialog.Portal>
@@ -323,10 +348,10 @@ function HomeContent({ mascot, account }: CoreHomeProps) {
                 menuButtons.current.get(renameSource.current)?.focus();
             }}
             onEscapeKeyDown={(event) => {
-              if (patch.isPending) event.preventDefault();
+              if (patch.running()) event.preventDefault();
             }}
             onInteractOutside={(event) => {
-              if (patch.isPending) event.preventDefault();
+              if (patch.running()) event.preventDefault();
             }}
           >
             <Dialog.Title>重命名项目</Dialog.Title>
@@ -336,7 +361,7 @@ function HomeContent({ mascot, account }: CoreHomeProps) {
             <form
               onSubmit={(event) => {
                 event.preventDefault();
-                if (rename && title.trim() && writable && !patch.isPending)
+                if (rename && title.trim() && writable && !patch.running())
                   patch.mutate({ project: rename, nextTitle: title.trim() });
               }}
             >
@@ -344,6 +369,7 @@ function HomeContent({ mascot, account }: CoreHomeProps) {
                 项目名称
                 <input
                   autoFocus
+                  disabled={patch.isPending}
                   required
                   maxLength={120}
                   value={title}
@@ -373,12 +399,17 @@ function HomeContent({ mascot, account }: CoreHomeProps) {
 }
 
 export default function VisualWorkshopHome(props: CoreHomeProps) {
+  const writable = props.account.permissions.includes("content.write");
   return (
     <AccountAccessProvider
       userId={props.account.id}
       permissions={props.account.permissions}
     >
-      <HomeContent {...props} />
+      <HomeContent
+        key={JSON.stringify([props.account.id, writable])}
+        {...props}
+        writable={writable}
+      />
     </AccountAccessProvider>
   );
 }

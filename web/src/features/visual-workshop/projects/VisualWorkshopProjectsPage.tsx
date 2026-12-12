@@ -16,11 +16,13 @@ import {
 } from "lucide-react";
 import { ApiError } from "@platform/api/client";
 import {
+  ProjectCreateRecovery,
   ProjectEditorDialog,
   ProjectSnapshotCardActions,
   ProjectSnapshotImportButton,
   useProjectLibraryController,
 } from "@fpl/project-library/management";
+import { visualProjectCreation } from "./projectCreation";
 import { ProjectLibraryCard } from "@shared/ui/project-library/cards";
 import { LoadingScene } from "@shared/ui/LoadingScene";
 import { useAccountId } from "@platform/auth/AccountAccess";
@@ -29,7 +31,6 @@ import {
   WorkshopSearch,
 } from "@shared/ui/WorkshopAppChrome";
 import {
-  createVisualWorkshopProject,
   exportVisualWorkshopProjectSnapshot,
   getVisualWorkshopProjects,
   importVisualWorkshopProjectSnapshot,
@@ -77,7 +78,7 @@ export function VisualWorkshopProjectsPage({
       error instanceof ApiError && error.problem.code === "revision_conflict",
     queryKey: visualWorkshopQueryKeys.projects,
     listProjects: getVisualWorkshopProjects,
-    createProject: () => createVisualWorkshopProject("未命名项目", "canvas"),
+    createProject: visualProjectCreation,
     renameProject: (project, title) =>
       patchVisualWorkshopProject(project, { title }),
     importSnapshot: importVisualWorkshopProjectSnapshot,
@@ -117,7 +118,7 @@ export function VisualWorkshopProjectsPage({
             />
             <button
               className="workshop-primary"
-              disabled={createMutation.isPending}
+              disabled={createMutation.isPending || createMutation.needsReview}
               onClick={() => createMutation.mutate()}
             >
               <Plus aria-hidden />
@@ -126,6 +127,7 @@ export function VisualWorkshopProjectsPage({
           </>
         }
       />
+      <ProjectCreateRecovery create={createMutation} />
       {notice ? (
         <div className="workshop-notice" role="status">
           {notice}
@@ -243,7 +245,7 @@ export function VisualWorkshopProjectsPage({
           <p>新建后将直接进入画布。</p>
           <button
             className="workshop-primary"
-            disabled={createMutation.isPending}
+            disabled={createMutation.isPending || createMutation.needsReview}
             onClick={() => createMutation.mutate()}
           >
             <Plus aria-hidden />

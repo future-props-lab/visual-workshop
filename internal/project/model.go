@@ -63,7 +63,7 @@ type Repository interface {
 	List(context.Context, string) ([]Project, error)
 	Get(context.Context, string, string) (Project, error)
 	Create(context.Context, string, string, CreateInput, func(context.Context) error) (Project, error)
-	Patch(context.Context, string, string, PatchInput) (Project, error)
+	Patch(context.Context, string, string, PatchInput, func(context.Context) error) (Project, error)
 	Canvas(context.Context, string, string) (Canvas, error)
 }
 type Service struct{ Repository Repository }
@@ -79,7 +79,7 @@ func (s Service) Create(ctx context.Context, owner, request string, in CreateInp
 	}
 	return s.Repository.Create(ctx, owner, request, in, fresh)
 }
-func (s Service) Patch(ctx context.Context, owner, id string, in PatchInput) (Project, error) {
+func (s Service) Patch(ctx context.Context, owner, id string, in PatchInput, fresh func(context.Context) error) (Project, error) {
 	if in.Expected == nil || *in.Expected < 0 || (in.Title == nil && in.Kind == nil && in.Status == nil) {
 		return Project{}, fault.New(422, "validation_error", "需要项目版本和修改字段")
 	}
@@ -93,5 +93,5 @@ func (s Service) Patch(ctx context.Context, owner, id string, in PatchInput) (Pr
 	if in.Kind != nil && !slices.Contains([]string{"image", "video", "canvas"}, *in.Kind) || in.Status != nil && !slices.Contains([]string{"draft", "completed"}, *in.Status) {
 		return Project{}, fault.New(422, "validation_error", "项目类型或状态无效")
 	}
-	return s.Repository.Patch(ctx, owner, id, in)
+	return s.Repository.Patch(ctx, owner, id, in, fresh)
 }

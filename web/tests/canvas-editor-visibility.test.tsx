@@ -7,8 +7,9 @@ import type { VisualCanvasNode } from "../src/features/visual-workshop/api";
 import type { Viewport } from "../src/features/visual-workshop/canvas/geometry";
 
 const rect = (left: number, top: number, width: number, height: number) => ({ left, top, right: left + width, bottom: top + height, x: left, y: top, width, height, toJSON() {} });
-afterEach(() => { document.body.innerHTML = ""; vi.restoreAllMocks(); });
+afterEach(() => { document.body.innerHTML = ""; vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 it("reveals an attached editor beside an edge node at large zoom without changing the graph", async () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   const host = document.createElement("div"), surface = document.createElement("div"), card = document.createElement("article"), panel = document.createElement("aside"), controls = document.createElement("div"), react = document.createElement("div");
   document.body.append(host, react); host.append(surface, card, controls); card.append(panel);
   card.dataset.nodeId = "edge"; panel.className = "canvas-node-inspector"; panel.style.position = "absolute"; controls.className = "canvas-controls";

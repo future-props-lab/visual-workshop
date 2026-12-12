@@ -73,8 +73,10 @@ export type GenerationTaskInput =
   | ImageGenerationTaskInput
   | VideoGenerationTaskInput
   | AudioGenerationTaskInput;
-export async function getVisualWorkshopProjects() {
-  return unwrap(await api.GET("/v1/visual-workshop/projects"));
+export async function getVisualWorkshopProjects(
+  { signal }: { signal?: AbortSignal } = {},
+) {
+  return unwrap(await api.GET("/v1/visual-workshop/projects", { signal }));
 }
 
 export async function getVisualWorkshopProject(projectId: string) {
@@ -88,9 +90,11 @@ export async function getVisualWorkshopProject(projectId: string) {
 export async function createVisualWorkshopProject(
   title: string,
   kind: VisualWorkshopProjectKind,
+  operationId?: string,
 ) {
   return unwrap(
     await api.POST("/v1/visual-workshop/projects", {
+      headers: operationId ? { "X-FPL-Operation-ID": operationId } : undefined,
       body: { title, kind },
     }),
   );

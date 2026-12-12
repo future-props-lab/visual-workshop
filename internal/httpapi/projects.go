@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"github.com/future-props-lab/fpl-core/packages/go/apphost"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/operations"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/jsonio"
 	"github.com/future-props-lab/visual-workshop/internal/project"
@@ -41,7 +42,10 @@ func (p Projects) Install(mux *http.ServeMux) {
 		if err != nil {
 			return err
 		}
-		request := r.Header.Get("X-FPL-Operation-ID")
+		request, err := operations.ProjectRequestID(r.Header)
+		if err != nil {
+			return err
+		}
 		if request == "" {
 			request = uuid.NewString()
 		}
@@ -73,7 +77,7 @@ func (p Projects) Install(mux *http.ServeMux) {
 		if err != nil {
 			return err
 		}
-		out, err := p.Service.Patch(r.Context(), actor.OwnerID, r.PathValue("project"), input)
+		out, err := p.Service.Patch(r.Context(), actor.OwnerID, r.PathValue("project"), input, actor.Refresh)
 		if err != nil {
 			return err
 		}

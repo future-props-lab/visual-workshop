@@ -3,6 +3,8 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { projectHomeKey } from "@fpl/project-library/management";
+import { visualWorkshopQueryKeys } from "../src/features/visual-workshop/queryKeys";
 import VisualWorkshopHome from "../src/features/visual-workshop/home/VisualWorkshopHome";
 import { useAccountId } from "../src/platform/auth/AccountAccess";
 
@@ -122,7 +124,7 @@ it("prevents duplicate creates while pending and offers the error without naviga
   });
   expect(api.create).toHaveBeenCalledTimes(1);
   await act(async () => {
-    reject(new Error("fixture create error"));
+    reject(Object.assign(new Error("fixture create error"), { status: 422 }));
   });
   await act(async () => {
     await new Promise((resolve) => setTimeout(resolve, 20));
@@ -161,12 +163,7 @@ it("does not offer renaming to readonly users with existing projects", async () 
   expect(document.body.textContent).not.toContain("重命名");
   expect(document.body.textContent).toContain("打开画布");
 });
-it("preserves the rename draft on revision conflict and cancel never submits", async () => {
-  api.list.mockResolvedValue({ items: [project("conflict", "2026-11-27")] });
-  const { ApiError } = await import("../src/platform/api/client");
-  api.patch.mockRejectedValue(
-    new ApiError("revision conflict", { code: "revision_conflict" }, 409),
-  );
+async function submitRename() {
   await mount();
   const trigger = host.querySelector<HTMLButtonElement>(".visual-home__more")!;
   await act(async () => {
@@ -198,6 +195,16 @@ it("preserves the rename draft on revision conflict and cancel never submits", a
   await act(async () => {
     await new Promise((resolve) => setTimeout(resolve, 20));
   });
+  return { trigger, input };
+}
+
+it("preserves the rename draft on revision conflict and cancel never submits", async () => {
+  api.list.mockResolvedValue({ items: [project("conflict", "2026-11-27")] });
+  const { ApiError } = await import("../src/platform/api/client");
+  api.patch.mockRejectedValue(
+    new ApiError("revision conflict", { code: "revision_conflict" }, 409),
+  );
+  const { trigger, input } = await submitRename();
   expect(
     document.querySelector('[role="dialog"] [role="alert"]')?.textContent,
   ).toContain("项目已在其他页面更新");
@@ -214,4 +221,62 @@ it("preserves the rename draft on revision conflict and cancel never submits", a
     await new Promise((resolve) => setTimeout(resolve, 20));
   });
   expect(document.activeElement).toBe(trigger);
+});
+
+it.each(["advance", "remove", "revoke"])(
+  "does not let a late rename undo a list change or a permission change (%s)",
+  async (change) => {
+    const original = project("scene", "2026-12-10");
+    const key = projectHomeKey(
+      visualWorkshopQueryKeys.projects,
+      "owner-fixture",
+    );
+    api.list.mockResolvedValue({ items: [original] });
+    let complete!: () => void;
+    api.patch.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          complete = () => resolve({ ...original, title: "late", revision: 2 });
+        }),
+    );
+    await submitRename();
+    expect(api.patch).toHaveBeenCalledTimes(1);
+    const expected = {
+      items:
+        change === "remove"
+          ? []
+          : [
+              change === "advance"
+                ? { ...original, title: "newest", revision: 3 }
+                : original,
+            ],
+    };
+    if (change === "revoke") {
+      await mount(false);
+      await mount(true);
+    } else {
+      await act(async () => {
+        client.setQueryData(key, expected);
+      });
+    }
+    await act(async () => complete());
+    expect(client.getQueryData(key)).toEqual(expected);
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    expect(host.textContent).not.toContain("late");
+  },
+);
+
+it.each([
+  { id: "other", revision: 2 },
+  { id: "scene", revision: 1 },
+  { id: "scene" },
+])("keeps the draft on an invalid rename receipt %j", async (response) => {
+  api.list.mockResolvedValue({ items: [project("scene", "2026-12-10")] });
+  api.patch.mockResolvedValueOnce(response);
+  const { input } = await submitRename();
+  expect(
+    document.querySelector('[role="dialog"] [role="alert"]')?.textContent,
+  ).toContain("改名回执与当前项目不符");
+  expect(input.value).toBe("unsaved new title");
+  expect(host.querySelector("h3")?.textContent).toBe("scene");
 });

@@ -1,43 +1,17 @@
 import {
   browserFile,
-  browserJson,
   createFileBrowserAdapter,
-  referencedBrowserFiles,
-  type FileBrowserItem,
   type FileBrowserPage,
+  type FileBrowserItem,
 } from "@fpl/core-ui/files";
+import { projectFileTarget, type ProjectFile } from "./api/projectFileTarget";
 import { requestApi } from "@platform/api/client";
+
 type Row = Record<string, unknown>;
-const read = <T>(path: string, signal?: AbortSignal) =>
-  browserJson<T>(requestApi, path, { signal });
-const write = (
-  path: string,
-  method: string,
-  body?: unknown,
-  signal?: AbortSignal,
-) =>
-  browserJson(requestApi, path, {
-    method,
-    signal,
-    ...(body
-      ? {
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
-        }
-      : {}),
-  });
-const projects = async (signal?: AbortSignal) =>
-  (
-    await read<{ items: Array<{ id: string; title?: string; name?: string }> }>(
-      "/v1/app/file-projects",
-      signal,
-    )
-  ).items.map((p) => ({ id: p.id, title: p.title || p.name || p.id }));
 export const fileBrowser = createFileBrowserAdapter({
   id: "visual-workshop",
   request: requestApi,
-  projects,
-  projectFiles: {
+  projectFiles: ({ read, write, upload }) => ({
     async browse(projectId, signal): Promise<FileBrowserPage> {
       const folders = (
         await read<{ items: Row[] }>(
@@ -63,41 +37,41 @@ export const fileBrowser = createFileBrowserAdapter({
           include_svg: "true",
         });
         if (folder) params.set("folder_id", folder);
-        const result = await read<{ items: Row[] }>(
+        const result = await read<{ items: ProjectFile[] }>(
           "/v1/files?" + params,
           signal,
         );
         items.push(
-          ...result.items.map((row) => ({
-            ...browserFile(row, "project", projectId),
-            key: `project:${projectId}:${row.reference_id || row.id}`,
-            canRename: !row.is_reference,
-            canMove: false,
-            canRemove: !row.is_reference,
-          })),
+          ...result.items.map((row) => {
+            const target = projectFileTarget(row, projectId);
+            const original = !!target && "asset_id" in target;
+            return {
+              ...browserFile(row, "project", projectId),
+              key: `project:${projectId}:${row.reference_id || row.id}`,
+              canRename: original,
+              canMove: false,
+              canRemove: original,
+            };
+          }),
         );
       }
       return { items, breadcrumbs: [] };
     },
-    async upload(projectId, file, signal) {
-      const body = new FormData();
-      body.set("upload", file);
-      body.set("project_id", projectId);
-      return browserJson(requestApi, "/v1/files", {
-        method: "POST",
-        body,
-        signal,
-      });
-    },
-    rename: (item, name) =>
-      write(`/v1/files/${encodeURIComponent(item.id)}`, "PATCH", {
+    upload: (projectId, file, signal) =>
+      upload("/v1/files", file, signal, { project_id: projectId }),
+    async rename(item, name) {
+      if (!item.canRename) throw Error("请在项目内管理素材引用。");
+      return write(`/v1/files/${encodeURIComponent(item.id)}`, "PATCH", {
         display_name: name,
         expected_revision: item.revision,
-      }),
-    remove: (item) =>
-      write(
+      });
+    },
+    async remove(item) {
+      if (!item.canRemove) throw Error("请在项目内解除素材引用。");
+      return write(
         `/v1/files/${encodeURIComponent(item.id)}?expected_revision=${item.revision}`,
         "DELETE",
-      ),
-  },
+      );
+    },
+  }),
 });

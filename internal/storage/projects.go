@@ -133,11 +133,19 @@ func replay(ctx context.Context, q operations.Query, scope operations.Scope) (pr
 	if err != nil || !found {
 		return out, found, err
 	}
-	err = json.Unmarshal(raw, &out)
-	if err == nil && out.ID == "" {
-		err = errors.New("项目回执缺少原身份")
+	// The visual receipt scope is shared with canvas and material operations.
+	// Consult the project tombstone without erasing those other outcomes.
+	var removed bool
+	if err := q.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM visual_native_project_removals WHERE owner_user_id=? AND project_id=?)`, scope.Owner, scope.Resource).Scan(&removed); err != nil {
+		return project.Project{}, true, err
 	}
-	return out, true, err
+	if removed {
+		return project.Project{}, true, fault.New(410, "project_deleted", "此创建操作对应的项目已删除")
+	}
+	if json.Unmarshal(raw, &out) != nil || out.ID != scope.Resource {
+		return project.Project{}, true, errors.New("项目创建回执身份无效")
+	}
+	return out, true, nil
 }
 func (s *Projects) abort(prepared retention.Prepared) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
@@ -147,6 +155,9 @@ func (s *Projects) abort(prepared retention.Prepared) {
 	}
 }
 func (s *Projects) Create(ctx context.Context, owner, request string, input project.CreateInput, fresh func(context.Context) error) (project.Project, error) {
+	if fresh == nil {
+		return project.Project{}, fault.New(503, "project_authorization_unavailable", "项目创建授权不可用")
+	}
 	raw, err := jsonio.PythonJSONCompact(input)
 	if err != nil {
 		return project.Project{}, err
@@ -154,7 +165,8 @@ func (s *Projects) Create(ctx context.Context, owner, request string, input proj
 	sum := sha256.Sum256(raw)
 	id := uuid.NewSHA1(uuid.NameSpaceURL, []byte("visual-project\x00"+owner+"\x00"+request)).String()
 	scope := operations.Scope{Owner: owner, Kind: "visual", Resource: id, Request: request, Fingerprint: hex.EncodeToString(sum[:])}
-	if saved, found, err := replay(ctx, s.db, scope); found || err != nil {
+	receipt := operations.AuthorizedReplay(ctx, scope, fresh, replay)
+	if saved, found, err := receipt(s.db); found || err != nil {
 		return saved, err
 	}
 	if err := operations.Reserve(ctx, s.db, scope); err != nil {
@@ -162,7 +174,7 @@ func (s *Projects) Create(ctx context.Context, owner, request string, input proj
 	}
 	prepared, err := s.References.Prepare(ctx, owner, assets.ReferenceChange{RequestID: uuid.NewString(), Kind: "canvas", ResourceID: id, Expected: -1, Assets: []string{}})
 	if err != nil {
-		if saved, found, replayErr := replay(ctx, s.db, scope); found || replayErr != nil {
+		if saved, found, replayErr := receipt(s.db); found || replayErr != nil {
 			return saved, replayErr
 		}
 		return project.Project{}, err
@@ -174,16 +186,15 @@ func (s *Projects) Create(ctx context.Context, owner, request string, input proj
 	var result project.Project
 	created := false
 	err = sqlite.Transaction(ctx, s.db, func(tx *sql.Tx) error {
-		if saved, found, err := replay(ctx, tx, scope); found || err != nil {
+		if saved, found, err := receipt(tx); found || err != nil {
 			result = saved
 			return err
 		}
 		now := stamp()
-		_, err := tx.ExecContext(ctx, `INSERT INTO visual_workshop_projects(id,owner_user_id,title,kind,status,is_official,revision,created_at,updated_at) VALUES(?,?,?,?,'draft',0,0,?,?)`, id, owner, input.Title, input.Kind, now, now)
-		if err != nil {
+		if err := operations.RequireProjectInsert(tx.ExecContext(ctx, `INSERT INTO visual_workshop_projects(id,owner_user_id,title,kind,status,is_official,revision,created_at,updated_at) VALUES(?,?,?,?,'draft',0,0,?,?)`, id, owner, input.Title, input.Kind, now, now)); err != nil {
 			return err
 		}
-		if _, err := tx.ExecContext(ctx, `INSERT INTO visual_canvas_documents(project_id,nodes,edges,categories,groups,project_card_ids,revision,updated_at) VALUES(?,'[]','[]','[]','[]','[]',0,?)`, id, now); err != nil {
+		if err := operations.RequireProjectInsert(tx.ExecContext(ctx, `INSERT INTO visual_canvas_documents(project_id,nodes,edges,categories,groups,project_card_ids,revision,updated_at) VALUES(?,'[]','[]','[]','[]','[]',0,?)`, id, now)); err != nil {
 			return err
 		}
 		if err := s.References.Record(ctx, tx, prepared, 0, false); err != nil {
@@ -193,14 +204,14 @@ func (s *Projects) Create(ctx context.Context, owner, request string, input proj
 		if err := operations.Record(ctx, tx, scope, result); err != nil {
 			return err
 		}
+		if err := fresh(ctx); err != nil {
+			return err
+		}
 		created = true
 		return nil
 	})
-	var unknown *sqlite.CommitError
 	if err != nil {
-		if !errors.As(err, &unknown) {
-			s.abort(prepared)
-		}
+		s.References.AbortOnError(err, prepared)
 		return project.Project{}, err
 	}
 	if !created {
@@ -212,9 +223,16 @@ func (s *Projects) Create(ctx context.Context, owner, request string, input proj
 	}
 	return result, nil
 }
-func (s *Projects) Patch(ctx context.Context, owner, id string, input project.PatchInput) (project.Project, error) {
+
+func (s *Projects) Patch(ctx context.Context, owner, id string, input project.PatchInput, fresh func(context.Context) error) (project.Project, error) {
 	var out project.Project
+	if fresh == nil {
+		return out, fault.New(503, "project_authorization_unavailable", "项目修改授权不可用")
+	}
 	err := sqlite.Transaction(ctx, s.db, func(tx *sql.Tx) error {
+		if err := fresh(ctx); err != nil {
+			return err
+		}
 		current, err := load(ctx, tx, owner, id)
 		if err != nil {
 			return err
@@ -234,9 +252,14 @@ func (s *Projects) Patch(ctx context.Context, owner, id string, input project.Pa
 		}
 		current.Revision++
 		current.Updated = stamp()
-		_, err = tx.ExecContext(ctx, "UPDATE visual_workshop_projects SET title=?,kind=?,status=?,revision=?,updated_at=? WHERE owner_user_id=? AND id=? AND revision=?", current.Title, current.Kind, current.Status, current.Revision, current.Updated, owner, id, expected)
+		if err := operations.RequireProjectUpdate(tx.ExecContext(ctx, "UPDATE visual_workshop_projects SET title=?,kind=?,status=?,revision=?,updated_at=? WHERE owner_user_id=? AND id=? AND revision=?", current.Title, current.Kind, current.Status, current.Revision, current.Updated, owner, id, expected)); err != nil {
+			return err
+		}
+		if err := fresh(ctx); err != nil {
+			return err
+		}
 		out = current
-		return err
+		return nil
 	})
 	return out, err
 }

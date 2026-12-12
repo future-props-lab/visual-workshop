@@ -147,7 +147,7 @@ func TestNativeProjectDeletionRejectsStalePreviewAndPreservesForeignFolders(t *t
 	}
 	title := "changed"
 	revision := jsonio.Integer64(0)
-	if _, e = f.Projects.Patch(ctx, "owner", id, project.PatchInput{Expected: &revision, Title: &title}); e != nil {
+	if _, e = f.Projects.Patch(ctx, "owner", id, project.PatchInput{Expected: &revision, Title: &title}, projectFresh); e != nil {
 		t.Fatal(e)
 	}
 	if e = s.Delete(ctx, "owner", id, impact.Revision, deleteChoice(impact), projectFresh); e == nil {

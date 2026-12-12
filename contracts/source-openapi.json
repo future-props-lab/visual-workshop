@@ -45580,6 +45580,141 @@
           "detail",
           "status"
         ]
+      },
+      "ProjectAccessProblem": {
+        "type": "object",
+        "required": [
+          "code",
+          "detail"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          }
+        }
+      },
+      "ProjectWriteProblem": {
+        "type": "object",
+        "required": [
+          "code",
+          "detail",
+          "status"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "expected_revision": {
+            "type": "integer"
+          },
+          "current_revision": {
+            "type": "integer"
+          },
+          "current": {}
+        }
+      },
+      "FileProjectSummary": {
+        "type": "object",
+        "required": [
+          "id",
+          "title"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "FileProjectList": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FileProjectSummary"
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "ProjectSessionRequired": {
+        "description": "The current session is unavailable or expired.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProjectAccessProblem"
+            }
+          }
+        }
+      },
+      "ProjectWriteForbidden": {
+        "description": "This account cannot perform the requested operation.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProjectAccessProblem"
+            }
+          }
+        }
+      },
+      "ProjectWriteConflict": {
+        "description": "The expected revision or operation input changed. Check the current state before retrying.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProjectWriteProblem"
+            }
+          }
+        }
+      },
+      "ProjectReceiptGone": {
+        "description": "The original result expired or its project was deleted. Check the current list before starting a new operation.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProjectWriteProblem"
+            }
+          }
+        }
+      },
+      "ProjectWriteUnavailable": {
+        "description": "The write or its receipt could not be confirmed. Check the current state before retrying.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProjectWriteProblem"
+            }
+          }
+        }
+      },
+      "ProjectResourceNotFound": {
+        "description": "The project or a required source is unavailable to this account.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProjectWriteProblem"
+            }
+          }
+        }
       }
     }
   },
@@ -73558,20 +73693,56 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "$ref": "#/components/responses/ProjectSessionRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/ProjectWriteForbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/ProjectWriteConflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/ProjectReceiptGone"
+          },
           "422": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/HTTPValidationError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ProjectWriteProblem"
+                    }
+                  ]
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "The request is invalid."
+          },
+          "503": {
+            "$ref": "#/components/responses/ProjectWriteUnavailable"
           }
         },
         "summary": "Create Project",
         "tags": [
           "visual-workshop"
+        ],
+        "parameters": [
+          {
+            "name": "X-FPL-Operation-ID",
+            "in": "header",
+            "required": false,
+            "description": "Supply one identifier per operation. After a lost response, reuse the original identifier and input. Read the latest state after a replay.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "\\S"
+            }
+          }
         ]
       }
     },
@@ -73676,15 +73847,37 @@
               }
             }
           },
+          "401": {
+            "$ref": "#/components/responses/ProjectSessionRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/ProjectWriteForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/ProjectResourceNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ProjectWriteConflict"
+          },
           "422": {
-            "description": "Validation Error",
+            "description": "The request is invalid.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/HTTPValidationError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ProjectWriteProblem"
+                    }
+                  ]
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/ProjectWriteUnavailable"
           }
         }
       },
@@ -73762,15 +73955,37 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "$ref": "#/components/responses/ProjectSessionRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/ProjectWriteForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/ProjectResourceNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ProjectWriteConflict"
+          },
           "422": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/HTTPValidationError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ProjectWriteProblem"
+                    }
+                  ]
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "The request is invalid."
+          },
+          "503": {
+            "$ref": "#/components/responses/ProjectWriteUnavailable"
           }
         },
         "summary": "Patch Project",
@@ -76487,6 +76702,50 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/app/file-projects": {
+      "get": {
+        "operationId": "list_file_projects_v1_app_file_projects_get",
+        "summary": "List the active projects visible to the current account",
+        "tags": [
+          "files"
+        ],
+        "responses": {
+          "200": {
+            "description": "List the active projects visible to the current account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileProjectList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ProjectSessionRequired"
+          },
+          "403": {
+            "description": "This account cannot read this collection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectAccessProblem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The project directory or asset service is unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectAccessProblem"
                 }
               }
             }
