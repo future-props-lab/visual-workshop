@@ -17,7 +17,8 @@ import {
   useAssistantElements,
 } from "@fpl/assistant-runtime/elements";
 import { TransferFeedback } from "@shared/ui/TransferFeedback";
-import { useUnsavedNavigation } from "@shared/ui/useUnsavedNavigation";
+import { useUnsavedNavigation } from "@fpl/navigation/draft";
+import { ConfirmDialog } from "@fpl/controls";
 import type { VisualWorkshopCanvasPageProps } from "@features/visual-workshop/canvas/visualCanvasTypes";
 import { useVisualCanvasController } from "@features/visual-workshop/canvas/useVisualCanvasController";
 import { VisualWorkshopCanvasView } from "@features/visual-workshop/canvas/VisualWorkshopCanvasView";
@@ -119,6 +120,7 @@ function ProjectWorkspacePage(props: VisualWorkshopCanvasPageProps) {
   const { refetch: refetchCanvas } = controller.canvasQuery;
   const dirty = saveState !== "saved" || controller.editingTitle;
   const navigation = useUnsavedNavigation({
+    scope: projectId,
     dirty,
     busy: saveState === "saving",
     title: "画布尚未保存",
@@ -349,7 +351,7 @@ function ProjectWorkspacePage(props: VisualWorkshopCanvasPageProps) {
   );
   return (
     <div className="visual-project-workspace">
-      {navigation.dialog}
+      <ConfirmDialog {...navigation} />
       <TransferFeedback progress={controller.transferProgress} />
       <VisualProjectHeader
         workspace={workspace}

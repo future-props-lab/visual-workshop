@@ -1,7 +1,10 @@
 import { visualWorkshopPath } from "./paths";
-import { VISUAL_WORKSHOP_DEFINITION } from "@features/applications";
+import {
+  VISUAL_WORKSHOP_DEFINITION,
+  type ApplicationDefinition,
+} from "@features/applications";
 import { Box, FolderOpen, Library, ListChecks } from "lucide-react";
-import { defineApplicationModule } from "@features/applications";
+import type { WorkshopModule } from "@fpl/navigation";
 
 const visualWorkshopModule = {
   definition: VISUAL_WORKSHOP_DEFINITION,
@@ -89,4 +92,4 @@ const visualWorkshopModule = {
 } as const;
 
 export const VISUAL_WORKSHOP_MODULE =
-  defineApplicationModule(visualWorkshopModule);
+  visualWorkshopModule satisfies WorkshopModule<ApplicationDefinition>;

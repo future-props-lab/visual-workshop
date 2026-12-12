@@ -1,14 +1,12 @@
 import { createAssistantAvatar } from "@fpl/assistant-runtime/avatar";
 import { unzipSync } from "fflate";
-import { Application, Assets, type Texture } from "pixi.js";
+import { pixiAvatarRenderer } from "@fpl/assistant-runtime/avatar-pixi";
 import { ResponsiveImage } from "@shared/ui/ResponsiveImage";
 import {
   AMADEUS_PACKAGE_URL,
   AMADEUS_POSTER_URL,
   AMADEUS_STAGE_POSTER_URL,
 } from "@shared/live2d/bundled";
-import { renderStaticPose } from "@shared/live2d/fallback";
-import { createPoseMeshes } from "@shared/live2d/mesh";
 
 export const AmadeusAvatar = createAssistantAvatar({
   packageUrl: AMADEUS_PACKAGE_URL,
@@ -22,10 +20,5 @@ export const AmadeusAvatar = createAssistantAvatar({
     signal.throwIfAborted();
     return unzipSync(new Uint8Array(bytes));
   },
-  renderer: {
-    createApplication: () => new Application(),
-    loadTexture: (src) => Assets.load<Texture>({ src, parser: "texture" }),
-    createPoseMeshes,
-    renderStaticPose,
-  },
+  renderer: pixiAvatarRenderer,
 });

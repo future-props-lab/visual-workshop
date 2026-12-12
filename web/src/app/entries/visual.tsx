@@ -3,7 +3,8 @@ import { lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { StudioAuthGate } from "@app/StudioAuthGate";
-import { PageErrorBoundary } from "@app/PageErrorBoundary";
+import { PageErrorBoundary } from "@fpl/controls/page-recovery";
+import { recoverPage } from "@app/recovery";
 import { ViewportBounds, DialogLoadingContext } from "@fpl/controls";
 import "@fpl/controls/viewport-bounds.css";
 import "./generation-select.css";
@@ -19,7 +20,7 @@ const queryClient = new QueryClient({
 
 createRoot(document.getElementById("root")!).render(
   <DialogLoadingContext value={LoadingState}>
-    <PageErrorBoundary>
+    <PageErrorBoundary onRecover={recoverPage}>
       <ViewportBounds />
       <QueryClientProvider client={queryClient}>
         <StudioAuthGate>

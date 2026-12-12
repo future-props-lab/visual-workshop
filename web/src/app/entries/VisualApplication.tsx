@@ -1,18 +1,16 @@
 import { WorkshopUtilities } from "@app/layout/StudioGlobalHeader";
 import { lazy, Suspense, useMemo } from "react";
 import { GenerationIdentityContext } from "@features/visual-workshop/generation/generationIdentity";
-import { useStudioSession } from "@app/StudioSession";
+import { useStudioSession } from "@app/StudioAuthGate";
 import { WorkshopShell } from "@app/layout/WorkshopShell";
-import { RuntimeAccessProvider } from "@features/accounts";
 import {
   AmadeusPageProvider,
   AmadeusWorkspace,
 } from "@features/amadeus/PageProvider";
 import { VISUAL_WORKSHOP_MODULE as visual } from "@features/visual-workshop/module";
 import { useAccountPermission } from "@platform/auth/AccountAccess";
-import { NavigationProtection } from "@fpl/navigation";
+import { useWorkshopNavigation, NavigationProtection } from "@fpl/navigation";
 import { LoadingState } from "@shared/ui/LoadingState";
-import { useWorkshopNavigation } from "@app/routing/useWorkshopNavigation";
 import { ApplicationUpdate } from "./ApplicationUpdate";
 
 const Canvas = lazy(visual.pages.canvas);
@@ -29,7 +27,7 @@ const ReadOnlyVisual = lazy(() =>
 
 function VisualWorkspace() {
   const writable = useAccountPermission("content.write");
-  const { route, navigate } = useWorkshopNavigation(visual);
+  const { route, navigate, go } = useWorkshopNavigation(visual, "/v1/app/core?target=home");
   const openCanvas = (id: string) => navigate("visual-workshop-canvas", id);
   const openAssets = (id: string) => navigate("visual-workshop-assets", id);
   const openProjects = () => navigate("visual-workshop-projects");
@@ -57,7 +55,7 @@ function VisualWorkspace() {
           next === "visual-workshop-assets" ? projectId : undefined,
         )
       }
-      onBack={() => window.location.assign("/core/")}
+      onBack={() => go("/core/")}
     >
       <Suspense
         fallback={<LoadingState label="正在打开页面…" variant="region" />}
@@ -121,23 +119,21 @@ export default function VisualApplication() {
   }), [owner]);
   const assistantOnly = location.pathname.replace(/\/+$/, "") === "/amadeus";
   return (
-    <RuntimeAccessProvider>
-      <AmadeusPageProvider
-        key={owner}
-        session={session}
-        workspaceOnly={assistantOnly}
-      >
-        <NavigationProtection>
-          <ApplicationUpdate />
-          {assistantOnly ? (
-            <AmadeusWorkspace session={session} />
-          ) : (
-            <GenerationIdentityContext value={generationIdentity}>
-              <VisualWorkspace />
-            </GenerationIdentityContext>
-          )}
-        </NavigationProtection>
-      </AmadeusPageProvider>
-    </RuntimeAccessProvider>
+    <AmadeusPageProvider
+      key={owner}
+      session={session}
+      workspaceOnly={assistantOnly}
+    >
+      <NavigationProtection>
+        <ApplicationUpdate />
+        {assistantOnly ? (
+          <AmadeusWorkspace session={session} />
+        ) : (
+          <GenerationIdentityContext value={generationIdentity}>
+            <VisualWorkspace />
+          </GenerationIdentityContext>
+        )}
+      </NavigationProtection>
+    </AmadeusPageProvider>
   );
 }

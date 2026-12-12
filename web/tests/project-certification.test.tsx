@@ -44,7 +44,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function render(next = project, owner = "a", grants = permissions) {
+function render(next = project, owner = "a", grants = permissions, listKey = queryKey) {
   act(() =>
     root.render(
       <QueryClientProvider client={cache}>
@@ -52,7 +52,7 @@ function render(next = project, owner = "a", grants = permissions) {
           <ProjectCertification
             kind="visual"
             project={next}
-            queryKey={queryKey}
+            queryKey={listKey}
           />
         </AccountAccessProvider>
       </QueryClientProvider>,
@@ -176,4 +176,73 @@ it.each(["transport", "commit"])("refreshes an uncertain %s result without resub
   const operation = patch.mock.calls[0][1].headers["X-FPL-Operation-ID"];
   await act(async () => confirm().click());
   expect(patch.mock.calls[1][1].headers["X-FPL-Operation-ID"]).toBe(operation);
+});
+
+it("resets pending confirmation when the query client changes for the same account and project", async () => {
+  let fail!: (cause: Error) => void;
+  patch.mockImplementationOnce(
+    () =>
+      new Promise((_, reject) => {
+        fail = reject;
+      }),
+  );
+  const oldCache = cache;
+  render();
+  open();
+  act(() => confirm().click());
+  cache = new QueryClient();
+  vi.spyOn(cache, "invalidateQueries");
+  render();
+  expect(dialog()).toBeNull();
+  open();
+  await act(async () => fail(new TypeError("old response")));
+  expect(confirm().disabled).toBe(false);
+  expect(dialog()!.querySelector('[role="alert"]')).toBeNull();
+  expect(oldCache.invalidateQueries).not.toHaveBeenCalled();
+  expect(cache.invalidateQueries).not.toHaveBeenCalled();
+});
+
+it.each(["revoke", "revision"])(
+  "does not recycle uncertain operations after %s",
+  async (change) => {
+    patch
+      .mockRejectedValueOnce(new TypeError("fetch failed"))
+      .mockResolvedValueOnce({});
+    render();
+    open();
+    await act(async () => confirm().click());
+    const operation = patch.mock.calls[0][1].headers["X-FPL-Operation-ID"];
+    if (change === "revoke") {
+      render(project, "a", []);
+      render();
+    } else {
+      render({ ...project, revision: 6 });
+    }
+    expect(dialog()).toBeNull();
+    expect(patch).toHaveBeenCalledTimes(1);
+    open();
+    await act(async () => confirm().click());
+    const request = patch.mock.calls[1][1];
+    expect(request.headers["X-FPL-Operation-ID"]).not.toBe(operation);
+    expect(request.body.expected_revision).toBe(change === "revision" ? 6 : 5);
+  },
+);
+
+it("refreshes the originating list when the same project moves to a different list", async () => {
+  let finish!: () => void;
+  patch.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        finish = () => resolve({});
+      }),
+  );
+  render();
+  open();
+  act(() => confirm().click());
+  render({ ...project }, "a", permissions, ["other-list"]);
+  expect(confirm().disabled).toBe(true);
+  await act(async () => finish());
+  expect(cache.invalidateQueries).toHaveBeenCalledExactlyOnceWith({ queryKey });
+  expect(dialog()).toBeNull();
+  expect(patch).toHaveBeenCalledTimes(1);
 });
