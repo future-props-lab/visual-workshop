@@ -1,3 +1,4 @@
+import { brandAsset, localBrandEnabled } from "@platform/programAsset";
 import { lazy } from "react";
 import { fileBrowser } from "@platform/fileBrowser";
 import { createRoot } from "react-dom/client";
@@ -8,11 +9,9 @@ configureCorePlatform({
   apiPrefix: "/v1/core",
   routePrefix: "/core",
   csrfCookie: "dsh_visual_workshop_csrf",
-  brandAsset: import.meta.env.VITE_FPL_LOCAL_BRAND === "1"
-    ? "/brand/visual-workshop-mark.png"
-    : "/app-icon.svg",
+  brandAsset,
   assetPrefix: "/core-assets",
-  localBrand: import.meta.env.VITE_FPL_LOCAL_BRAND === "1",
+  localBrand: localBrandEnabled,
   product: {
     application: "dsh-visual-workshop",
     fileBrowser,

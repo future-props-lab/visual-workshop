@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { StudioAuthGate } from "@app/StudioAuthGate";
 import { PageErrorBoundary } from "@fpl/controls/page-recovery";
-import { recoverPage } from "@app/recovery";
+import { recoverPage } from "@fpl/navigation";
 import { ViewportBounds, DialogLoadingContext } from "@fpl/controls";
 import "@fpl/controls/viewport-bounds.css";
 import "./generation-select.css";

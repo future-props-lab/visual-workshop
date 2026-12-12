@@ -3,13 +3,11 @@ import { lazy, Suspense, useMemo } from "react";
 import { GenerationIdentityContext } from "@features/visual-workshop/generation/generationIdentity";
 import { useStudioSession } from "@app/StudioAuthGate";
 import { WorkshopShell } from "@app/layout/WorkshopShell";
-import {
-  AmadeusPageProvider,
-  AmadeusWorkspace,
-} from "@features/amadeus/PageProvider";
+import { WorkshopAssistant } from "@fpl/assistant-runtime/workshop-entry";
+import * as assistantLayout from "@features/amadeus/PageProvider";
 import { VISUAL_WORKSHOP_MODULE as visual } from "@features/visual-workshop/module";
 import { useAccountPermission } from "@platform/auth/AccountAccess";
-import { useWorkshopNavigation, NavigationProtection } from "@fpl/navigation";
+import { useWorkshopNavigation } from "@fpl/navigation";
 import { LoadingState } from "@shared/ui/LoadingState";
 import { ApplicationUpdate } from "./ApplicationUpdate";
 
@@ -27,7 +25,7 @@ const ReadOnlyVisual = lazy(() =>
 
 function VisualWorkspace() {
   const writable = useAccountPermission("content.write");
-  const { route, navigate, go } = useWorkshopNavigation(visual, "/v1/app/core?target=home");
+  const { route, navigate, go } = useWorkshopNavigation(visual);
   const openCanvas = (id: string) => navigate("visual-workshop-canvas", id);
   const openAssets = (id: string) => navigate("visual-workshop-assets", id);
   const openProjects = () => navigate("visual-workshop-projects");
@@ -117,23 +115,15 @@ export default function VisualApplication() {
     owner,
     service: new URL(String(import.meta.env.VITE_API_BASE || "/"), window.location.href).href,
   }), [owner]);
-  const assistantOnly = location.pathname.replace(/\/+$/, "") === "/amadeus";
   return (
-    <AmadeusPageProvider
-      key={owner}
+    <WorkshopAssistant
+      layout={assistantLayout}
       session={session}
-      workspaceOnly={assistantOnly}
+      update={<ApplicationUpdate />}
     >
-      <NavigationProtection>
-        <ApplicationUpdate />
-        {assistantOnly ? (
-          <AmadeusWorkspace session={session} />
-        ) : (
-          <GenerationIdentityContext value={generationIdentity}>
-            <VisualWorkspace />
-          </GenerationIdentityContext>
-        )}
-      </NavigationProtection>
-    </AmadeusPageProvider>
+      <GenerationIdentityContext value={generationIdentity}>
+        <VisualWorkspace />
+      </GenerationIdentityContext>
+    </WorkshopAssistant>
   );
 }

@@ -7,6 +7,7 @@ import (
 	"github.com/future-props-lab/fpl-core/packages/go/apphost"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/assetapi"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/assets"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/mediarender"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/operations"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/projectcertification"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/retention"
@@ -28,7 +29,7 @@ import (
 
 func definition() apphost.Definition {
 	return apphost.Definition{ApplicationID: "dsh-visual-workshop", DisplayName: "视觉创作工坊", HomePath: "/apps/visual-workshop", Embedded: embedded.Provider{}, Version: "0.6.0-dev", Port: 9361, Editors: true, Upgrade: schema.Upgrade, Initialize: schema.Initialize, Open: func(ctx context.Context, runtime apphost.Runtime) (http.Handler, func() error, error) {
-		previewRenderer, err := configuredPreviewRenderer(os.Getenv)
+		previewRenderer, err := mediarender.RequireEnvironment(os.Getenv)
 		if err != nil {
 			return nil, nil, err
 		}

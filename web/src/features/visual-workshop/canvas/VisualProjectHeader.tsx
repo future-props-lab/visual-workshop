@@ -1,3 +1,4 @@
+import { cutoutAsset } from "@platform/programAsset";
 import {
   ProjectCreativeTools,
   type CreativeToolActions,
@@ -84,7 +85,7 @@ export function VisualProjectHeader({
         </button>
         <ResponsiveImage
           className="project-header-brand"
-          src="/brand/visual-workshop-mark-cutout.png"
+          src={cutoutAsset}
           alt=""
         />
         {editingTitle ? (

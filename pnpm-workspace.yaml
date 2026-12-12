@@ -1,2 +1,4 @@
 packages: []
 autoInstallPeers: false
+overrides:
+  '@dsh-plugin-fpl/dsh-core': link:.runtime/core-source
