@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 import type { ApplicationModule } from "@features/applications";
-import { useApplicationNavigation } from "./useApplicationNavigation";
+import { useApplicationNavigation } from "@fpl/navigation";
 
 type Routes = Pick<ApplicationModule, "definition" | "matchPath" | "pathFor">;
 

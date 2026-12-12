@@ -20,7 +20,7 @@ import { apiErrorMessage } from "@platform/api/errors";
 import { CustomSelect } from "@shared/ui/CustomSelect";
 import { ConfirmDialog } from "@shared/ui/ConfirmDialog";
 import { SearchablePickerDialog } from "@shared/ui/SearchablePickerDialog";
-import { useNavigationGuard } from "@shared/ui/navigationGuards";
+import { useNavigationGuard } from "@fpl/navigation";
 import { LoadingState } from "@shared/ui/LoadingState";
 import { OutputPreview } from "../board/OutputPreview";
 import { setCanvasAssetDragData } from "../canvas/canvasAssetDrag";

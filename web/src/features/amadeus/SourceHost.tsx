@@ -1,7 +1,7 @@
 import { workshopProjects } from "./projectScope";
 import { refreshAmadeusProject } from "@platform/assistant";
 import { useEffect, useRef } from "react";
-import { NAVIGATION_COMMITTED } from "@shared/ui/navigationGuards";
+import { NAVIGATION_COMMITTED } from "@fpl/navigation";
 import "./source.css";
 import { useAmadeusBridge } from "./PageContext";
 import { elementReference } from "./elementReferences";

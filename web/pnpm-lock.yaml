@@ -10,10 +10,13 @@ importers:
     dependencies:
       '@fpl/core-ui':
         specifier: file:../.runtime/core-source/packages/js/core-ui
-        version: file:../.runtime/core-source/packages/js/core-ui(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: file:../.runtime/core-source/packages/js/core-ui(@fpl/navigation@file:../.runtime/core-source/packages/js/design/navigation(react@19.3.1))(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@fpl/http-errors':
         specifier: file:../.runtime/core-source/packages/js/sdk/http-errors
         version: file:../.runtime/core-source/packages/js/sdk/http-errors
+      '@fpl/navigation':
+        specifier: file:../.runtime/core-source/packages/js/design/navigation
+        version: file:../.runtime/core-source/packages/js/design/navigation(react@19.3.1)
       '@gltf-transform/core':
         specifier: ^4.5.1
         version: 4.5.1
@@ -453,12 +456,18 @@ packages:
   '@fpl/core-ui@file:../.runtime/core-source/packages/js/core-ui':
     resolution: {directory: ../.runtime/core-source/packages/js/core-ui, type: directory}
     peerDependencies:
+      '@fpl/navigation': ^0.1.0
       '@tanstack/react-query': ^5
       react: ^19
       react-dom: ^19
 
   '@fpl/http-errors@file:../.runtime/core-source/packages/js/sdk/http-errors':
     resolution: {directory: ../.runtime/core-source/packages/js/sdk/http-errors, type: directory}
+
+  '@fpl/navigation@file:../.runtime/core-source/packages/js/design/navigation':
+    resolution: {directory: ../.runtime/core-source/packages/js/design/navigation, type: directory}
+    peerDependencies:
+      react: ^19
 
   '@gltf-transform/core@4.5.1':
     resolution: {integrity: sha512-OWgBYssKHKoXMIrMb2N20jXqWRnMP9HdtcTFQBEAJtz4P+OOxx5fozl5eAeK7nktIs5uDE/lu4NbkE5VCZaR9g==}
@@ -2979,14 +2988,19 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
-  '@fpl/core-ui@file:../.runtime/core-source/packages/js/core-ui(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@fpl/core-ui@file:../.runtime/core-source/packages/js/core-ui(@fpl/navigation@file:../.runtime/core-source/packages/js/design/navigation(react@19.3.1))(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@fpl/http-errors': file:../.runtime/core-source/packages/js/sdk/http-errors
+      '@fpl/navigation': file:../.runtime/core-source/packages/js/design/navigation(react@19.3.1)
       '@tanstack/react-query': 5.108.2(@types/react@19.3.0)(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
   '@fpl/http-errors@file:../.runtime/core-source/packages/js/sdk/http-errors': {}
+
+  '@fpl/navigation@file:../.runtime/core-source/packages/js/design/navigation(react@19.3.1)':
+    dependencies:
+      react: 19.3.1
 
   '@gltf-transform/core@4.5.1':
     dependencies:

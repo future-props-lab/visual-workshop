@@ -1,7 +1,7 @@
 import {
   NAVIGATION_COMMITTED,
   useNavigationProtection,
-} from "@shared/ui/navigationGuards";
+} from "@fpl/navigation";
 import { TransferFeedback } from "@shared/ui/TransferFeedback";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";

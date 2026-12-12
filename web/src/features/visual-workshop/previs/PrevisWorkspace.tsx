@@ -21,7 +21,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigationGuard } from "@shared/ui/navigationGuards";
+import { useNavigationGuard } from "@fpl/navigation";
 import { ConfirmDialog } from "@shared/ui/ConfirmDialog";
 import { apiErrorMessage } from "@platform/api/errors";
 import { createSceneDocument } from "../../../../vendor/toonflow/trumanScene";

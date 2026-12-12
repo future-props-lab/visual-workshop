@@ -9,7 +9,7 @@ import {
 } from "@features/amadeus/PageProvider";
 import { VISUAL_WORKSHOP_MODULE as visual } from "@features/visual-workshop/module";
 import { useAccountPermission } from "@platform/auth/AccountAccess";
-import { NavigationProtection } from "@shared/ui/NavigationProtection";
+import { NavigationProtection } from "@fpl/navigation";
 import { LoadingState } from "@shared/ui/LoadingState";
 import { useWorkshopNavigation } from "@app/routing/useWorkshopNavigation";
 import { ApplicationUpdate } from "./ApplicationUpdate";

@@ -32,7 +32,7 @@ import {
   X,
 } from "lucide-react";
 import { apiErrorMessage } from "@platform/api/errors";
-import { useNavigationGuard } from "@shared/ui/navigationGuards";
+import { useNavigationGuard } from "@fpl/navigation";
 import {
   listProjectCards,
   projectCardsKey,

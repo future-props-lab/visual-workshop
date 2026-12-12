@@ -7,7 +7,7 @@ import ScriptWorkspace from "../src/features/visual-workshop/creative/ScriptWork
 import { saveScript, scriptKey, projectCardsKey, type Script } from "../src/features/visual-workshop/creative/api";
 import { newBlock } from "../src/features/visual-workshop/creative/scriptBlocks";
 import { visualWorkshopQueryKeys } from "../src/features/visual-workshop/queryKeys";
-import { ProtectionContext, type Guard } from "../src/shared/ui/navigationGuards";
+import { ProtectionContext, type Guard } from "@fpl/navigation";
 
 vi.mock("../src/features/visual-workshop/creative/api", async importOriginal => ({
   ...await importOriginal<typeof import("../src/features/visual-workshop/creative/api")>(),
