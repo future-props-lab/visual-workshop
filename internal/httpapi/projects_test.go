@@ -83,9 +83,11 @@ func TestProjectHTTPWrite(t *testing.T) {
 		if w.Code != want {
 			t.Fatalf("%s status %d, want %d", method, w.Code, want)
 		}
-		if want == 409 {
+		if want == 409 || want == 503 {
 			expected := "revision_conflict"
-			if method == http.MethodPost {
+			if want == 503 {
+				expected = "retention_unconfirmed"
+			} else if method == http.MethodPost {
 				expected = "idempotency_conflict"
 			}
 			var problem struct {
@@ -180,4 +182,50 @@ func TestProjectHTTPWrite(t *testing.T) {
 		t.Fatal("missing patch")
 	}
 	call(t, "PATCH", path, "", patch, 409)
+
+	t.Run("replay waits only for this project's initial references", func(t *testing.T) {
+		ctx := t.Context()
+		const key = "pending-delivery"
+		if _, err := db.Exec(`CREATE TRIGGER hold_delivery BEFORE UPDATE OF state ON visual_canvas_reference_mutations
+			WHEN OLD.state='commit' AND NEW.state='delivered' AND json_extract(OLD."change",'$.resource_kind')='canvas'
+			BEGIN SELECT RAISE(IGNORE); END`); err != nil {
+			t.Fatal(err)
+		}
+		defer db.Exec("DROP TRIGGER IF EXISTS hold_delivery")
+		call(t, "POST", base, key, input, 503)
+		var savedID string
+		if err := db.QueryRow(`SELECT json_extract("change",'$.resource_id')
+			FROM visual_canvas_reference_mutations WHERE state='commit' AND resource_revision=0 AND json_extract("change",'$.resource_kind')='canvas'`).Scan(&savedID); err != nil {
+			t.Fatal(err)
+		}
+
+		// A later edit on a different project must not block its own creation receipt.
+		edit, err := project.DecodeCanvas([]byte(`{"expected_revision":0,"nodes":[{"id":"note","kind":"text","title":"Title","text":"Edit","position":{"x":0,"y":0}}],"edges":[]}`))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if current, err := store.PutCanvas(ctx, "owner", first.ID, edit, context.Context.Err); err == nil || current.Revision != 1 {
+			t.Fatal("expected a pending edit", err)
+		}
+		if got := call(t, "POST", base, "same", input, 200); got.ID != first.ID {
+			t.Fatal("lost the completed creation")
+		}
+		t.Run("revoked while pending", func(t *testing.T) {
+			auth.revokeAt = 2
+			t.Cleanup(func() { auth.revokeAt = 0 })
+			call(t, "POST", base, key, input, 401)
+		})
+		call(t, "POST", base, key, strings.Replace(input, "First", "Changed", 1), 409)
+		call(t, "POST", base, key, input, 503)
+
+		if _, err := db.Exec("DROP TRIGGER hold_delivery"); err != nil {
+			t.Fatal(err)
+		}
+		if err := store.References.ResumePending(ctx); err != nil {
+			t.Fatal(err)
+		}
+		if got := call(t, "POST", base, key, input, 200); got.ID != savedID {
+			t.Fatal("recovery changed the project identity")
+		}
+	})
 }

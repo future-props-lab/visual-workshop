@@ -11,7 +11,6 @@ import (
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/sqlite"
 	"github.com/future-props-lab/visual-workshop/internal/project"
-	"github.com/google/uuid"
 )
 
 type cardWrite struct {
@@ -63,19 +62,18 @@ func (s *Projects) writeCard(ctx context.Context, c cardWrite, fresh func(contex
 		return nil, err
 	}
 	empty := []string{}
-	change := assets.ReferenceChange{RequestID: uuid.NewString(), Kind: "card", ResourceID: id, ScopeID: scope, Expected: c.expected, Assets: ids, MetadataAssets: &ids, CarriedAssets: &empty}
-	prepared, err := s.References.Prepare(ctx, owner, change)
+	change := assets.ReferenceChange{Kind: "card", ResourceID: id, ScopeID: scope, Expected: c.expected, Assets: ids, MetadataAssets: &ids, CarriedAssets: &empty}
+	prepared, err := s.References.PrepareNew(ctx, owner, change)
 	// Cards created from project settings have no native file ledger yet.
 	var problem *fault.Error
 	if c.emptyPrevious && errors.As(err, &problem) && problem.Code == "reference_projection_required" {
 		change.Expected = -1
-		change.RequestID = uuid.NewString()
-		prepared, err = s.References.Prepare(ctx, owner, change)
+		prepared, err = s.References.PrepareNew(ctx, owner, change)
 	}
 	if err != nil {
 		return nil, err
 	}
-	fail := func(err error) (json.RawMessage, error) { s.abort(prepared); return nil, err }
+	fail := func(err error) (json.RawMessage, error) { s.References.AbortUnused(prepared); return nil, err }
 	if prepared.Metadata == nil || len(*prepared.Metadata) != len(ids) {
 		return fail(fault.New(503, "retention_unconfirmed", "设定卡素材描述未确认"))
 	}
@@ -193,12 +191,12 @@ func (s *Projects) writeCard(ctx context.Context, c cardWrite, fresh func(contex
 	if err != nil {
 		var unknown *sqlite.CommitError
 		if !errors.As(err, &unknown) {
-			s.abort(prepared)
+			s.References.AbortUnused(prepared)
 		}
 		return nil, err
 	}
 	if !written {
-		s.abort(prepared)
+		s.References.AbortUnused(prepared)
 		return result, nil
 	}
 	if err = s.References.Deliver(ctx, owner, prepared.RequestID); err != nil {

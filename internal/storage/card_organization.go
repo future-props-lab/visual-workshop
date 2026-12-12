@@ -191,7 +191,7 @@ func (s *Projects) OrganizeCards(ctx context.Context, owner string, p CardOrgani
 	defer func() {
 		if !committed {
 			for _, v := range prepared {
-				s.abort(v)
+				s.References.AbortUnused(v)
 			}
 		}
 	}()
@@ -228,17 +228,15 @@ func (s *Projects) OrganizeCards(ctx context.Context, owner string, p CardOrgani
 		}
 		slices.Sort(retained)
 		empty := []string{}
-		change := assets.ReferenceChange{RequestID: uuid.NewString(), Kind: "card", ResourceID: c.ID, ScopeID: scope, Expected: c.Expected, Assets: retained, MetadataAssets: &retained, CarriedAssets: &empty}
-		v, e := s.References.Prepare(ctx, owner, change)
+		change := assets.ReferenceChange{Kind: "card", ResourceID: c.ID, ScopeID: scope, Expected: c.Expected, Assets: retained, MetadataAssets: &retained, CarriedAssets: &empty}
+		v, e := s.References.PrepareNew(ctx, owner, change)
 		var problem *fault.Error
 		if errors.As(e, &problem) && problem.Code == "reference_projection_required" {
 			// Legacy cards can lack a native reference set. Verify the exact saved
 			// originals and register that existing revision before changing it.
-			s.abort(v)
 			e = s.verifyOrganizationProjection(ctx, owner, c.ID, before, scope)
 			if e == nil {
-				change.RequestID = uuid.NewString()
-				v, e = s.References.Prepare(ctx, owner, change)
+				v, e = s.References.PrepareNew(ctx, owner, change)
 			}
 		}
 		if e != nil {
@@ -334,14 +332,14 @@ func (s *Projects) verifyOrganizationProjection(ctx context.Context, owner, id s
 		return e
 	}
 	empty := []string{}
-	p, e := s.References.Prepare(ctx, owner, assets.ReferenceChange{RequestID: uuid.NewString(), Kind: "card", ResourceID: id, ScopeID: scope, Expected: -1, Assets: ids, MetadataAssets: &ids, CarriedAssets: &empty})
+	p, e := s.References.PrepareNew(ctx, owner, assets.ReferenceChange{Kind: "card", ResourceID: id, ScopeID: scope, Expected: -1, Assets: ids, MetadataAssets: &ids, CarriedAssets: &empty})
 	if e != nil {
 		return e
 	}
 	committed := false
 	defer func() {
 		if !committed {
-			s.abort(p)
+			s.References.AbortUnused(p)
 		}
 	}()
 	if p.Metadata == nil || len(*p.Metadata) != len(ids) {

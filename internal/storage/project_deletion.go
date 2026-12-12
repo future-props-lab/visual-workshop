@@ -17,7 +17,6 @@ import (
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/sqlite"
 	"github.com/future-props-lab/visual-workshop/internal/project"
-	"github.com/google/uuid"
 )
 
 type ProjectDeletion struct {
@@ -521,12 +520,12 @@ func (s *ProjectDeletion) Delete(ctx context.Context, owner, id string, expected
 	if e = deletionIdle(ctx, s.Projects.db, owner, id); e != nil {
 		return e
 	}
-	prepared, e := s.Projects.References.Prepare(ctx, owner, assets.ReferenceChange{RequestID: uuid.NewString(), Kind: "canvas", ResourceID: id, Expected: snap.Canvas.Revision, Assets: []string{}})
+	prepared, e := s.Projects.References.PrepareNew(ctx, owner, assets.ReferenceChange{Kind: "canvas", ResourceID: id, Expected: snap.Canvas.Revision, Assets: []string{}})
 	if e != nil {
 		return e
 	}
 	if e = s.Files.CheckVisualProjectRemoval(ctx, owner, id); e != nil {
-		s.Projects.abort(prepared)
+		s.Projects.References.AbortUnused(prepared)
 		return e
 	}
 	e = sqlite.Transaction(ctx, s.Projects.db, func(tx *sql.Tx) error {
@@ -604,7 +603,7 @@ func (s *ProjectDeletion) Delete(ctx context.Context, owner, id string, expected
 	if e != nil {
 		var unknown *sqlite.CommitError
 		if !errors.As(e, &unknown) {
-			s.Projects.abort(prepared)
+			s.Projects.References.AbortUnused(prepared)
 		}
 		return e
 	}

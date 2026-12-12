@@ -2,9 +2,7 @@ package storage
 
 import (
 	"context"
-	"crypto/sha256"
 	"database/sql"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"time"
@@ -128,32 +126,13 @@ func loadCanvas(ctx context.Context, q query, owner, id string) (project.Canvas,
 	out.Updated = timestamp(out.Updated)
 	return out, nil
 }
-func replay(ctx context.Context, q operations.Query, scope operations.Scope) (project.Project, bool, error) {
-	raw, found, err := operations.Lookup(ctx, q, scope)
-	var out project.Project
-	if err != nil || !found {
-		return out, found, err
-	}
-	// The visual receipt scope is shared with canvas and material operations.
-	// Consult the project tombstone without erasing those other outcomes.
+
+// Creation shares the visual scope with canvas and material outcomes.
+// Consult the project tombstone without erasing those unrelated receipts.
+func projectRemoved(ctx context.Context, q operations.Query, owner, id string) (bool, error) {
 	var removed bool
-	if err := q.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM visual_native_project_removals WHERE owner_user_id=? AND project_id=?)`, scope.Owner, scope.Resource).Scan(&removed); err != nil {
-		return project.Project{}, true, err
-	}
-	if removed {
-		return project.Project{}, true, fault.New(410, "project_deleted", "此创建操作对应的项目已删除")
-	}
-	if json.Unmarshal(raw, &out) != nil || out.ID != scope.Resource {
-		return project.Project{}, true, errors.New("项目创建回执身份无效")
-	}
-	return out, true, nil
-}
-func (s *Projects) abort(prepared retention.Prepared) {
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-	if s.References.AbortAfterRollback(ctx, prepared) == nil {
-		_ = s.References.Deliver(ctx, prepared.Owner, prepared.RequestID)
-	}
+	err := q.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM visual_native_project_removals WHERE owner_user_id=? AND project_id=?)`, owner, id).Scan(&removed)
+	return removed, err
 }
 
 func insertProjectWithCanvas(ctx context.Context, tx *sql.Tx, owner, id, title, kind, status, now string) error {
@@ -184,8 +163,8 @@ func (s *Projects) ensureReplica(ctx context.Context, owner, id, title, kind, st
 }
 
 func (s *Projects) prepareNewCanvas(ctx context.Context, owner, id string, originals []string) (retention.Prepared, error) {
-	return s.References.Prepare(ctx, owner, assets.ReferenceChange{
-		RequestID: uuid.NewString(), Kind: "canvas", ResourceID: id, Expected: -1, Assets: originals,
+	return s.References.PrepareNew(ctx, owner, assets.ReferenceChange{
+		Kind: "canvas", ResourceID: id, Expected: -1, Assets: originals,
 	})
 }
 
@@ -207,14 +186,24 @@ func (s *Projects) Create(ctx context.Context, owner, request string, input proj
 	if fresh == nil {
 		return project.Project{}, fault.New(503, "project_authorization_unavailable", "项目创建授权不可用")
 	}
-	raw, err := jsonio.PythonJSONCompact(input)
+	fingerprint, err := jsonio.PythonFingerprint(input)
 	if err != nil {
 		return project.Project{}, err
 	}
-	sum := sha256.Sum256(raw)
 	id := uuid.NewSHA1(uuid.NameSpaceURL, []byte("visual-project\x00"+owner+"\x00"+request)).String()
-	scope := operations.Scope{Owner: owner, Kind: "visual", Resource: id, Request: request, Fingerprint: hex.EncodeToString(sum[:])}
-	receipt := operations.AuthorizedReplay(ctx, scope, fresh, replay)
+	// A pending receipt reserves the input, not the reference preparations.
+	unlock, err := s.replicaWrites.Lock(ctx, owner, id)
+	if err != nil {
+		return project.Project{}, err
+	}
+	defer unlock()
+	scope := operations.Scope{Owner: owner, Kind: "visual", Resource: id, Request: request, Fingerprint: fingerprint}
+	receipt := operations.ProjectCreationReplay(ctx, scope, fresh, projectRemoved,
+		func(q operations.Query) error {
+			return s.References.CheckInitialDelivery(ctx, q, owner, id, "canvas")
+		},
+		func(p project.Project) string { return p.ID },
+	)
 	if saved, found, err := receipt(s.db); found || err != nil {
 		return saved, err
 	}
@@ -229,7 +218,7 @@ func (s *Projects) Create(ctx context.Context, owner, request string, input proj
 		return project.Project{}, err
 	}
 	if err := fresh(ctx); err != nil {
-		s.abort(prepared)
+		s.References.AbortUnused(prepared)
 		return project.Project{}, err
 	}
 	var result project.Project
@@ -261,7 +250,7 @@ func (s *Projects) Create(ctx context.Context, owner, request string, input proj
 		return project.Project{}, err
 	}
 	if !created {
-		s.abort(prepared)
+		s.References.AbortUnused(prepared)
 		return result, nil
 	}
 	if err := s.References.Deliver(ctx, owner, prepared.RequestID); err != nil {

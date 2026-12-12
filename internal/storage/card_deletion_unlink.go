@@ -12,7 +12,6 @@ import (
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/retention"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/entityedit"
 	"github.com/future-props-lab/visual-workshop/internal/project"
-	"github.com/google/uuid"
 )
 
 var cardSingleFields = []string{"card_id", "design_card_id", "speaker_card_id", "scene_card_id"}
@@ -198,7 +197,7 @@ func (s *CardDeletions) prepare(ctx context.Context, owner string, snap cardDele
 		if e := fresh(ctx); e != nil {
 			return e
 		}
-		p, e := s.Projects.References.Prepare(ctx, owner, change)
+		p, e := s.Projects.References.PrepareNew(ctx, owner, change)
 		if e != nil {
 			return e
 		}
@@ -226,7 +225,7 @@ func (s *CardDeletions) prepare(ctx context.Context, owner string, snap cardDele
 			continue
 		}
 		slices.Sort(ids)
-		change := assets.ReferenceChange{RequestID: uuid.NewString(), Kind: "card", ResourceID: c.ID, ScopeID: c.ID, Expected: c.Revision, Assets: ids, MetadataAssets: &ids, CarriedAssets: &empty}
+		change := assets.ReferenceChange{Kind: "card", ResourceID: c.ID, ScopeID: c.ID, Expected: c.Revision, Assets: ids, MetadataAssets: &ids, CarriedAssets: &empty}
 		if e := add(change, c.Revision+1, selected[c.ID]); e != nil {
 			return out, e
 		}
@@ -261,7 +260,7 @@ func (s *CardDeletions) prepare(ctx context.Context, owner string, snap cardDele
 			return out, cardDeletionUnconfirmed()
 		}
 		metadata := []string{}
-		change := assets.ReferenceChange{RequestID: uuid.NewString(), Kind: "canvas", ResourceID: d.Project, Expected: d.Revision, Assets: ids, MetadataAssets: &metadata, CarriedAssets: &ids}
+		change := assets.ReferenceChange{Kind: "canvas", ResourceID: d.Project, Expected: d.Revision, Assets: ids, MetadataAssets: &metadata, CarriedAssets: &ids}
 		if e = add(change, d.Revision+1, false); e != nil {
 			return out, e
 		}
@@ -270,7 +269,7 @@ func (s *CardDeletions) prepare(ctx context.Context, owner string, snap cardDele
 }
 func (s *CardDeletions) abortPrepared(prepared []preparedCardDeletion) {
 	for _, p := range prepared {
-		s.Projects.abort(p.Value)
+		s.Projects.References.AbortUnused(p.Value)
 	}
 }
 func canvasEntityIDs(nodes []entityedit.Item) []string {

@@ -41,7 +41,7 @@ func (s *Projects) putCanvas(ctx context.Context, owner, id string, input projec
 	if s.References == nil {
 		return project.Canvas{}, fault.New(503, "retention_unavailable", "素材引用协调器尚未连接")
 	}
-	prepared, err := s.References.Prepare(ctx, owner, plan.Change)
+	prepared, err := s.References.PrepareNew(ctx, owner, plan.Change)
 	if err != nil {
 		if latest, readErr := s.Canvas(ctx, owner, id); readErr == nil && latest.Revision != current.Revision {
 			return project.Canvas{}, fault.Revision(current.Revision, latest.Revision, latest)
@@ -61,11 +61,11 @@ func (s *Projects) putCanvas(ctx context.Context, owner, id string, input projec
 		return project.Canvas{}, err
 	}
 	if err := validatePreparedCanvas(plan, prepared); err != nil {
-		s.abort(prepared)
+		s.References.AbortUnused(prepared)
 		return project.Canvas{}, err
 	}
 	if err := fresh(ctx); err != nil {
-		s.abort(prepared)
+		s.References.AbortUnused(prepared)
 		return project.Canvas{}, err
 	}
 	var result project.Canvas
@@ -129,7 +129,7 @@ func (s *Projects) putCanvas(ctx context.Context, owner, id string, input projec
 	if err != nil {
 		var unknown *sqlite.CommitError
 		if !errors.As(err, &unknown) {
-			s.abort(prepared)
+			s.References.AbortUnused(prepared)
 		}
 		return project.Canvas{}, err
 	}

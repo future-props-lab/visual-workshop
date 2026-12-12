@@ -11,7 +11,6 @@ import (
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/entityedit"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
 	"github.com/future-props-lab/visual-workshop/internal/project"
-	"github.com/google/uuid"
 )
 
 type canvasPreparation struct {
@@ -147,7 +146,7 @@ func (s *Projects) prepareCanvas(ctx context.Context, owner, id string, input pr
 		return result
 	}
 	descriptions, history := sorted(used), sorted(carried)
-	out.Change = assets.ReferenceChange{RequestID: uuid.NewString(), Kind: "canvas", ResourceID: id, Expected: out.Current.Revision, Assets: sorted(files), MetadataAssets: &descriptions, CarriedAssets: &history}
+	out.Change = assets.ReferenceChange{Kind: "canvas", ResourceID: id, Expected: out.Current.Revision, Assets: sorted(files), MetadataAssets: &descriptions, CarriedAssets: &history}
 	return out, tx.Commit()
 }
 func validatePreparedCanvas(p canvasPreparation, prepared retention.Prepared) error {
