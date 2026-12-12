@@ -33,20 +33,14 @@ func resultWriteOne(ctx context.Context, tx *sql.Tx, statement string, args ...a
 	return writeAssetRow(ctx, tx, resultConflict, statement, args...)
 }
 func resultProjectWritable(ctx context.Context, q query, r generationresult.Request) error {
-	var id string
-	var deleted bool
-	err := q.QueryRowContext(ctx, `SELECT id,deleted FROM asset_reference_sets WHERE owner_user_id=? AND service_id='visual' AND resource_kind='canvas' AND resource_id=?`, r.Owner, r.Project).Scan(&id, &deleted)
+	guard, err := assets.ReadProjectFileGuard(ctx, q, r.Owner, r.Project, assets.VisualProject)
 	if err != nil {
 		return err
 	}
-	if deleted {
+	if guard.Deleted {
 		return resultConflict()
 	}
-	var pending bool
-	if err = q.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM asset_reference_intents WHERE owner_user_id=? AND reference_set_id=? AND state='prepared' AND expected_resource_revision>=0)`, r.Owner, id).Scan(&pending); err != nil {
-		return err
-	}
-	if pending {
+	if guard.Pending {
 		return fault.New(409, "visual_canvas_pending", "画布存在未完成引用变更")
 	}
 	return nil

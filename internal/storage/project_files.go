@@ -57,24 +57,17 @@ func projectFolder(ctx context.Context, q query, owner, project string, id *stri
 	return nil
 }
 func projectWritable(ctx context.Context, q query, owner, project string) error {
-	var id string
-	var deleted bool
-	err := q.QueryRowContext(ctx, `SELECT id,deleted FROM asset_reference_sets WHERE owner_user_id=? AND service_id='visual' AND resource_kind='canvas' AND resource_id=?`, owner, project).Scan(&id, &deleted)
+	guard, err := assets.ReadProjectFileGuard(ctx, q, owner, project, assets.VisualProject)
 	if err == sql.ErrNoRows {
 		return fault.New(503, "project_scope_unverified", "项目文件范围尚未核验")
 	}
 	if err != nil {
 		return err
 	}
-	if deleted {
+	if guard.Deleted {
 		return fault.New(404, "not_found", "项目已删除")
 	}
-	var pending bool
-	err = q.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM asset_reference_intents WHERE owner_user_id=? AND reference_set_id=? AND state='prepared' AND expected_resource_revision>=0)`, owner, id).Scan(&pending)
-	if err != nil {
-		return err
-	}
-	if pending {
+	if guard.Pending {
 		return fault.New(409, "visual_project_deletion_pending", "项目存在未完成的引用变更")
 	}
 	return nil
