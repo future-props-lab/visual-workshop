@@ -2,173 +2,168 @@ package storage
 
 import (
 	"context"
+	"crypto/sha256"
 	"database/sql"
+	"encoding/hex"
 	"encoding/json"
-	"errors"
 	"reflect"
 	"slices"
 
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/assets"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/operations"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
-	"github.com/future-props-lab/fpl-core/packages/go/toolkit/sqlite"
 	"github.com/future-props-lab/visual-workshop/internal/project"
-	"github.com/google/uuid"
 )
 
-func cardStableFields(data project.CardData) project.CardData {
-	data.Title = ""
-	data.Design = ""
-	data.Adopted = nil
-	data.CandidateAssets = nil
-	return data
+func (s *Projects) PutCardImages(ctx context.Context, owner, projectID, id string, in project.CardImageUpdate, fresh func(context.Context) error) (json.RawMessage, error) {
+	if projectID == "" || in.Confirmation != nil {
+		return nil, fault.New(422, "visual_card_update_scope", "需要当前项目的设定卡")
+	}
+	return s.updateCard(ctx, owner, projectID, id, in, nil, fresh)
 }
 
-func (s *Projects) PutCardImages(ctx context.Context, owner, projectID, id string, in project.CardImageUpdate, fresh func(context.Context) error) (json.RawMessage, error) {
-	if s.References == nil || s.CardFiles == nil {
-		return nil, fault.New(503, "retention_unavailable", "素材引用协调器尚未连接")
-	}
-	var previous project.CardData
-	var sourceProject sql.NullString
-	check := func(q canvasHistoryQuery) error {
-		current, err := loadCanvas(ctx, q, owner, projectID)
-		if err != nil {
-			return err
-		}
-		if err = canvasAdmission(ctx, q, owner, projectID); err != nil {
-			return err
-		}
-		if !slices.Contains(current.Cards, id) {
-			return fault.New(422, "project_card_required", "请先将设定卡收录到当前项目")
-		}
-		var raw string
-		var rev int64
-		err = q.QueryRowContext(ctx, `SELECT data,revision,project_id FROM visual_asset_cards WHERE owner_user_id=? AND id=?`, owner, id).Scan(&raw, &rev, &sourceProject)
-		if errors.Is(err, sql.ErrNoRows) {
-			return fault.New(404, "not_found", "设定卡不存在")
-		}
-		if err != nil {
-			return err
-		}
-		if rev != int64(in.Expected) {
-			return fault.New(409, "visual_card_conflict", "设定卡已更新，请保留草稿并重新读取")
-		}
-		if json.Unmarshal([]byte(raw), &previous) != nil {
-			return fault.New(409, "card_invalid", "原设定卡结构无效")
-		}
-		if !reflect.DeepEqual(cardStableFields(previous), cardStableFields(in.Data)) {
-			return fault.New(422, "visual_card_update_scope", "此接口仅更新名称、描述、候选图片与采用图；保留角色类型、来源及父子关系")
-		}
-		if previous.Archived {
-			return fault.New(409, "card_archived", "归档设定卡不能更新采用图")
-		}
-		if in.Data.Adopted != nil && !slices.Contains(in.Data.CandidateAssets, *in.Data.Adopted) {
-			return fault.New(422, "visual_card_reference", "采用图必须在候选图片中")
-		}
-		if !slices.ContainsFunc(previous.CandidateAssets, func(a string) bool { return !slices.Contains(in.Data.CandidateAssets, a) }) {
-			return nil
-		}
-		return fault.New(422, "visual_card_history", "更新采用图须保留已有候选图片")
-	}
-	if err := check(s.db); err != nil {
+func (s *Projects) PutLibraryCard(ctx context.Context, owner, id, request string, in project.CardImageUpdate, fresh func(context.Context) error) (json.RawMessage, error) {
+	raw, err := json.Marshal(in)
+	if err != nil {
 		return nil, err
+	}
+	sum := sha256.Sum256(raw)
+	receipt := operations.Scope{Owner: owner, Kind: "visual", Resource: id, Request: request, Fingerprint: hex.EncodeToString(sum[:])}
+	return s.updateCard(ctx, owner, "", id, in, &receipt, fresh)
+}
+
+func (s *Projects) updateCard(ctx context.Context, owner, projectID, id string, in project.CardImageUpdate, receipt *operations.Scope, fresh func(context.Context) error) (json.RawMessage, error) {
+	if in.Expected < 0 {
+		return nil, fault.New(422, "validation_error", "需要非负设定卡版本")
 	}
 	if err := fresh(ctx); err != nil {
 		return nil, err
 	}
-	ids, kinds, err := cardAssets(in.Data)
+	settings := ProjectSettings{Projects: s}
+	if receipt != nil {
+		prior, found, err := cardReceipt(ctx, s.db, *receipt, int64(in.Expected)+1)
+		if err != nil || found {
+			return prior, err
+		}
+	}
+	var before project.CardData
+	current, err := settings.loadCard(ctx, s.db, owner, id)
 	if err != nil {
 		return nil, err
 	}
-	empty := []string{}
-	change := assets.ReferenceChange{RequestID: uuid.NewString(), Kind: "card", ResourceID: id, ScopeID: projectID, Expected: int64(in.Expected), Assets: ids, MetadataAssets: &ids, CarriedAssets: &empty}
-	prepared, err := s.References.Prepare(ctx, owner, change)
-	if err != nil {
-		return nil, err
+	if current.Revision != int64(in.Expected) {
+		return nil, fault.New(409, "visual_card_conflict", "设定卡已更新，请保留草稿并重新读取")
 	}
-	fail := func(err error) (json.RawMessage, error) { s.abort(prepared); return nil, err }
-	if prepared.Metadata == nil {
-		return fail(fault.New(503, "retention_unconfirmed", "设定卡素材描述未确认"))
+	raw, err := json.Marshal(current.Data)
+	if err != nil || json.Unmarshal(raw, &before) != nil {
+		return nil, fault.New(409, "card_invalid", "原设定卡结构无效")
 	}
-	media := map[string]any{}
-	for _, a := range *prepared.Metadata {
-		kind, ok := kinds[a.ID]
-		if !ok {
-			continue
+	next := in.Data
+	if before.Kind != next.Kind || before.Archived != next.Archived || !reflect.DeepEqual(before.Parent, next.Parent) || !reflect.DeepEqual(before.ParentAsset, next.ParentAsset) || !reflect.DeepEqual(before.Source, next.Source) || !slices.Equal(before.CandidateTasks, next.CandidateTasks) {
+		return nil, fault.New(422, "visual_card_update_scope", "请保留设定卡类型、来源、父版本、生成任务及归档状态")
+	}
+	if projectID != "" {
+		if before.Archived {
+			return nil, fault.New(409, "card_archived", "归档设定卡不能更新采用图")
 		}
-		if kind == "model" && a.MIMEType != "model/gltf-binary" || kind != "model" && a.Kind != kind {
-			return fail(fault.New(422, "visual_asset_scope", "设定卡素材类型不符"))
+		if !reflect.DeepEqual(before.Model, next.Model) || !reflect.DeepEqual(before.Voice, next.Voice) {
+			return nil, fault.New(422, "visual_card_update_scope", "请在设定库管理语音与模型")
 		}
-		original, e := s.CardFiles.Describe(ctx, owner, a.ID)
-		if e != nil {
-			return fail(e)
+		if next.Adopted != nil && !slices.Contains(next.CandidateAssets, *next.Adopted) {
+			return nil, fault.New(422, "visual_card_reference", "采用图必须在候选图片中")
 		}
-		if original.Revision != a.Revision {
-			return fail(fault.New(409, "visual_asset_scope", "设定卡素材已更新，请重新读取"))
-		}
-		media[a.ID] = nil
-		if original.ProjectID.Valid {
-			media[a.ID] = original.ProjectID.String
+		if slices.ContainsFunc(before.CandidateAssets, func(a string) bool { return !slices.Contains(next.CandidateAssets, a) }) {
+			return nil, fault.New(422, "visual_card_history", "更新采用图须保留已有候选图片")
 		}
 	}
-	if len(media) != len(ids) {
-		return fail(fault.New(503, "retention_unconfirmed", "设定卡素材描述不完整"))
-	}
-	if err = fresh(ctx); err != nil {
-		return fail(err)
-	}
-	raw, _ := json.Marshal(in.Data)
-	mediaRaw, _ := json.Marshal(media)
-	next := int64(in.Expected) + 1
-	var result json.RawMessage
-	err = sqlite.Transaction(ctx, s.db, func(tx *sql.Tx) error {
-		if err := check(tx); err != nil {
+	syncText := projectID == "" && (before.Title != next.Title || before.Design != next.Design)
+	check := func(q canvasHistoryQuery) error {
+		if projectID != "" {
+			canvas, err := loadCanvas(ctx, q, owner, projectID)
+			if err != nil {
+				return err
+			}
+			if err = canvasAdmission(ctx, q, owner, projectID); err != nil {
+				return err
+			}
+			if !slices.Contains(canvas.Cards, id) {
+				return fault.New(422, "project_card_required", "请先将设定卡收录到当前项目")
+			}
+		}
+		saved, err := settings.loadCard(ctx, q, owner, id)
+		if err != nil {
 			return err
 		}
-		for _, v := range media {
-			if p, ok := v.(string); ok {
-				if _, err := load(ctx, tx, owner, p); err != nil {
+		if !reflect.DeepEqual(current, saved) {
+			return fault.New(409, "visual_card_conflict", "设定卡已更新，请重新读取")
+		}
+		if syncText {
+			impact, err := settings.impact(ctx, q, owner, "", "", id)
+			if err != nil {
+				return err
+			}
+			affected := impact["affected"].([]impactItem)
+			if len(affected) > 0 || in.Confirmation != nil {
+				if err = confirmImpact(impact, in.Confirmation); err != nil {
+					return err
+				}
+			}
+			for _, target := range affected {
+				if err = canvasAdmission(ctx, q, owner, target.ProjectID); err != nil {
 					return err
 				}
 			}
 		}
-		changed, err := tx.ExecContext(ctx, `UPDATE visual_asset_cards SET data=?,media_projects=?,revision=? WHERE owner_user_id=? AND id=? AND revision=?`, string(raw), string(mediaRaw), next, owner, id, int64(in.Expected))
-		if err != nil {
-			return err
-		}
-		n, err := changed.RowsAffected()
-		if err != nil {
-			return err
-		}
-		if n != 1 {
-			return fault.New(409, "visual_card_conflict", "设定卡已更新")
-		}
-		var saved, storedMedia string
-		var rev int64
-		if err = tx.QueryRowContext(ctx, `SELECT data,media_projects,revision FROM visual_asset_cards WHERE owner_user_id=? AND id=?`, owner, id).Scan(&saved, &storedMedia, &rev); err != nil {
-			return err
-		}
-		if saved != string(raw) || storedMedia != string(mediaRaw) || rev != next {
-			return fault.New(503, "card_write_unconfirmed", "设定卡写入与回读不一致")
-		}
-		if err = s.References.Record(ctx, tx, prepared, next, false); err != nil {
-			return err
-		}
-		var source any
-		if sourceProject.Valid {
-			source = sourceProject.String
-		}
-		result, err = cardRead(map[string]any{"id": id, "revision": next, "project_id": source, "data": dataMap(raw), "media_projects": media})
-		return err
-	})
-	if err != nil {
-		var unknown *sqlite.CommitError
-		if !errors.As(err, &unknown) {
-			s.abort(prepared)
-		}
+		return nil
+	}
+	if err = check(s.db); err != nil {
 		return nil, err
 	}
-	if err = s.References.Deliver(ctx, owner, prepared.RequestID); err != nil {
-		return result, fault.New(503, "retention_unconfirmed", "设定卡已保存，素材引用仍待核对；请回读当前卡片")
+	if projectID == "" {
+		if err = s.keepCardImages(ctx, owner, before, &next, fresh); err != nil {
+			return nil, err
+		}
 	}
-	return result, nil
+	oldAssets, _, err := cardAssets(before)
+	if err != nil {
+		return nil, err
+	}
+	emptyPrevious := projectID == "" && len(current.Media) == 0 && len(oldAssets) == 0 && len(before.CandidateTasks) == 0
+	c := cardWrite{emptyPrevious: emptyPrevious, owner: owner, projectID: projectID, id: id, expected: current.Revision, source: current.Project, data: next, receipt: receipt, synchronize: syncText}
+	return s.writeCard(ctx, c, fresh, func(tx *sql.Tx) error { return check(tx) })
+}
+
+// An import can replace a project ID with a byte-identical library ID. Keep
+// every omitted historical image unless the retained originals prove equivalence.
+func (s *Projects) keepCardImages(ctx context.Context, owner string, before project.CardData, next *project.CardData, fresh func(context.Context) error) error {
+	if next.Adopted != nil && !slices.Contains(next.CandidateAssets, *next.Adopted) {
+		next.CandidateAssets = append([]string{*next.Adopted}, next.CandidateAssets...)
+	}
+	previous := slices.Clone(before.CandidateAssets)
+	if before.Adopted != nil && !slices.Contains(previous, *before.Adopted) {
+		previous = append(previous, *before.Adopted)
+	}
+	omitted := slices.DeleteFunc(previous, func(id string) bool { return slices.Contains(next.CandidateAssets, id) })
+	if len(omitted) > 0 && len(next.CandidateAssets) > 0 {
+		source, ok := s.CardFiles.(interface {
+			ContentIdentities(context.Context, string, []string, assets.ProjectScope, func(context.Context) error) (assets.ContentIdentities, error)
+		})
+		if !ok {
+			return fault.New(503, "content_identity_unavailable", "无法核对候选图原件")
+		}
+		identities, err := source.ContentIdentities(ctx, owner, omitted, assets.VisualProject, fresh)
+		if err != nil {
+			return err
+		}
+		for _, item := range identities.Items {
+			if slices.ContainsFunc(next.CandidateAssets, func(id string) bool { return slices.Contains(item.EquivalentIDs, id) }) {
+				omitted = slices.DeleteFunc(omitted, func(id string) bool { return id == item.AssetID })
+			}
+		}
+	}
+	if len(next.CandidateAssets)+len(omitted) > 80 {
+		return fault.New(422, "visual_card_candidate_limit", "保留已有候选图后超过 80 张，请先整理候选图")
+	}
+	next.CandidateAssets = append(next.CandidateAssets, omitted...)
+	return nil
 }

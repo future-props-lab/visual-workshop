@@ -19,6 +19,7 @@ type ScriptReference struct {
 	End      *int   `json:"end,omitempty"`
 }
 type CardData struct {
+	InheritVoice    bool             `json:"-"`
 	Kind            string           `json:"kind"`
 	Title           string           `json:"title"`
 	Design          string           `json:"design"`
@@ -36,8 +37,9 @@ type CardData struct {
 // CardImageUpdate keeps card identity/lineage stable. It updates descriptive
 // fields and image candidates without propagating into immutable shot inputs.
 type CardImageUpdate struct {
-	Expected jsonio.Integer64
-	Data     CardData
+	Confirmation *string
+	Expected     jsonio.Integer64
+	Data         CardData
 }
 
 type CardArchiveInput struct {
@@ -63,6 +65,14 @@ func DecodeCardArchive(raw json.RawMessage) (CardArchiveInput, error) {
 }
 
 func DecodeCardImageUpdate(raw json.RawMessage) (CardImageUpdate, error) {
+	return decodeCardUpdate(raw, false)
+}
+
+func DecodeLibraryCardUpdate(raw json.RawMessage) (CardImageUpdate, error) {
+	return decodeCardUpdate(raw, true)
+}
+
+func decodeCardUpdate(raw json.RawMessage, library bool) (CardImageUpdate, error) {
 	var fields map[string]json.RawMessage
 	var out CardImageUpdate
 	if json.Unmarshal(raw, &fields) != nil || fields == nil {
@@ -73,18 +83,31 @@ func DecodeCardImageUpdate(raw json.RawMessage) (CardImageUpdate, error) {
 	}
 	delete(fields, "expected_revision")
 	if sync := fields["sync_confirmation"]; len(sync) > 0 && string(sync) != "null" && string(sync) != `""` {
-		return out, fault.New(422, "visual_card_sync_unavailable", "此接口不自动覆盖其他文档，请显式更新当前引用")
+		if !library {
+			return out, fault.New(422, "visual_card_sync_unavailable", "此接口不自动覆盖其他文档，请显式更新当前引用")
+		}
+		if json.Unmarshal(sync, &out.Confirmation) != nil {
+			return out, fault.New(422, "validation_error", "设定同步确认无效")
+		}
 	}
 	delete(fields, "sync_confirmation")
 	data, _ := json.Marshal(fields)
 	var err error
-	out.Data, err = DecodeCardData(data)
+	out.Data, err = decodeCardData(data, library, false)
 	return out, err
 }
 
 // Reuse the frozen public schema, including its UUID, size and extra-field rules.
 // Server-owned fields are never accepted as creation input.
 func DecodeCardData(raw json.RawMessage) (CardData, error) {
+	return decodeCardData(raw, false, false)
+}
+
+func DecodeLibraryCard(raw json.RawMessage) (CardData, error) {
+	return decodeCardData(raw, false, true)
+}
+
+func decodeCardData(raw json.RawMessage, keepTasks, inheritVoice bool) (CardData, error) {
 	var fields map[string]json.RawMessage
 	var out CardData
 	if json.Unmarshal(raw, &fields) != nil || fields == nil {
@@ -111,7 +134,7 @@ func DecodeCardData(raw json.RawMessage) (CardData, error) {
 	if out.Voice != nil && out.Kind != "character" {
 		return out, fault.New(422, "visual_card_reference", "只有角色卡可以绑定角色语音")
 	}
-	if len(out.CandidateTasks) > 0 {
+	if !keepTasks && len(out.CandidateTasks) > 0 {
 		return out, fault.New(422, "visual_card_reference", "候选任务须通过设定卡生成")
 	}
 	if out.ParentAsset != nil && out.Parent == nil {
@@ -124,6 +147,7 @@ func DecodeCardData(raw json.RawMessage) (CardData, error) {
 		}
 	}
 	out.CandidateAssets = unique
+	out.InheritVoice = inheritVoice && out.Parent != nil && len(fields["voice_asset_id"]) == 0
 	return out, nil
 }
 

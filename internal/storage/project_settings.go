@@ -133,7 +133,7 @@ type cardRecord struct {
 	Revision int64
 	Project  sql.NullString
 	Data     map[string]any
-	Media    any
+	Media    map[string]any
 }
 
 func (s ProjectSettings) loadCard(ctx context.Context, q settingQuery, owner, id string) (cardRecord, error) {
@@ -150,7 +150,7 @@ func (s ProjectSettings) loadCard(ctx context.Context, q settingQuery, owner, id
 		return record, fault.New(409, "card_invalid", "原设定卡结构无效，请保留原件后核对")
 	}
 	if json.Unmarshal([]byte(media), &record.Media) != nil || record.Media == nil {
-		record.Media = map[string]any{}
+		return record, fault.New(409, "card_invalid", "原设定卡素材归属无效，请保留原件后核对")
 	}
 	return record, nil
 }
@@ -255,15 +255,18 @@ func confirmImpact(body map[string]any, token *string) error {
 
 // synchronize pushes one card's text to every owner setting that references it.
 func (s ProjectSettings) synchronize(ctx context.Context, tx *sql.Tx, owner string, card cardRecord) (map[string]map[string]bool, error) {
-	rows, err := tx.QueryContext(ctx, `SELECT id,project_id FROM visual_project_settings WHERE project_id IN (SELECT id FROM visual_workshop_projects WHERE owner_user_id=?) AND card_id=?`, owner, card.ID)
+	rows, err := tx.QueryContext(ctx, `SELECT id,project_id,title,design,revision FROM visual_project_settings WHERE project_id IN (SELECT id FROM visual_workshop_projects WHERE owner_user_id=?) AND card_id=?`, owner, card.ID)
 	if err != nil {
 		return nil, err
 	}
-	type target struct{ ID, ProjectID string }
+	type target struct {
+		ID, ProjectID, Title, Design string
+		Revision                     int64
+	}
 	targets := []target{}
 	for rows.Next() {
 		var item target
-		if err := rows.Scan(&item.ID, &item.ProjectID); err != nil {
+		if err := rows.Scan(&item.ID, &item.ProjectID, &item.Title, &item.Design, &item.Revision); err != nil {
 			rows.Close()
 			return nil, err
 		}
@@ -277,15 +280,24 @@ func (s ProjectSettings) synchronize(ctx context.Context, tx *sql.Tx, owner stri
 	design, _ := card.Data["design"].(string)
 	changed := map[string]map[string]bool{}
 	for _, item := range targets {
-		var currentTitle, currentDesign string
-		if err := tx.QueryRowContext(ctx, `SELECT title,design FROM visual_project_settings WHERE id=?`, item.ID).Scan(&currentTitle, &currentDesign); err != nil {
-			return nil, err
-		}
-		if currentTitle == title && currentDesign == design {
+		if item.Title == title && item.Design == design {
 			continue
 		}
-		if _, err := tx.ExecContext(ctx, `UPDATE visual_project_settings SET title=?,design=?,revision=revision+1 WHERE id=?`, title, design, item.ID); err != nil {
+		result, err := tx.ExecContext(ctx, `UPDATE visual_project_settings SET title=?,design=?,revision=revision+1 WHERE id=? AND project_id=? AND card_id=? AND revision=?`, title, design, item.ID, item.ProjectID, card.ID, item.Revision)
+		if err != nil {
 			return nil, err
+		}
+		if n, e := result.RowsAffected(); e != nil {
+			return nil, e
+		} else if n != 1 {
+			return nil, fault.New(409, "visual_setting_confirmation", "关联设定已变化，请重新确认")
+		}
+		saved, err := s.loadSetting(ctx, tx, owner, item.ProjectID, item.ID)
+		if err != nil {
+			return nil, err
+		}
+		if saved.Title != title || saved.Design != design || saved.Revision != item.Revision+1 || saved.CardID.String != card.ID {
+			return nil, fault.New(503, "card_sync_unconfirmed", "关联设定同步与回读不一致")
 		}
 		if changed[item.ProjectID] == nil {
 			changed[item.ProjectID] = map[string]bool{}
@@ -314,8 +326,23 @@ func (s ProjectSettings) rewriteScripts(ctx context.Context, tx *sql.Tx, project
 	if !used {
 		return nil
 	}
-	_, err = tx.ExecContext(ctx, `UPDATE visual_scripts SET episodes=?,revision=? WHERE project_id=?`, string(episodes), revision+1, projectID)
-	return err
+	result, err := tx.ExecContext(ctx, `UPDATE visual_scripts SET episodes=?,revision=? WHERE project_id=? AND revision=?`, string(episodes), revision+1, projectID, revision)
+	if err != nil {
+		return err
+	}
+	if n, e := result.RowsAffected(); e != nil {
+		return e
+	} else if n != 1 {
+		return fault.New(409, "visual_script_conflict", "剧本已变化，请重新读取")
+	}
+	saved, rev, err := scriptRow(ctx, tx, projectID)
+	if err != nil {
+		return err
+	}
+	if string(saved) != string(episodes) || rev != revision+1 {
+		return fault.New(503, "card_sync_unconfirmed", "关联剧本同步与回读不一致")
+	}
+	return nil
 }
 
 func (s ProjectSettings) rewriteMany(ctx context.Context, tx *sql.Tx, changed map[string]map[string]bool) error {

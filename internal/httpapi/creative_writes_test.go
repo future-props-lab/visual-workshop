@@ -85,3 +85,8 @@ func TestCreativeWritesUseAppIdentityCSRFAndValidatedContracts(t *testing.T) {
 		t.Fatal("late revoked result exposed", w.Code, w.Body.String())
 	}
 }
+
+func (f *creativeWriteFake) PutLibraryCard(ctx context.Context, owner, id, request string, in project.CardImageUpdate, fresh func(context.Context) error) (json.RawMessage, error) {
+	f.request = request
+	return f.PutCardImages(ctx, owner, "", id, in, fresh)
+}
