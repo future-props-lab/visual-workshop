@@ -9,7 +9,7 @@ import {
   pathToFolder,
   getFiles,
   getFolders,
-  importManagedFiles,
+  useProjectAssetImport,
   type ManagedFile,
   type MediaKind,
 } from "@features/files";
@@ -82,7 +82,7 @@ export function ProjectMediaSourceDialog({
   const [source, setSource] = useState<SourceScope>(
     upload ? "local" : mode === "project" ? "current" : mode === "board" ? "library" : "project",
   );
-  const resolved = useRef<ManagedFile[] | undefined>(undefined);
+  const imports = useProjectAssetImport(projectId);
   const [sourceProjectId, setSourceProjectId] = useState("");
   const [selected, setSelected] = useState<string[]>(
     mode === "project"
@@ -107,7 +107,6 @@ export function ProjectMediaSourceDialog({
     if (sourceProjects.some((project) => project.id === sourceProjectId))
       return;
     setSourceProjectId(sourceProjects[0]?.id ?? "");
-    resolved.current = undefined;
     setSelected([]);
   }, [source, sourceProjectId, sourceProjects]);
 
@@ -214,30 +213,20 @@ export function ProjectMediaSourceDialog({
         onClose();
         return;
       }
-      const items =
-        resolved.current ??
-        (source === "current"
-          ? available.filter((file) => selected.includes(file.id))
-          : (
-              await importManagedFiles(
-                projectId,
-                source === "library"
-                  ? { sourceScope: "library", assetIds: selected }
-                  : {
-                      sourceScope: "project",
-                      sourceProjectId,
-                      assetIds: selected,
-                    },
-              )
-            ).items);
-      if (mode === "board") {
+      const confirm = async (items: ManagedFile[]) => {
         if (items.length !== selected.length)
           throw new Error("部分素材已不可用，请重新选择。");
-        resolved.current = items;
+        await onConfirm(items.map((file) => file.id), items);
+      };
+      if (source === "current") {
+        await confirm(available.filter((file) => selected.includes(file.id)));
+        return;
       }
-      await onConfirm(
-        items.map((file) => file.id),
-        items,
+      await imports.run(
+        source === "library"
+          ? { sourceScope: "library", assetIds: selected }
+          : { sourceScope: "project", sourceProjectId, assetIds: selected },
+        confirm,
       );
     },
   });
@@ -248,7 +237,6 @@ export function ProjectMediaSourceDialog({
         ? "选择本项目素材"
         : "选择跨项目素材";
   const changeSelection = (next: string[]) => {
-    resolved.current = undefined;
     importMutation.reset();
     setSelected(next);
   };

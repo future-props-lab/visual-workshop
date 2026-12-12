@@ -2,7 +2,6 @@ import type { ManagedFolder } from "./api";
 
 export function FileBrowserLocation({
   rootLabel,
-  heading,
   path,
   folderCount,
   fileCount,
@@ -10,7 +9,6 @@ export function FileBrowserLocation({
   onOpenFolder,
 }: {
   rootLabel: string;
-  heading: boolean;
   path: ManagedFolder[];
   folderCount: number;
   fileCount: number;
@@ -21,13 +19,7 @@ export function FileBrowserLocation({
     <div className="file-location">
       <div className="file-breadcrumb" aria-label="文件路径">
         <button type="button" onClick={() => onOpenFolder()}>
-          {heading ? (
-            <span role="heading" aria-level={1}>
-              {rootLabel}
-            </span>
-          ) : (
-            rootLabel
-          )}
+          {rootLabel}
         </button>
         {path.map((folder) => (
           <span key={folder.id}>

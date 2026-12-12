@@ -3,6 +3,7 @@ import { useTransferProgress } from "@fpl/transfer/react";
 import {
   type FormEvent,
   useEffect,
+  useLayoutEffect,
   useId,
   useMemo,
   useRef,
@@ -20,25 +21,14 @@ import {
   createFolder,
   deleteFolder,
   deleteManagedFile,
-  exportLibraryFolderArchive,
   getFiles,
   getFolders,
-  importLibraryAssets,
-  importLibraryFolderArchive,
-  importLibraryFolderEntries,
   patchFolder,
   patchManagedFile,
   uploadManagedFile,
-  type LibraryFolderImportResult,
   type ManagedFile,
   type MediaKind,
 } from "@features/files/api";
-import {
-  type LibrarySourcePickerMode,
-  type LibraryStagingItem,
-  stageLocalFiles,
-  stageProjectFiles,
-} from "@features/files/libraryStaging";
 import {
   type AssetViewMode,
   type FileEditor,
@@ -47,94 +37,62 @@ import {
   fileDownloadName,
   stripOriginalExtension,
 } from "@features/files/AssetBrowserParts";
+import { useProjectAssetImport } from "./useAssetImports";
 import { fileQueryKeys, invalidateFileScope } from "@features/files/queryKeys";
 
-export type AssetImportSource = "library" | "cross-project";
-
-export type AssetBrowserSourceProject = {
-  id: string;
-  title: string;
+export type AssetBrowserProps = {
+  projectId: string;
+  importSource?: "cross-project";
+  browseProjectId?: string;
+  onBrowseProjectIdChange?: (projectId: string) => void;
+  sourceProjects?: Array<{ id: string; title: string }>;
+  onImported?: () => void;
 };
 
 export function useAssetBrowserController({
-  initialKind,
   projectId,
-  compact,
   importSource,
   browseProjectId,
   sourceProjects = [],
-  sourceProjectsLoading = false,
-  viewMode,
-  onViewModeChange,
-}: {
-  initialKind?: string;
-  projectId?: string;
-  compact: boolean;
-  importSource?: AssetImportSource;
-  browseProjectId?: string;
-  sourceProjects?: AssetBrowserSourceProject[];
-  sourceProjectsLoading?: boolean;
-  viewMode?: AssetViewMode;
-  onViewModeChange?: (view: AssetViewMode) => void;
-}) {
+  onImported,
+}: AssetBrowserProps) {
+  // The parent keys this browser by project and source. Stop queued work on exit.
+  const active = useRef(false);
+  useLayoutEffect(() => {
+    active.current = true;
+    return () => {
+      active.current = false;
+    };
+  }, []);
   const { run: runTransfer, progress: activeTransferProgress } =
     useTransferProgress();
 
   const client = useQueryClient();
+  const imports = useProjectAssetImport(projectId);
   const fileInput = useRef<HTMLInputElement>(null);
-  const zipInput = useRef<HTMLInputElement>(null);
-  const folderInput = useRef<HTMLInputElement>(null);
-  const compactActions = useRef<HTMLDivElement>(null);
   const dialogTitleId = useId();
   const [folderId, setFolderId] = useState<string>();
   const [query, setQuery] = useState("");
-  const [kind, setKind] = useState<"all" | MediaKind>(() =>
-    ["image", "video", "audio", "document"].includes(initialKind ?? "")
-      ? (initialKind as MediaKind)
-      : "all",
-  );
-  useEffect(() => {
-    setKind(
-      ["image", "video", "audio", "document"].includes(initialKind ?? "")
-        ? (initialKind as MediaKind)
-        : "all",
-    );
-  }, [initialKind]);
+  const [kind, setKind] = useState<"all" | MediaKind>("all");
   const [sort, setSort] = useState<"updated" | "name">("updated");
-  const [localView, setLocalView] = useState<AssetViewMode>(() =>
+  const [view, setView] = useState<AssetViewMode>(() =>
     window.localStorage.getItem(VIEW_KEY) === "list" ? "list" : "grid",
   );
-  const view = viewMode ?? localView;
-  const [compactFilterOpen, setCompactFilterOpen] = useState(false);
-  const [compactAddOpen, setCompactAddOpen] = useState(false);
   const [notice, setNotice] = useState("");
   const [uploads, setUploads] = useState<UploadItem[]>([]);
   const [openMenu, setOpenMenu] = useState<string>();
   const [previewFile, setPreviewFile] = useState<ManagedFile>();
   const [editor, setEditor] = useState<FileEditor>(null);
   const [editorError, setEditorError] = useState("");
-  const [librarySourcePicker, setLibrarySourcePicker] =
-    useState<LibrarySourcePickerMode>();
-  const [libraryStaging, setLibraryStaging] = useState<LibraryStagingItem[]>(
-    [],
-  );
-  const [libraryStagingError, setLibraryStagingError] = useState("");
-  const canManage = importSource !== "cross-project";
-  const showImport = Boolean(importSource) && Boolean(projectId);
-  const libraryManage = importSource === "library";
-  const browseAllCross = importSource === "cross-project" && !browseProjectId;
+  const showImport = importSource === "cross-project";
+  const canManage = !showImport;
+  const browseAllCross = showImport && !browseProjectId;
   const sourceReady =
-    importSource !== "cross-project"
-      ? true
-      : !sourceProjectsLoading && (browseAllCross || Boolean(browseProjectId));
-  const sourceProjectId =
-    importSource === "library"
-      ? undefined
-      : importSource === "cross-project"
-        ? browseProjectId
-        : projectId;
-  const libraryMode = !projectId && !importSource;
-  const includeReferences = !importSource;
+    !showImport ||
+    browseAllCross ||
+    sourceProjects.some((p) => p.id === browseProjectId);
+  const sourceProjectId = showImport ? browseProjectId : projectId;
+  const includeReferences = canManage;
   const mediaKindFilter = kind === "all" ? undefined : kind;
   const foldersQuery = useQuery({
     queryKey: fileQueryKeys.folders(sourceProjectId),
@@ -205,17 +163,15 @@ export function useAssetBrowserController({
     })),
   });
   const refresh = () => {
-    if (browseAllCross) {
-      sourceProjects.forEach((project) => {
-        void invalidateFileScope(client, project.id, { folders: true });
-      });
-      return;
-    }
-    void invalidateFileScope(client, sourceProjectId, { folders: true });
+    if (active.current && canManage)
+      void invalidateFileScope(client, projectId, { folders: true });
   };
   const act = useMutation({
-    mutationFn: async (operation: () => Promise<unknown>) => operation(),
+    mutationFn: async (operation: () => Promise<unknown>) =>
+      active.current ? operation() : undefined,
+    retry: false,
     onSuccess: () => {
+      if (!active.current) return;
       setEditor(null);
       setEditorError("");
       setOpenMenu(undefined);
@@ -227,11 +183,52 @@ export function useAssetBrowserController({
       setNotice(message);
     },
   });
+  const importing = useRef(false);
+  const importFileToProject = (file: ManagedFile) => {
+    if (
+      !active.current ||
+      !showImport ||
+      !sourceReady ||
+      importing.current ||
+      act.isPending
+    )
+      return;
+    const sourceId = browseProjectId || file.project_id;
+    if (
+      !sourceId ||
+      sourceId === projectId ||
+      !sourceProjects.some((p) => p.id === sourceId) ||
+      (file.project_id && file.project_id !== sourceId)
+    ) {
+      setNotice("来源项目已变化，请重新选择文件。");
+      return;
+    }
+    importing.current = true;
+    act.mutate(async () => {
+      try {
+        await imports.run(
+          {
+            sourceScope: "project",
+            sourceProjectId: sourceId,
+            assetIds: [file.id],
+          },
+          async (_, signal) => {
+            await invalidateFileScope(client, projectId);
+            if (!signal.aborted && active.current) onImported?.();
+          },
+        );
+      } finally {
+        importing.current = false;
+      }
+    });
+  };
   const upload = useMutation({
-    mutationFn: async (files: Array<{ file: File; displayName?: string }>) => {
+    retry: false,
+    mutationFn: async (files: File[]) => {
       let succeeded = 0;
       let failed = 0;
-      for (const [index, item] of files.entries()) {
+      for (const [index, file] of files.entries()) {
+        if (!active.current) break;
         setUploads((current) =>
           current.map((entry, itemIndex) =>
             itemIndex === index ? { ...entry, status: "uploading" } : entry,
@@ -239,13 +236,9 @@ export function useAssetBrowserController({
         );
         try {
           await runTransfer((onProgress) =>
-            uploadManagedFile(
-              item.file,
-              sourceProjectId,
-              folderId,
-              item.displayName,
-              { onProgress },
-            ),
+            uploadManagedFile(file, projectId, folderId, undefined, {
+              onProgress,
+            }),
           );
           succeeded += 1;
           setUploads((current) =>
@@ -362,39 +355,6 @@ export function useAssetBrowserController({
     window.localStorage.setItem(VIEW_KEY, view);
   }, [view]);
 
-  useEffect(() => {
-    setFolderId(undefined);
-    setQuery("");
-    setOpenMenu(undefined);
-    setPreviewFile(undefined);
-  }, [importSource, browseProjectId]);
-
-  useEffect(() => {
-    if (!compactFilterOpen && !compactAddOpen) return;
-    const closeOnPointer = (event: MouseEvent) => {
-      if (!compactActions.current?.contains(event.target as Node)) {
-        setCompactFilterOpen(false);
-        setCompactAddOpen(false);
-      }
-    };
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setCompactFilterOpen(false);
-        setCompactAddOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", closeOnPointer);
-    document.addEventListener("keydown", closeOnEscape);
-    return () => {
-      document.removeEventListener("mousedown", closeOnPointer);
-      document.removeEventListener("keydown", closeOnEscape);
-    };
-  }, [compactAddOpen, compactFilterOpen]);
-
-  const setView = (next: AssetViewMode) => {
-    setLocalView(next);
-    onViewModeChange?.(next);
-  };
   const openEditor = (next: Exclude<FileEditor, null>) => {
     setOpenMenu(undefined);
     setEditorError("");
@@ -469,14 +429,15 @@ export function useAssetBrowserController({
     }
   };
   const uploadFiles = (selectedFiles: FileList | null) => {
-    if (!selectedFiles?.length || upload.isPending) return;
+    if (
+      !active.current ||
+      !canManage ||
+      !selectedFiles?.length ||
+      upload.isPending
+    )
+      return;
     const selected = Array.from(selectedFiles);
     setNotice("");
-    if (libraryManage) {
-      setLibraryStagingError("");
-      setLibraryStaging(stageLocalFiles(selected));
-      return;
-    }
     setUploads(
       selected.map((file, index) => ({
         id: `${file.name}-${file.size}-${file.lastModified}-${index}`,
@@ -484,181 +445,29 @@ export function useAssetBrowserController({
         status: "queued",
       })),
     );
-    upload.mutate(selected.map((file) => ({ file })));
-  };
-  const openLibrarySourcePicker = (mode: LibrarySourcePickerMode) => {
-    setCompactAddOpen(false);
-    setLibraryStagingError("");
-    setLibrarySourcePicker(mode);
-  };
-  const closeLibrarySourcePicker = () => setLibrarySourcePicker(undefined);
-  const closeLibraryStaging = () => {
-    if (libraryCommit.isPending) return;
-    setLibraryStaging([]);
-    setLibraryStagingError("");
-  };
-  const updateLibraryStagingName = (key: string, displayName: string) => {
-    setLibraryStaging((current) =>
-      current.map((item) =>
-        item.key === key ? { ...item, displayName } : item,
-      ),
-    );
-  };
-  const removeLibraryStagingItem = (key: string) => {
-    setLibraryStaging((current) => current.filter((item) => item.key !== key));
-  };
-  const acceptLibrarySourceSelection = (
-    files: ManagedFile[],
-    sourceId: string,
-  ) => {
-    setLibrarySourcePicker(undefined);
-    setLibraryStagingError("");
-    setLibraryStaging(stageProjectFiles(files, sourceId));
-  };
-  const libraryCommit = useMutation({
-    mutationFn: async (items: LibraryStagingItem[]) => {
-      const locals = items.filter(
-        (item): item is Extract<LibraryStagingItem, { kind: "local" }> =>
-          item.kind === "local",
-      );
-      const projects = items.filter(
-        (item): item is Extract<LibraryStagingItem, { kind: "project" }> =>
-          item.kind === "project",
-      );
-      for (const item of locals) {
-        await runTransfer((onProgress) =>
-          uploadManagedFile(
-            item.file,
-            undefined,
-            folderId,
-            item.displayName.trim(),
-            { onProgress },
-          ),
-        );
-      }
-      const bySource = new Map<
-        string,
-        Extract<LibraryStagingItem, { kind: "project" }>[]
-      >();
-      for (const item of projects) {
-        const group = bySource.get(item.sourceProjectId) ?? [];
-        group.push(item);
-        bySource.set(item.sourceProjectId, group);
-      }
-      for (const [sourceId, group] of bySource) {
-        await importLibraryAssets({
-          sourceProjectId: sourceId,
-          assetIds: group.map((item) => item.asset.id),
-          folderId,
-          displayNames: Object.fromEntries(
-            group.map((item) => [item.asset.id, item.displayName.trim()]),
-          ),
-        });
-      }
-      return items.length;
-    },
-    onSuccess: (count) => {
-      setLibraryStaging([]);
-      setLibraryStagingError("");
-      setNotice(`已添加到总文件 ${count} 个文件`);
-      refresh();
-    },
-    onError: (error) => {
-      setLibraryStagingError(
-        error instanceof Error ? error.message : "添加到总文件失败",
-      );
-    },
-  });
-  const commitLibraryStaging = () => {
-    if (!libraryStaging.length || libraryCommit.isPending) return;
-    if (libraryStaging.some((item) => !item.displayName.trim())) {
-      setLibraryStagingError("请填写每个文件的显示名称");
-      return;
-    }
-    libraryCommit.mutate(libraryStaging);
+    upload.mutate(selected);
   };
   const downloadFile = async (file: ManagedFile) => {
     try {
       const blob = await runTransfer((onProgress) =>
         fetchApiBlob(`/v1/files/${file.id}/download`, { onProgress }),
       );
+      if (!active.current) return;
       const url = URL.createObjectURL(blob);
-      const anchor = document.createElement("a");
-      anchor.href = url;
-      anchor.download = fileDownloadName(file);
-      anchor.click();
-      URL.revokeObjectURL(url);
+      try {
+        const anchor = document.createElement("a");
+        anchor.href = url;
+        anchor.download = fileDownloadName(file);
+        anchor.click();
+      } finally {
+        URL.revokeObjectURL(url);
+      }
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "下载失败");
     }
   };
-  const summarizeImport = (result: LibraryFolderImportResult) => {
-    const skipped = result.skipped.length;
-    const base = `已导入 ${result.created_folders} 个文件夹、${result.created_files} 个文件`;
-    return skipped ? `${base}，跳过 ${skipped} 项` : base;
-  };
-  const archiveTransfer = useMutation({
-    mutationFn: async (
-      operation: () => Promise<LibraryFolderImportResult | void>,
-    ) => operation(),
-    onSuccess: () => {
-      refresh();
-    },
-    onError: (error) => {
-      setNotice(error instanceof Error ? error.message : "导入导出失败");
-    },
-  });
-  const exportFolderArchive = (targetFolderId?: string) => {
-    if (!libraryMode || archiveTransfer.isPending) return;
-    setNotice("");
-    setOpenMenu(undefined);
-    archiveTransfer.mutate(async () => {
-      const downloaded = await runTransfer((onProgress) =>
-        exportLibraryFolderArchive(targetFolderId, { onProgress }),
-      );
-      const url = URL.createObjectURL(downloaded.blob);
-      const anchor = document.createElement("a");
-      anchor.href = url;
-      anchor.download = downloaded.filename || "library-folder.zip";
-      anchor.click();
-      URL.revokeObjectURL(url);
-      setNotice("已导出文件夹归档");
-    });
-  };
-  const importZipArchive = (selected: FileList | null) => {
-    const archive = selected?.[0];
-    if (!archive || !libraryMode || archiveTransfer.isPending) return;
-    setNotice("");
-    archiveTransfer.mutate(async () => {
-      const result = await runTransfer((onProgress) =>
-        importLibraryFolderArchive(archive, folderId, { onProgress }),
-      );
-      setNotice(summarizeImport(result));
-      return result;
-    });
-  };
-  const importFolderEntries = (selected: FileList | null) => {
-    if (!selected?.length || !libraryMode || archiveTransfer.isPending) return;
-    const entries = Array.from(selected)
-      .map((file) => {
-        const relativePath =
-          (file as File & { webkitRelativePath?: string }).webkitRelativePath ||
-          file.name;
-        return { file, relativePath };
-      })
-      .filter((entry) => entry.relativePath.trim());
-    if (!entries.length) return;
-    setNotice("");
-    archiveTransfer.mutate(async () => {
-      const result = await runTransfer((onProgress) =>
-        importLibraryFolderEntries(entries, folderId, { onProgress }),
-      );
-      setNotice(summarizeImport(result));
-      return result;
-    });
-  };
   const hasItems = childFolders.length > 0 || files.length > 0;
-  const showContent = hasItems || (!compact && canManage);
+  const showContent = hasItems || canManage;
   const noMatches = !hasItems && Boolean(query.trim() || kind !== "all");
 
   const editorTitle = editor
@@ -708,13 +517,9 @@ export function useAssetBrowserController({
   })();
   return {
     transferProgress: activeTransferProgress,
-    client,
+    importFileToProject,
     fileInput,
-    zipInput,
-    folderInput,
-    compactActions,
     dialogTitleId,
-    folderId,
     setFolderId,
     query,
     setQuery,
@@ -723,10 +528,6 @@ export function useAssetBrowserController({
     sort,
     setSort,
     view,
-    compactFilterOpen,
-    setCompactFilterOpen,
-    compactAddOpen,
-    setCompactAddOpen,
     notice,
     setNotice,
     uploads,
@@ -743,23 +544,15 @@ export function useAssetBrowserController({
     filesFailed,
     act,
     upload,
-    archiveTransfer,
     canManage,
     showImport,
-    libraryManage,
-    importSource,
     browseAllCross,
     sourceReady,
-    libraryMode,
     files,
     childFolders,
     path,
     completedUploads,
     moveTargetOptions,
-    librarySourcePicker,
-    libraryStaging,
-    libraryStagingError,
-    libraryCommit,
     setView,
     openEditor,
     closeEditor,
@@ -767,17 +560,7 @@ export function useAssetBrowserController({
     updateEditorTarget,
     submitEditor,
     uploadFiles,
-    openLibrarySourcePicker,
-    closeLibrarySourcePicker,
-    closeLibraryStaging,
-    updateLibraryStagingName,
-    removeLibraryStagingItem,
-    acceptLibrarySourceSelection,
-    commitLibraryStaging,
     downloadFile,
-    exportFolderArchive,
-    importZipArchive,
-    importFolderEntries,
     showContent,
     noMatches,
     editorTitle,

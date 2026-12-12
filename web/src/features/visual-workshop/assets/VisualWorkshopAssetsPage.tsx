@@ -1,7 +1,15 @@
-import { lazy, Suspense, useId, useState, type ReactNode } from "react";
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useId,
+  useState,
+  type ReactNode,
+} from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, FolderOpen, Folders } from "lucide-react";
-import { AssetBrowser, ReadOnlyFiles } from "@features/files";
+import { AssetBrowser } from "@features/files/AssetBrowser";
+import { ReadOnlyFiles } from "@features/files/ReadOnlyFiles";
 import { WorkshopAppChrome } from "@shared/ui/WorkshopAppChrome";
 import { getVisualWorkshopProjects } from "../api";
 import type { CardKind } from "../creative/api";
@@ -20,9 +28,7 @@ const projectTabs = [
   ...cardKinds.map((id) => ({ id, ...cardKindInfo[id] })),
 ] as const;
 
-const importTabs = [
-  { id: "cross", label: "跨项目", icon: Folders },
-] as const;
+const importTabs = [{ id: "cross", label: "跨项目", icon: Folders }] as const;
 
 type AssetTab = "files" | CardKind | "cross";
 
@@ -41,8 +47,15 @@ export function VisualWorkshopAssetsPage({
 }) {
   const id = useId();
   const panelId = `${id}-panel`;
-  const [tab, setTab] = useState<AssetTab>("files");
+  const [selection, setTab] = useState<AssetTab>("files");
   const [crossSourceProjectId, setCrossSourceProjectId] = useState("");
+  const tab = readOnly && selection === "cross" ? "files" : selection;
+  useEffect(() => {
+    if (readOnly) {
+      setTab((current) => (current === "cross" ? "files" : current));
+      setCrossSourceProjectId("");
+    }
+  }, [readOnly]);
   const tabs = readOnly ? projectTabs : [...projectTabs, ...importTabs];
   const showsImport = !readOnly && tab === "cross";
   const mediaSourceProjects = useQuery({
@@ -54,6 +67,10 @@ export function VisualWorkshopAssetsPage({
     mediaSourceProjects.data?.items.filter(
       (project) => project.id !== projectId,
     ) ?? [];
+
+  const unavailable =
+    crossSourceProjectId &&
+    !sourceProjects.some((project) => project.id === crossSourceProjectId);
 
   return (
     <section className="workshop-page workshop-assets-page">
@@ -116,20 +133,33 @@ export function VisualWorkshopAssetsPage({
       <div role="tabpanel" id={panelId} aria-labelledby={`${id}-${tab}`}>
         {tab === "files" ? (
           readOnly ? (
-            <ReadOnlyFiles projectId={projectId} embedded />
+            <ReadOnlyFiles projectId={projectId} />
           ) : (
-            <AssetBrowser projectId={projectId} />
+            <AssetBrowser key={projectId} projectId={projectId} />
           )
         ) : tab === "cross" ? (
-          <AssetBrowser
-            importSource="cross-project"
-            projectId={projectId}
-            browseProjectId={crossSourceProjectId || undefined}
-            onBrowseProjectIdChange={setCrossSourceProjectId}
-            sourceProjects={sourceProjects}
-            sourceProjectsLoading={mediaSourceProjects.isLoading}
-            onImported={() => setTab("files")}
-          />
+          mediaSourceProjects.isError ? (
+            <p role="alert">无法读取来源项目，请重新打开跨项目列表。</p>
+          ) : mediaSourceProjects.isLoading ? (
+            <p role="status">正在读取来源项目…</p>
+          ) : unavailable ? (
+            <p role="alert">
+              所选项目已不可用。
+              <button type="button" onClick={() => setCrossSourceProjectId("")}>
+                返回全部项目
+              </button>
+            </p>
+          ) : (
+            <AssetBrowser
+              key={JSON.stringify([projectId, crossSourceProjectId])}
+              importSource="cross-project"
+              projectId={projectId}
+              browseProjectId={crossSourceProjectId || undefined}
+              onBrowseProjectIdChange={setCrossSourceProjectId}
+              sourceProjects={sourceProjects}
+              onImported={() => setTab("files")}
+            />
+          )
         ) : (
           <Suspense
             fallback={<p role="status">正在打开{cardKindInfo[tab].label}…</p>}

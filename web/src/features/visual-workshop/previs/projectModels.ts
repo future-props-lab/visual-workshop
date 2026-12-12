@@ -9,6 +9,9 @@ export const projectModelsKey = (project: string) =>
 export const projectModelPath = (assetId: string) =>
   `assets/project-models/${assetId}.glb`;
 
+export const projectModelAssetId = (path?: string | null) =>
+  /^assets\/project-models\/([a-f0-9-]{36})\.glb$/.exec(path ?? "")?.[1];
+
 function sceneModel(file: ManagedFile): ProjectSceneModel {
   return {
     id: `project-model-${file.id}`,
@@ -58,9 +61,7 @@ export async function readModelBlob(
   project?: string,
   signal?: AbortSignal,
 ) {
-  const id = /^assets\/project-models\/([a-f0-9-]{36})\.glb$/.exec(
-    path ?? "",
-  )?.[1];
+  const id = projectModelAssetId(path);
   if (!id) throw new Error("当前场景没有有效的项目模型引用");
   const query = project ? `?project_id=${encodeURIComponent(project)}` : "";
   const blob = await fetchApiBlob(`/v1/files/${id}/content${query}`, {

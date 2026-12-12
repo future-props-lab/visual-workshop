@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { useQuery } from "@tanstack/react-query";
+import { useAccountId } from "@platform/auth/AccountAccess";
 import {
   ChevronLeft,
   ChevronRight,
@@ -9,74 +9,57 @@ import {
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
-import { useApiBlobUrl } from "@platform/api/useApiBlobUrl";
-import { fetchApiBlob } from "@platform/api/client";
+
+import { apiErrorMessage } from "@platform/api/errors";
 import { ResponsiveImage } from "@shared/ui/ResponsiveImage";
 import { LoadingState } from "@shared/ui/LoadingState";
-import { getFilePreview, type ManagedFile } from "./api";
-import { fileQueryKeys } from "./queryKeys";
+import type { ManagedFile } from "./api";
+import { useFilePreview } from "./useFilePreview";
+import { useFilePreviewDownload } from "./useFilePreviewDownload";
 import { FileMediaPlayer } from "./FileMediaPlayer";
-import { filePreviewKind } from "./filePreview";
+import { previewIdentity } from "./filePreview";
 import "./styles/file-content-preview.css";
-import { fileDisplayName, fileDownloadName } from "./fileNames";
+import { fileDisplayName } from "./fileNames";
 
 function PreviewContent({
   file,
-  attempt,
-  onRetry,
+  preview,
+  downloading,
   onDownload,
 }: {
   file: ManagedFile;
-  attempt: number;
-  onRetry: () => void;
+  preview: ReturnType<typeof useFilePreview>;
+  downloading: boolean;
   onDownload: () => void;
 }) {
-  const kind = filePreviewKind(file);
-  const [page, setPage] = useState(1);
   const [zoom, setZoom] = useState(1);
-  const [decodeFailed, setDecodeFailed] = useState(false);
-  const metadata = useQuery({
-    queryKey: fileQueryKeys.preview(file.id, file.revision),
-    queryFn: ({ signal }) => getFilePreview(file.id, signal),
-    enabled: ["pdf", "text"].includes(kind),
-    retry: false,
-  });
-  const id = encodeURIComponent(file.id);
-  const path =
-    kind === "pdf"
-      ? `/v1/files/${id}/thumbnail?size=1280&page=${page}`
-      : kind === "image"
-        ? `/v1/files/${id}/${file.mime_type === "image/svg+xml" ? "content" : "thumbnail?size=1280"}`
-        : ["video", "audio"].includes(kind)
-          ? `/v1/files/${id}/content`
-          : null;
-  const blob = useApiBlobUrl(
-    path
-      ? `${path}${path.includes("?") ? "&" : "?"}revision=${file.revision}&attempt=${attempt}`
-      : null,
-  );
-  const failed =
-    blob.error ||
-    decodeFailed ||
-    (["text", "pdf"].includes(kind) && metadata.error);
-  const loading =
-    !failed &&
-    (blob.loading || (["text", "pdf"].includes(kind) && metadata.isPending));
+  const {
+    kind,
+    page,
+    pages,
+    setPage,
+    failed,
+    loading,
+    unsupported,
+    metadata,
+    blob,
+    readError,
+    retry,
+    onDecodeError,
+  } = preview;
   return (
     <div className={`file-content-stage is-${kind}`}>
       {failed ? (
         <div className="file-content-state" role="alert">
-          <p>预览失败，文件可能损坏、已加密或格式无法播放。</p>
-          <button
-            type="button"
-            onClick={() => {
-              if (kind === "text" || kind === "pdf") void metadata.refetch();
-              onRetry();
-            }}
-          >
+          <p>
+            {readError
+              ? apiErrorMessage(readError, "文件预览读取失败。")
+              : "预览失败，文件可能损坏、已加密或格式无法播放。"}
+          </p>
+          <button type="button" onClick={retry}>
             重新加载预览
           </button>
-          <button type="button" onClick={onDownload}>
+          <button type="button" onClick={onDownload} disabled={downloading}>
             下载文件
           </button>
         </div>
@@ -84,25 +67,25 @@ function PreviewContent({
         <div className="file-content-state">
           <LoadingState label="正在加载预览…" progress={blob.progress} />
         </div>
-      ) : kind === "unsupported" ? (
+      ) : unsupported ? (
         <div className="file-content-state">
           <strong>{file.original_filename}</strong>
           <p>
             {Math.ceil(file.byte_size / 1024)} KB ·
             该格式暂不支持在线预览，可下载后查看。
           </p>
-          <button type="button" onClick={onDownload}>
+          <button type="button" onClick={onDownload} disabled={downloading}>
             下载文件
           </button>
         </div>
       ) : kind === "text" ? (
         <>
           <pre className="file-document-text" tabIndex={0}>
-            {metadata.data?.text || "空白文档"}
+            {metadata?.text || "空白文档"}
           </pre>
-          {metadata.data?.truncated && (
+          {metadata?.truncated && (
             <p className="file-preview-note">
-              仅展示前 64 KiB 内容，下载可查看完整文件。
+              正文已截断，最多预览原件前 64 KiB，下载可查看完整文件。
             </p>
           )}
         </>
@@ -118,12 +101,12 @@ function PreviewContent({
               <ChevronLeft aria-hidden />
             </button>
             <span>
-              第 {page} / {metadata.data?.page_count ?? 1} 页
+              第 {page} / {pages} 页
             </span>
             <button
               type="button"
               aria-label="下一页"
-              disabled={page >= (metadata.data?.page_count ?? 1)}
+              disabled={page >= pages}
               onClick={() => setPage(page + 1)}
             >
               <ChevronRight aria-hidden />
@@ -155,56 +138,79 @@ function PreviewContent({
               src={blob.url}
               alt={`第 ${page} 页`}
               style={{ width: `${zoom * 100}%`, maxWidth: "none" }}
-              onError={() => setDecodeFailed(true)}
+              onError={onDecodeError}
             />
           </div>
         </>
       ) : blob.url && kind === "image" ? (
-        <ResponsiveImage src={blob.url} alt={fileDisplayName(file)} />
+        <ResponsiveImage
+          src={blob.url}
+          alt={fileDisplayName(file)}
+          onError={onDecodeError}
+        />
       ) : blob.url && ["video", "audio"].includes(kind) ? (
         <FileMediaPlayer
           file={file}
           source={blob.url}
-          onError={() => setDecodeFailed(true)}
+          onError={onDecodeError}
         />
       ) : null}
     </div>
   );
 }
 
-export function FilePreviewDialog({
-  file,
-  onClose,
-  onDownload,
-}: {
+type DialogProps = {
   file: ManagedFile;
   onClose: () => void;
   onDownload?: () => void | Promise<void>;
-}) {
+};
+
+function PreviewBody({
+  file,
+  account,
+  onDownload,
+}: Omit<DialogProps, "onClose"> & { account: string }) {
+  const preview = useFilePreview(file, account);
+  const { message, pending, download } = useFilePreviewDownload(
+    file,
+    preview.denied,
+    onDownload,
+  );
+  return (
+    <>
+      <header>
+        <Dialog.Title>{fileDisplayName(file)}</Dialog.Title>
+        <button
+          type="button"
+          onClick={() => void download()}
+          aria-label="下载文件"
+          disabled={pending || preview.denied}
+        >
+          <Download aria-hidden />
+        </button>
+        <Dialog.Close aria-label="关闭预览">
+          <X aria-hidden />
+        </Dialog.Close>
+      </header>
+      <PreviewContent
+        preview={preview}
+        downloading={pending || preview.denied}
+        file={file}
+        onDownload={() => void download()}
+      />
+      {message && (
+        <p className="file-preview-note" role="status">
+          {message}
+        </p>
+      )}
+    </>
+  );
+}
+
+export function FilePreviewDialog({ file, onClose, onDownload }: DialogProps) {
+  const account = useAccountId();
   const returnFocus = useRef(document.activeElement as HTMLElement | null);
-  const [attempt, setAttempt] = useState(0);
-  const [downloadState, setDownloadState] = useState("");
-  const download = async () => {
-    if (downloadState === "正在下载…") return;
-    setDownloadState("正在下载…");
-    try {
-      if (onDownload) await onDownload();
-      else {
-        const blob = await fetchApiBlob(
-          `/v1/files/${encodeURIComponent(file.id)}/download`,
-        );
-        const url = URL.createObjectURL(blob);
-        const anchor = document.createElement("a");
-        anchor.href = url;
-        anchor.download = fileDownloadName(file);
-        anchor.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-      }
-      setDownloadState("");
-    } catch {
-      setDownloadState("下载失败，请重试。");
-    }
-  };
+  if (!account) return null;
   return (
     <Dialog.Root
       open
@@ -222,32 +228,12 @@ export function FilePreviewDialog({
             if (returnFocus.current?.isConnected) returnFocus.current.focus();
           }}
         >
-          <header>
-            <Dialog.Title>{fileDisplayName(file)}</Dialog.Title>
-            <button
-              type="button"
-              onClick={() => void download()}
-              aria-label="下载文件"
-              disabled={downloadState === "正在下载…"}
-            >
-              <Download aria-hidden />
-            </button>
-            <Dialog.Close aria-label="关闭预览">
-              <X aria-hidden />
-            </Dialog.Close>
-          </header>
-          <PreviewContent
-            key={`${file.id}:${attempt}`}
+          <PreviewBody
+            key={previewIdentity(file, account)}
+            account={account}
             file={file}
-            attempt={attempt}
-            onRetry={() => setAttempt(attempt + 1)}
-            onDownload={() => void download()}
+            onDownload={onDownload}
           />
-          {downloadState && (
-            <p className="file-preview-note" role="status">
-              {downloadState}
-            </p>
-          )}
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

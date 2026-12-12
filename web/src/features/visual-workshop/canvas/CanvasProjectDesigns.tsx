@@ -3,12 +3,8 @@ import { X, Search } from "lucide-react";
 import { apiErrorMessage } from "@platform/api/errors";
 import { CommonDesignCards } from "../board/CommonDesignCards";
 import { DesignCardPicker } from "../creative/DesignCardPicker";
-import {
-  cardsKey,
-  createCard,
-  type Card,
-  type CardKind,
-} from "../creative/api";
+import type { Card, CardKind } from "../creative/api";
+import { useProjectCardCreation } from "../creative/useProjectCardCreation";
 import { resolveDesignImage } from "../creative/cardMedia";
 import type { useVisualCanvasController } from "./useVisualCanvasController";
 import "../board/board-design-cards.css";
@@ -58,8 +54,10 @@ export function CanvasProjectDesigns({
   });
   const [picker, setPicker] = useState<CardKind>();
   const [editing, setEditing] = useState<Card>();
-  const [pending, setPending] = useState(false);
+  const [otherPending, setPending] = useState(false);
   const [error, setError] = useState("");
+  const creation = useProjectCardCreation(c, setError, setEditing);
+  const pending = otherPending || creation.busy;
   const selected = c.nodes.find((node) => node.id === c.selectedId);
   const add = async (cards: Card[]) => {
     await c.replaceProjectCardIds([
@@ -109,20 +107,7 @@ export function CanvasProjectDesigns({
           canUse={selected?.kind === "video"}
           disabled={pending || !c.canvasReady || Boolean(c.conflict)}
           onAdd={setPicker}
-          onCreate={(kind) =>
-            run(async () => {
-              const card = await createCard(c.projectId, {
-                kind,
-                title: `新建${labels[kind]}卡`,
-              });
-              c.client.setQueryData<Card[]>(cardsKey, (old) => [
-                ...(old ?? []),
-                card,
-              ]);
-              await add([card]);
-              setEditing(card);
-            })
-          }
+          onCreate={(kind) => void creation.add(kind)}
           onView={setEditing}
           onUse={onUse}
           sources={c.nodes}

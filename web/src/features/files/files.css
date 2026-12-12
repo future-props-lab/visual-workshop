@@ -1,3 +1,293 @@
-@import "./styles/asset-browser.css";
-@import "./styles/storage-maintenance.css";
-@import "./styles/file-library.css";
+@import "@fpl/controls/asset-browser.css";
+@import "@fpl/controls/dialog-actions.css";
+
+.file-upload-item.error {
+  background: var(--danger-soft);
+}
+
+.file-upload-item.error > svg,
+.file-upload-item.error small {
+  color: var(--danger);
+}
+
+.file-upload-item strong {
+  overflow: hidden;
+  color: var(--text);
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-busy {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--surface) 76%, transparent);
+  color: var(--text-strong);
+  font-weight: 700;
+  backdrop-filter: blur(2px);
+}
+
+.file-dialog-backdrop {
+  position: fixed;
+  z-index: 80;
+  inset: 0;
+  padding: 24px;
+  display: grid;
+  place-items: center;
+  background: var(--overlay);
+  backdrop-filter: blur(3px);
+}
+
+.file-dialog {
+  width: min(470px, 100%);
+  max-height: calc(100vh - 48px);
+  overflow: visible;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  background: var(--surface);
+  box-shadow: 0 24px 80px rgb(0 0 0 / 24%);
+}
+
+.file-dialog > header {
+  min-height: 74px;
+  padding: 16px 18px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.file-dialog > header span {
+  color: var(--accent);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.file-dialog h2 {
+  margin: 5px 0 0;
+  color: var(--text-strong);
+  font-size: 17px;
+}
+
+.file-dialog > header > button {
+  width: 31px;
+  height: 31px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.file-dialog > header > button:hover:not(:disabled) {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.file-dialog > header svg {
+  width: 16px;
+}
+
+.file-dialog form,
+.file-delete-dialog {
+  padding: 20px;
+}
+
+.file-dialog form > label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.file-dialog input {
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg);
+}
+
+.file-dialog form > small {
+  margin-top: 8px;
+  display: block;
+  color: var(--faint);
+  font-size: 9px;
+}
+
+.file-move-select {
+  width: 100%;
+}
+
+.file-move-select .custom-select-trigger {
+  min-height: 42px;
+  border-color: var(--border);
+  border-radius: 9px;
+  background: var(--bg);
+}
+
+.file-move-select .custom-select-menu {
+  z-index: 3;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.file-dialog-error {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--danger) 25%, var(--border));
+  border-radius: 8px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.file-dialog-actions {
+  margin-top: 20px;
+  padding-top: 14px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.file-delete-dialog {
+  text-align: center;
+}
+
+.file-delete-icon {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 12px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.file-delete-icon svg {
+  width: 21px;
+}
+
+.file-delete-dialog > p:not(.file-dialog-error) {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.file-delete-dialog .file-dialog-actions {
+  justify-content: center;
+}
+
+@media (max-width: 1100px) {
+  .file-items.grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .file-browser {
+    padding: 12px;
+  }
+  .file-browser-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .file-primary-actions {
+    justify-content: flex-end;
+  }
+  .file-browser-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .file-browser-filters > label {
+    grid-column: 1 / -1;
+  }
+  .file-filter-select {
+    width: 100%;
+    min-width: 0;
+  }
+  .file-view-toggle {
+    grid-column: 1 / -1;
+  }
+  .file-view-toggle button {
+    width: auto;
+    flex: 1;
+  }
+  .file-items.grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .file-items.list article {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .file-items.list .file-item-footer {
+    min-width: 0;
+    min-height: 45px;
+    padding: 7px 52px 7px 12px;
+    border-top: 1px solid var(--border);
+    border-left: 0;
+    border-radius: 0 0 12px 12px;
+  }
+  .file-items.list .file-item-menu {
+    top: auto;
+    right: 10px;
+    bottom: 7px;
+    transform: none;
+  }
+  .file-items.list .file-item-menu-popover {
+    top: auto;
+    right: 0;
+    bottom: 35px;
+  }
+}
+
+@media (max-width: 520px) {
+  .file-browser-toolbar {
+    padding: 10px;
+  }
+  .file-primary-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .file-primary-actions button {
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 8px;
+    white-space: nowrap;
+  }
+  .file-items.grid,
+  .is-compact .file-items.grid {
+    grid-template-columns: 1fr;
+  }
+  .file-items.grid article {
+    min-height: 178px;
+  }
+  .file-dialog-backdrop {
+    padding: 12px;
+  }
+  .file-dialog form,
+  .file-delete-dialog {
+    padding: 16px;
+  }
+}
+
+/* Project storage layout maintenance */
+
+@media (max-width: 360px) {
+  .file-primary-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

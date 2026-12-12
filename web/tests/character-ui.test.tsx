@@ -59,7 +59,7 @@ async function type(input: HTMLInputElement | HTMLTextAreaElement, value: string
 }
 async function mount(ui: ReactNode) {
   const host = document.createElement("div"); document.body.append(host); root = createRoot(host);
-  await act(async () => root!.render(<QueryClientProvider client={client}><AccountAccessProvider userId="fixture" permissions={["models.use"]}>{ui}</AccountAccessProvider></QueryClientProvider>));
+  await act(async () => root!.render(<QueryClientProvider client={client}><AccountAccessProvider userId="fixture" permissions={["models.use", "content.write"]}>{ui}</AccountAccessProvider></QueryClientProvider>));
   await settle(); return host;
 }
 async function mountCard(props: Partial<React.ComponentProps<typeof AssetCards>> = {}) { return mount(<AssetCards project="p" initialCardId="card" {...props} />); }
@@ -90,7 +90,7 @@ it("places name description and all voice actions in settings and keeps drafts a
   await type(activePanel().querySelector("input")!, "未保存角色名");
   await tab("关联"); expect(activePanel().textContent).toMatch(/项目角色.*采用图.*3D 模型.*剧本绑定/s);
   await tab("设定"); expect(activePanel().querySelector("input")?.value).toBe("未保存角色名");
-  await press("保存设定卡"); expect(saveCard).toHaveBeenCalledWith(expect.objectContaining({ title: "未保存角色名", voice_asset_id: "voice" }), undefined);
+  await press("保存设定卡"); expect(saveCard).toHaveBeenCalledWith(expect.objectContaining({ title: "未保存角色名", voice_asset_id: "voice" }), undefined, expect.any(AbortSignal), expect.any(String));
 });
 
 it("replaces and clears images and models through the existing pickers", async () => {
@@ -98,7 +98,7 @@ it("replaces and clears images and models through the existing pickers", async (
   await press("选择采用图"); await press("选取素材");
   await press("关联 3D 模型"); await press("清除素材");
   await press("保存设定卡");
-  expect(saveCard).toHaveBeenCalledWith(expect.objectContaining({ adopted_asset_id: "image-replacement", model_asset_key: null }), undefined);
+  expect(saveCard).toHaveBeenCalledWith(expect.objectContaining({ adopted_asset_id: "image-replacement", model_asset_key: null }), undefined, expect.any(AbortSignal), expect.any(String));
   await press("选择采用图"); await press("清除素材"); await press("保存设定卡");
   expect(vi.mocked(saveCard).mock.calls.at(-1)?.[0].adopted_asset_id).toBeNull();
 });
@@ -124,7 +124,7 @@ it("retains candidate adoption generation archive restore and variant creation",
   await press("归档"); expect(archiveCards).toHaveBeenCalledWith([expect.objectContaining({ adopted_asset_id: "candidate" })], true);
   expect([...document.querySelectorAll('[role="tab"]')].map(node => node.textContent)).not.toContain("生成");
   await press("恢复卡片"); await press("创建变体");
-  expect(createCard).toHaveBeenCalledWith(undefined, expect.objectContaining({ parent_id: "card", parent_asset_id: "candidate" }));
+  expect(createCard).toHaveBeenCalledWith(undefined, expect.objectContaining({ parent_id: "card", parent_asset_id: "candidate" }), expect.any(String));
 });
 
 it("keeps unsaved card edits when closing is cancelled or saving conflicts", async () => {

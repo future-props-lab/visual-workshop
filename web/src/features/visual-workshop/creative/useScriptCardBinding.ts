@@ -22,13 +22,16 @@ export function useScriptCardBinding(project: string | undefined, kind: LibraryC
       if (!current) return;
       setDraft(targets.reduce((value, target) => setScriptCardBinding(value, kind, cardId, target, bind), current));
     },
-    async save() {
+    async save(signal?: AbortSignal) {
       if (!project || !draft) return;
       try {
-        const saved = await saveScript(project, draft);
+        signal?.throwIfAborted();
+        const saved = await saveScript(project, draft, signal);
+        signal?.throwIfAborted();
         client.setQueryData(scriptKey(project), saved);
         setDraft(undefined);
       } catch (failure) {
+        signal?.throwIfAborted();
         await client.invalidateQueries({ queryKey: scriptKey(project) });
         throw failure;
       }

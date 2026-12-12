@@ -1,7 +1,7 @@
-import { useRef, useState } from "react";
-import { Maximize, Pause, Play, Volume2 } from "lucide-react";
+import { useLayoutEffect, useRef, useState } from "react";
+import { Maximize, Pause, Play, Volume2, Music2 } from "lucide-react";
 import type { ManagedFile } from "./api";
-import { FileThumbnail } from "./FileThumbnail";
+
 import { previewTime } from "./filePreview";
 
 export function FileMediaPlayer({
@@ -21,6 +21,10 @@ export function FileMediaPlayer({
   const [volume, setVolume] = useState(1);
   const [message, setMessage] = useState("");
   const video = file.media_kind === "video";
+  useLayoutEffect(() => {
+    const element = media.current;
+    return () => element?.pause();
+  }, []);
   const events = {
     src: source,
     preload: "metadata",
@@ -64,8 +68,9 @@ export function FileMediaPlayer({
         />
       ) : (
         <>
-          <div className="file-player-waveform">
-            <FileThumbnail file={file} />
+          <div className="file-player-audio">
+            <Music2 aria-hidden />
+            <strong>{playing ? "正在播放音频" : "音频原件"}</strong>
           </div>
           <audio
             {...events}
@@ -84,7 +89,7 @@ export function FileMediaPlayer({
           {playing ? <Pause aria-hidden /> : <Play aria-hidden />}
         </button>
         <output aria-label="播放时间">
-          {previewTime(time)} / {previewTime(duration)}
+          {previewTime(time)} / {duration ? previewTime(duration) : "—"}
         </output>
         <label className="file-player-seek">
           <span className="sr-only">播放进度</span>

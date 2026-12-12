@@ -5,7 +5,6 @@ import type { components } from "@generated/api";
 import {
   api,
   createUploadTransfer,
-  fetchApiDownload,
   fetchApiJson,
   requestApi,
   unwrap,
@@ -29,10 +28,6 @@ export async function getFilePreview(assetId: string, signal?: AbortSignal) {
     }),
   );
 }
-export type StorageLayoutStatus =
-  components["schemas"]["StorageLayoutStatusOut"];
-export type StorageLayoutMigration =
-  components["schemas"]["StorageLayoutMigrationOut"];
 
 export async function getFolders(projectId?: string) {
   return unwrap(
@@ -228,26 +223,19 @@ export async function deleteManagedFile(file: ManagedFile) {
   );
 }
 
-export async function importFile(projectId: string, assetId: string) {
-  return unwrap(
-    await api.POST(
-      "/v1/visual-workshop/projects/{project_id}/asset-references",
-      {
-        params: { path: { project_id: projectId } },
-        body: { asset_id: assetId },
-      },
-    ),
-  );
-}
+export type AssetImport =
+  | { sourceScope: "library"; assetIds: string[] }
+  | { sourceScope: "project"; sourceProjectId: string; assetIds: string[] };
 
 export async function importManagedFiles(
   projectId: string,
-  options:
-    | { sourceScope: "library"; assetIds: string[] }
-    | { sourceScope: "project"; sourceProjectId: string; assetIds: string[] },
+  options: AssetImport,
+  request?: { operationId: string; signal?: AbortSignal },
 ) {
   return unwrap(
     await api.POST("/v1/visual-workshop/projects/{project_id}/asset-imports", {
+      headers: { "X-FPL-Operation-ID": request?.operationId ?? crypto.randomUUID() },
+      signal: request?.signal,
       params: { path: { project_id: projectId } },
       body: {
         source_scope: options.sourceScope,
@@ -262,6 +250,8 @@ export async function importManagedFiles(
 }
 
 export async function importLibraryAssets(options: {
+  operationId: string;
+  signal: AbortSignal;
   sourceProjectId: string;
   assetIds: string[];
   folderId?: string;
@@ -269,6 +259,8 @@ export async function importLibraryAssets(options: {
 }) {
   return unwrap(
     await api.POST("/v1/file-library/asset-imports", {
+      headers: { "X-FPL-Operation-ID": options.operationId },
+      signal: options.signal,
       body: {
         source_project_id: options.sourceProjectId,
         asset_ids: options.assetIds,
@@ -276,66 +268,5 @@ export async function importLibraryAssets(options: {
         display_names: options.displayNames ?? {},
       },
     }),
-  );
-}
-
-export async function getStorageLayoutStatus() {
-  return unwrap(await api.GET("/v1/file-storage/layout"));
-}
-
-export async function migrateStorageLayout(limit = 50) {
-  return unwrap(
-    await api.POST("/v1/file-storage/layout/migrate", {
-      params: { query: { limit } },
-    }),
-  );
-}
-
-export async function openLibraryFolder() {
-  return unwrap(await api.POST("/v1/file-storage/open-folder"));
-}
-
-export type LibraryFolderImportResult = {
-  created_folders: number;
-  created_files: number;
-  skipped: Array<{ path: string; code: string; message: string }>;
-};
-
-export async function exportLibraryFolderArchive(
-  folderId?: string,
-  transfer: TransferOptions = {},
-) {
-  const query = folderId ? `?folder_id=${encodeURIComponent(folderId)}` : "";
-  return fetchApiDownload(`/v1/file-library/folder-exports${query}`, transfer);
-}
-
-export async function importLibraryFolderArchive(
-  archive: File,
-  parentFolderId?: string,
-  transfer: TransferOptions = {},
-) {
-  const form = new FormData();
-  form.set("archive", archive);
-  if (parentFolderId) form.set("parent_folder_id", parentFolderId);
-  return fetchApiJson<LibraryFolderImportResult>(
-    "/v1/file-library/folder-archive-imports",
-    { ...transfer, method: "POST", body: form },
-  );
-}
-
-export async function importLibraryFolderEntries(
-  entries: Array<{ file: File; relativePath: string }>,
-  parentFolderId?: string,
-  transfer: TransferOptions = {},
-) {
-  const form = new FormData();
-  for (const entry of entries) {
-    form.append("files", entry.file);
-    form.append("relative_paths", entry.relativePath);
-  }
-  if (parentFolderId) form.set("parent_folder_id", parentFolderId);
-  return fetchApiJson<LibraryFolderImportResult>(
-    "/v1/file-library/folder-entry-imports",
-    { ...transfer, method: "POST", body: form },
   );
 }

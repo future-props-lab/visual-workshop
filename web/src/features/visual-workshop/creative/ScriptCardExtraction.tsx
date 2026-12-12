@@ -1,12 +1,12 @@
 import { useBackdropDismiss } from "@fpl/controls";
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { apiErrorMessage } from "@platform/api/errors";
+import { useCardCreationOperations } from "./useCardCreationOperations";
 import {
   useAccountPermission,
   useAccountId,
 } from "@platform/auth/AccountAccess";
-import { cardsKey, createCard, listCards, type ScriptSeed } from "./api";
+import { cardsKey, listCards, type ScriptSeed } from "./api";
 import { extractCards, scriptText } from "./scriptAnalysis";
 import { ScriptAnalysisControls } from "./ScriptAnalysisControls";
 
@@ -24,29 +24,39 @@ type ExtractionProps = {
 export function ScriptCardExtraction(props: ExtractionProps) {
   const owner = useAccountId();
   const allowed = useAccountPermission("models.use");
+  const writable = useAccountPermission("content.write");
   const { project, seed } = props;
   return (
     <ExtractionDialog
       key={JSON.stringify([
         owner,
         allowed,
+        writable,
         project,
         seed.scene.id,
         seed.source.revision,
       ])}
+      writable={writable}
       {...props}
     />
   );
 }
 
-function ExtractionDialog({ project, seed, onClose }: ExtractionProps) {
+function ExtractionDialog({
+  project,
+  seed,
+  onClose,
+  writable,
+}: ExtractionProps & { writable: boolean }) {
   const client = useQueryClient();
-  const writable = useAccountPermission("content.write");
   const modal = useRef<HTMLDialogElement>(null);
   const [drafts, setDrafts] = useState<ReturnType<typeof extractCards>>([]);
   const [checked, setChecked] = useState<Set<number>>(new Set());
-  const [busy, setBusy] = useState(false);
+  const [analyzing, setAnalyzing] = useState(false);
+  const [completed, setCompleted] = useState<Set<number>>(new Set());
   const [error, setError] = useState("");
+  const creation = useCardCreationOperations(project, setError);
+  const busy = analyzing || creation.busy;
   useEffect(() => {
     const element = modal.current;
     const opener = document.activeElement;
@@ -89,8 +99,9 @@ function ExtractionDialog({ project, seed, onClose }: ExtractionProps) {
             revision={seed.source.revision}
             source={scriptText(seed.scene, seed.context)}
             disabled={busy || !writable}
-            onBusy={setBusy}
+            onBusy={setAnalyzing}
             onBegin={() => {
+              setCompleted(new Set());
               setDrafts([]);
               setChecked(new Set());
               setError("");
@@ -120,7 +131,7 @@ function ExtractionDialog({ project, seed, onClose }: ExtractionProps) {
           >
             <input
               type="checkbox"
-              disabled={busy}
+              disabled={busy || completed.has(index)}
               checked={checked.has(index)}
               onChange={(event) => {
                 const next = new Set(checked);
@@ -130,7 +141,10 @@ function ExtractionDialog({ project, seed, onClose }: ExtractionProps) {
               }}
             />
             <span>
-              <strong>{entry.name}</strong>
+              <strong>
+                {entry.name}
+                {completed.has(index) && "（已添加）"}
+              </strong>
               <small>
                 {cardNames[entry.kind]} · {entry.quote}
               </small>
@@ -143,29 +157,32 @@ function ExtractionDialog({ project, seed, onClose }: ExtractionProps) {
         <button
           className="creative-primary"
           disabled={!writable || !checked.size || busy}
-          onClick={async () => {
-            setBusy(true);
-            setError("");
-            const remaining = new Set(checked);
-            try {
-              for (const index of checked) {
-                const entry = drafts[index];
-                await createCard(project, {
-                  kind: entry.kind,
-                  title: entry.name,
-                  source: seed.source,
-                });
-                remaining.delete(index);
+          onClick={() =>
+            void creation.run(async (create, current) => {
+              const remaining = new Set(checked);
+              const done = new Set(completed);
+              try {
+                for (const index of checked) {
+                  const entry = drafts[index];
+                  await create({
+                    kind: entry.kind,
+                    title: entry.name,
+                    source: seed.source,
+                  });
+                  if (!current()) return;
+                  remaining.delete(index);
+                  done.add(index);
+                }
+              } finally {
+                if (current()) {
+                  setChecked(remaining);
+                  setCompleted(done);
+                  await client.invalidateQueries({ queryKey: cardsKey });
+                }
               }
-              onClose();
-            } catch (failure) {
-              setChecked(remaining);
-              setError(apiErrorMessage(failure));
-            } finally {
-              await client.invalidateQueries({ queryKey: cardsKey });
-              setBusy(false);
-            }
-          }}
+              if (current()) onClose();
+            })
+          }
         >
           添加到设定卡
         </button>

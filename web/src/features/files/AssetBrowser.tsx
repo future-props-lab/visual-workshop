@@ -1,23 +1,18 @@
 import { LoadingScene } from "@shared/ui/LoadingScene";
 import { FileBrowserLocation } from "./FileBrowserLocation";
-import { FileLibraryActions } from "./FileLibraryActions";
 import { LoadingState } from "@shared/ui/LoadingState";
 import { TransferFeedback } from "@shared/ui/TransferFeedback";
 import { FileEmptyState } from "./FileEmptyState";
 import { AssetBrowserEditorDialog } from "./AssetBrowserEditorDialog";
 import { useDrawerFocus, CustomSelect } from "@fpl/controls";
 import { createPortal } from "react-dom";
-import type { DragEvent } from "react";
 import {
   AlertCircle,
-  ArrowDownAZ,
   CheckCircle2,
   Download,
-  Filter,
   Folder,
   FolderOpen,
   FolderPlus,
-  Folders,
   Grid2X2,
   List,
   Plus,
@@ -26,16 +21,9 @@ import {
   X,
 } from "lucide-react";
 import {
-  importFile,
-  importManagedFiles,
-  type ManagedFile,
-} from "@features/files/api";
-import { invalidateFileScope } from "@features/files/queryKeys";
-import {
   ACCEPT,
   AssetPreview,
   AssetPreviewDialog,
-  type AssetViewMode,
   ItemActionMenu,
   KIND_OPTIONS,
   SORT_OPTIONS,
@@ -47,64 +35,22 @@ import {
 } from "@features/files/AssetBrowserParts";
 import { formatFileSize } from "@shared/lib/fileSize";
 import {
-  type AssetImportSource,
-  type AssetBrowserSourceProject,
+  type AssetBrowserProps,
   useAssetBrowserController,
 } from "@features/files/useAssetBrowserController";
-import {
-  LibrarySourcePickerDialog,
-  LibraryUploadStagingDialog,
-} from "@features/files/LibraryUploadDialogs";
 import "@features/files/files.css";
 
-export type { AssetViewMode } from "@features/files/AssetBrowserParts";
-export type {
-  AssetImportSource,
-  AssetBrowserSourceProject,
-} from "@features/files/useAssetBrowserController";
-
-const CANVAS_MEDIA_KINDS = new Set(["image", "video", "audio"]);
-
-export function AssetBrowser({
-  initialKind,
-  onOpenLocalFolder,
-  openingLocalFolder,
-  projectId,
-  compact = false,
-  importSource,
-  browseProjectId,
-  onBrowseProjectIdChange,
-  sourceProjects,
-  sourceProjectsLoading = false,
-  viewMode,
-  onViewModeChange,
-  onImported,
-  onAssetDragStart,
-}: {
-  initialKind?: string;
-  onOpenLocalFolder?: () => void;
-  openingLocalFolder?: boolean;
-  projectId?: string;
-  compact?: boolean;
-  importSource?: AssetImportSource;
-  browseProjectId?: string;
-  onBrowseProjectIdChange?: (projectId: string) => void;
-  sourceProjects?: AssetBrowserSourceProject[];
-  sourceProjectsLoading?: boolean;
-  viewMode?: AssetViewMode;
-  onViewModeChange?: (view: AssetViewMode) => void;
-  onImported?: () => void;
-  onAssetDragStart?: (event: DragEvent<HTMLElement>, file: ManagedFile) => void;
-}) {
+export function AssetBrowser(props: AssetBrowserProps) {
+  const {
+    browseProjectId,
+    onBrowseProjectIdChange,
+    sourceProjects = [],
+  } = props;
   const {
     transferProgress,
-    client,
+    importFileToProject,
     fileInput,
-    zipInput,
-    folderInput,
-    compactActions,
     dialogTitleId,
-    folderId,
     setFolderId,
     query,
     setQuery,
@@ -113,10 +59,6 @@ export function AssetBrowser({
     sort,
     setSort,
     view,
-    compactFilterOpen,
-    setCompactFilterOpen,
-    compactAddOpen,
-    setCompactAddOpen,
     notice,
     setNotice,
     uploads,
@@ -133,23 +75,15 @@ export function AssetBrowser({
     filesFailed,
     act,
     upload,
-    archiveTransfer,
     canManage,
     showImport,
-    libraryManage,
-    importSource: resolvedImportSource,
     browseAllCross,
     sourceReady,
-    libraryMode,
     files,
     childFolders,
     path,
     completedUploads,
     moveTargetOptions,
-    librarySourcePicker,
-    libraryStaging,
-    libraryStagingError,
-    libraryCommit,
     setView,
     openEditor,
     closeEditor,
@@ -157,45 +91,19 @@ export function AssetBrowser({
     updateEditorTarget,
     submitEditor,
     uploadFiles,
-    openLibrarySourcePicker,
-    closeLibrarySourcePicker,
-    closeLibraryStaging,
-    updateLibraryStagingName,
-    removeLibraryStagingItem,
-    acceptLibrarySourceSelection,
-    commitLibraryStaging,
     downloadFile,
-    exportFolderArchive,
-    importZipArchive,
-    importFolderEntries,
     showContent,
     noMatches,
     editorTitle,
     editorSubmitLabel,
     editorSubmitDisabled,
-  } = useAssetBrowserController({
-    initialKind,
-    projectId,
-    compact,
-    importSource,
-    browseProjectId,
-    sourceProjects,
-    sourceProjectsLoading,
-    viewMode,
-    onViewModeChange,
-  });
+  } = useAssetBrowserController(props);
   const fileDialog = useDrawerFocus<HTMLDivElement>(
     closeEditor,
     !!editor,
     false,
   );
-  const noSourceProjects =
-    resolvedImportSource === "cross-project" &&
-    !sourceProjectsLoading &&
-    (sourceProjects?.length ?? 0) === 0;
-  const filterActive =
-    kind !== "all" ||
-    (resolvedImportSource === "cross-project" && Boolean(browseProjectId));
+  const noSourceProjects = showImport && sourceProjects.length === 0;
   const sourceProjectOptions = [
     { value: "", label: "全部" },
     ...(sourceProjects ?? []).map((project) => ({
@@ -203,349 +111,96 @@ export function AssetBrowser({
       label: project.title,
     })),
   ];
-  const importFileToProject = async (file: {
-    id: string;
-    project_id: string | null;
-  }) => {
-    if (!projectId) return;
-    if (resolvedImportSource === "cross-project") {
-      const sourceId = browseProjectId || file.project_id || undefined;
-      if (!sourceId) return;
-      await importManagedFiles(projectId, {
-        sourceScope: "project",
-        sourceProjectId: sourceId,
-        assetIds: [file.id],
-      });
-    } else {
-      await importFile(projectId, file.id);
-    }
-    await invalidateFileScope(client, projectId);
-    onImported?.();
-    setNotice("已导入当前项目");
-  };
-  const rootBreadcrumbLabel =
-    resolvedImportSource === "library"
-      ? "文件管理"
-      : resolvedImportSource === "cross-project"
-        ? browseAllCross
-          ? "全部项目"
-          : "来源项目"
-        : projectId
-          ? "项目素材"
-          : "文件管理";
-  const sourceProjectFilter =
-    resolvedImportSource === "cross-project" ? (
-      <>
-        <span>来源项目</span>
-        <CustomSelect
-          ariaLabel="来源项目"
-          className="file-filter-select"
-          value={browseProjectId ?? ""}
-          disabled={sourceProjectsLoading || noSourceProjects}
-          onChange={(value) => onBrowseProjectIdChange?.(value)}
-          options={
-            noSourceProjects
-              ? [{ value: "", label: "暂无其他项目", disabled: true }]
-              : sourceProjectOptions
-          }
-        />
-      </>
-    ) : null;
+  const rootBreadcrumbLabel = showImport
+    ? browseAllCross
+      ? "全部项目"
+      : "来源项目"
+    : "项目素材";
 
   return (
-    <section className={`file-browser${compact ? " is-compact" : ""}`}>
+    <section className="file-browser">
       <TransferFeedback progress={transferProgress} />
 
       <div className="file-browser-controls">
-        {compact ? (
-          <>
-            <div className="file-compact-search-row">
-              <label>
-                <Search aria-hidden />
-                <input
-                  aria-label="搜索文件或文件夹"
-                  placeholder="搜索素材"
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                />
-              </label>
-              <div className="file-compact-actions" ref={compactActions}>
-                <div className="file-compact-menu">
-                  <button
-                    type="button"
-                    className={filterActive ? "active" : ""}
-                    aria-label="筛选素材"
-                    aria-haspopup="dialog"
-                    aria-expanded={compactFilterOpen}
-                    onClick={() => {
-                      setCompactFilterOpen((current) => !current);
-                      setCompactAddOpen(false);
-                    }}
-                  >
-                    <Filter aria-hidden />
-                  </button>
-                  {compactFilterOpen ? (
-                    <div
-                      className="file-compact-filter-popover"
-                      role="dialog"
-                      aria-label="素材筛选"
-                    >
-                      {sourceProjectFilter}
-                      <span>文件类型</span>
-                      <CustomSelect
-                        ariaLabel="文件类型"
-                        className="file-filter-select"
-                        value={kind}
-                        options={KIND_OPTIONS}
-                        onChange={(value) => setKind(value as typeof kind)}
-                      />
-                      <span>排序方式</span>
-                      <CustomSelect
-                        ariaLabel="文件排序"
-                        className="file-filter-select file-sort-select"
-                        value={sort}
-                        options={SORT_OPTIONS}
-                        onChange={(value) => setSort(value as typeof sort)}
-                      />
-                    </div>
-                  ) : null}
-                </div>
-                {canManage ? (
-                  <div className="file-compact-menu">
-                    <button
-                      type="button"
-                      aria-label="添加素材"
-                      aria-haspopup="menu"
-                      aria-expanded={compactAddOpen}
-                      onClick={() => {
-                        setCompactAddOpen((current) => !current);
-                        setCompactFilterOpen(false);
-                      }}
-                    >
-                      <Plus aria-hidden />
-                    </button>
-                    {compactAddOpen ? (
-                      <div className="file-compact-add-popover" role="menu">
-                        <button
-                          type="button"
-                          role="menuitem"
-                          onClick={() => {
-                            setCompactAddOpen(false);
-                            openEditor({ kind: "create-folder", name: "" });
-                          }}
-                        >
-                          <FolderPlus aria-hidden /> 新建文件夹
-                        </button>
-                        <button
-                          type="button"
-                          role="menuitem"
-                          disabled={upload.isPending || libraryCommit.isPending}
-                          onClick={() => {
-                            setCompactAddOpen(false);
-                            fileInput.current?.click();
-                          }}
-                        >
-                          {upload.isPending ? (
-                            <LoadingScene />
-                          ) : (
-                            <Upload aria-hidden />
-                          )}
-                          {libraryManage ? "上传本地文件" : "上传文件"}
-                        </button>
-                        {libraryManage && projectId ? (
-                          <>
-                            <button
-                              type="button"
-                              role="menuitem"
-                              onClick={() => openLibrarySourcePicker("project")}
-                            >
-                              <FolderOpen aria-hidden /> 从本项目选取
-                            </button>
-                            <button
-                              type="button"
-                              role="menuitem"
-                              onClick={() => openLibrarySourcePicker("cross")}
-                            >
-                              <Folders aria-hidden /> 从跨项目选取
-                            </button>
-                          </>
-                        ) : null}
-                      </div>
-                    ) : null}
-                  </div>
-                ) : null}
-              </div>
-            </div>
-            <div className="file-compact-location">
-              <div className="file-breadcrumb" aria-label="文件路径">
-                <button type="button" onClick={() => setFolderId(undefined)}>
-                  全部
-                </button>
-                {path.map((folder) => (
-                  <span key={folder.id}>
-                    <i aria-hidden>/</i>
-                    <button
-                      type="button"
-                      onClick={() => setFolderId(folder.id)}
-                    >
-                      {folder.name}
-                    </button>
-                  </span>
-                ))}
-              </div>
+        <div className="file-browser-toolbar">
+          <FileBrowserLocation
+            rootLabel={rootBreadcrumbLabel}
+            path={path}
+            folderCount={childFolders.length}
+            fileCount={files.length}
+            loading={foldersLoading || filesLoading}
+            onOpenFolder={setFolderId}
+          />
+          {canManage ? (
+            <div className="file-primary-actions">
               <button
                 type="button"
-                className="file-compact-sort"
-                aria-label={
-                  sort === "updated" ? "切换为按名称排序" : "切换为最近更新"
-                }
-                title={sort === "updated" ? "最近更新" : "按名称"}
-                onClick={() =>
-                  setSort((current) =>
-                    current === "updated" ? "name" : "updated",
-                  )
-                }
+                onClick={() => openEditor({ kind: "create-folder", name: "" })}
               >
-                <ArrowDownAZ aria-hidden />
+                <FolderPlus aria-hidden /> 新建文件夹
               </button>
             </div>
-          </>
-        ) : (
-          <>
-            <div className="file-browser-toolbar">
-              <FileBrowserLocation
-                rootLabel={rootBreadcrumbLabel}
-                heading={!!onOpenLocalFolder}
-                path={path}
-                folderCount={childFolders.length}
-                fileCount={files.length}
-                loading={foldersLoading || filesLoading}
-                onOpenFolder={setFolderId}
-              />
-              {canManage ? (
-                <div className="file-primary-actions">
-                  {libraryMode && (
-                    <>
-                      <button
-                        type="button"
-                        className="primary"
-                        disabled={upload.isPending}
-                        onClick={() => fileInput.current?.click()}
-                      >
-                        <Upload aria-hidden />{" "}
-                        {upload.isPending ? "正在上传…" : "上传文件"}
-                      </button>
-                    </>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() =>
-                      openEditor({ kind: "create-folder", name: "" })
-                    }
-                  >
-                    <FolderPlus aria-hidden /> 新建文件夹
-                  </button>
-                  {libraryMode && (
-                    <FileLibraryActions
-                      busy={archiveTransfer.isPending}
-                      onExport={() => exportFolderArchive(folderId)}
-                      onImportZip={() => zipInput.current?.click()}
-                      onImportFolder={() => folderInput.current?.click()}
-                      onOpenLocalFolder={onOpenLocalFolder}
-                      openingLocalFolder={openingLocalFolder}
-                    />
-                  )}
-                  {libraryManage && projectId ? (
-                    <>
-                      <button
-                        type="button"
-                        disabled={upload.isPending || libraryCommit.isPending}
-                        onClick={() => fileInput.current?.click()}
-                      >
-                        <Upload aria-hidden /> 上传本地文件
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => openLibrarySourcePicker("project")}
-                      >
-                        <FolderOpen aria-hidden /> 从本项目选取
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => openLibrarySourcePicker("cross")}
-                      >
-                        <Folders aria-hidden /> 从跨项目选取
-                      </button>
-                    </>
-                  ) : null}
-                </div>
-              ) : null}
-            </div>
-            <div className="file-browser-filters">
-              <label>
-                <Search aria-hidden />
-                <input
-                  aria-label="搜索文件或文件夹"
-                  placeholder="搜索文件或文件夹"
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                />
-              </label>
-              {resolvedImportSource === "cross-project" ? (
-                <CustomSelect
-                  ariaLabel="来源项目"
-                  className="file-filter-select"
-                  value={browseProjectId ?? ""}
-                  disabled={sourceProjectsLoading || noSourceProjects}
-                  onChange={(value) => onBrowseProjectIdChange?.(value)}
-                  options={
-                    noSourceProjects
-                      ? [{ value: "", label: "暂无其他项目", disabled: true }]
-                      : sourceProjectOptions
-                  }
-                />
-              ) : null}
-              <CustomSelect
-                ariaLabel="文件类型"
-                className="file-filter-select"
-                value={kind}
-                options={KIND_OPTIONS}
-                onChange={(value) => setKind(value as typeof kind)}
-              />
-              <CustomSelect
-                ariaLabel="文件排序"
-                className="file-filter-select file-sort-select"
-                value={sort}
-                options={SORT_OPTIONS}
-                onChange={(value) => setSort(value as typeof sort)}
-              />
-              <div
-                className="file-view-toggle"
-                role="group"
-                aria-label="文件视图"
-              >
-                <button
-                  type="button"
-                  aria-label="卡片视图"
-                  aria-pressed={view === "grid"}
-                  className={view === "grid" ? "active" : ""}
-                  onClick={() => setView("grid")}
-                >
-                  <Grid2X2 aria-hidden />
-                </button>
-                <button
-                  type="button"
-                  aria-label="列表视图"
-                  aria-pressed={view === "list"}
-                  className={view === "list" ? "active" : ""}
-                  onClick={() => setView("list")}
-                >
-                  <List aria-hidden />
-                </button>
-              </div>
-            </div>
-          </>
-        )}
+          ) : null}
+        </div>
+        <div className="file-browser-filters">
+          <label>
+            <Search aria-hidden />
+            <input
+              aria-label="搜索文件或文件夹"
+              placeholder="搜索文件或文件夹"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </label>
+          {showImport ? (
+            <CustomSelect
+              ariaLabel="来源项目"
+              className="file-filter-select"
+              value={browseProjectId ?? ""}
+              disabled={noSourceProjects}
+              onChange={(value) => onBrowseProjectIdChange?.(value)}
+              options={
+                noSourceProjects
+                  ? [{ value: "", label: "暂无其他项目", disabled: true }]
+                  : sourceProjectOptions
+              }
+            />
+          ) : null}
+          <CustomSelect
+            ariaLabel="文件类型"
+            className="file-filter-select"
+            value={kind}
+            options={KIND_OPTIONS}
+            onChange={(value) => setKind(value as typeof kind)}
+          />
+          <CustomSelect
+            ariaLabel="文件排序"
+            className="file-filter-select file-sort-select"
+            value={sort}
+            options={SORT_OPTIONS}
+            onChange={(value) => setSort(value as typeof sort)}
+          />
+          <div className="file-view-toggle" role="group" aria-label="文件视图">
+            <button
+              type="button"
+              aria-label="卡片视图"
+              aria-pressed={view === "grid"}
+              className={view === "grid" ? "active" : ""}
+              onClick={() => setView("grid")}
+            >
+              <Grid2X2 aria-hidden />
+            </button>
+            <button
+              type="button"
+              aria-label="列表视图"
+              aria-pressed={view === "list"}
+              className={view === "list" ? "active" : ""}
+              onClick={() => setView("list")}
+            >
+              <List aria-hidden />
+            </button>
+          </div>
+        </div>
       </div>
       {canManage ? (
         <input
@@ -561,38 +216,6 @@ export function AssetBrowser({
             event.target.value = "";
           }}
         />
-      ) : null}
-      {libraryMode ? (
-        <>
-          <input
-            ref={zipInput}
-            hidden
-            type="file"
-            accept=".zip,application/zip"
-            aria-label="选择要导入的 ZIP 归档"
-            disabled={archiveTransfer.isPending}
-            onChange={(event) => {
-              importZipArchive(event.target.files);
-              event.target.value = "";
-            }}
-          />
-          <input
-            ref={folderInput}
-            hidden
-            multiple
-            type="file"
-            aria-label="选择要导入的本地文件夹"
-            disabled={archiveTransfer.isPending}
-            {...({ webkitdirectory: "", directory: "" } as Record<
-              string,
-              string
-            >)}
-            onChange={(event) => {
-              importFolderEntries(event.target.files);
-              event.target.value = "";
-            }}
-          />
-        </>
       ) : null}
       {notice ? (
         <div className="file-notice" role="status">
@@ -660,14 +283,9 @@ export function AssetBrowser({
       ) : null}
       {noSourceProjects || !sourceReady ? (
         <FileEmptyState
-          importSource={resolvedImportSource}
-          canManage={canManage}
-          noSourceProjects={noSourceProjects}
-          filtered={false}
-          busy={false}
-          onUpload={() => undefined}
+          label={noSourceProjects ? "暂无其他可导入的项目" : "所选项目已不可用"}
         />
-      ) : foldersLoading || filesLoading || sourceProjectsLoading ? (
+      ) : foldersLoading || filesLoading ? (
         <LoadingState
           label="正在读取文件…"
           variant="region"
@@ -675,13 +293,9 @@ export function AssetBrowser({
         />
       ) : foldersFailed || filesFailed ? (
         <div className="file-empty">文件暂时无法读取，请稍后重试。</div>
-      ) : showContent &&
-        (!libraryMode ||
-          childFolders.length > 0 ||
-          files.length > 0 ||
-          noMatches) ? (
+      ) : showContent ? (
         <div className={`file-items ${view}`}>
-          {!compact && canManage && !libraryMode ? (
+          {canManage ? (
             <article className="file-upload-card">
               <button
                 type="button"
@@ -723,11 +337,7 @@ export function AssetBrowser({
                     </span>
                     <span className="file-item-copy">
                       <strong title={folder.name}>{folder.name}</strong>
-                      <small>
-                        {libraryMode && view === "grid"
-                          ? relativeUpdatedAt(folder.updated_at)
-                          : "文件夹"}
-                      </small>
+                      <small>文件夹</small>
                     </span>
                   </button>
                   <div className="file-item-footer">
@@ -750,11 +360,6 @@ export function AssetBrowser({
                         )
                       }
                       onClose={() => setOpenMenu(undefined)}
-                      onExport={
-                        libraryMode
-                          ? () => exportFolderArchive(folder.id)
-                          : undefined
-                      }
                       onRename={() =>
                         openEditor({
                           kind: "rename-folder",
@@ -783,35 +388,13 @@ export function AssetBrowser({
               const itemKey = `${file.reference_id ?? "asset"}-${file.id}`;
               const menuKey = `file-${itemKey}`;
               const displayName = fileDisplayName(file);
-              const canDragToCanvas =
-                Boolean(onAssetDragStart) &&
-                CANVAS_MEDIA_KINDS.has(file.media_kind);
               return (
-                <article
-                  className={`file-asset-item${canDragToCanvas ? " is-canvas-draggable" : ""}`}
-                  key={itemKey}
-                >
+                <article className="file-asset-item" key={itemKey}>
                   <button
                     type="button"
                     className="file-item-main"
-                    draggable={canDragToCanvas}
-                    aria-label={
-                      canDragToCanvas
-                        ? `预览或拖到画布：${displayName}`
-                        : `预览 ${displayName}`
-                    }
-                    title={
-                      canDragToCanvas
-                        ? `拖到画布可添加节点 · 点击预览 ${displayName}`
-                        : `预览 ${displayName}`
-                    }
-                    onDragStart={
-                      canDragToCanvas
-                        ? (event) => {
-                            onAssetDragStart?.(event, file);
-                          }
-                        : undefined
-                    }
+                    aria-label={`预览 ${displayName}`}
+                    title={`预览 ${displayName}`}
                     onClick={() => setPreviewFile(file)}
                   >
                     <span className={`file-item-preview ${file.media_kind}`}>
@@ -837,11 +420,8 @@ export function AssetBrowser({
                       <button
                         type="button"
                         className="file-item-primary-action"
-                        onClick={() =>
-                          act.mutate(async () => {
-                            await importFileToProject(file);
-                          })
-                        }
+                        disabled={act.isPending}
+                        onClick={() => importFileToProject(file)}
                       >
                         <Plus aria-hidden /> 导入
                       </button>
@@ -902,21 +482,12 @@ export function AssetBrowser({
         </div>
       ) : (
         <FileEmptyState
-          importSource={resolvedImportSource}
-          canManage={canManage}
-          noSourceProjects={noSourceProjects}
-          filtered={!!query.trim() || kind !== "all"}
-          busy={upload.isPending || libraryCommit.isPending}
-          onUpload={() => {
-            if (libraryManage && compact && projectId) {
-              setCompactAddOpen(true);
-              return;
-            }
-            fileInput.current?.click();
-          }}
+          label={
+            noMatches ? "没有找到可导入的文件" : "暂无其他项目可导入的文件"
+          }
         />
       )}
-      {act.isPending || libraryCommit.isPending ? (
+      {act.isPending ? (
         <LoadingState
           label="正在处理…"
           variant="region"
@@ -928,33 +499,6 @@ export function AssetBrowser({
             <AssetPreviewDialog
               file={previewFile}
               onClose={() => setPreviewFile(undefined)}
-            />,
-            document.body,
-          )
-        : null}
-      {librarySourcePicker && projectId
-        ? createPortal(
-            <LibrarySourcePickerDialog
-              mode={librarySourcePicker}
-              currentProjectId={projectId}
-              sourceProjects={sourceProjects ?? []}
-              sourceProjectsLoading={sourceProjectsLoading}
-              onClose={closeLibrarySourcePicker}
-              onConfirm={acceptLibrarySourceSelection}
-            />,
-            document.body,
-          )
-        : null}
-      {libraryStaging.length
-        ? createPortal(
-            <LibraryUploadStagingDialog
-              items={libraryStaging}
-              pending={libraryCommit.isPending}
-              error={libraryStagingError}
-              onClose={closeLibraryStaging}
-              onChangeName={updateLibraryStagingName}
-              onRemove={removeLibraryStagingItem}
-              onConfirm={commitLibraryStaging}
             />,
             document.body,
           )

@@ -18,12 +18,11 @@ import { useCardCreation } from "./useCardCreation";
 import { useBackdropDismiss, CustomSelect } from "@fpl/controls";
 import { useConfirmation } from "@shared/ui/useConfirmation";
 import {
-  importLibraryAssets,
   invalidateFileScope,
   uploadManagedFile,
 } from "@features/files";
 import { CardVoice } from "./CardVoice";
-import { projectModelPath, projectModelsKey } from "../previs/projectModels";
+import { useCardLibraryCopies } from "./useCardLibraryCopies";
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -47,7 +46,6 @@ import {
   cardsKey,
   generateCard,
   listCards,
-  saveCard,
   type Card,
   type LibraryCardKind,
 } from "./api";
@@ -132,7 +130,7 @@ export function AssetCards({
   const pending = useQuery({ queryKey: cleanupKey, queryFn: pendingCleanups, enabled: !readOnly && !initialCardId, retry: false });
   const [filter, setFilter] = useState("");
   useEffect(() => { setSelected(new Set()); }, [kind, archiveFilter, filter]);
-  const creation = useCardCreation(kind, label, setActive, onCreated);
+  const creation = useCardCreation(kind, label, setActive, onCreated, { project, readOnly });
   const { busy: creationBusy, error, add } = creation;
   const busy = creationBusy || managementBusy;
   const sorting = useCardNameSort("library");
@@ -191,7 +189,7 @@ export function AssetCards({
 
   const editor = card ? (
     <CardEditor
-      key={card.id}
+      key={JSON.stringify([owner, project, card.id])}
       project={project}
       onOpenPrevis={onOpenPrevis}
       initial={card}
@@ -404,7 +402,8 @@ function CardEditor({
       project ||
       "",
   );
-  const copies = useRef(new Map<string, string>());
+  const library = useCardLibraryCopies(initial.id, readOnly);
+  const acting = useRef(false);
   const canUseModels = useAccountPermission("models.use");
   const pendingRequest = useRef<{ key: string; id: string }>(null);
   const options = useQuery({
@@ -428,7 +427,7 @@ function CardEditor({
     ids: candidateIds,
     aliases,
     resolving,
-  } = useCardCandidates(draft, copies.current);
+  } = useCardCandidates(draft, library.copies);
   const models =
     options.data?.models.filter(
       (entry) =>
@@ -437,25 +436,11 @@ function CardEditor({
     ) ?? [];
   const model = models.find((item) => item.id === modelId);
 
-  async function copyToLibrary(asset: string, source: string) {
-    const previous = copies.current.get(asset);
-    if (previous) return previous;
-    const result = await importLibraryAssets({
-      sourceProjectId: source,
-      assetIds: [asset],
-    });
-    const copied = result.items[0];
-    if (!copied) throw new Error("素材未能保存到总文件");
-    copies.current.set(asset, copied.id);
-    void invalidateFileScope(client);
-    void client.invalidateQueries({ queryKey: projectModelsKey("library") });
-    return copied.id;
-  }
-
-  async function saveDraft(value: Card) {
+  async function saveDraft(value: Card, signal: AbortSignal) {
     let syncToken: string | undefined;
     if (value.kind !== "storyboard" && (value.title !== initial.title || value.design !== initial.design)) {
       const impact = await cardSettingImpact(value.id);
+      signal.throwIfAborted();
       if (impact.affected.length) {
         if (!await syncConfirmation.confirm({ title: "保存并同步项目设定？", confirmLabel: "保存并同步", description:
           <SettingConfirmation impact={impact} source={value} target={impact.card!} /> }))
@@ -465,48 +450,15 @@ function CardEditor({
     }
     if (candidateIds.length > 80)
       throw new Error("候选图最多保留 80 张，请先整理候选图");
-    let {
-      adopted_asset_id: adopted,
-      model_asset_key: modelKey,
-      voice_asset_id: voice,
-    } = value;
-    if (adopted) {
-      const item = pickedAssets[adopted];
-      const task = tasks.find(
-        ({ data }) => data?.result_asset_id === adopted,
-      )?.data;
-      const source = item
-        ? item.projectId
-        : task?.project_id || value.media_projects?.[adopted];
-      if (source) adopted = await copyToLibrary(adopted, source);
-    }
-    if (voice) {
-      const picked = pickedAssets[voice];
-      const source = picked ? picked.projectId : value.media_projects?.[voice];
-      if (source) voice = await copyToLibrary(voice, source);
-    }
-    if (modelKey) {
-      const asset = /^assets\/project-models\/([a-f0-9-]{36})\.glb$/.exec(
-        modelKey,
-      )?.[1];
-      const picked = pickedAssets[modelKey];
-      const source = picked
-        ? picked.projectId
-        : asset && value.media_projects?.[asset];
-      if (asset && source)
-        modelKey = projectModelPath(await copyToLibrary(asset, source));
-    }
-    return saveCard({
-      ...value,
-      adopted_asset_id: adopted,
-      candidate_asset_ids: cardCandidateIds(
-        { ...value, adopted_asset_id: adopted },
-        candidateIds,
-        new Map([...aliases, ...copies.current]),
-      ),
-      model_asset_key: modelKey,
-      voice_asset_id: voice,
-    }, syncToken);
+    return library.save({
+      card: value,
+      picked: pickedAssets,
+      generatedProject: tasks.find(
+        ({ data }) => data?.result_asset_id === value.adopted_asset_id,
+      )?.data?.project_id,
+      candidates: candidateIds,
+      aliases,
+    }, syncToken, signal);
   }
 
   useEffect(() => {
@@ -555,22 +507,27 @@ function CardEditor({
     onChanged(value);
   }
 
-  async function saveChanges() {
+  async function saveChanges(signal: AbortSignal) {
     // Card and script have separate revision checks. Retain a failed binding
     // draft while adopting the successful card revision, so retries are safe.
-    const current = cardDirty ? await saveDraft(draft) : draft;
+    const current = cardDirty ? await saveDraft(draft, signal) : draft;
+    signal.throwIfAborted();
     if (cardDirty) apply(current);
     try {
-      await scriptBinding.save();
+      await scriptBinding.save(signal);
     } catch (failure) {
+      signal.throwIfAborted();
       throw new Error(`设定卡已保存，剧本绑定未保存：${apiErrorMessage(failure)}`);
     }
+    signal.throwIfAborted();
     if (cardDirty) await Promise.all(["visual-project-settings", "visual-script", "visual-project-cards"]
       .map(key => client.invalidateQueries({ queryKey: [key] })));
     return current;
   }
 
   async function run(action: () => Promise<void>) {
+    if (acting.current) return;
+    acting.current = true;
     setBusy(true);
     setNotice("");
     try {
@@ -578,6 +535,7 @@ function CardEditor({
     } catch (failure) {
       setNotice(apiErrorMessage(failure));
     } finally {
+      acting.current = false;
       setBusy(false);
     }
   }
@@ -878,13 +836,16 @@ function CardEditor({
                       }
                       onClick={() =>
                         void run(async () => {
-                          const current = await saveChanges();
+                          const signal = library.signal();
+                          const current = await saveChanges(signal);
+                          signal.throwIfAborted();
                           if (current.parent_asset_id)
                             await placeCardImage(
                               generationProject,
                               current.parent_asset_id,
                               parentScope,
                             );
+                          signal.throwIfAborted();
                           const input = {
                             expected_revision: current.revision,
                             model_id: modelId,
@@ -904,6 +865,7 @@ function CardEditor({
                             ...input,
                             request_id: pendingRequest.current.id,
                           });
+                          signal.throwIfAborted();
                           pendingRequest.current = null;
                           const cards = await client.fetchQuery({
                             queryKey: cardsKey,
@@ -913,6 +875,7 @@ function CardEditor({
                           const saved = cards.find(
                             (entry) => entry.id === current.id,
                           );
+                          signal.throwIfAborted();
                           if (saved) apply(saved);
                         })
                       }
@@ -1033,7 +996,7 @@ function CardEditor({
               className="creative-primary"
               disabled={!dirty || busy || !draft.title.trim()}
               onClick={() =>
-                void run(async () => { await saveChanges(); })
+                void run(async () => { await saveChanges(library.signal()); })
               }
             >
               {draft.kind === "storyboard" ? "保存分镜" : "保存设定卡"}

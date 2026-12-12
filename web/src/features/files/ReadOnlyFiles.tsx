@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ReadOnlyPage } from "@shared/ui/ReadOnlyPage";
 import { FileThumbnail } from "./FileThumbnail";
@@ -6,22 +6,8 @@ import { FilePreviewDialog } from "./FilePreviewDialog";
 import { getFiles, getFolders, type ManagedFile, type MediaKind } from "./api";
 import { CustomSelect } from "@fpl/controls";
 import { fileQueryKeys } from "./queryKeys";
-export function ReadOnlyFiles({
-  projectId,
-  initialKind,
-  utilities,
-  embedded = false,
-}: {
-  projectId?: string;
-  initialKind?: string;
-  utilities?: ReactNode;
-  embedded?: boolean;
-}) {
-  const [mediaKind, setMediaKind] = useState<MediaKind | undefined>(() =>
-    ["image", "video", "audio", "document"].includes(initialKind ?? "")
-      ? (initialKind as MediaKind)
-      : undefined,
-  );
+export function ReadOnlyFiles({ projectId }: { projectId: string }) {
+  const [mediaKind, setMediaKind] = useState<MediaKind>();
   const [folderId, setFolderId] = useState<string>();
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<ManagedFile | null>(null);
@@ -42,8 +28,6 @@ export function ReadOnlyFiles({
   });
   return (
     <ReadOnlyPage
-      utilities={utilities}
-      title={embedded ? undefined : projectId ? "项目素材" : "文件管理"}
       loading={files.isPending}
       error={files.error || folders.error}
     >

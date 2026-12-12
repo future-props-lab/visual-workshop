@@ -11,12 +11,8 @@ import { apiErrorMessage } from "@platform/api/errors";
 import { CommonDesignCards } from "./CommonDesignCards";
 import { designKind } from "./designCategories";
 import { DesignCardPicker } from "../creative/DesignCardPicker";
-import {
-  cardsKey,
-  createCard,
-  type Card,
-  type CardKind,
-} from "../creative/api";
+import type { Card, CardKind } from "../creative/api";
+import { useProjectCardCreation } from "../creative/useProjectCardCreation";
 import { resolveDesignImage } from "../creative/cardMedia";
 import { useBoardGenerationTasks } from "./useBoardGenerationTasks";
 import {
@@ -113,7 +109,7 @@ export function ProjectBoard({
     nodeId: string;
   }>();
   const [downloading, setDownloading] = useState(false);
-  const [pending, setPending] = useState(false);
+  const [otherPending, setPending] = useState(false);
   const [notice, setNotice] = useState("");
   const [uploadDestination, setUploadDestination] =
     useState<MaterialUploadDestination>();
@@ -158,29 +154,11 @@ export function ProjectBoard({
     selected?.kind === "image" && selected.asset_id
       ? selectedDesignKind
       : undefined;
-  async function createLegacyCard() {
-    if (
-      !legacyKind ||
-      selected?.kind !== "image" ||
-      !selected.asset_id ||
-      pending
-    )
-      return;
-    setPending(true);
-    setNotice("");
-    try {
-      const card = await createCard(c.projectId, {
-        title: selected.title,
-        kind: legacyKind,
-        adopted_asset_id: selected.asset_id,
-      });
-      c.client.setQueryData<Card[]>(cardsKey, (old) => [...(old ?? []), card]);
-      await addCards([card], selected.id);
-    } catch (error) {
-      setNotice(apiErrorMessage(error));
-    } finally {
-      setPending(false);
-    }
+  const creation = useProjectCardCreation(c, setNotice, setViewCard);
+  const pending = otherPending || creation.busy;
+  function createLegacyCard() {
+    if (legacyKind && selected?.kind === "image" && selected.asset_id && !pending)
+      return creation.add(legacyKind, selected);
   }
   const fileNodes = c.nodes.filter(
     (node) =>
@@ -417,30 +395,7 @@ export function ProjectBoard({
                 canUse={selected?.kind === "video"}
                 disabled={!c.canvasReady || Boolean(c.conflict) || pending}
                 onAdd={(kind) => setCardPicker({ kind })}
-                onCreate={(kind) => {
-                  setPending(true);
-                  const label = {
-                    character: "人设",
-                    scene: "场景",
-                    prop: "道具",
-                  }[kind];
-                  void createCard(c.projectId, {
-                    kind,
-                    title: `新建${label}卡`,
-                  })
-                    .then(async (card) => {
-                      c.client.setQueryData<Card[]>(cardsKey, (old) => [
-                        ...(old ?? []),
-                        card,
-                      ]);
-                      await addCards([card]);
-                      setViewCard(card);
-                    })
-                    .catch((error: unknown) =>
-                      setNotice(apiErrorMessage(error)),
-                    )
-                    .finally(() => setPending(false));
-                }}
+                onCreate={(kind) => void creation.add(kind)}
                 sources={c.nodes}
                 onSource={select}
                 onUse={(card) => {

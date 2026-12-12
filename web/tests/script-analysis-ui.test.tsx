@@ -107,6 +107,7 @@ async function show({
   owner = "owner",
   project = "project",
   allow = true,
+  writable = true,
   previs = false,
   script = seed,
 } = {}) {
@@ -116,7 +117,11 @@ async function show({
         <AccountAccessProvider
           userId={owner}
           permissions={
-            allow ? ["models.use", "content.write"] : ["content.write"]
+            !writable
+              ? ["models.use"]
+              : allow
+                ? ["models.use", "content.write"]
+                : ["content.write"]
           }
         >
           {previs ? (
@@ -164,7 +169,13 @@ beforeEach(() => {
   sessionStorage.clear();
   io.request.mockReset().mockImplementation(reply);
   io.list.mockReset().mockResolvedValue([]);
-  io.create.mockReset().mockResolvedValue({});
+  io.create
+    .mockReset()
+    .mockImplementation(async (_, value) => ({
+      ...value,
+      id: value.title,
+      revision: 0,
+    }));
   io.save.mockReset();
   io.build.mockReset().mockResolvedValue({ shots: [], characters: [] });
   root = createRoot(document.body.appendChild(document.createElement("div")));
@@ -220,11 +231,15 @@ it("never replays a lost receipt, checks history explicitly and waits for separa
   expect(io.create).not.toHaveBeenCalled();
   expect(document.body.textContent).toContain("角色卡");
   await press("添加到设定卡");
-  expect(io.create).toHaveBeenCalledExactlyOnceWith("project", {
-    kind: "character",
-    title: "小林",
-    source: seed.source,
-  });
+  expect(io.create).toHaveBeenCalledExactlyOnceWith(
+    "project",
+    {
+      kind: "character",
+      title: "小林",
+      source: seed.source,
+    },
+    expect.any(String),
+  );
 });
 it.each(["stop", "account", "project", "permission"])(
   "discards a late paid result on %s",
@@ -337,3 +352,67 @@ it("blocks a paid submission before dispatch when the tab cannot store its reque
     stub.mockRestore();
   }
 });
+
+async function prepareBatch() {
+  await show();
+  await select();
+  io.request.mockImplementation((path, init) => {
+    if (init.method !== "POST") return reply(path, init);
+    return {
+      ...task(init.body),
+      text: JSON.stringify({ ...JSON.parse(json), location: "等等" }),
+    };
+  });
+  await press("提取");
+  expect(document.querySelectorAll('input[type="checkbox"]')).toHaveLength(2);
+}
+
+it("retries only unfinished cards with the same operation and never replays paid extraction", async () => {
+  await prepareBatch();
+  io.create
+    .mockResolvedValueOnce({ id: "first", revision: 0, kind: "character" })
+    .mockRejectedValueOnce(new TypeError("lost"));
+  const submit = btn("添加到设定卡");
+  await act(async () => {
+    submit.click();
+    submit.click();
+  });
+  expect(io.create).toHaveBeenCalledTimes(2);
+  const [first, second] = io.create.mock.calls;
+  expect(first[2]).toBeTruthy();
+  expect(second[2]).not.toBe(first[2]);
+  const [done, waiting] = document.querySelectorAll<HTMLInputElement>(
+    'input[type="checkbox"]',
+  );
+  expect(done.disabled).toBe(true);
+  expect(done.checked).toBe(false);
+  expect(waiting.checked).toBe(true);
+  expect(document.body.textContent).toContain("未确认");
+  await press("添加到设定卡");
+  expect(io.create).toHaveBeenCalledTimes(3);
+  expect(io.create.mock.calls[2]).toEqual(second);
+  expect(writes()).toHaveLength(1);
+});
+
+it.each([{ writable: false }, { owner: "b" }, { project: "other" }])(
+  "stops the batch without publishing an old receipt after %o",
+  async (change) => {
+    await prepareBatch();
+    let finish!: (value: unknown) => void;
+    io.create.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
+    await press("添加到设定卡");
+    await show(change);
+    await show();
+    await act(async () =>
+      finish({ id: "first", kind: "character", revision: 0 }),
+    );
+    expect(io.create).toHaveBeenCalledTimes(1);
+    expect(cache.getQueryData(["cards"])).toBeUndefined();
+    expect(writes()).toHaveLength(1);
+  },
+);

@@ -2,16 +2,12 @@ import { useCallback, useRef, type DragEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { apiErrorMessage } from "@platform/api/errors";
 import {
-  importFile,
-  importManagedFiles,
+  useProjectAssetImport,
+  type ManagedFile,
   invalidateFileScope,
 } from "@features/files";
 import type { VisualCanvasNode } from "@features/visual-workshop/api";
-import {
-  isCanvasAssetDrag,
-  readCanvasAssetDragData,
-  type CanvasAssetDragPayload,
-} from "./canvasAssetDrag";
+import { isCanvasAssetDrag, readCanvasAssetDragData } from "./canvasAssetDrag";
 import type { CanvasUploadNotice } from "./useCanvasUpload";
 
 export function useCanvasAssetDrop({
@@ -41,42 +37,7 @@ export function useCanvasAssetDrop({
     event.dataTransfer.dropEffect = "copy";
   }, []);
 
-  const ensureInProject = useCallback(
-    async (payload: CanvasAssetDragPayload) => {
-      if (payload.importMode === "none") {
-        return {
-          id: payload.assetId,
-          media_kind: payload.mediaKind,
-          display_name: payload.displayName,
-        };
-      }
-      if (payload.importMode === "library") {
-        await importFile(projectId, payload.assetId);
-        return {
-          id: payload.assetId,
-          media_kind: payload.mediaKind,
-          display_name: payload.displayName,
-        };
-      }
-      const sourceProjectId = payload.sourceProjectId;
-      if (!sourceProjectId) {
-        throw new Error("无法确定跨项目素材的来源项目");
-      }
-      const imported = await importManagedFiles(projectId, {
-        sourceScope: "project",
-        sourceProjectId,
-        assetIds: [payload.assetId],
-      });
-      const asset = imported.items[0];
-      if (!asset) throw new Error("跨项目导入未返回素材");
-      return {
-        id: asset.id,
-        media_kind: payload.mediaKind,
-        display_name: asset.display_name || payload.displayName,
-      };
-    },
-    [projectId],
-  );
+  const imports = useProjectAssetImport(projectId);
 
   const onAssetDrop = useCallback(
     async (event: DragEvent<HTMLElement>) => {
@@ -95,15 +56,48 @@ export function useCanvasAssetDrop({
           message: "正在导入并添加到画布…",
         });
       }
+      let signal: AbortSignal | undefined;
       try {
-        const asset = await ensureInProject(payload);
-        await invalidateFileScope(client, projectId);
-        createMediaNodeFromAsset(asset, position);
+        signal = imports.signal();
+        const attach = async (file?: ManagedFile) => {
+          if (file && file.media_kind !== payload.mediaKind)
+            throw new Error("素材类型已变化，请重新选择。");
+          await invalidateFileScope(client, projectId);
+          signal?.throwIfAborted();
+          createMediaNodeFromAsset(
+            {
+              id: file?.id ?? payload.assetId,
+              media_kind: payload.mediaKind,
+              display_name: file?.display_name || payload.displayName,
+            },
+            position,
+          );
+        };
+        if (payload.importMode === "none") {
+          await attach();
+        } else {
+          const sourceProjectId = payload.sourceProjectId;
+          if (payload.importMode === "cross-project" && !sourceProjectId)
+            throw new Error("无法确定跨项目素材的来源项目");
+          const assetIds = [payload.assetId];
+          await imports.run(
+            payload.importMode === "library"
+              ? { sourceScope: "library", assetIds }
+              : {
+                  sourceScope: "project",
+                  sourceProjectId: sourceProjectId!,
+                  assetIds,
+                },
+            ([file]) => attach(file),
+          );
+        }
+        signal.throwIfAborted();
         setUploadNotice({
           tone: "success",
           message: needsImport ? "已导入并添加到画布" : "已添加到画布",
         });
       } catch (error) {
+        if (signal?.aborted) return;
         setUploadNotice({
           tone: "error",
           message: apiErrorMessage(error, "添加到画布失败，请稍后重试。"),
@@ -115,7 +109,7 @@ export function useCanvasAssetDrop({
     [
       client,
       createMediaNodeFromAsset,
-      ensureInProject,
+      imports,
       projectId,
       screenToWorld,
       setUploadNotice,

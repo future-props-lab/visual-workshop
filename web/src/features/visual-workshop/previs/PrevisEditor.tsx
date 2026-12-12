@@ -4,6 +4,7 @@ import { useConfirmation } from "@shared/ui/useConfirmation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   getProjectModels,
+  projectModelAssetId,
   projectModelsKey,
   readModelBlob,
   readProjectModel,
@@ -96,9 +97,7 @@ export function PrevisEditor({
   const sharedModels = new Map<string, ProjectSceneModel>();
   for (const card of cards.data ?? []) {
     const path = card.model_asset_key;
-    const id = /^assets\/project-models\/([a-f0-9-]{36})\.glb$/.exec(
-      path ?? "",
-    )?.[1];
+    const id = projectModelAssetId(path);
     if (
       card.archived ||
       !id ||

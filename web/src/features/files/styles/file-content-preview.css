@@ -19,14 +19,6 @@
   max-height: 100%;
   object-fit: cover;
 }
-.file-content-thumbnail.is-pdf img {
-  object-fit: contain;
-  background: #f4f2ed;
-}
-.file-content-thumbnail.is-audio img {
-  object-fit: fill;
-  padding: 12px 6px 24px;
-}
 .file-content-thumbnail pre {
   margin: 0;
   align-self: start;
@@ -243,9 +235,18 @@
   max-height: 65dvh;
   background: #101010;
 }
-.file-player-waveform {
-  height: 180px;
-  padding: 20px;
+.file-player-audio {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 36px 12px;
+  color: var(--muted);
+  background: var(--surface-soft);
+}
+.file-player-audio svg {
+  width: 38px;
+  height: 38px;
+  color: var(--accent);
 }
 .file-media-player audio {
   display: none;

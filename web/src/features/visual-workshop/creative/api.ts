@@ -98,10 +98,11 @@ export async function getScript(project_id: string, signal?: AbortSignal) {
   );
 }
 
-export async function saveScript(project_id: string, value: Script) {
+export async function saveScript(project_id: string, value: Script, signal?: AbortSignal) {
   return normalizedScript(
     await unwrap(
       await api.PUT(script, {
+        signal,
         params: { path: { project_id } },
         body: {
           episodes: value.episodes.map((episode) => ({
@@ -125,22 +126,36 @@ export async function listCards(signal?: AbortSignal) {
 export async function createCard(
   project_id: string | undefined,
   value: CardData,
+  operationId?: string,
+  signal?: AbortSignal,
 ) {
   const body = {
     archived: false,
     design: "",
     ...value,
   };
+  const request = {
+    body,
+    signal,
+    headers: operationId ? { "X-FPL-Operation-ID": operationId } : undefined,
+  };
   return unwrap(
     project_id
-      ? await api.POST(cards, { params: { path: { project_id } }, body })
-      : await api.POST(library, { body }),
+      ? await api.POST(cards, { params: { path: { project_id } }, ...request })
+      : await api.POST(library, request),
   );
 }
 
-export async function saveCard(value: Card, sync_confirmation?: string) {
+export async function saveCard(
+  value: Card,
+  sync_confirmation?: string,
+  signal?: AbortSignal,
+  operationId?: string,
+) {
   return unwrap(
     await api.PUT(card, {
+      signal,
+      headers: operationId ? { "X-FPL-Operation-ID": operationId } : undefined,
       params: { path: { card_id: value.id } },
       body: {
         kind: value.kind,

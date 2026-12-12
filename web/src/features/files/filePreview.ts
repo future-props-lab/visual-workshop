@@ -1,9 +1,34 @@
-import type { ManagedFile } from "./api";
+import type { ManagedFile, FilePreview } from "./api";
+
+export function previewIdentity(file: ManagedFile, account: string) {
+  return JSON.stringify([
+    account,
+    file.project_id,
+    file.id,
+    file.reference_id,
+    file.revision,
+  ]);
+}
+
+export function pdfPageCount(metadata: FilePreview | undefined) {
+  const pages = metadata?.page_count;
+  return metadata?.kind === "pdf" &&
+    pages &&
+    Number.isSafeInteger(pages) &&
+    pages > 0
+    ? pages
+    : 0;
+}
 
 export function filePreviewKind(file: ManagedFile) {
   if (["image", "video", "audio"].includes(file.media_kind))
     return file.media_kind;
-  if (file.mime_type === "application/pdf") return "pdf";
+  if (file.media_kind !== "document") return "unsupported";
+  if (
+    file.mime_type === "application/pdf" ||
+    /\.pdf$/i.test(file.original_filename)
+  )
+    return "pdf";
   if (/\.(txt|md|json|csv)$/i.test(file.original_filename ?? "")) return "text";
   return "unsupported";
 }
