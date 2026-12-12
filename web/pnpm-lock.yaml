@@ -25,6 +25,9 @@ importers:
       '@fpl/core-ui':
         specifier: file:../.runtime/core-source/packages/js/core-ui
         version: file:../.runtime/core-source/packages/js/core-ui(@fpl/navigation@file:../.runtime/core-source/packages/js/design/navigation(react@19.3.1))(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@fpl/frame-export':
+        specifier: file:../.runtime/core-source/packages/js/design/frame-export
+        version: file:../.runtime/core-source/packages/js/design/frame-export(@fpl/controls@file:../.runtime/core-source/packages/js/design/controls(@radix-ui/react-tooltip@1.4.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.77.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@radix-ui/react-tooltip@1.4.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.77.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@fpl/http-errors':
         specifier: file:../.runtime/core-source/packages/js/sdk/http-errors
         version: file:../.runtime/core-source/packages/js/sdk/http-errors
@@ -543,6 +546,27 @@ packages:
       '@tanstack/react-query': ^5
       react: ^19
       react-dom: ^19
+
+  '@fpl/frame-export@file:../.runtime/core-source/packages/js/design/frame-export':
+    resolution: {directory: ../.runtime/core-source/packages/js/design/frame-export, type: directory}
+    version: 0.1.0
+    peerDependencies:
+      '@fpl/controls': ^0.1.0
+      '@radix-ui/react-tooltip': ^1.2.16
+      lucide-react: ^1.28.0
+      react: ^19
+      react-dom: ^19
+    peerDependenciesMeta:
+      '@fpl/controls':
+        optional: true
+      '@radix-ui/react-tooltip':
+        optional: true
+      lucide-react:
+        optional: true
+      react:
+        optional: true
+      react-dom:
+        optional: true
 
   '@fpl/http-errors@file:../.runtime/core-source/packages/js/sdk/http-errors':
     resolution: {directory: ../.runtime/core-source/packages/js/sdk/http-errors, type: directory}
@@ -2868,6 +2892,14 @@ snapshots:
       '@fpl/http-errors': file:../.runtime/core-source/packages/js/sdk/http-errors
       '@fpl/navigation': file:../.runtime/core-source/packages/js/design/navigation(react@19.3.1)
       '@tanstack/react-query': 5.108.2(@types/react@19.3.0)(react@19.3.1)
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+
+  '@fpl/frame-export@file:../.runtime/core-source/packages/js/design/frame-export(@fpl/controls@file:../.runtime/core-source/packages/js/design/controls(@radix-ui/react-tooltip@1.4.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.77.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@radix-ui/react-tooltip@1.4.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.77.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+    optionalDependencies:
+      '@fpl/controls': file:../.runtime/core-source/packages/js/design/controls(@radix-ui/react-tooltip@1.4.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.77.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@radix-ui/react-tooltip': 1.4.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      lucide-react: 1.77.0(@types/react@19.3.0)(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 

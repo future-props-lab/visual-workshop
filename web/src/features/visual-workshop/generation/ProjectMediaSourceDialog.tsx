@@ -19,7 +19,7 @@ import { visualWorkshopQueryKeys } from "@features/visual-workshop/queryKeys";
 import { GenerationMediaPreview } from "@features/visual-workshop/generation/GenerationMediaPreview";
 import { apiErrorMessage } from "@platform/api/errors";
 import { SearchablePickerField } from "@shared/ui/SearchablePickerDialog";
-import { keepPickerEscapeLocal } from "@shared/ui/pickerKeyboard";
+import { keepPickerEscapeLocal } from "@fpl/controls/picker-keyboard";
 import { isCanvasMediaKind } from "../canvas/canvasAssetDrag";
 import "./material-upload-dialog.css";
 

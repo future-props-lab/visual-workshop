@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "repository": "https://github.com/future-props-lab/fpl-core.git",
-  "revision": "1df6d605a8901799cd64a4541633c4e726d550e0",
+  "revision": "596ba7a29895adafd01a68dd801f98f14a8606f1",
   "packages": {
     "account-client": "0.1.0",
     "account-ui": "0.1.0",
@@ -11,6 +11,7 @@
     "desktop-runtime": "0.1.0",
     "editor-session": "0.1.0",
     "file-picker": "0.1.0",
+    "frame-export": "0.1.0",
     "http-errors": "0.1.0",
     "live2d-pose": "0.1.0",
     "loading": "0.1.0",
@@ -29,6 +30,7 @@
     "desktop-runtime": "packages/js/runtime/desktop",
     "editor-session": "packages/js/design/editor-session",
     "file-picker": "packages/js/design/file-picker",
+    "frame-export": "packages/js/design/frame-export",
     "http-errors": "packages/js/sdk/http-errors",
     "live2d-pose": "packages/js/design/live2d-pose",
     "loading": "packages/js/design/loading",

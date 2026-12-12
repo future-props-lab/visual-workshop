@@ -50,7 +50,8 @@
     "zod": "^4.6.7",
     "@fpl/core-ui": "file:../.runtime/core-source/packages/js/core-ui",
     "@fpl/http-errors": "file:../.runtime/core-source/packages/js/sdk/http-errors",
-    "@fpl/theme": "file:../.runtime/core-source/packages/js/design/theme"
+    "@fpl/theme": "file:../.runtime/core-source/packages/js/design/theme",
+    "@fpl/frame-export": "file:../.runtime/core-source/packages/js/design/frame-export"
   },
   "devDependencies": {
     "@playwright/test": "^1.62.1",

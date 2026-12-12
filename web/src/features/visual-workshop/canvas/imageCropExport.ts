@@ -1,7 +1,7 @@
 import {
   canvasToBlob,
   sanitizeExportBaseName,
-} from "@shared/media/videoFrameExport";
+} from "@fpl/frame-export";
 import { pixelCrop, type CropRect, type ImageSize } from "./imageCropGeometry";
 
 export async function exportImageCrop(

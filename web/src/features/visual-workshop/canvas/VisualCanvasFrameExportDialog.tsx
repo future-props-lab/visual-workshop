@@ -1,5 +1,5 @@
 import { FrameExportDialog } from "@shared/ui/FrameExportDialog";
-import { captureVideoFrame } from "@shared/media/videoFrameExport";
+import { captureVideoFrame } from "@fpl/frame-export";
 import type { VisualCanvasNode } from "@features/visual-workshop/api";
 
 export type VisualCanvasFrameExport = {

@@ -4,7 +4,7 @@ import type { Card, CardKind } from "../creative/api";
 import { canvasBounds } from "./canvasPlacement";
 import { ToonflowCanvas } from "./ToonflowCanvas";
 import { LoadingState } from "@shared/ui/LoadingState";
-import { useTransferProgress } from "@fpl/transfer/react";
+import { useCanvasFrameExport } from "./useCanvasFrameExport";
 import { TransferFeedback } from "@shared/ui/TransferFeedback";
 import { CanvasSelectionActions } from "./CanvasSelectionActions";
 import { CanvasContextMenu } from "./CanvasContextMenu";
@@ -27,7 +27,6 @@ import {
   Trash2,
   Video,
 } from "lucide-react";
-import { uploadManagedFile } from "@features/files";
 import { CanvasNodeInspector } from "@features/visual-workshop/canvas/CanvasNodeInspector";
 import { CanvasEdgeLayer } from "@features/visual-workshop/canvas/CanvasEdgeLayer";
 import {
@@ -42,10 +41,7 @@ import {
 import type { GenerationBatch } from "@features/visual-workshop/api";
 import { visualWorkshopQueryKeys } from "@features/visual-workshop/queryKeys";
 import { CanvasMediaPreviewDialog } from "@features/visual-workshop/canvas/CanvasMediaPreviewDialog";
-import {
-  VisualCanvasFrameExportDialog,
-  type VisualCanvasFrameExport,
-} from "@features/visual-workshop/canvas/VisualCanvasFrameExportDialog";
+import { VisualCanvasFrameExportDialog } from "@features/visual-workshop/canvas/VisualCanvasFrameExportDialog";
 import { nodeLabel } from "@features/visual-workshop/canvas/geometry";
 import { useVisualCanvasController } from "@features/visual-workshop/canvas/useVisualCanvasController";
 import { useImageGridComposition } from "@features/visual-workshop/canvas/useImageGridComposition";
@@ -71,8 +67,15 @@ export function VisualWorkshopCanvasView({
     card: Card;
   }>();
   const [editingGroupId, setEditingGroupId] = useState<string>();
-  const { run: runTransfer, progress: activeTransferProgress } =
-    useTransferProgress();
+  const {
+    target: frameExport,
+    open: openFrameExport,
+    close: closeFrameExport,
+    save: saveFrame,
+    videoChanged,
+    progress: activeTransferProgress,
+    writable: canSaveFrame,
+  } = useCanvasFrameExport(controller);
 
   const {
     client,
@@ -143,7 +146,6 @@ export function VisualWorkshopCanvasView({
     createNode,
     onAssetDragOver,
     onAssetDrop,
-    addCapturedFrameNode,
     addDerivedImageNode,
     removeNode,
     removeEdge,
@@ -191,7 +193,6 @@ export function VisualWorkshopCanvasView({
   }, [inspectedNodeId, readCanvas, revealNodes, surface]);
   const videoElements = useRef(new Map<string, HTMLVideoElement>());
   const [readyVideoIds, setReadyVideoIds] = useState(() => new Set<string>());
-  const [frameExport, setFrameExport] = useState<VisualCanvasFrameExport>();
   const [interactiveVideoId, setInteractiveVideoId] = useState<string>();
   const [previewNodeId, setPreviewNodeId] = useState<string>();
   const [connectionHoverTargetId, setConnectionHoverTargetId] =
@@ -231,6 +232,7 @@ export function VisualWorkshopCanvasView({
     (nodeId: string, video: HTMLVideoElement | null) => {
       if (video) videoElements.current.set(nodeId, video);
       else videoElements.current.delete(nodeId);
+      videoChanged(nodeId, video);
       setReadyVideoIds((current) => {
         if (current.has(nodeId) === Boolean(video)) return current;
         const next = new Set(current);
@@ -239,7 +241,7 @@ export function VisualWorkshopCanvasView({
         return next;
       });
     },
-    [],
+    [videoChanged],
   );
   if (projectQuery.isLoading || canvasQuery.isLoading)
     return (
@@ -463,18 +465,12 @@ export function VisualWorkshopCanvasView({
                 <CanvasMediaNodeActions
                   node={node}
                   canExportFrame={
-                    node.kind === "video" && readyVideoIds.has(node.id)
+                    canSaveFrame && node.kind === "video" && readyVideoIds.has(node.id)
                   }
                   onExportFrame={() => {
                     if (node.kind !== "video") return;
                     const video = videoElements.current.get(node.id);
-                    if (!video) return;
-                    video.pause();
-                    setFrameExport({
-                      node,
-                      video,
-                      capturedAt: video.currentTime,
-                    });
+                    if (video) openFrameExport(node, video);
                   }}
                   onReplace={() => {
                     setSelectedId(node.id);
@@ -840,16 +836,10 @@ export function VisualWorkshopCanvasView({
       ) : null}
       {frameExport ? (
         <VisualCanvasFrameExportDialog
+          key={JSON.stringify([projectId, frameExport.node.id, frameExport.node.asset_id])}
           frameExport={frameExport}
-          onClose={() => setFrameExport(undefined)}
-          onSave={async (file) => {
-            const asset = await runTransfer((onProgress) =>
-              uploadManagedFile(file, projectId, undefined, undefined, {
-                onProgress,
-              }),
-            );
-            await addCapturedFrameNode(frameExport.node.id, asset);
-          }}
+          onClose={closeFrameExport}
+          onSave={saveFrame}
         />
       ) : null}
       {compositionOverlay}

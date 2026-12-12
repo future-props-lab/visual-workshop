@@ -123,7 +123,7 @@ export function DesignCardPicker({
       }
       onClose={onClose}
       onChoose={(item) => (item && choose([item])) || undefined}
-      multi={confirmLabel ? { confirmLabel, max, onChoose: choose } : undefined}
+      multi={confirmLabel ? { confirmLabel, max, allowHiddenSelection: true, onChoose: choose } : undefined}
     />
   );
 }
