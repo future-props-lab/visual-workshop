@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ConfirmDialog } from "./ConfirmDialog";
+import { ConfirmDialog } from "@fpl/controls";
 import { useNavigationProtection, type Guard } from "@fpl/navigation";
 
 export function useUnsavedNavigation({

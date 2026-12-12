@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, X } from "lucide-react";
 import { ImagePreview } from "@shared/ui/ImagePreview";
-import { useBackdropDismiss } from "@shared/ui/useBackdropDismiss";
+import { useBackdropDismiss } from "@fpl/controls";
 import type { Card } from "./api";
 import type { CardImage, CardImageGroup } from "./cardImages";
 import { uniqueCardImageCount } from "./cardImages";

@@ -1,4 +1,4 @@
-import { useBackdropDismiss } from "@shared/ui/useBackdropDismiss";
+import { useBackdropDismiss } from "@fpl/controls";
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { apiErrorMessage } from "@platform/api/errors";

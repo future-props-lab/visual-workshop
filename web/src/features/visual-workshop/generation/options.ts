@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import type { SelectOption } from "@shared/ui/CustomSelect";
+import { type SelectOption } from "@fpl/controls";
 import type { GenerationOptions } from "../api";
 
 export type GenerationKind = "image" | "video" | "audio";

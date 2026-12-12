@@ -15,7 +15,3 @@ export function useStudioSession() {
     throw new Error("useStudioSession must be used inside StudioAuthGate");
   return value;
 }
-
-export function useOptionalStudioSession() {
-  return useContext(SessionContext);
-}

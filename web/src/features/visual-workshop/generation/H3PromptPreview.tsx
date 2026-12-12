@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useId, useRef, useState } from "react";
-import { useSelectPopover } from "@shared/ui/useSelectPopover";
-import { TextInputDialog } from "@shared/ui/TextInputDialog";
+import { useSelectPopover, TextInputDialog } from "@fpl/controls";
 import type { ManagedFile } from "@features/files";
 import { GenerationMediaPreview } from "./GenerationMediaPreview";
 import { PromptRenderedContent } from "./PromptRenderedContent";

@@ -15,7 +15,7 @@ import { CardLibraryGroups } from "./CardLibraryGroups";
 import { libraryFamilies } from "./cardFamilies";
 import { useCardNameSort } from "./useCardNameSort";
 import { useCardCreation } from "./useCardCreation";
-import { useBackdropDismiss } from "@shared/ui/useBackdropDismiss";
+import { useBackdropDismiss, CustomSelect } from "@fpl/controls";
 import { useConfirmation } from "@shared/ui/useConfirmation";
 import {
   importLibraryAssets,
@@ -37,7 +37,6 @@ import {
 } from "lucide-react";
 import { apiErrorMessage } from "@platform/api/errors";
 import { useAccountPermission } from "@platform/auth/AccountAccess";
-import { CustomSelect } from "@shared/ui/CustomSelect";
 import { SearchablePickerField } from "@shared/ui/SearchablePickerDialog";
 import { CardAssetPicker, type PickedCardAsset } from "./CardAssetPicker";
 import { ImagePreview } from "@shared/ui/ImagePreview";

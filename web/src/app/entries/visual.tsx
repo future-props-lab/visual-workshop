@@ -4,7 +4,9 @@ import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { StudioAuthGate } from "@app/StudioAuthGate";
 import { PageErrorBoundary } from "@app/PageErrorBoundary";
-import { ViewportBounds } from "@shared/ui/ViewportBounds";
+import { ViewportBounds, DialogLoadingContext } from "@fpl/controls";
+import "@fpl/controls/viewport-bounds.css";
+import "./generation-select.css";
 import "@shared/ui/theme.css";
 import "@app/tailwind.css";
 import "@app/styles.css";
@@ -16,7 +18,7 @@ const queryClient = new QueryClient({
 });
 
 createRoot(document.getElementById("root")!).render(
-  <>
+  <DialogLoadingContext value={LoadingState}>
     <PageErrorBoundary>
       <ViewportBounds />
       <QueryClientProvider client={queryClient}>
@@ -31,5 +33,5 @@ createRoot(document.getElementById("root")!).render(
         </StudioAuthGate>
       </QueryClientProvider>
     </PageErrorBoundary>
-  </>,
+  </DialogLoadingContext>,
 );

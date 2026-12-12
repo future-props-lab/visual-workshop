@@ -12,7 +12,7 @@ import {
   Video,
 } from "lucide-react";
 import type { LocalModel } from "@features/models/localModelApi";
-import { ConfirmDialog } from "@shared/ui/ConfirmDialog";
+import { ConfirmDialog } from "@fpl/controls";
 import { CatalogMenu } from "./CatalogMenu";
 import {
   isBuiltinVideo,

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { useSelectPopover } from "./useSelectPopover";
+import { useSelectPopover } from "@fpl/controls";
 import "./details-popover.css";
 
 /** Native details semantics, with a direct summary and panel anchored above it. */

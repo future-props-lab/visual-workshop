@@ -1,4 +1,3 @@
-import { fetchApiJson } from "@platform/api/client";
 import type { Context } from "./protocol";
 
 import {workshopProjects} from "./projectCatalog";
@@ -69,42 +68,4 @@ export function selectedProjectContexts(
       projectResource: project.resource,
     })),
   ];
-}
-
-export async function listWorkshopProjects(
-  workshop: Workshop,
-  signal: AbortSignal,
-) {
-  type Row = { id: string; title: string };
-  const projects: ProjectReference[] = [];
-  const pageSize = 100;
-  for (let offset = 0; ; offset += pageSize) {
-    const { result } = await fetchApiJson<{
-      result: Row[] | { items: Row[]; total?: number };
-    }>("/v1/amadeus/operations/read", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        operation: `${workshop.resource}.${workshop.list}`,
-        arguments:
-          "paginated" in workshop ? { query: { offset, limit: pageSize } } : {},
-      }),
-      signal,
-    });
-    const items = Array.isArray(result) ? result : result.items;
-    projects.push(
-      ...items.map(({ id, title }) => ({
-        id,
-        title,
-        resource: workshop.resource,
-      })),
-    );
-    if (
-      Array.isArray(result) ||
-      !items.length ||
-      result.total === undefined ||
-      projects.length >= result.total
-    )
-      return projects;
-  }
 }

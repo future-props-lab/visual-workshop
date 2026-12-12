@@ -1,4 +1,4 @@
-import { CustomSelect } from "@shared/ui/CustomSelect";
+import { CustomSelect } from "@fpl/controls";
 import type { ScriptGroup } from "./api";
 
 const extraFields = [

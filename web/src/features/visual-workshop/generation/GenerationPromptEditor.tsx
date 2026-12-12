@@ -34,7 +34,7 @@ import {
 } from "@features/visual-workshop/generation/generationPromptModel";
 import { GenerationMediaPreview } from "@features/visual-workshop/generation/GenerationMediaPreview";
 import { createPortal } from "react-dom";
-import { useSelectPopover } from "@shared/ui/useSelectPopover";
+import { useSelectPopover } from "@fpl/controls";
 
 export function GenerationPromptEditor({
   value,

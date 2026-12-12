@@ -4,7 +4,7 @@ import { ReadOnlyPage } from "@shared/ui/ReadOnlyPage";
 import { FileThumbnail } from "./FileThumbnail";
 import { FilePreviewDialog } from "./FilePreviewDialog";
 import { getFiles, getFolders, type ManagedFile, type MediaKind } from "./api";
-import { CustomSelect } from "@shared/ui/CustomSelect";
+import { CustomSelect } from "@fpl/controls";
 import { fileQueryKeys } from "./queryKeys";
 export function ReadOnlyFiles({
   projectId,

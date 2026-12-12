@@ -1,4 +1,4 @@
-import { amadeusTabKey, readTabState, writeTabState } from "./tabState";
+import { amadeusTabKey, readTabState, writeTabState } from "@fpl/assistant-runtime";
 import { AssistantSplitMinimum } from "@platform/assistantLayout";
 import { AssistantElements } from "@platform/assistantElements";
 import { LoadingState } from "@shared/ui/LoadingState";
@@ -55,7 +55,7 @@ export function AmadeusPageProvider({
   children: ReactNode;
   workspaceOnly?: boolean;
 }) {
-  const tabKey = amadeusTabKey(session.me.user.id, "pane");
+  const tabKey = amadeusTabKey(session.me.user.id, "pane", import.meta.env.VITE_FPL_SERVICE);
   const [saved] = useState(() =>
     readTabState<{
       open: boolean;

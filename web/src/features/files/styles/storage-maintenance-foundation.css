@@ -1,4 +1,4 @@
-@import "../../../shared/ui/dialog-actions.css";
+@import "@fpl/controls/dialog-actions.css";
 
 .file-upload-item.error {
   background: var(--danger-soft);

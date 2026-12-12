@@ -22,7 +22,7 @@ import {
 } from "@features/visual-workshop/api";
 import { useApiBlobUrl } from "@platform/api/useApiBlobUrl";
 import { visualWorkshopQueryKeys } from "@features/visual-workshop/queryKeys";
-import { CustomSelect } from "@shared/ui/CustomSelect";
+import { CustomSelect } from "@fpl/controls";
 import { WorkshopAppChrome } from "@shared/ui/WorkshopAppChrome";
 import "@features/visual-workshop/visual-workshop.css";
 import { CancelQueuedTasks } from "./CancelQueuedTasks";

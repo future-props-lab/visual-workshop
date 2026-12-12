@@ -1,7 +1,7 @@
 import { useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { ArrowLeftRight, X } from "lucide-react";
-import { CustomSelect } from "@shared/ui/CustomSelect";
+import { CustomSelect } from "@fpl/controls";
 import type { usePromptVersions } from "./usePromptVersions";
 
 export function InputComparisonDialog({ versions, onClose }: {

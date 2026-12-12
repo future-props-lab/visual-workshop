@@ -1,5 +1,6 @@
 import { WorkshopUtilities } from "@app/layout/StudioGlobalHeader";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useMemo } from "react";
+import { GenerationIdentityContext } from "@features/visual-workshop/generation/generationIdentity";
 import { useStudioSession } from "@app/StudioSession";
 import { WorkshopShell } from "@app/layout/WorkshopShell";
 import { RuntimeAccessProvider } from "@features/accounts";
@@ -113,11 +114,16 @@ function VisualWorkspace() {
 
 export default function VisualApplication() {
   const session = useStudioSession();
+  const owner = session.me.user.id;
+  const generationIdentity = useMemo(() => ({
+    owner,
+    service: new URL(String(import.meta.env.VITE_API_BASE || "/"), window.location.href).href,
+  }), [owner]);
   const assistantOnly = location.pathname.replace(/\/+$/, "") === "/amadeus";
   return (
     <RuntimeAccessProvider>
       <AmadeusPageProvider
-        key={session.me.user.id}
+        key={owner}
         session={session}
         workspaceOnly={assistantOnly}
       >
@@ -126,7 +132,9 @@ export default function VisualApplication() {
           {assistantOnly ? (
             <AmadeusWorkspace session={session} />
           ) : (
-            <VisualWorkspace />
+            <GenerationIdentityContext value={generationIdentity}>
+              <VisualWorkspace />
+            </GenerationIdentityContext>
           )}
         </NavigationProtection>
       </AmadeusPageProvider>

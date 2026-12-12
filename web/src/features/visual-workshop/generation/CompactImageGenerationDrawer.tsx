@@ -4,7 +4,7 @@ import { GenerationRequestControls } from "./generationRequestControls";
 import { InputReferenceDiff, InputPromptDiff } from "./InputDiff";
 import { ProjectReferenceIssues } from "./ProjectReferenceIssues";
 import { useState } from "react";
-import { CustomSelect } from "@shared/ui/CustomSelect";
+import { CustomSelect } from "@fpl/controls";
 import { ProviderIcon } from "@fpl/core-ui";
 import {
   ArrowUp,

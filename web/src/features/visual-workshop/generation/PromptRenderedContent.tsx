@@ -8,7 +8,7 @@ import {
 } from "react";
 import { X } from "lucide-react";
 import type { ManagedFile } from "@features/files";
-import { useSelectPopover } from "@shared/ui/useSelectPopover";
+import { useSelectPopover } from "@fpl/controls";
 import { ReadOnlyMedia } from "@shared/ui/ReadOnlyMedia";
 import { GenerationMediaPreview } from "./GenerationMediaPreview";
 import { promptPartsFromValue } from "./generationPromptModel";

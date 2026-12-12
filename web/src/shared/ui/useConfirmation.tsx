@@ -5,7 +5,7 @@ import {
   useState,
   type ComponentProps,
 } from "react";
-import { ConfirmDialog } from "./ConfirmDialog";
+import { ConfirmDialog } from "@fpl/controls";
 
 type Confirmation = Pick<
   ComponentProps<typeof ConfirmDialog>,

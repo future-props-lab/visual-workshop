@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ImageOff, Plus, X } from "lucide-react";
 import { ImagePreview } from "@shared/ui/ImagePreview";
-import { CustomSelect } from "@shared/ui/CustomSelect";
+import { CustomSelect } from "@fpl/controls";
 import { DesignCardPicker } from "./DesignCardPicker";
 import { SceneStageBinding } from "./SceneStageBinding";
 import type { Card, CardKind, ScriptGroup } from "./api";

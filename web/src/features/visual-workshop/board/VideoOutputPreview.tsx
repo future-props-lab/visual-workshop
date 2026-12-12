@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Palette } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useApiBlobUrl } from "@platform/api/useApiBlobUrl";
-import { CustomColorPicker } from "@shared/ui/CustomColorPicker";
+import { CustomColorPicker } from "@fpl/controls";
 import { getVideoMediaInfo, visualAssetDownloadPath } from "../api";
 import { visualWorkshopQueryKeys } from "../queryKeys";
 import "./output-preview.css";

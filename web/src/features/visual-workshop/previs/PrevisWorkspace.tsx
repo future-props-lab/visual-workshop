@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigationGuard } from "@fpl/navigation";
-import { ConfirmDialog } from "@shared/ui/ConfirmDialog";
+import { ConfirmDialog } from "@fpl/controls";
 import { apiErrorMessage } from "@platform/api/errors";
 import { createSceneDocument } from "../../../../vendor/toonflow/trumanScene";
 import type { VisualCanvasDocument } from "../api";

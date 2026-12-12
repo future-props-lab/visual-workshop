@@ -5,7 +5,7 @@ import { LoadingState } from "@shared/ui/LoadingState";
 import { TransferFeedback } from "@shared/ui/TransferFeedback";
 import { FileEmptyState } from "./FileEmptyState";
 import { AssetBrowserEditorDialog } from "./AssetBrowserEditorDialog";
-import { useDrawerFocus } from "@shared/ui/useDrawerFocus";
+import { useDrawerFocus, CustomSelect } from "@fpl/controls";
 import { createPortal } from "react-dom";
 import type { DragEvent } from "react";
 import {
@@ -25,7 +25,6 @@ import {
   Upload,
   X,
 } from "lucide-react";
-import { CustomSelect } from "@shared/ui/CustomSelect";
 import {
   importFile,
   importManagedFiles,

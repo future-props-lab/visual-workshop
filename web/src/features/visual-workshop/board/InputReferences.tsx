@@ -2,7 +2,7 @@ import { LoadingState } from "@shared/ui/LoadingState";
 import { useId, useState } from "react";
 import { useInfiniteQuery, useQueries } from "@tanstack/react-query";
 import { ChevronRight, Link2, Lock, Plus, X } from "lucide-react";
-import { CustomSelect } from "@shared/ui/CustomSelect";
+import { CustomSelect } from "@fpl/controls";
 import { getNodeOutput, getNodeOutputs, type VisualCanvasEdge } from "../api";
 import { visualWorkshopQueryKeys } from "../queryKeys";
 import { canConnectCanvasNodes } from "../canvas/canvasGraph";

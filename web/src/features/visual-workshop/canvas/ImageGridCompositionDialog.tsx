@@ -1,4 +1,4 @@
-import { useBackdropDismiss } from "@shared/ui/useBackdropDismiss";
+import { useBackdropDismiss } from "@fpl/controls";
 import { LoadingScene } from "@shared/ui/LoadingScene";
 import { ResponsiveImage } from "@shared/ui/ResponsiveImage";
 import { LoadingState } from "@shared/ui/LoadingState";

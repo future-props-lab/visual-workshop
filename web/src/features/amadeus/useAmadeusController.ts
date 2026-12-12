@@ -1,14 +1,20 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  conversationActions,
+  submitAmadeusAnswer,
+  useAmadeusCapabilities,
+  useAmadeusData,
+  useAmadeusRun,
+} from "@fpl/assistant-runtime";
+import { ApiError, fetchApiJson, requestApi } from "@platform/api/client";
+import { getAgents } from "@features/code-agents";
+import { selectedProjectContexts } from "./projectScope";
+import { mergeReferences } from "./elementReferences";
 import { useAmadeusBridge } from "./PageContext";
 import type { AccountSessionContext } from "@features/accounts";
-import { decideAmadeusApproval, approvalTransport } from "./approval";
+import { approvalTarget, decideAmadeusApproval, approvalTransport } from "./approval";
 import { useAssistantActionExecution } from "@fpl/core-ui/assistant-ui";
-import { submitAmadeusAnswer } from "./answerQuestion";
-import { conversationActions } from "./conversationActions";
-import { useAmadeusData } from "./useAmadeusData";
-import { useAmadeusCapabilities } from "./useAmadeusCapabilities";
 import { useAmadeusAttachments } from "./useAmadeusAttachments";
-import { useAmadeusRun } from "./useAmadeusRun";
 import { groupConversations } from "./conversationGroups";
 import { useProjectSelection } from "./useProjectSelection";
 import type {
@@ -18,6 +24,16 @@ import type {
   Reference,
   SavedQuestion,
 } from "./protocol";
+
+const runtime = {
+  service: import.meta.env.VITE_FPL_SERVICE,
+  fetchApiJson,
+  requestApi,
+  getAgents,
+  approvalTarget,
+  mergeReferences,
+  apiError: (error: unknown) => error instanceof ApiError ? error : undefined,
+};
 
 export function useAmadeusController(
   session: AccountSessionContext,
@@ -65,7 +81,7 @@ export function useAmadeusController(
     [],
   );
 
-  const data = useAmadeusData({
+  const data = useAmadeusData(runtime, {
     owner,
     initialConversationId,
     standalone,
@@ -87,6 +103,7 @@ export function useAmadeusController(
     setDraft,
   } = data;
   const capabilities = useAmadeusCapabilities(
+    runtime,
     owner,
     detail?.conversation,
     runs,
@@ -112,18 +129,17 @@ export function useAmadeusController(
     standalone,
   });
 
-  const { busy, setMode, send, ...run } = useAmadeusRun({
+  const { busy, setMode, send, ...run } = useAmadeusRun(runtime, {
     owner,
     conversations: data,
     capabilities,
-    projects,
-    scopedContexts,
+    resolveContexts: () => selectedProjectContexts(scopedContexts, projects, owner),
     isImporting: attachments.isImporting,
     setError,
     showAvatarState,
   });
   const { create, pinMessage, forkMessage, rename, remove } =
-    conversationActions({
+    conversationActions(runtime, {
       getDetail,
       captureSelection,
       busy,
@@ -273,7 +289,7 @@ export function useAmadeusController(
     const id = getDetail()?.conversation.id;
     if (!id || busy) return;
     const isCurrent = captureSelection();
-    await submitAmadeusAnswer(id, question, answer, note);
+    await submitAmadeusAnswer(runtime, id, question, answer, note);
     if (!isCurrent()) return;
     await continueRun(
       question.run_id,

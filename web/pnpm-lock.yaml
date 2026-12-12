@@ -8,6 +8,15 @@ importers:
 
   .:
     dependencies:
+      '@fpl/account-ui':
+        specifier: file:../.runtime/core-source/packages/js/design/account-ui
+        version: file:../.runtime/core-source/packages/js/design/account-ui(@fpl/controls@file:../.runtime/core-source/packages/js/design/controls(@radix-ui/react-tooltip@1.4.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.77.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@fpl/http-errors@file:../.runtime/core-source/packages/js/sdk/http-errors)(@fpl/navigation@file:../.runtime/core-source/packages/js/design/navigation(react@19.3.1))(lucide-react@1.77.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@fpl/assistant-runtime':
+        specifier: file:../.runtime/core-source/packages/js/design/assistant-runtime
+        version: file:../.runtime/core-source/packages/js/design/assistant-runtime(@fpl/core-ui@file:../.runtime/core-source/packages/js/core-ui(@fpl/navigation@file:../.runtime/core-source/packages/js/design/navigation(react@19.3.1))(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@radix-ui/react-dialog@1.3.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.1))(lucide-react@1.77.0(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)
+      '@fpl/controls':
+        specifier: file:../.runtime/core-source/packages/js/design/controls
+        version: file:../.runtime/core-source/packages/js/design/controls(@radix-ui/react-tooltip@1.4.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.77.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@fpl/core-ui':
         specifier: file:../.runtime/core-source/packages/js/core-ui
         version: file:../.runtime/core-source/packages/js/core-ui(@fpl/navigation@file:../.runtime/core-source/packages/js/design/navigation(react@19.3.1))(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -452,6 +461,40 @@ packages:
 
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
+
+  '@fpl/account-ui@file:../.runtime/core-source/packages/js/design/account-ui':
+    resolution: {directory: ../.runtime/core-source/packages/js/design/account-ui, type: directory}
+    peerDependencies:
+      '@fpl/controls': ^0.1.0
+      '@fpl/http-errors': ^0.1.0
+      '@fpl/navigation': ^0.1.0
+      lucide-react: ^1.28.0
+      react: ^19
+      react-dom: ^19
+
+  '@fpl/assistant-runtime@file:../.runtime/core-source/packages/js/design/assistant-runtime':
+    resolution: {directory: ../.runtime/core-source/packages/js/design/assistant-runtime, type: directory}
+    peerDependencies:
+      '@fpl/core-ui': ^0.1.0
+      '@radix-ui/react-dialog': ^1.1.23
+      '@tanstack/react-query': ^5.83.0
+      lucide-react: ^1.28.0
+      react: ^19
+    peerDependenciesMeta:
+      '@radix-ui/react-dialog':
+        optional: true
+      '@tanstack/react-query':
+        optional: true
+      lucide-react:
+        optional: true
+
+  '@fpl/controls@file:../.runtime/core-source/packages/js/design/controls':
+    resolution: {directory: ../.runtime/core-source/packages/js/design/controls, type: directory}
+    peerDependencies:
+      '@radix-ui/react-tooltip': ^1.2.16
+      lucide-react: ^1.28.0
+      react: ^19
+      react-dom: ^19
 
   '@fpl/core-ui@file:../.runtime/core-source/packages/js/core-ui':
     resolution: {directory: ../.runtime/core-source/packages/js/core-ui, type: directory}
@@ -2987,6 +3030,31 @@ snapshots:
       react-dom: 19.3.1(react@19.3.1)
 
   '@floating-ui/utils@0.2.12': {}
+
+  '@fpl/account-ui@file:../.runtime/core-source/packages/js/design/account-ui(@fpl/controls@file:../.runtime/core-source/packages/js/design/controls(@radix-ui/react-tooltip@1.4.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.77.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@fpl/http-errors@file:../.runtime/core-source/packages/js/sdk/http-errors)(@fpl/navigation@file:../.runtime/core-source/packages/js/design/navigation(react@19.3.1))(lucide-react@1.77.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      '@fpl/controls': file:../.runtime/core-source/packages/js/design/controls(@radix-ui/react-tooltip@1.4.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.77.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@fpl/http-errors': file:../.runtime/core-source/packages/js/sdk/http-errors
+      '@fpl/navigation': file:../.runtime/core-source/packages/js/design/navigation(react@19.3.1)
+      lucide-react: 1.77.0(@types/react@19.3.0)(react@19.3.1)
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+
+  '@fpl/assistant-runtime@file:../.runtime/core-source/packages/js/design/assistant-runtime(@fpl/core-ui@file:../.runtime/core-source/packages/js/core-ui(@fpl/navigation@file:../.runtime/core-source/packages/js/design/navigation(react@19.3.1))(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@radix-ui/react-dialog@1.3.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.1))(lucide-react@1.77.0(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      '@fpl/core-ui': file:../.runtime/core-source/packages/js/core-ui(@fpl/navigation@file:../.runtime/core-source/packages/js/design/navigation(react@19.3.1))(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react: 19.3.1
+    optionalDependencies:
+      '@radix-ui/react-dialog': 1.3.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@tanstack/react-query': 5.108.2(@types/react@19.3.0)(react@19.3.1)
+      lucide-react: 1.77.0(@types/react@19.3.0)(react@19.3.1)
+
+  '@fpl/controls@file:../.runtime/core-source/packages/js/design/controls(@radix-ui/react-tooltip@1.4.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.77.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      '@radix-ui/react-tooltip': 1.4.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      lucide-react: 1.77.0(@types/react@19.3.0)(react@19.3.1)
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
 
   '@fpl/core-ui@file:../.runtime/core-source/packages/js/core-ui(@fpl/navigation@file:../.runtime/core-source/packages/js/design/navigation(react@19.3.1))(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:

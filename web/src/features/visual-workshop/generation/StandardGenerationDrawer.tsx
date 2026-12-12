@@ -5,7 +5,7 @@ import { ProjectReferenceIssues } from "./ProjectReferenceIssues";
 import { Image, Sparkles, Video, X } from "lucide-react";
 import { GenerationSpinner } from "./GenerationActivity";
 import { WorkflowVideoControls } from "@features/models";
-import { CustomSelect } from "@shared/ui/CustomSelect";
+import { CustomSelect } from "@fpl/controls";
 import { ProviderIcon } from "@fpl/core-ui";
 import { GenerationPromptEditor } from "@features/visual-workshop/generation/GenerationPromptEditor";
 import { GenerationPromptField } from "./GenerationPromptField";

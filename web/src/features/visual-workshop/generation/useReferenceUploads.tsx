@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import * as Dialog from "@radix-ui/react-dialog";
-import { CustomSelect } from "@shared/ui/CustomSelect";
+import { CustomSelect } from "@fpl/controls";
 import { SearchablePickerDialog } from "@shared/ui/SearchablePickerDialog";
 import { useTransferProgress } from "@platform/api/useTransferProgress";
 import { ApiError, apiErrorMessage } from "@platform/api/errors";

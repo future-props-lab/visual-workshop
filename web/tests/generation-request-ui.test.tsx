@@ -3,7 +3,7 @@ import { act, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, expect, it, vi } from "vitest";
-import { SessionContext, type SessionContextValue } from "../src/app/StudioSession";
+import { GenerationIdentityContext } from "../src/features/visual-workshop/generation/generationIdentity";
 import { useGenerationSubmission } from "../src/features/visual-workshop/generation/useGenerationSubmission";
 import { GenerationRequestControls } from "../src/features/visual-workshop/generation/generationRequestControls";
 import { ApiError } from "../src/platform/api/errors";
@@ -13,19 +13,20 @@ vi.mock("../src/features/visual-workshop/generation/generationRequestClient", ()
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 let root: Root | undefined, host: HTMLDivElement, client: QueryClient;
 afterEach(() => { if(root)act(() => root!.unmount()); root=undefined;client?.clear();host?.remove();vi.clearAllMocks(); });
-function Harness({ batch = false }: { batch?: boolean }) {
+let latest: ReturnType<typeof useGenerationSubmission>;
+function Harness({ batch = false, projectId }: { batch?: boolean; projectId: string }) {
   const [notice,setNotice]=useState("");
-  const state=useGenerationSubmission({projectId:"project",onTaskCreated:ports.accepted,onBatchCreated:ports.accepted,layout:"canvas",setNotice});
+  const state=useGenerationSubmission({projectId,onTaskCreated:ports.accepted,onBatchCreated:ports.accepted,layout:"canvas",setNotice});
+  latest = state;
   return <><button onClick={()=>{
     if(state.requestPending){state.recoverPending();return;}
     if(batch)state.createBatchMutation.mutate({model_id:"model",prompt:"prompt",grid_size:4,grid_output:"nodes"});
     else state.createMutation.mutate({body:{kind:"image",model_id:"model",prompt:"prompt"}});
   }}>生成</button><GenerationRequestControls pending={state.requestPending} busy={state.createMutation.isPending||state.createBatchMutation.isPending} recover={state.recoverPending} allowNew={state.allowNewGeneration}/><output>{notice}</output></>;
 }
-async function render(owner="owner",batch=false){
+async function render(owner="owner",batch=false,projectId="project",service="https://visual.test/"){
  if(!root){host=document.createElement("div");document.body.append(host);root=createRoot(host);client=new QueryClient({defaultOptions:{mutations:{retry:3}}});}
- const session={me:{user:{id:owner}},refresh:vi.fn(),logout:vi.fn()} as unknown as SessionContextValue;
- await act(async()=>{root!.render(<QueryClientProvider client={client}><SessionContext value={session}><Harness batch={batch}/></SessionContext></QueryClientProvider>);});
+ await act(async()=>{root!.render(<QueryClientProvider client={client}><GenerationIdentityContext value={{owner,service}}><Harness batch={batch} projectId={projectId}/></GenerationIdentityContext></QueryClientProvider>);});
 }
 async function click(label:string){await act(async()=>{const button=[...host.querySelectorAll("button")].find(b=>b.textContent===label);if(!button)throw new Error("missing "+label);button.click();await new Promise(r=>setTimeout(r,15));});}
 it.each([false, true])("releases a rejected request without offering unsafe duplicate controls (batch=%s)", async batch => {
@@ -107,4 +108,38 @@ it.each([false, true])("shows structured field validation details without resubm
  expect(host.textContent).not.toContain("private-value");
  expect(post).toHaveBeenCalledTimes(1);expect(ports.get).not.toHaveBeenCalled();
  expect(host.querySelector('[aria-label="核对原生成请求"]')).toBeNull();
+});
+
+it.each([
+  ["project", "owner", "other-project", "https://visual.test/"],
+  ["owner", "other-owner", "project", "https://visual.test/"],
+  ["service", "owner", "project", "https://other.test/"],
+])("never revives a pending batch or deferred submit after leaving and returning to the same %s", async (_, owner, project, service) => {
+  let finish!: (result: unknown) => void;
+  ports.batch.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+  await render("owner", true);
+  const deferred = latest.createMutation.mutate;
+  await click("生成");
+  const invalidate = vi.spyOn(client, "invalidateQueries");
+  await render(owner, true, project, service);
+  await render("owner", true);
+  await act(async () => {
+    deferred({ body: { kind: "image", model_id: "model", prompt: "old" } });
+    finish({ id: "old-batch", project_id: "project", grid_size: 4, grid_output: "nodes" });
+  });
+  expect(ports.post).not.toHaveBeenCalled();
+  expect(ports.batch).toHaveBeenCalledTimes(1);
+  expect(ports.accepted).not.toHaveBeenCalled();
+  expect(ports.get).not.toHaveBeenCalled();
+  expect(invalidate).not.toHaveBeenCalled();
+  expect(host.querySelector("output")?.textContent).toBe("");
+  expect(latest.requestPending).toBe(false);
+});
+
+it("does not send a batch without a service identity", async () => {
+  await render("owner", true, "project", "");
+  await click("生成");
+  expect(ports.batch).not.toHaveBeenCalled();
+  expect(ports.get).not.toHaveBeenCalled();
+  expect(host.textContent).toContain("生成服务");
 });

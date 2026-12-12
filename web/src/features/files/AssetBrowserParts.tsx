@@ -11,7 +11,7 @@ import {
   Trash2,
   Video,
 } from "lucide-react";
-import type { SelectOption } from "@shared/ui/CustomSelect";
+import { type SelectOption } from "@fpl/controls";
 import type {
   ManagedFile,
   ManagedFolder,

@@ -22,8 +22,7 @@ import {
   kindLabel,
 } from "@features/files/AssetBrowserParts";
 import { fileQueryKeys } from "@features/files/queryKeys";
-import { CustomSelect } from "@shared/ui/CustomSelect";
-import { useDrawerFocus } from "@shared/ui/useDrawerFocus";
+import { CustomSelect, useDrawerFocus } from "@fpl/controls";
 import { formatFileSize } from "@shared/lib/fileSize";
 
 function localMediaKind(file: File) {

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ConfirmDialog } from "@shared/ui/ConfirmDialog";
+import { ConfirmDialog } from "@fpl/controls";
 import { getOutputInputCandidates, bindOutputInput, getNodeOutput, type VisualCanvasDocument, type VisualNodeOutput } from "../api";
 import type { BoardController } from "./boardTypes";
 import { OutputPreview } from "./OutputPreview";

@@ -3,7 +3,7 @@ import {act} from 'react';
 import {createRoot, type Root} from 'react-dom/client';
 import {QueryClient,QueryClientProvider} from '@tanstack/react-query';
 import {afterEach,expect,it,vi} from 'vitest';
-import {SessionContext, type SessionContextValue} from '../src/app/StudioSession';
+import { GenerationIdentityContext } from "../src/features/visual-workshop/generation/generationIdentity";
 import {DeclaredModelParameters} from '../src/features/visual-workshop/generation/DeclaredModelParameters';
 import {useGenerationDrawerController} from '../src/features/visual-workshop/generation/useGenerationDrawerController';
 const ports=vi.hoisted(()=>({options:vi.fn(),post:vi.fn()}));
@@ -21,7 +21,7 @@ async function mount(draft?:unknown, catalog = models){
  ports.options.mockResolvedValue({models:catalog});ports.post.mockResolvedValue({id:'new-task',project_id:'isolated'});
  function Harness(){c=useGenerationDrawerController({projectId:'isolated',lockedKind:'video',draft:draft as never,onClose:vi.fn(),onDraftChange:value=>{savedDraft=value}});return <><output>{c.notice}</output><DeclaredModelParameters fields={c.declaredFields} values={c.modelParameters} onChange={c.setModelParameters}/></>}
  host=document.createElement('div');document.body.append(host);root=createRoot(host);client=new QueryClient({defaultOptions:{queries:{retry:false},mutations:{retry:false}}});
- await act(async()=>{root!.render(<QueryClientProvider client={client}><SessionContext value={{me:{user:{id:"isolated-owner"}},refresh:vi.fn(),logout:vi.fn()} as unknown as SessionContextValue}><Harness/></SessionContext></QueryClientProvider>);await new Promise(r=>setTimeout(r,25))});
+ await act(async()=>{root!.render(<QueryClientProvider client={client}><GenerationIdentityContext value={{owner:"isolated-owner",service:"https://visual.test/"}}><Harness/></GenerationIdentityContext></QueryClientProvider>);await new Promise(r=>setTimeout(r,25))});
  await act(async()=>{await new Promise(r=>setTimeout(r,25))});
 }
 const draft={model_id:'u06',prompt:'test shot',mode:'reference',duration:6,resolution:'720p',ratio:'16:9',reference_asset_ids:['i1','i2'],audio_asset_ids:['a1'],video_asset_ids:['v1'],workflow_parameters:{width:1024,height:768}};

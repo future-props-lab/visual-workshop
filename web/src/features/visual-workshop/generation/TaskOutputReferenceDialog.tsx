@@ -2,7 +2,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { X } from "lucide-react";
-import { CustomSelect } from "@shared/ui/CustomSelect";
+import { CustomSelect } from "@fpl/controls";
 import { SearchablePickerField } from "@shared/ui/SearchablePickerDialog";
 import { getNodeOutputs, type VisualCanvasEdge } from "../api";
 import { visualWorkshopQueryKeys } from "../queryKeys";

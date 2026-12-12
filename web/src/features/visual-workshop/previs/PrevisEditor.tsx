@@ -1,5 +1,5 @@
 import { createPortal } from "react-dom";
-import { CustomSelect } from "@shared/ui/CustomSelect";
+import { CustomSelect } from "@fpl/controls";
 import { useConfirmation } from "@shared/ui/useConfirmation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {

@@ -16,8 +16,7 @@ import {
   Trash2,
   Volume2,
 } from "lucide-react";
-import { CustomSelect } from "@shared/ui/CustomSelect";
-import { ConfirmDialog } from "@shared/ui/ConfirmDialog";
+import { CustomSelect, ConfirmDialog } from "@fpl/controls";
 import type { ScriptBlock } from "./api";
 import {
   blockKinds,

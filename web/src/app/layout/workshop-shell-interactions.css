@@ -1,4 +1,4 @@
-@import "../../shared/ui/dialog-actions.css";
+@import "@fpl/controls/dialog-actions.css";
 
 .workshop-state {
   min-height: 330px;

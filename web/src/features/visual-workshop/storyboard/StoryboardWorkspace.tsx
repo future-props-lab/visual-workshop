@@ -17,8 +17,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { apiErrorMessage } from "@platform/api/errors";
-import { CustomSelect } from "@shared/ui/CustomSelect";
-import { ConfirmDialog } from "@shared/ui/ConfirmDialog";
+import { CustomSelect, ConfirmDialog } from "@fpl/controls";
 import { SearchablePickerDialog } from "@shared/ui/SearchablePickerDialog";
 import { useNavigationGuard } from "@fpl/navigation";
 import { LoadingState } from "@shared/ui/LoadingState";

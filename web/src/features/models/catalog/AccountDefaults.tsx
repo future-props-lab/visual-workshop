@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { api, unwrap } from "@platform/api/client";
-import { CustomSelect } from "@shared/ui/CustomSelect";
+import { CustomSelect } from "@fpl/controls";
 import { getCatalog, type Catalog } from "../api";
 import { modelQueryKeys } from "../queryKeys";
 import { CatalogDialog } from "./CatalogDialog";

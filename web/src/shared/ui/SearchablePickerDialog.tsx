@@ -1,4 +1,4 @@
-import { useBackdropDismiss } from "@shared/ui/useBackdropDismiss";
+import { useBackdropDismiss } from "@fpl/controls";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Box,

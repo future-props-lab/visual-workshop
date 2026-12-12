@@ -8,7 +8,7 @@ import {
 import { useRef, useState, type ReactNode } from "react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Check, Clock3, Eye, Trash2, Upload } from "lucide-react";
-import { ConfirmDialog } from "@shared/ui/ConfirmDialog";
+import { ConfirmDialog } from "@fpl/controls";
 import {
   getNodeOutputs,
   getNodeOutput,

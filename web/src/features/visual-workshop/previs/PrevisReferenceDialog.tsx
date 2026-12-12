@@ -1,7 +1,6 @@
-import { CustomSelect } from "@shared/ui/CustomSelect";
+import { CustomSelect, ConfirmDialog } from "@fpl/controls";
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ConfirmDialog } from "@shared/ui/ConfirmDialog";
 import { apiErrorMessage } from "@platform/api/errors";
 import {
   getGenerationOptions,

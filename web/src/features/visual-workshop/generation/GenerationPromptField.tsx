@@ -8,7 +8,7 @@ import {
 } from "react";
 import { Ban, Copy, Info, ScanText, Text } from "lucide-react";
 import * as Tooltip from "@radix-ui/react-tooltip";
-import { CustomSelect } from "@shared/ui/CustomSelect";
+import { CustomSelect } from "@fpl/controls";
 import { InputPromptDiff } from "./InputDiff";
 import { GenerationPromptEditor } from "./GenerationPromptEditor";
 import { PromptVersionControls } from "./PromptVersionControls";

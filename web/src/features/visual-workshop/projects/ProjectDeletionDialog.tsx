@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Trash2, X } from "lucide-react";
 import { ApiError } from "@platform/api/client";
-import { CustomSelect } from "@shared/ui/CustomSelect";
+import { CustomSelect } from "@fpl/controls";
 import {
   deleteVisualWorkshopProject, getProjectDeletionImpact,
   type ProjectDeletionImpact, type VisualWorkshopProject,

@@ -15,7 +15,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { fetchApiBlob } from "@platform/api/client";
-import type { SelectOption } from "@shared/ui/CustomSelect";
+import { type SelectOption } from "@fpl/controls";
 import {
   createFolder,
   deleteFolder,

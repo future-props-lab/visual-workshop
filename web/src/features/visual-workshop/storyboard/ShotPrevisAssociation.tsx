@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { CustomSelect } from "@shared/ui/CustomSelect";
+import { CustomSelect } from "@fpl/controls";
 import { OutputPreview } from "../board/OutputPreview";
 import { listPrevis } from "../previs/api";
 import { visualWorkshopQueryKeys as keys } from "../queryKeys";

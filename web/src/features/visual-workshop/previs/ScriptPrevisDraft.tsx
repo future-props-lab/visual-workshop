@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { useAccountPermission } from "@platform/auth/AccountAccess";
 import { apiErrorMessage } from "@platform/api/errors";
-import { CustomSelect } from "@shared/ui/CustomSelect";
+import { CustomSelect } from "@fpl/controls";
 import { createSceneDocument } from "../../../../vendor/toonflow/trumanScene";
 import {
   mountTrumanMap,

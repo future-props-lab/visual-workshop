@@ -19,7 +19,7 @@ import {
 import { ProjectMediaPicker } from "./ProjectMediaPicker";
 import { ReferenceAddMenu } from "./ReferenceAddMenu";
 import { ReferenceMediaGroup } from "./ReferenceMediaGroup";
-import { CustomSelect } from "@shared/ui/CustomSelect";
+import { CustomSelect } from "@fpl/controls";
 import { ReferenceDropNotice } from "./ReferenceDropNotice";
 import type { ReferenceDropNotice as ReferenceDropNoticeState } from "./useProjectReferenceDrop";
 import {

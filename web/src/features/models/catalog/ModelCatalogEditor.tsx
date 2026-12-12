@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { CheckCircle2, Plus, Search, Server } from "lucide-react";
-import { CustomSelect } from "@shared/ui/CustomSelect";
+import { CustomSelect } from "@fpl/controls";
 import { ProviderIcon } from "@shared/ui/ProviderIcon";
 import {
   capabilityLabel,

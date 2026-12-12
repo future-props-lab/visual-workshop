@@ -2,7 +2,7 @@
 import {act, useState} from "react";
 import {createRoot} from "react-dom/client";
 import {expect, it} from "vitest";
-import {CustomSelect} from "../src/shared/ui/CustomSelect";
+import { CustomSelect } from "@fpl/controls";
 import {VideoModelDescription} from "../src/features/visual-workshop/generation/VideoModelDescription";
 import type {GenerationModelOption} from "../src/features/visual-workshop/api";
 

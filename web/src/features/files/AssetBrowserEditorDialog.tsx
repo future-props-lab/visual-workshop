@@ -1,6 +1,6 @@
 import { LoadingState } from "@shared/ui/LoadingState";
 import { Trash2, X } from "lucide-react";
-import { CustomSelect, type SelectOption } from "@shared/ui/CustomSelect";
+import { CustomSelect, type SelectOption } from "@fpl/controls";
 import {
   type FileEditor,
   fileDisplayName,

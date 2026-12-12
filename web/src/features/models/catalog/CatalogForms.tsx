@@ -12,7 +12,7 @@ import {
   Video,
   Wrench,
 } from "lucide-react";
-import { CustomSelect } from "@shared/ui/CustomSelect";
+import { CustomSelect } from "@fpl/controls";
 import {
   capabilityLabel,
   modelCapabilities,

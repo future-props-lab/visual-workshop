@@ -1,8 +1,6 @@
 import { useState } from "react";
 import { Copy, Pencil, Plus, Trash2, Columns2, ArrowLeftRight, X } from "lucide-react";
-import { CustomSelect } from "@shared/ui/CustomSelect";
-import { ConfirmDialog } from "@shared/ui/ConfirmDialog";
-import { TextInputDialog } from "@shared/ui/TextInputDialog";
+import { CustomSelect, ConfirmDialog, TextInputDialog } from "@fpl/controls";
 import type { PromptVersion, usePromptVersions } from "./usePromptVersions";
 import { InputComparisonDialog } from "./InputComparisonDialog";
 import "./prompt-versions.css";

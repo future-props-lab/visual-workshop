@@ -2,7 +2,7 @@ import type { ModelTestGenerationOption } from "@features/models/api";
 import { parameterError } from "./modelInput";
 import "./workflow-video-controls.css";
 import "./generation-advanced-settings.css";
-import { CustomSelect } from "@shared/ui/CustomSelect";
+import { CustomSelect } from "@fpl/controls";
 
 type Capabilities = NonNullable<
   ModelTestGenerationOption["workflow_capabilities"]

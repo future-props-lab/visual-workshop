@@ -1,5 +1,5 @@
 import { numericParameterValue, parameterError, type Field } from "@features/models/generation/modelInput";
-import { CustomSelect } from "@shared/ui/CustomSelect";
+import { CustomSelect } from "@fpl/controls";
 import "./declared-model-parameters.css";
 import "@features/models/generation/generation-advanced-settings.css";
 

@@ -27,8 +27,7 @@ import {
   Upload,
 } from "lucide-react";
 import { MaterialViews, type MaterialView } from "./MaterialViews";
-import { TextInputDialog } from "@shared/ui/TextInputDialog";
-import { ConfirmDialog } from "@shared/ui/ConfirmDialog";
+import { TextInputDialog, ConfirmDialog } from "@fpl/controls";
 import { isCanvasMediaKind } from "../canvas/canvasAssetDrag";
 import { batchInsertionAnchor, placeNode } from "../canvas/canvasPlacement";
 import { nextNodeId } from "../canvas/geometry";

@@ -3,7 +3,7 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, it } from "vitest";
 import { DetailsPopover } from "../src/shared/ui/DetailsPopover";
-import { CustomSelect } from "../src/shared/ui/CustomSelect";
+import { CustomSelect } from "@fpl/controls";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 let host: HTMLDivElement;

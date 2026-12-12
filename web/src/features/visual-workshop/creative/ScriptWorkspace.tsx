@@ -2,7 +2,7 @@ import { shotSettingIds } from "./SettingSummary";
 import { ProjectSettingsDirectory, ProjectSettingEditor, useProjectSettings, type SettingEditorHandle } from "./ProjectSettings";
 import { ScriptContentEditor, type ScriptXmlDraft } from "./ScriptContentEditor";
 import { ScriptShotInspector } from "./ScriptShotInspector";
-import { TextInputDialog } from "@shared/ui/TextInputDialog";
+import { TextInputDialog, CustomSelect, ConfirmDialog } from "@fpl/controls";
 import { blocksText, newBlock } from "./scriptBlocks";
 import "./script-blocks.css";
 import { BoardMenu } from "../board/BoardMenu";
@@ -12,8 +12,6 @@ import { ScriptSceneOverview } from "./ScriptSceneOverview";
 import { ScriptEpisodeOverview } from "./ScriptEpisodeOverview";
 import type { VisualCanvasNode } from "../api";
 import { WorkspaceSidebar } from "../WorkspaceSidebar";
-import { CustomSelect } from "@shared/ui/CustomSelect";
-import { ConfirmDialog } from "@shared/ui/ConfirmDialog";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { CustomSelect } from "@shared/ui/CustomSelect";
+import { CustomSelect } from "@fpl/controls";
 import { getTextModels, textModelsKey } from "./scriptAnalysis";
 
 export function TextModelSelect({

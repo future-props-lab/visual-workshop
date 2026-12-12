@@ -21,7 +21,7 @@ import {
   type FrameSnapshot,
   type ImageFormat,
 } from "@shared/media/videoFrameExport";
-import { CustomSelect } from "@shared/ui/CustomSelect";
+import { CustomSelect } from "@fpl/controls";
 import "@shared/ui/frame-export-dialog.css";
 
 export function FrameExportDialog({

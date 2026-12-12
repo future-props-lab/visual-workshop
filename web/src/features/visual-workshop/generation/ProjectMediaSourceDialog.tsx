@@ -14,7 +14,7 @@ import {
   type MediaKind,
 } from "@features/files";
 import { getVisualWorkshopProjects, type MaterialUploadDestination, type VisualMaterialCategory } from "@features/visual-workshop/api";
-import { CustomSelect } from "@shared/ui/CustomSelect";
+import { CustomSelect } from "@fpl/controls";
 import { visualWorkshopQueryKeys } from "@features/visual-workshop/queryKeys";
 import { GenerationMediaPreview } from "@features/visual-workshop/generation/GenerationMediaPreview";
 import { apiErrorMessage } from "@platform/api/errors";

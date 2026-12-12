@@ -1,0 +1,45 @@
+/* Parameter and generation-mode menus share the same spaced list style. */
+:is(.declared-parameter-select, .video-parameter-select, .video-mode-select, .audio-mode-select) .custom-select-menu {
+  box-sizing: border-box;
+  padding: 5px;
+  border-radius: 10px;
+}
+
+:is(.declared-parameter-select, .video-parameter-select, .video-mode-select, .audio-mode-select) .custom-select-menu button {
+  position: relative;
+  height: auto;
+  min-height: 38px;
+  margin: 0;
+  padding: 9px 26px 9px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: left;
+  align-items: flex-start;
+}
+
+:is(.declared-parameter-select, .video-parameter-select, .video-mode-select, .audio-mode-select) .custom-select-menu button + button {
+  margin-top: 3px;
+}
+
+:is(.declared-parameter-select, .video-parameter-select, .video-mode-select, .audio-mode-select) .custom-select-menu button:is(:hover, .selected) {
+  background: var(--surface-hover);
+}
+
+:is(.declared-parameter-select, .video-parameter-select, .video-mode-select, .audio-mode-select) .custom-select-menu button[aria-selected="true"] {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 500;
+}
+
+:is(.declared-parameter-select, .video-parameter-select, .video-mode-select, .audio-mode-select) .custom-select-menu button[aria-selected="true"]::after {
+  content: "✓";
+  position: absolute;
+  top: 50%;
+  right: 9px;
+  transform: translateY(-50%);
+}
