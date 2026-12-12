@@ -12,7 +12,6 @@ import (
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/projectarchive"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/entityedit"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
-	"github.com/future-props-lab/fpl-core/packages/go/toolkit/privatefile"
 	"github.com/future-props-lab/visual-workshop/internal/project"
 )
 
@@ -33,18 +32,12 @@ type snapshotAssetRecord struct {
 	Revision         int64   `json:"-"`
 }
 
-type snapshotFolderRecord struct {
-	ID     string  `json:"id"`
-	Parent *string `json:"parent_id"`
-	Name   string  `json:"name"`
-}
-
 func (s ProjectSnapshots) Export(ctx context.Context, owner, projectID string, fresh func(context.Context) error) (*os.File, string, error) {
 	if s.Projects == nil || s.Files == nil || s.Files.Originals == nil || s.Files.DB == nil {
 		return nil, "", fault.New(503, "snapshot_unavailable", "项目快照组件尚未连接")
 	}
 	if fresh == nil {
-		fresh = func(context.Context) error { return nil }
+		return nil, "", fault.New(503, "project_authorization_unavailable", "项目导出授权不可用")
 	}
 	if err := fresh(ctx); err != nil {
 		return nil, "", err
@@ -104,7 +97,7 @@ func (s ProjectSnapshots) Export(ctx context.Context, owner, projectID string, f
 	if acceptance != nil {
 		payload["acceptance"] = acceptance
 	}
-	folders, err := s.snapshotFolders(ctx, owner, projectID)
+	folders, err := s.Files.projectFolders(ctx, owner, projectID)
 	if err != nil {
 		return nil, "", err
 	}
@@ -127,39 +120,22 @@ func (s ProjectSnapshots) Export(ctx context.Context, owner, projectID string, f
 	if err != nil {
 		return nil, "", err
 	}
-	root, err := privatefile.CheckRoot(s.Temporary)
-	if err != nil {
-		return nil, "", err
-	}
-	file, err := os.CreateTemp(root, "visual-snapshot-export-")
-	if err != nil {
-		return nil, "", err
-	}
-	file.Chmod(0600)
-	complete := false
-	defer func() {
-		if !complete {
-			file.Close()
-			os.Remove(file.Name())
+	file, err := projectarchive.StageExport(ctx, s.Temporary, "visual-workshop", provenance, projectRaw, sources, func() error {
+		if err := fresh(ctx); err != nil {
+			return err
 		}
-	}()
-	if _, err := projectarchive.Export(ctx, file, "visual-workshop", provenance, projectRaw, sources, projectarchive.DefaultLimits()); err != nil {
-		return nil, "", err
-	}
-	if err := fresh(ctx); err != nil {
-		return nil, "", err
-	}
-	current, err := s.Projects.Get(ctx, owner, projectID)
+		current, err := s.Projects.Get(ctx, owner, projectID)
+		if err != nil {
+			return err
+		}
+		if current.Revision != value.Revision || current.Updated != value.Updated {
+			return fault.New(409, "snapshot_source_changed", "导出期间项目已变化")
+		}
+		return nil
+	})
 	if err != nil {
 		return nil, "", err
 	}
-	if current.Revision != value.Revision || current.Updated != value.Updated {
-		return nil, "", fault.New(409, "snapshot_source_changed", "导出期间项目已变化")
-	}
-	if _, err := file.Seek(0, 0); err != nil {
-		return nil, "", err
-	}
-	complete = true
 	return file, projectarchive.DownloadName(value.Title, "visual-workshop"), nil
 }
 
@@ -311,27 +287,6 @@ func (s ProjectSnapshots) snapshotAcceptance(ctx context.Context, projectID stri
 	out["runs"] = runs
 	out["repairs"] = repairs
 	return out, nil
-}
-
-func (s ProjectSnapshots) snapshotFolders(ctx context.Context, owner, projectID string) ([]snapshotFolderRecord, error) {
-	rows, err := s.Files.DB.QueryContext(ctx, `SELECT id,parent_id,name FROM visual_asset_folders WHERE owner_user_id=? AND project_id=? ORDER BY created_at,id`, owner, projectID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	out := []snapshotFolderRecord{}
-	for rows.Next() {
-		var item snapshotFolderRecord
-		var parent sql.NullString
-		if err := rows.Scan(&item.ID, &parent, &item.Name); err != nil {
-			return nil, err
-		}
-		if parent.Valid {
-			item.Parent = &parent.String
-		}
-		out = append(out, item)
-	}
-	return out, rows.Err()
 }
 
 func (s ProjectSnapshots) snapshotAssets(ctx context.Context, owner, projectID string) ([]snapshotAssetRecord, []projectarchive.Source, error) {

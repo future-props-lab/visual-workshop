@@ -34,23 +34,44 @@ type PrevisSceneInput struct {
 	Expected      *int64          `json:"expected_revision"`
 }
 
-func (s PrevisScenes) validate(ctx context.Context, owner, projectID string, input PrevisSceneInput) (string, json.RawMessage, error) {
+func (input PrevisSceneInput) validated() (PrevisSceneInput, []string, error) {
 	title := strings.TrimSpace(input.Title)
 	if title == "" || len([]rune(title)) > 120 {
-		return "", nil, fault.New(422, "validation_error", "预演场景标题无效")
+		return PrevisSceneInput{}, nil, fault.New(422, "validation_error", "预演场景标题无效")
 	}
 	if input.FormatVersion == nil || *input.FormatVersion != 1 {
-		return "", nil, fault.New(422, "validation_error", "预演场景格式版本无效")
+		return PrevisSceneInput{}, nil, fault.New(422, "validation_error", "预演场景格式版本无效")
 	}
 	if err := project.ValidatePrevisDocument(input.Document); err != nil {
+		return PrevisSceneInput{}, nil, err
+	}
+	models := project.SceneAssets(input.Document)
+	if len(models) > 500 {
+		return PrevisSceneInput{}, nil, fault.New(422, "visual_asset_scope_limit", "关联素材数量超过限制")
+	}
+	var source json.RawMessage
+	raw := bytes.TrimSpace(input.ScriptSource)
+	if len(raw) > 0 && !bytes.Equal(raw, []byte("null")) {
+		var value struct {
+			SceneID  string `json:"scene_id"`
+			Revision *int64 `json:"revision"`
+		}
+		if json.Unmarshal(raw, &value) != nil || value.SceneID == "" || value.Revision == nil || *value.Revision < 0 {
+			return PrevisSceneInput{}, nil, fault.New(422, "validation_error", "预演场景剧本来源无效")
+		}
+		source = json.RawMessage(raw)
+	}
+	input.Title, input.ScriptSource = title, source
+	return input, models, nil
+}
+
+func (s PrevisScenes) validate(ctx context.Context, owner, projectID string, input PrevisSceneInput) (string, json.RawMessage, error) {
+	input, models, err := input.validated()
+	if err != nil {
 		return "", nil, err
 	}
 	if s.Assets == nil {
 		return "", nil, fault.New(503, "visual_asset_scope_unavailable", "项目素材校验未配置")
-	}
-	models := project.SceneAssets(input.Document)
-	if len(models) > 500 {
-		return "", nil, fault.New(422, "visual_asset_scope_limit", "关联素材数量超过限制")
 	}
 	for _, id := range models {
 		asset, err := s.Assets.Describe(ctx, owner, id)
@@ -61,19 +82,7 @@ func (s PrevisScenes) validate(ctx context.Context, owner, projectID string, inp
 			return "", nil, err
 		}
 	}
-	var source json.RawMessage
-	raw := bytes.TrimSpace(input.ScriptSource)
-	if len(raw) > 0 && !bytes.Equal(raw, []byte("null")) {
-		var value struct {
-			SceneID  string `json:"scene_id"`
-			Revision *int64 `json:"revision"`
-		}
-		if json.Unmarshal(raw, &value) != nil || value.SceneID == "" || value.Revision == nil || *value.Revision < 0 {
-			return "", nil, fault.New(422, "validation_error", "预演场景剧本来源无效")
-		}
-		source = json.RawMessage(raw)
-	}
-	return title, source, nil
+	return input.Title, input.ScriptSource, nil
 }
 
 func (s PrevisScenes) checkSource(ctx context.Context, projectID string, source json.RawMessage) error {

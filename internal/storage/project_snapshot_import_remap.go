@@ -18,7 +18,7 @@ type snapshotValidated struct {
 	Groups     json.RawMessage
 	Categories json.RawMessage
 	NodeKinds  map[string]string
-	Scenes     []json.RawMessage
+	Scenes     []PrevisSceneInput
 	Settings   []json.RawMessage
 	Outputs    []json.RawMessage
 	Accepted   json.RawMessage
@@ -44,7 +44,7 @@ func snapshotAcceptedError(message string) error {
 	return fault.New(422, "invalid_project_snapshot", message)
 }
 
-func (s ProjectSnapshots) validateSnapshot(payload snapshotImportPayload) (snapshotValidated, error) {
+func (payload snapshotImportPayload) validateSnapshot() (snapshotValidated, error) {
 	var out snapshotValidated
 	raw, err := json.Marshal(map[string]any{
 		"expected_revision": 0,
@@ -85,19 +85,37 @@ func (s ProjectSnapshots) validateSnapshot(payload snapshotImportPayload) (snaps
 	if len(payload.PrevisScenes) > 100 {
 		return out, snapshotAcceptedError("视觉项目快照的预演场景超过限制")
 	}
+	if len(payload.PrevisSceneIDs) != 0 && len(payload.PrevisSceneIDs) != len(payload.PrevisScenes) {
+		return out, snapshotAcceptedError("预演场景标识与快照不一致")
+	}
+	sceneIDs := map[string]bool{}
+	for _, id := range payload.PrevisSceneIDs {
+		if id != "" && sceneIDs[id] {
+			return out, snapshotAcceptedError("预演场景标识重复")
+		}
+		sceneIDs[id] = true
+	}
+	models := map[string]bool{}
+	for _, record := range payload.Assets {
+		if record.MIME == modelMIME && record.Kind == "document" {
+			models[record.ID] = true
+		}
+	}
 	for _, item := range payload.PrevisScenes {
-		var value struct {
-			Title         string          `json:"title"`
-			FormatVersion *int            `json:"format_version"`
-			Document      json.RawMessage `json:"document"`
-		}
-		if json.Unmarshal(item, &value) != nil || value.Title == "" || value.FormatVersion == nil || len(value.Document) == 0 {
+		var value PrevisSceneInput
+		if _, err := contracts.Read("PrevisSceneCreate", item); err != nil || json.Unmarshal(item, &value) != nil {
 			return out, snapshotAcceptedError("视觉项目快照的预演场景无效")
 		}
-		if _, err := contracts.Read("PrevisSceneCreate", json.RawMessage(item)); err != nil {
+		scene, ids, err := value.validated()
+		if err != nil {
 			return out, snapshotAcceptedError("视觉项目快照的预演场景无效")
 		}
-		out.Scenes = append(out.Scenes, item)
+		for _, id := range ids {
+			if !models[id] {
+				return out, snapshotAcceptedError("预演场景引用的项目模型不存在或类型不符")
+			}
+		}
+		out.Scenes = append(out.Scenes, scene)
 	}
 	if len(payload.ProjectSettings) > 500 {
 		return out, snapshotAcceptedError("项目设定数量超过限制")

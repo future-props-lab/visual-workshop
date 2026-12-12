@@ -14,7 +14,35 @@ func previsModelPath(path string) (string, bool) {
 		return "", false
 	}
 	id := strings.TrimSuffix(strings.TrimPrefix(path, previsModelPrefix), ".glb")
-	return id, id != ""
+	return id, id != "" && id != "." && id != ".." && !strings.ContainsAny(id, "/\\")
+}
+
+// sceneAssets uses the same traversal for validation, collection and remapping.
+// Objects may be nested inside arrays, including within other scene objects.
+func sceneAssets(document map[string]any) []map[string]any {
+	var assets []map[string]any
+	pending := []any{document}
+	for len(pending) > 0 {
+		item := pending[len(pending)-1]
+		pending = pending[:len(pending)-1]
+		switch v := item.(type) {
+		case map[string]any:
+			if asset, ok := v["asset"].(map[string]any); ok {
+				assets = append(assets, asset)
+			}
+			for _, child := range v {
+				switch child.(type) {
+				case []any, map[string]any:
+					pending = append(pending, child)
+				}
+			}
+		case []any:
+			for i := len(v) - 1; i >= 0; i-- {
+				pending = append(pending, v[i])
+			}
+		}
+	}
+	return assets
 }
 
 // ValidatePrevisDocument rejects external handles and non-project models.
@@ -23,29 +51,17 @@ func ValidatePrevisDocument(document json.RawMessage) error {
 	if len(document) == 0 || json.Unmarshal(document, &value) != nil || value == nil {
 		return fault.New(422, "validation_error", "预演场景文档必须是对象")
 	}
-	pending := []any{value}
-	for len(pending) > 0 {
-		item := pending[len(pending)-1]
-		pending = pending[:len(pending)-1]
-		object, ok := item.(map[string]any)
-		if !ok {
-			continue
-		}
-		if rawAsset, ok := object["asset"].(map[string]any); ok {
-			for _, key := range []string{"url", "provider", "kiln", "sourceUrl", "thumbnail"} {
-				if truthy(rawAsset[key]) {
-					return fault.New(422, "validation_error", "只支持内置预演素材和已上传的项目模型")
-				}
-			}
-			if path, _ := rawAsset["path"].(string); path != "" {
-				kind, _ := rawAsset["kind"].(string)
-				if _, ok := previsModelPath(path); !ok || kind != "model" || truthy(rawAsset["model"]) || truthy(rawAsset["blueprint"]) || truthy(rawAsset["recipe"]) {
-					return fault.New(422, "validation_error", "项目预演模型引用无效")
-				}
+	for _, asset := range sceneAssets(value) {
+		for _, key := range []string{"url", "provider", "kiln", "sourceUrl", "thumbnail"} {
+			if truthy(asset[key]) {
+				return fault.New(422, "validation_error", "只支持内置预演素材和已上传的项目模型")
 			}
 		}
-		for _, child := range object {
-			pending = append(pending, child)
+		if path, _ := asset["path"].(string); path != "" {
+			kind, _ := asset["kind"].(string)
+			if _, ok := previsModelPath(path); !ok || kind != "model" || truthy(asset["model"]) || truthy(asset["blueprint"]) || truthy(asset["recipe"]) {
+				return fault.New(422, "validation_error", "项目预演模型引用无效")
+			}
 		}
 	}
 	return nil

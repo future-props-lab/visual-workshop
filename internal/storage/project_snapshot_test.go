@@ -73,6 +73,7 @@ func TestProjectSnapshotExportAndImport(t *testing.T) {
 	if imported.ID == projectID || imported.Title != "项目上传" || imported.Kind != "canvas" {
 		t.Fatal(imported)
 	}
+	assertSnapshotReferences(t, snapshots, imported.ID)
 	canvas, err := projects.Canvas(ctx, "owner", imported.ID)
 	if err != nil {
 		t.Fatal(err)

@@ -20,9 +20,10 @@ import (
 )
 
 type Projects struct {
-	db         *sql.DB
-	References *retention.Source
-	CardFiles  interface {
+	replicaWrites operations.ProjectWrites
+	db            *sql.DB
+	References    *retention.Source
+	CardFiles     interface {
 		Describe(context.Context, string, string) (assets.Asset, error)
 	}
 }
@@ -154,6 +155,54 @@ func (s *Projects) abort(prepared retention.Prepared) {
 		_ = s.References.Deliver(ctx, prepared.Owner, prepared.RequestID)
 	}
 }
+
+func insertProjectWithCanvas(ctx context.Context, tx *sql.Tx, owner, id, title, kind, status, now string) error {
+	if err := operations.RequireProjectInsert(tx.ExecContext(ctx, `INSERT INTO visual_workshop_projects(id,owner_user_id,title,kind,status,is_official,revision,created_at,updated_at) VALUES(?,?,?,?,?,0,0,?,?)`, id, owner, title, kind, status, now, now)); err != nil {
+		return err
+	}
+	return operations.RequireProjectInsert(tx.ExecContext(ctx, `INSERT INTO visual_canvas_documents(project_id,nodes,edges,categories,groups,project_card_ids,revision,updated_at) VALUES(?,'[]','[]','[]','[]','[]',0,?)`, id, now))
+}
+
+func (s *Projects) ensureReplica(ctx context.Context, owner, id, title, kind, status string, fresh func(context.Context) error) error {
+	return sqlite.Transaction(ctx, s.db, func(tx *sql.Tx) error {
+		if err := fresh(ctx); err != nil {
+			return err
+		}
+		var revision sql.NullInt64
+		err := tx.QueryRowContext(ctx, `SELECT c.revision FROM visual_workshop_projects p LEFT JOIN visual_canvas_documents c ON c.project_id=p.id WHERE p.owner_user_id=? AND p.id=?`, owner, id).Scan(&revision)
+		if errors.Is(err, sql.ErrNoRows) {
+			return insertProjectWithCanvas(ctx, tx, owner, id, title, kind, status, stamp())
+		}
+		if err != nil {
+			return err
+		}
+		if !revision.Valid || revision.Int64 != 0 {
+			return fault.New(409, "revision_conflict", "副本画布已变化，无法继续原操作")
+		}
+		return nil
+	})
+}
+
+func (s *Projects) prepareNewCanvas(ctx context.Context, owner, id string, originals []string) (retention.Prepared, error) {
+	return s.References.Prepare(ctx, owner, assets.ReferenceChange{
+		RequestID: uuid.NewString(), Kind: "canvas", ResourceID: id, Expected: -1, Assets: originals,
+	})
+}
+
+// Copies and imports need an upload scope before the original IDs are known.
+// Release the provisional intent without publishing a canvas revision. Only
+// the complete set of originals is committed at the new canvas revision zero.
+func (s *Projects) prepareCanvasUploads(ctx context.Context, owner, id string) error {
+	empty, err := s.prepareNewCanvas(ctx, owner, id, []string{})
+	if err != nil {
+		return err
+	}
+	if err := s.References.AbortAfterRollback(ctx, empty); err != nil {
+		return err
+	}
+	return s.References.Deliver(ctx, owner, empty.RequestID)
+}
+
 func (s *Projects) Create(ctx context.Context, owner, request string, input project.CreateInput, fresh func(context.Context) error) (project.Project, error) {
 	if fresh == nil {
 		return project.Project{}, fault.New(503, "project_authorization_unavailable", "项目创建授权不可用")
@@ -172,7 +221,7 @@ func (s *Projects) Create(ctx context.Context, owner, request string, input proj
 	if err := operations.Reserve(ctx, s.db, scope); err != nil {
 		return project.Project{}, err
 	}
-	prepared, err := s.References.Prepare(ctx, owner, assets.ReferenceChange{RequestID: uuid.NewString(), Kind: "canvas", ResourceID: id, Expected: -1, Assets: []string{}})
+	prepared, err := s.prepareNewCanvas(ctx, owner, id, []string{})
 	if err != nil {
 		if saved, found, replayErr := receipt(s.db); found || replayErr != nil {
 			return saved, replayErr
@@ -191,10 +240,7 @@ func (s *Projects) Create(ctx context.Context, owner, request string, input proj
 			return err
 		}
 		now := stamp()
-		if err := operations.RequireProjectInsert(tx.ExecContext(ctx, `INSERT INTO visual_workshop_projects(id,owner_user_id,title,kind,status,is_official,revision,created_at,updated_at) VALUES(?,?,?,?,'draft',0,0,?,?)`, id, owner, input.Title, input.Kind, now, now)); err != nil {
-			return err
-		}
-		if err := operations.RequireProjectInsert(tx.ExecContext(ctx, `INSERT INTO visual_canvas_documents(project_id,nodes,edges,categories,groups,project_card_ids,revision,updated_at) VALUES(?,'[]','[]','[]','[]','[]',0,?)`, id, now)); err != nil {
+		if err := insertProjectWithCanvas(ctx, tx, owner, id, input.Title, input.Kind, "draft", now); err != nil {
 			return err
 		}
 		if err := s.References.Record(ctx, tx, prepared, 0, false); err != nil {

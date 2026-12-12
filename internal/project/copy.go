@@ -320,32 +320,20 @@ func RemapCanvasAssets(nodesRaw, edgesRaw json.RawMessage, mapping map[string]st
 	return nodesOut, edgesOut, nil
 }
 
-const sceneModelPrefix = "assets/project-models/"
-
-func sceneModelID(document map[string]any) []string {
-	out := []string{}
-	objects, _ := document["objects"].([]any)
-	for _, raw := range objects {
-		object, _ := raw.(map[string]any)
-		asset, _ := object["asset"].(map[string]any)
-		path, _ := asset["path"].(string)
-		if strings.HasPrefix(path, sceneModelPrefix) && strings.HasSuffix(path, ".glb") {
-			id := strings.TrimSuffix(strings.TrimPrefix(path, sceneModelPrefix), ".glb")
-			if id != "" {
-				out = append(out, id)
-			}
-		}
-	}
-	return out
-}
-
 // SceneAssets lists model inputs referenced by a previs scene document.
 func SceneAssets(document json.RawMessage) []string {
 	var value map[string]any
 	if len(document) == 0 || json.Unmarshal(document, &value) != nil {
 		return nil
 	}
-	return sceneModelID(value)
+	ids := []string{}
+	for _, asset := range sceneAssets(value) {
+		path, _ := asset["path"].(string)
+		if id, ok := previsModelPath(path); ok {
+			ids = append(ids, id)
+		}
+	}
+	return ids
 }
 
 // RemapSceneModels follows the source model files into the copied project.
@@ -357,17 +345,14 @@ func RemapSceneModels(document json.RawMessage, mapping map[string]string) json.
 	if len(document) == 0 || json.Unmarshal(document, &value) != nil {
 		return document
 	}
-	objects, _ := value["objects"].([]any)
-	for _, raw := range objects {
-		object, _ := raw.(map[string]any)
-		asset, _ := object["asset"].(map[string]any)
+	for _, asset := range sceneAssets(value) {
 		path, _ := asset["path"].(string)
-		if !strings.HasPrefix(path, sceneModelPrefix) {
+		id, ok := previsModelPath(path)
+		if !ok {
 			continue
 		}
-		id := strings.TrimSuffix(strings.TrimPrefix(path, sceneModelPrefix), ".glb")
 		if next, ok := mapping[id]; ok {
-			asset["path"] = sceneModelPrefix + next + ".glb"
+			asset["path"] = previsModelPrefix + next + ".glb"
 			asset["id"] = "project-model-" + next
 		}
 	}

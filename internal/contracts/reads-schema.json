@@ -2061,6 +2061,44 @@
       "title": "VisualNodeOutputListOut",
       "type": "object",
       "x-fpl-extra": "ignore"
+    },
+    "PrevisSceneCreate": {
+      "additionalProperties": false,
+      "properties": {
+        "document": {
+          "additionalProperties": true,
+          "title": "Document",
+          "type": "object"
+        },
+        "format_version": {
+          "const": 1,
+          "title": "Format Version",
+          "type": "integer"
+        },
+        "script_source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ScriptSource"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "title": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "format_version",
+        "document",
+        "title"
+      ],
+      "title": "PrevisSceneCreate",
+      "type": "object"
     }
   }
 }

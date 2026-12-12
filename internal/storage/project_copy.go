@@ -6,10 +6,9 @@ import (
 	"encoding/json"
 	"errors"
 	"sort"
-	"sync"
 
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/assetapi"
-	"github.com/future-props-lab/fpl-core/packages/go/apphost/assets"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/operations"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/sqlite"
 	"github.com/future-props-lab/visual-workshop/internal/project"
@@ -21,7 +20,6 @@ import (
 type ProjectCopies struct {
 	Projects *Projects
 	Files    *ProjectFiles
-	mu       sync.Mutex
 }
 
 const designCopyScope = "design-v1"
@@ -92,17 +90,20 @@ func (s *ProjectCopies) Copy(ctx context.Context, owner, source, request string,
 	if err := s.check(ctx, owner, source, request); err != nil {
 		return project.Project{}, nil, err
 	}
-	s.mu.Lock()
-	defer s.mu.Unlock()
 	if fresh == nil {
-		fresh = func(context.Context) error { return nil }
+		return project.Project{}, nil, fault.New(503, "project_authorization_unavailable", "项目复制授权不可用")
 	}
+	copyID := uuid.NewSHA1(uuid.NameSpaceURL, []byte("visual-project-copy\x00"+owner+"\x00"+request)).String()
+	unlock, err := s.Projects.replicaWrites.Lock(ctx, owner, copyID)
+	if err != nil {
+		return project.Project{}, nil, err
+	}
+	defer unlock()
 	if err := fresh(ctx); err != nil {
 		return project.Project{}, nil, err
 	}
-	copyID := uuid.NewSHA1(uuid.NameSpaceURL, []byte("visual-project-copy\x00"+owner+"\x00"+request)).String()
 	var receiptSource, receiptCopy, scope string
-	err := s.Projects.db.QueryRowContext(ctx, `SELECT source_project_id,batch_id,copy_scope FROM visual_project_copies WHERE owner_user_id=? AND request_id=?`, owner, request).Scan(&receiptSource, &receiptCopy, &scope)
+	err = s.Projects.db.QueryRowContext(ctx, `SELECT source_project_id,batch_id,copy_scope FROM visual_project_copies WHERE owner_user_id=? AND request_id=?`, owner, request).Scan(&receiptSource, &receiptCopy, &scope)
 	switch {
 	case err == nil && receiptSource != source:
 		return project.Project{}, nil, copyError("copy_request_conflict", "复制请求已用于其他项目")
@@ -111,6 +112,9 @@ func (s *ProjectCopies) Copy(ctx context.Context, owner, source, request string,
 		if loadErr != nil {
 			return project.Project{}, nil, copyError("copy_not_available", "此前完成的副本已不存在，请重新复制")
 		}
+		if err := fresh(ctx); err != nil {
+			return project.Project{}, nil, err
+		}
 		return value, nil, nil
 	case err != nil && !errors.Is(err, sql.ErrNoRows):
 		return project.Project{}, nil, err
@@ -118,35 +122,25 @@ func (s *ProjectCopies) Copy(ctx context.Context, owner, source, request string,
 	if err == nil {
 		// A pending or legacy full-copy receipt cannot publish here; take it over
 		// and freeze this attempt as a design copy.
-		if _, err := s.Projects.db.ExecContext(ctx, `UPDATE visual_project_copies SET batch_id=?,copy_scope='pending' WHERE owner_user_id=? AND request_id=?`, copyID, owner, request); err != nil {
+		if err := operations.RequireProjectUpdate(s.Projects.db.ExecContext(ctx, `UPDATE visual_project_copies SET batch_id=?,copy_scope='pending' WHERE owner_user_id=? AND request_id=? AND source_project_id=? AND batch_id=? AND copy_scope=?`, copyID, owner, request, source, receiptCopy, scope)); err != nil {
 			return project.Project{}, nil, err
 		}
-	} else if _, err := s.Projects.db.ExecContext(ctx, `INSERT INTO visual_project_copies(owner_user_id,request_id,source_project_id,batch_id,copy_scope) VALUES(?,?,?,?,'pending')`, owner, request, source, copyID); err != nil {
+	} else if err := operations.RequireProjectInsert(s.Projects.db.ExecContext(ctx, `INSERT INTO visual_project_copies(owner_user_id,request_id,source_project_id,batch_id,copy_scope) VALUES(?,?,?,?,'pending')`, owner, request, source, copyID)); err != nil {
 		return project.Project{}, nil, err
 	}
-	if err := s.ensureProject(ctx, owner, source, copyID); err != nil {
+	if err := s.ensureProject(ctx, owner, source, copyID, fresh); err != nil {
 		return project.Project{}, nil, err
 	}
 	value, err := s.readSource(ctx, owner, source)
 	if err != nil {
 		return project.Project{}, nil, err
 	}
-	// The project's reference set must exist before project uploads are allowed;
-	// it starts empty and the copied materials advance it once.
-	initial, err := s.Projects.References.Prepare(ctx, owner, assets.ReferenceChange{
-		RequestID: uuid.NewString(), Kind: "canvas", ResourceID: copyID, Expected: -1, Assets: []string{},
-	})
-	if err != nil {
-		return project.Project{}, nil, err
-	}
 	folders, err := s.copyFolders(ctx, owner, source, copyID, request)
 	if err != nil {
-		s.Projects.abort(initial)
 		return project.Project{}, nil, err
 	}
 	design, mapping, err := s.copyAssets(ctx, owner, source, request, copyID, folders, value, fresh)
 	if err != nil {
-		s.Projects.abort(initial)
 		return project.Project{}, nil, err
 	}
 	now := stamp()
@@ -163,81 +157,66 @@ func (s *ProjectCopies) Copy(ctx context.Context, owner, source, request string,
 	storyboard := project.RemapStoryboard(value.Storyboard, sceneIDs)
 	acceptanceDraft := project.RemapAcceptanceDocument(value.Acceptance.Draft, mapping)
 
-	prepared, err := s.Projects.References.Prepare(ctx, owner, assets.ReferenceChange{
-		RequestID: uuid.NewString(), Kind: "canvas", ResourceID: copyID, Expected: 0, Assets: design.Assets,
+	// The complete copied canvas and its pins share revision zero. First edit advances both.
+	prepared, err := s.Projects.prepareNewCanvas(ctx, owner, copyID, design.Assets)
+	if err != nil {
+		return project.Project{}, nil, err
+	}
+	err = sqlite.Transaction(ctx, s.Projects.db, func(tx *sql.Tx) error {
+		if err := operations.RequireProjectUpdate(tx.ExecContext(ctx, `UPDATE visual_canvas_documents SET nodes=?,edges=?,categories=?,groups=?,project_card_ids=?,revision=0,updated_at=? WHERE project_id=? AND revision=0`, string(design.Nodes), string(design.Edges), string(value.Canvas.Categories), string(value.Canvas.Groups), string(mustJSON(value.Canvas.Cards)), now, copyID)); err != nil {
+			return err
+		}
+		if value.Script != nil {
+			if err := operations.RequireProjectInsert(tx.ExecContext(ctx, `INSERT INTO visual_scripts(project_id,episodes,revision) VALUES(?,?,?)`, copyID, string(script), value.ScriptRev)); err != nil {
+				return err
+			}
+		}
+		for _, row := range value.Settings {
+			if err := operations.RequireProjectInsert(tx.ExecContext(ctx, `INSERT INTO visual_project_settings(id,project_id,kind,title,design,card_id,revision) VALUES(?,?,?,?,?,?,0)`, settingIDs[row.ID], copyID, row.Kind, row.Title, row.Design, row.CardID)); err != nil {
+				return err
+			}
+		}
+		if value.Creation.Present {
+			if err := operations.RequireProjectInsert(tx.ExecContext(ctx, `INSERT INTO visual_creation_links(project_id,scenes,objects,revision) VALUES(?,?,?,0)`, copyID, string(linksScenes), string(linksObjects))); err != nil {
+				return err
+			}
+		}
+		for _, row := range value.Scenes {
+			document := project.RemapSceneModels(json.RawMessage(row.Document), mapping)
+			if err := operations.RequireProjectInsert(tx.ExecContext(ctx, `INSERT INTO visual_previs_scenes(id,project_id,title,format_version,document,revision,created_at,updated_at,script_source) VALUES(?,?,?,?,?,0,?,?,?)`, sceneIDs[row.ID], copyID, row.Title, row.Format, string(document), now, now, row.Source)); err != nil {
+				return err
+			}
+		}
+		if value.Storyboard != nil {
+			if err := operations.RequireProjectInsert(tx.ExecContext(ctx, `INSERT INTO visual_storyboards(project_id,shots,revision) VALUES(?,?,0)`, copyID, string(storyboard))); err != nil {
+				return err
+			}
+		}
+		if value.Acceptance.Present {
+			if err := writeCopyAcceptance(ctx, tx, owner, copyID, value.Acceptance, acceptanceDraft, mapping, now); err != nil {
+				return err
+			}
+		}
+		if err := operations.RequireProjectUpdate(tx.ExecContext(ctx, `UPDATE visual_project_copies SET copy_scope=? WHERE owner_user_id=? AND request_id=? AND source_project_id=? AND batch_id=? AND copy_scope='pending'`, designCopyScope, owner, request, source, copyID)); err != nil {
+			return err
+		}
+		if err := s.Projects.References.Record(ctx, tx, prepared, 0, false); err != nil {
+			return err
+		}
+		return fresh(ctx)
 	})
 	if err != nil {
-		s.Projects.abort(initial)
+		s.Projects.References.AbortOnError(err, prepared)
 		return project.Project{}, nil, err
 	}
-	abort := func() {
-		s.Projects.abort(prepared)
-		s.Projects.abort(initial)
-	}
-	tx, err := s.Projects.db.BeginTx(ctx, nil)
-	if err != nil {
-		abort()
-		return project.Project{}, nil, err
-	}
-	fail := func(cause error) (project.Project, []project.CopyWarning, error) {
-		tx.Rollback()
-		abort()
-		return project.Project{}, nil, cause
-	}
-	if _, err := tx.ExecContext(ctx, `UPDATE visual_canvas_documents SET nodes=?,edges=?,categories=?,groups=?,project_card_ids=?,revision=0,updated_at=? WHERE project_id=?`, string(design.Nodes), string(design.Edges), string(value.Canvas.Categories), string(value.Canvas.Groups), string(mustJSON(value.Canvas.Cards)), now, copyID); err != nil {
-		return fail(err)
-	}
-	if value.Script != nil {
-		if _, err := tx.ExecContext(ctx, `INSERT INTO visual_scripts(project_id,episodes,revision) VALUES(?,?,?)`, copyID, string(script), value.ScriptRev); err != nil {
-			return fail(err)
-		}
-	}
-	for _, row := range value.Settings {
-		if _, err := tx.ExecContext(ctx, `INSERT INTO visual_project_settings(id,project_id,kind,title,design,card_id,revision) VALUES(?,?,?,?,?,?,0)`, settingIDs[row.ID], copyID, row.Kind, row.Title, row.Design, row.CardID); err != nil {
-			return fail(err)
-		}
-	}
-	if value.Creation.Present {
-		if _, err := tx.ExecContext(ctx, `INSERT INTO visual_creation_links(project_id,scenes,objects,revision) VALUES(?,?,?,0)`, copyID, string(linksScenes), string(linksObjects)); err != nil {
-			return fail(err)
-		}
-	}
-	for _, row := range value.Scenes {
-		document := project.RemapSceneModels(json.RawMessage(row.Document), mapping)
-		if _, err := tx.ExecContext(ctx, `INSERT INTO visual_previs_scenes(id,project_id,title,format_version,document,revision,created_at,updated_at,script_source) VALUES(?,?,?,?,?,0,?,?,?)`, sceneIDs[row.ID], copyID, row.Title, row.Format, string(document), now, now, row.Source); err != nil {
-			return fail(err)
-		}
-	}
-	if value.Storyboard != nil {
-		if _, err := tx.ExecContext(ctx, `INSERT INTO visual_storyboards(project_id,shots,revision) VALUES(?,?,0)`, copyID, string(storyboard)); err != nil {
-			return fail(err)
-		}
-	}
-	if value.Acceptance.Present {
-		if err := writeCopyAcceptance(ctx, tx, owner, copyID, value.Acceptance, acceptanceDraft, mapping, now); err != nil {
-			return fail(err)
-		}
-	}
-	if _, err := tx.ExecContext(ctx, `UPDATE visual_project_copies SET batch_id=?,copy_scope=? WHERE owner_user_id=? AND request_id=?`, copyID, designCopyScope, owner, request); err != nil {
-		return fail(err)
-	}
-	if err := s.Projects.References.Record(ctx, tx, initial, 0, false); err != nil {
-		return fail(err)
-	}
-	if err := s.Projects.References.Record(ctx, tx, prepared, 1, false); err != nil {
-		return fail(err)
-	}
-	if err := tx.Commit(); err != nil {
-		abort()
-		return project.Project{}, nil, err
-	}
-	for _, request := range []string{initial.RequestID, prepared.RequestID} {
-		if err := s.Projects.References.Deliver(ctx, owner, request); err != nil {
-			return project.Project{}, nil, fault.New(503, "retention_unconfirmed", "副本已保存，素材引用仍待核对，请按原请求核对")
-		}
+	if err := s.Projects.References.Deliver(ctx, owner, prepared.RequestID); err != nil {
+		return project.Project{}, nil, fault.New(503, "retention_unconfirmed", "副本已保存，素材引用仍待核对，请按原请求核对")
 	}
 	created, err := s.Projects.Get(ctx, owner, copyID)
 	if err != nil {
+		return project.Project{}, nil, err
+	}
+	if err := fresh(ctx); err != nil {
 		return project.Project{}, nil, err
 	}
 	return created, design.Warnings, nil
@@ -251,7 +230,7 @@ func mustJSON(value any) json.RawMessage {
 	return raw
 }
 
-func (s *ProjectCopies) ensureProject(ctx context.Context, owner, source, copyID string) error {
+func (s *ProjectCopies) ensureProject(ctx context.Context, owner, source, copyID string, fresh func(context.Context) error) error {
 	var title, kind string
 	err := s.Projects.db.QueryRowContext(ctx, `SELECT title,kind FROM visual_workshop_projects WHERE owner_user_id=? AND id=?`, owner, source).Scan(&title, &kind)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -260,21 +239,7 @@ func (s *ProjectCopies) ensureProject(ctx context.Context, owner, source, copyID
 	if err != nil {
 		return err
 	}
-	var exists int
-	if err := s.Projects.db.QueryRowContext(ctx, `SELECT count(*) FROM visual_workshop_projects WHERE owner_user_id=? AND id=?`, owner, copyID).Scan(&exists); err != nil {
-		return err
-	}
-	if exists > 0 {
-		return nil
-	}
-	now := stamp()
-	return sqlite.Transaction(ctx, s.Projects.db, func(tx *sql.Tx) error {
-		if _, err := tx.ExecContext(ctx, `INSERT INTO visual_workshop_projects(id,owner_user_id,title,kind,status,is_official,revision,created_at,updated_at) VALUES(?,?,?,?,'draft',0,0,?,?)`, copyID, owner, project.CopyTitle(title), kind, now, now); err != nil {
-			return err
-		}
-		_, err := tx.ExecContext(ctx, `INSERT INTO visual_canvas_documents(project_id,nodes,edges,categories,groups,project_card_ids,revision,updated_at) VALUES(?,'[]','[]','[]','[]','[]',0,?)`, copyID, now)
-		return err
-	})
+	return s.Projects.ensureReplica(ctx, owner, copyID, project.CopyTitle(title), kind, "draft", fresh)
 }
 
 func (s *ProjectCopies) readSource(ctx context.Context, owner, source string) (copySource, error) {
@@ -401,13 +366,13 @@ func readCopyAcceptance(ctx context.Context, tx *sql.Tx, owner, source string) (
 }
 
 func writeCopyAcceptance(ctx context.Context, tx *sql.Tx, owner, copyID string, value copyAcceptance, draft json.RawMessage, mapping map[string]string, now string) error {
-	if _, err := tx.ExecContext(ctx, `INSERT INTO visual_acceptance_standards(project_id,owner_user_id,draft,published_version,required,revision) VALUES(?,?,?,?,0,0)`, copyID, owner, string(draft), value.PublishedVersion); err != nil {
+	if err := operations.RequireProjectInsert(tx.ExecContext(ctx, `INSERT INTO visual_acceptance_standards(project_id,owner_user_id,draft,published_version,required,revision) VALUES(?,?,?,?,0,0)`, copyID, owner, string(draft), value.PublishedVersion)); err != nil {
 		return err
 	}
 	for _, row := range value.Versions {
 		id := uuid.NewString()
 		document := project.RemapAcceptanceDocument(row.Document, mapping)
-		if _, err := tx.ExecContext(ctx, `INSERT INTO visual_acceptance_standard_versions(id,owner_user_id,project_id,version,document,created_at) VALUES(?,?,?,?,?,?)`, id, owner, copyID, row.Version, string(document), now); err != nil {
+		if err := operations.RequireProjectInsert(tx.ExecContext(ctx, `INSERT INTO visual_acceptance_standard_versions(id,owner_user_id,project_id,version,document,created_at) VALUES(?,?,?,?,?,?)`, id, owner, copyID, row.Version, string(document), now)); err != nil {
 			return err
 		}
 		seen := map[string]bool{}
@@ -416,13 +381,13 @@ func writeCopyAcceptance(ctx context.Context, tx *sql.Tx, owner, copyID string, 
 				continue
 			}
 			seen[asset] = true
-			if _, err := tx.ExecContext(ctx, `INSERT INTO visual_acceptance_asset_references(owner_id,asset_id,project_id) VALUES(?,?,?)`, id, asset, copyID); err != nil {
+			if err := operations.RequireProjectInsert(tx.ExecContext(ctx, `INSERT INTO visual_acceptance_asset_references(owner_id,asset_id,project_id) VALUES(?,?,?)`, id, asset, copyID)); err != nil {
 				return err
 			}
 		}
 	}
 	for _, row := range value.Bindings {
-		if _, err := tx.ExecContext(ctx, `INSERT INTO visual_node_acceptance_bindings(id,owner_user_id,project_id,node_id,scheme_id,revision) VALUES(?,?,?,?,?,0)`, uuid.NewString(), owner, copyID, row.NodeID, row.SchemeID); err != nil {
+		if err := operations.RequireProjectInsert(tx.ExecContext(ctx, `INSERT INTO visual_node_acceptance_bindings(id,owner_user_id,project_id,node_id,scheme_id,revision) VALUES(?,?,?,?,?,0)`, uuid.NewString(), owner, copyID, row.NodeID, row.SchemeID)); err != nil {
 			return err
 		}
 	}
@@ -497,6 +462,11 @@ func (s *ProjectCopies) copyAssets(ctx context.Context, owner, source, request, 
 		ordered = append(ordered, id)
 	}
 	sort.Strings(ordered)
+	if len(ordered) > 0 {
+		if err := s.Projects.prepareCanvasUploads(ctx, owner, copyID); err != nil {
+			return out, nil, err
+		}
+	}
 	mapping := map[string]string{}
 	for _, id := range ordered {
 		content, file, err := s.Files.Originals.Content(ctx, owner, id)
@@ -539,57 +509,13 @@ func (s *ProjectCopies) copyAssets(ctx context.Context, owner, source, request, 
 }
 
 func (s *ProjectCopies) copyFolders(ctx context.Context, owner, source, copyID, request string) (map[string]string, error) {
-	type folderRow struct {
-		ID, Name string
-		Parent   sql.NullString
-	}
-	rows, err := s.Files.DB.QueryContext(ctx, `SELECT id,parent_id,name FROM visual_asset_folders WHERE owner_user_id=? AND project_id=?`, owner, source)
+	items, err := s.Files.projectFolders(ctx, owner, source)
 	if err != nil {
 		return nil, err
 	}
-	pending := map[string]folderRow{}
-	order := []string{}
-	for rows.Next() {
-		var row folderRow
-		if err := rows.Scan(&row.ID, &row.Parent, &row.Name); err != nil {
-			rows.Close()
-			return nil, err
-		}
-		pending[row.ID] = row
-		order = append(order, row.ID)
+	folders, err := orderedFolders(items)
+	if err != nil {
+		return nil, copyError("copy_folder_cycle", "项目素材文件夹结构无效，无法复制")
 	}
-	rows.Close()
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	mapping := map[string]string{}
-	for len(pending) > 0 {
-		progress := false
-		for _, id := range order {
-			row, ok := pending[id]
-			if !ok {
-				continue
-			}
-			var parent any
-			if row.Parent.Valid {
-				next, ready := mapping[row.Parent.String]
-				if !ready {
-					continue
-				}
-				parent = next
-			}
-			next := uuid.NewSHA1(uuid.NameSpaceURL, []byte("visual-project-copy-folder\x00"+owner+"\x00"+request+"\x00"+row.ID)).String()
-			now := stamp()
-			if _, err := s.Files.DB.ExecContext(ctx, `INSERT OR IGNORE INTO visual_asset_folders(id,owner_user_id,project_id,parent_id,name,revision,created_at,updated_at) VALUES(?,?,?,?,?,0,?,?)`, next, owner, copyID, parent, row.Name, now, now); err != nil {
-				return nil, err
-			}
-			mapping[row.ID] = next
-			delete(pending, id)
-			progress = true
-		}
-		if !progress {
-			return nil, copyError("copy_folder_cycle", "项目素材文件夹结构无效，无法复制")
-		}
-	}
-	return mapping, nil
+	return s.Files.restoreProjectFolders(ctx, owner, copyID, "visual-project-copy-folder\x00"+owner+"\x00"+request, folders)
 }

@@ -30,8 +30,10 @@ type snapshotOutputRow struct {
 	CreatedAt        string
 }
 
-func (s ProjectSnapshots) writeSnapshotProject(ctx context.Context, owner, projectID, sha string, payload snapshotImportPayload, checked snapshotValidated, assetIDs map[string]string, prepared retention.Prepared, scope operations.Scope, warnings *[]SnapshotWarning) (project.Project, error) {
-	var zero project.Project
+func (s ProjectSnapshots) writeSnapshotProject(ctx context.Context, projectID string, payload snapshotImportPayload, checked snapshotValidated, assetIDs map[string]string, prepared retention.Prepared, scope operations.Scope, fresh func(context.Context) error) (snapshotImportReceipt, error) {
+	var zero snapshotImportReceipt
+	owner := scope.Owner
+	receipt := snapshotImportReceipt{ProjectID: projectID, Warnings: []SnapshotWarning{}, ReferenceRequest: prepared.RequestID}
 	nodeIDs := map[string]string{}
 	for id := range checked.NodeKinds {
 		nodeIDs[id] = uuid.NewString()
@@ -55,14 +57,10 @@ func (s ProjectSnapshots) writeSnapshotProject(ctx context.Context, owner, proje
 		outputIDs[value.ID] = uuid.NewString()
 	}
 	sceneIDs := map[string]string{}
-	if len(payload.PrevisSceneIDs) != len(checked.Scenes) && len(payload.PrevisSceneIDs) != 0 {
-		return zero, snapshotAcceptedError("预演场景标识与快照不一致")
-	}
-	for index, id := range payload.PrevisSceneIDs {
+	for _, id := range payload.PrevisSceneIDs {
 		if id != "" {
 			sceneIDs[id] = uuid.NewString()
 		}
-		_ = index
 	}
 	settingIDs := map[string]string{}
 	for _, raw := range checked.Settings {
@@ -79,7 +77,7 @@ func (s ProjectSnapshots) writeSnapshotProject(ctx context.Context, owner, proje
 		return zero, err
 	}
 	for _, id := range canvas.ModelDropped {
-		*warnings = append(*warnings, SnapshotWarning{Code: "model_binding_unavailable", Field: "canvas.nodes." + id + ".generation_draft.model_id", Message: "原生成模型在当前账号中不可用，请重新选择。"})
+		receipt.Warnings = append(receipt.Warnings, SnapshotWarning{Code: "model_binding_unavailable", Field: "canvas.nodes." + id + ".generation_draft.model_id", Message: "原生成模型在当前账号中不可用，请重新选择。"})
 	}
 	rows := []snapshotOutputRow{}
 	nodeCandidates := map[string][]int{}
@@ -237,12 +235,10 @@ func (s ProjectSnapshots) writeSnapshotProject(ctx context.Context, owner, proje
 	rows = append(rows, legacy...)
 	now := stamp()
 	err = sqlite.Transaction(ctx, s.Projects.db, func(tx *sql.Tx) error {
-		if prepared.RequestID != "" {
-			if err := s.Projects.References.Record(ctx, tx, prepared, 1, false); err != nil {
-				return err
-			}
+		if err := s.Projects.References.Record(ctx, tx, prepared, 0, false); err != nil {
+			return err
 		}
-		if _, err := tx.ExecContext(ctx, `UPDATE visual_canvas_documents SET nodes=?,edges=?,categories=?,groups=?,project_card_ids='[]',revision=0,updated_at=? WHERE project_id=?`, string(canvasNodes), string(canvas.Edges), string(checked.Categories), string(canvas.Groups), now, projectID); err != nil {
+		if err := operations.RequireProjectUpdate(tx.ExecContext(ctx, `UPDATE visual_canvas_documents SET nodes=?,edges=?,categories=?,groups=?,project_card_ids='[]',revision=0,updated_at=? WHERE project_id=? AND revision=0`, string(canvasNodes), string(canvas.Edges), string(checked.Categories), string(canvas.Groups), now, projectID)); err != nil {
 			return err
 		}
 		for _, row := range rows {
@@ -262,7 +258,7 @@ func (s ProjectSnapshots) writeSnapshotProject(ctx context.Context, owner, proje
 			if len(row.InputRevision) > 0 && string(row.InputRevision) != "null" {
 				revision = string(row.InputRevision)
 			}
-			if _, err := tx.ExecContext(ctx, `INSERT INTO visual_node_outputs(id,project_id,node_id,version,kind,asset_id,inspection_asset_id,text,source,source_key,generation_task_id,input_snapshot,input_revision,is_final,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, row.ID, projectID, row.NodeID, row.Version, row.Kind, asset, inspection, text, row.Source, "snapshot:"+row.ID, task, string(row.InputSnapshot), revision, row.IsFinal, row.CreatedAt); err != nil {
+			if err := operations.RequireProjectInsert(tx.ExecContext(ctx, `INSERT INTO visual_node_outputs(id,project_id,node_id,version,kind,asset_id,inspection_asset_id,text,source,source_key,generation_task_id,input_snapshot,input_revision,is_final,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, row.ID, projectID, row.NodeID, row.Version, row.Kind, asset, inspection, text, row.Source, "snapshot:"+row.ID, task, string(row.InputSnapshot), revision, row.IsFinal, row.CreatedAt)); err != nil {
 				return err
 			}
 		}
@@ -276,44 +272,35 @@ func (s ProjectSnapshots) writeSnapshotProject(ctx context.Context, owner, proje
 			if json.Unmarshal(raw, &value) != nil {
 				return snapshotAcceptedError("项目设定结构无效")
 			}
-			if _, err := tx.ExecContext(ctx, `INSERT INTO visual_project_settings(id,project_id,kind,title,design,card_id,revision) VALUES(?,?,?,?,?,NULL,0)`, settingIDs[value.ID], projectID, value.Kind, value.Title, value.Design); err != nil {
+			if err := operations.RequireProjectInsert(tx.ExecContext(ctx, `INSERT INTO visual_project_settings(id,project_id,kind,title,design,card_id,revision) VALUES(?,?,?,?,?,NULL,0)`, settingIDs[value.ID], projectID, value.Kind, value.Title, value.Design)); err != nil {
 				return err
 			}
 		}
 		if payload.Script != nil {
 			episodes, detached := project.SnapshotScript(payload.Script.Episodes, settingIDs)
 			if detached {
-				*warnings = append(*warnings, SnapshotWarning{Code: "storyboard_cards_detached", Field: "script.episodes.scenes", Message: "剧本与 Block 已导入；账号素材关联需要在目标项目重新选择。"})
+				receipt.Warnings = append(receipt.Warnings, SnapshotWarning{Code: "storyboard_cards_detached", Field: "script.episodes.scenes", Message: "剧本与 Block 已导入；账号素材关联需要在目标项目重新选择。"})
 			}
-			if _, err := tx.ExecContext(ctx, `INSERT INTO visual_scripts(project_id,episodes,revision) VALUES(?,?,?)`, projectID, string(episodes), payload.Script.Revision); err != nil {
+			if err := operations.RequireProjectInsert(tx.ExecContext(ctx, `INSERT INTO visual_scripts(project_id,episodes,revision) VALUES(?,?,?)`, projectID, string(episodes), payload.Script.Revision)); err != nil {
 				return err
 			}
 		}
 		if payload.Storyboard != nil {
 			shots, detached := project.SnapshotStoryboard(payload.Storyboard.Shots, nodeIDs, sceneIDs)
 			if detached {
-				*warnings = append(*warnings, SnapshotWarning{Code: "storyboard_cards_detached", Field: "storyboard.shots.card_ids", Message: "镜头设计已导入；账号设定库中的卡片关联需要在目标项目重新选择。"})
+				receipt.Warnings = append(receipt.Warnings, SnapshotWarning{Code: "storyboard_cards_detached", Field: "storyboard.shots.card_ids", Message: "镜头设计已导入；账号设定库中的卡片关联需要在目标项目重新选择。"})
 			}
-			if _, err := tx.ExecContext(ctx, `INSERT INTO visual_storyboards(project_id,shots,revision) VALUES(?,?,0)`, projectID, string(shots)); err != nil {
+			if err := operations.RequireProjectInsert(tx.ExecContext(ctx, `INSERT INTO visual_storyboards(project_id,shots,revision) VALUES(?,?,0)`, projectID, string(shots))); err != nil {
 				return err
 			}
 		}
-		for index, raw := range checked.Scenes {
-			var value struct {
-				Title         string          `json:"title"`
-				FormatVersion int             `json:"format_version"`
-				Document      json.RawMessage `json:"document"`
-				ScriptSource  json.RawMessage `json:"script_source"`
-			}
-			if json.Unmarshal(raw, &value) != nil {
-				return snapshotAcceptedError("预演场景结构无效")
-			}
+		for index, value := range checked.Scenes {
 			document := project.RemapSceneModels(value.Document, assetIDs)
 			id := uuid.NewString()
 			if index < len(payload.PrevisSceneIDs) && payload.PrevisSceneIDs[index] != "" {
 				id = sceneIDs[payload.PrevisSceneIDs[index]]
 			}
-			if _, err := tx.ExecContext(ctx, `INSERT INTO visual_previs_scenes(id,project_id,title,format_version,document,revision,created_at,updated_at,script_source) VALUES(?,?,?,?,?,0,?,?,?)`, id, projectID, strings.TrimSpace(value.Title), value.FormatVersion, string(document), now, now, nullableJSON(value.ScriptSource)); err != nil {
+			if err := operations.RequireProjectInsert(tx.ExecContext(ctx, `INSERT INTO visual_previs_scenes(id,project_id,title,format_version,document,revision,created_at,updated_at,script_source) VALUES(?,?,?,?,?,0,?,?,?)`, id, projectID, value.Title, *value.FormatVersion, string(document), now, now, nullableJSON(value.ScriptSource))); err != nil {
 				return err
 			}
 		}
@@ -322,13 +309,15 @@ func (s ProjectSnapshots) writeSnapshotProject(ctx context.Context, owner, proje
 				return err
 			}
 		}
-		receipt := map[string]any{"project_id": projectID, "warnings": *warnings}
-		return operations.Record(ctx, tx, scope, receipt)
+		if err := operations.Record(ctx, tx, scope, receipt); err != nil {
+			return err
+		}
+		return fresh(ctx)
 	})
 	if err != nil {
 		return zero, err
 	}
-	return s.Projects.Get(ctx, owner, projectID)
+	return receipt, nil
 }
 
 func importSnapshotAcceptance(ctx context.Context, tx *sql.Tx, owner, projectID string, raw json.RawMessage, nodes, outputs, assets map[string]string) error {
@@ -383,7 +372,7 @@ func importSnapshotAcceptance(ctx context.Context, tx *sql.Tx, owner, projectID 
 		if binding.SchemeID != nil {
 			scheme = *binding.SchemeID
 		}
-		if _, err := tx.ExecContext(ctx, `INSERT INTO visual_node_acceptance_bindings(id,owner_user_id,project_id,node_id,scheme_id,revision) VALUES(?,?,?,?,?,0)`, uuid.NewString(), owner, projectID, node, scheme); err != nil {
+		if err := operations.RequireProjectInsert(tx.ExecContext(ctx, `INSERT INTO visual_node_acceptance_bindings(id,owner_user_id,project_id,node_id,scheme_id,revision) VALUES(?,?,?,?,?,0)`, uuid.NewString(), owner, projectID, node, scheme)); err != nil {
 			return err
 		}
 	}
@@ -418,7 +407,7 @@ func importSnapshotAcceptance(ctx context.Context, tx *sql.Tx, owner, projectID 
 	if err != nil {
 		return err
 	}
-	if _, err := tx.ExecContext(ctx, `INSERT INTO visual_acceptance_standards(project_id,owner_user_id,draft,published_version,required,revision) VALUES(?,?,?,?,?,0)`, projectID, owner, string(draft), value.PublishedVersion, value.Required); err != nil {
+	if err := operations.RequireProjectInsert(tx.ExecContext(ctx, `INSERT INTO visual_acceptance_standards(project_id,owner_user_id,draft,published_version,required,revision) VALUES(?,?,?,?,?,0)`, projectID, owner, string(draft), value.PublishedVersion, value.Required)); err != nil {
 		return err
 	}
 	for _, version := range value.Versions {
@@ -427,11 +416,11 @@ func importSnapshotAcceptance(ctx context.Context, tx *sql.Tx, owner, projectID 
 			return err
 		}
 		id := versionIDs[version.ID]
-		if _, err := tx.ExecContext(ctx, `INSERT INTO visual_acceptance_standard_versions(id,owner_user_id,project_id,version,document,created_at) VALUES(?,?,?,?,?,?)`, id, owner, projectID, version.Version, string(mapped), now); err != nil {
+		if err := operations.RequireProjectInsert(tx.ExecContext(ctx, `INSERT INTO visual_acceptance_standard_versions(id,owner_user_id,project_id,version,document,created_at) VALUES(?,?,?,?,?,?)`, id, owner, projectID, version.Version, string(mapped), now)); err != nil {
 			return err
 		}
 		for _, asset := range project.AcceptanceAssets(mapped) {
-			if _, err := tx.ExecContext(ctx, `INSERT OR IGNORE INTO visual_acceptance_asset_references(owner_id,asset_id,project_id) VALUES(?,?,?)`, id, asset, projectID); err != nil {
+			if err := insertSnapshotAcceptanceAsset(ctx, tx, id, asset, projectID); err != nil {
 				return err
 			}
 		}
@@ -654,14 +643,14 @@ func importSnapshotAcceptance(ctx context.Context, tx *sql.Tx, owner, projectID 
 		if len(decisions) == 0 {
 			decisions = json.RawMessage(`[]`)
 		}
-		if _, err := tx.ExecContext(ctx, `INSERT INTO visual_acceptance_runs(id,owner_user_id,project_id,node_id,output_id,standard_id,previous_run_id,request_id,fingerprint,model_id,scheme_id,execution_result,status,decision,snapshot,results,evidence,decisions,error_message,revision,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,NULL,?,?,?,?,?,?,?,?,NULL,0,?,?)`, id, owner, projectID, node, output, standardID, previous, uuid.NewString(), "snapshot", scheme, string(executionRaw), status, "historical", string(snapshotRaw), string(results), string(evidence), string(decisions), now, now); err != nil {
+		if err := operations.RequireProjectInsert(tx.ExecContext(ctx, `INSERT INTO visual_acceptance_runs(id,owner_user_id,project_id,node_id,output_id,standard_id,previous_run_id,request_id,fingerprint,model_id,scheme_id,execution_result,status,decision,snapshot,results,evidence,decisions,error_message,revision,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,NULL,?,?,?,?,?,?,?,?,NULL,0,?,?)`, id, owner, projectID, node, output, standardID, previous, uuid.NewString(), "snapshot", scheme, string(executionRaw), status, "historical", string(snapshotRaw), string(results), string(evidence), string(decisions), now, now)); err != nil {
 			return err
 		}
 		for _, asset := range project.AcceptanceAssets(snapshotRaw) {
 			assetRefs[asset] = true
 		}
 		for asset := range assetRefs {
-			if _, err := tx.ExecContext(ctx, `INSERT OR IGNORE INTO visual_acceptance_asset_references(owner_id,asset_id,project_id) VALUES(?,?,?)`, id, asset, projectID); err != nil {
+			if err := insertSnapshotAcceptanceAsset(ctx, tx, id, asset, projectID); err != nil {
 				return err
 			}
 		}
@@ -671,11 +660,34 @@ func importSnapshotAcceptance(ctx context.Context, tx *sql.Tx, owner, projectID 
 		if !found || strings.TrimSpace(repair.Text) == "" || len([]rune(repair.Text)) > 6000 {
 			return snapshotAcceptedError("返修草稿无效")
 		}
-		if _, err := tx.ExecContext(ctx, `INSERT INTO visual_acceptance_repair_drafts(id,owner_user_id,project_id,run_id,text,revision) VALUES(?,?,?,?,?,0)`, uuid.NewString(), owner, projectID, run, repair.Text); err != nil {
+		if err := operations.RequireProjectInsert(tx.ExecContext(ctx, `INSERT INTO visual_acceptance_repair_drafts(id,owner_user_id,project_id,run_id,text,revision) VALUES(?,?,?,?,?,0)`, uuid.NewString(), owner, projectID, run, repair.Text)); err != nil {
 			return err
 		}
 	}
 	return nil
+}
+
+// The primary key omits project_id. An ignored insert is idempotent only
+// if the same standard version or run already retains this asset here.
+func insertSnapshotAcceptanceAsset(ctx context.Context, tx *sql.Tx, ownerID, assetID, projectID string) error {
+	result, err := tx.ExecContext(ctx, `INSERT OR IGNORE INTO visual_acceptance_asset_references(owner_id,asset_id,project_id) VALUES(?,?,?)`, ownerID, assetID, projectID)
+	if err != nil {
+		return err
+	}
+	count, err := result.RowsAffected()
+	if err != nil || count == 1 {
+		return err
+	}
+	if count == 0 {
+		var linked bool
+		if err := tx.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM visual_acceptance_asset_references WHERE owner_id=? AND asset_id=? AND project_id=?)`, ownerID, assetID, projectID).Scan(&linked); err != nil {
+			return err
+		}
+		if linked {
+			return nil
+		}
+	}
+	return operations.RequireProjectInsert(result, nil)
 }
 
 func snapshotJSON(value any) []byte {

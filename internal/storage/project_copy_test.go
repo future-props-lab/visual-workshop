@@ -172,3 +172,108 @@ func TestProjectCopyRejectsCrossOwnerAndRequestReuse(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestProjectCopyFirstCanvasEdit(t *testing.T) {
+	copies, projects, source, _, _ := copyFixture(t)
+	ctx := t.Context()
+	duplicate, _, err := copies.Copy(ctx, "owner", source, "first-edit", projectFresh)
+	if err != nil {
+		t.Fatal(err)
+	}
+	before, err := projects.Canvas(ctx, "owner", duplicate.ID)
+	if err != nil || before.Revision != 0 {
+		t.Fatal(before.Revision, err)
+	}
+	checkProjection := func(want int64) {
+		t.Helper()
+		var got int64
+		err := copies.Files.DB.QueryRow("SELECT resource_revision FROM asset_reference_sets WHERE owner_user_id='owner' AND service_id='visual' AND resource_kind='canvas' AND resource_id=?", duplicate.ID).Scan(&got)
+		if err != nil || got != want {
+			t.Fatalf("reference revision=%d, want %d: %v", got, want, err)
+		}
+	}
+	checkProjection(0)
+	after, err := projects.PutCanvas(ctx, "owner", duplicate.ID, textCanvasInput(t, 0, "new text"), projectFresh)
+	if err != nil || after.Revision != 1 {
+		t.Fatal(after.Revision, err)
+	}
+	checkProjection(1)
+	_, err = projects.PutCanvas(ctx, "owner", duplicate.ID, textCanvasInput(t, 0, "stale"), projectFresh)
+	var conflict *fault.Error
+	if !errors.As(err, &conflict) || conflict.Status != 409 || !strings.Contains(string(conflict.Current), "new text") {
+		t.Fatal("stale revision did not return the saved canvas", err)
+	}
+	again, _, err := copies.Copy(ctx, "owner", source, "first-edit", projectFresh)
+	if err != nil || again.ID != duplicate.ID {
+		t.Fatal("unexpected copy replay", err)
+	}
+	latest, err := projects.Canvas(ctx, "owner", again.ID)
+	if err != nil || latest.Revision != 1 || !strings.Contains(string(latest.Nodes), "new text") {
+		t.Fatal("replay changed edited canvas", err)
+	}
+}
+
+func TestProjectCopyIgnoredWriteCanRetrySameRequest(t *testing.T) {
+	for _, tc := range []struct{ name, action string }{
+		{"initialize", "INSERT ON visual_canvas_documents"},
+		{"canvas", "UPDATE OF nodes ON visual_canvas_documents"},
+		{"settings", "INSERT ON visual_project_settings"},
+		{"receipt", "UPDATE OF copy_scope ON visual_project_copies WHEN NEW.copy_scope='design-v1'"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx := t.Context()
+			copies, projects, source, _, _ := copyFixture(t)
+			if _, err := projects.db.Exec("CREATE TRIGGER ignore_copy BEFORE " + tc.action + " BEGIN SELECT RAISE(IGNORE); END"); err != nil {
+				t.Fatal(err)
+			}
+			if _, _, err := copies.Copy(ctx, "owner", source, "retry", projectFresh); err == nil {
+				t.Fatal("ignored write reported success")
+			}
+			var scope, id string
+			if err := projects.db.QueryRow("SELECT copy_scope,batch_id FROM visual_project_copies WHERE owner_user_id='owner' AND request_id='retry'").Scan(&scope, &id); err != nil || scope != "pending" {
+				t.Fatal(scope, err)
+			}
+			if _, err := projects.db.Exec("DROP TRIGGER ignore_copy"); err != nil {
+				t.Fatal(err)
+			}
+			copied, _, err := copies.Copy(ctx, "owner", source, "retry", projectFresh)
+			if err != nil || copied.ID != id {
+				t.Fatal(copied.ID, id, err)
+			}
+			if files := projectAssetIDs(t, copies.Files.DB, id); len(files) != 1 {
+				t.Fatal("expected one copied file", files)
+			}
+			canvas, err := projects.Canvas(ctx, "owner", id)
+			if err != nil || !strings.Contains(string(canvas.Nodes), "n1") {
+				t.Fatal("missing copied design", err)
+			}
+		})
+	}
+}
+
+func TestProjectCopyRechecksAuthorizationWhenReturningAReceipt(t *testing.T) {
+	s, _, source, _, _ := copyFixture(t)
+	ctx := t.Context()
+	if _, _, err := s.Copy(ctx, "owner", source, "denied", nil); err == nil {
+		t.Fatal("missing authorization allowed")
+	}
+	created, _, err := s.Copy(ctx, "owner", source, "replay", projectFresh)
+	if err != nil {
+		t.Fatal(err)
+	}
+	revoked := errors.New("access revoked")
+	calls := 0
+	if value, _, err := s.Copy(ctx, "owner", source, "replay", func(context.Context) error {
+		calls++
+		if calls > 1 {
+			return revoked
+		}
+		return nil
+	}); !errors.Is(err, revoked) || value.ID != "" {
+		t.Fatal("stale session saw the project", err)
+	}
+	retry, _, err := s.Copy(ctx, "owner", source, "replay", projectFresh)
+	if err != nil || retry.ID != created.ID {
+		t.Fatal("receipt changed", err)
+	}
+}
