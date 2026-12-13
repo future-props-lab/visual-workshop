@@ -164,15 +164,8 @@ func (s CardGenerations) complete(ctx context.Context, owner, card string, input
 			return err
 		}
 		res, err := tx.ExecContext(ctx, `UPDATE visual_asset_cards SET data=?,revision=? WHERE owner_user_id=? AND id=? AND revision=?`, string(raw), row.revision+1, owner, card, row.revision)
-		if err != nil {
+		if err := sqlite.RequireOne(res, err, fault.New(409, "visual_card_conflict", "设定卡已更新，请保存后重试")); err != nil {
 			return err
-		}
-		changed, err := res.RowsAffected()
-		if err != nil {
-			return err
-		}
-		if changed != 1 {
-			return fault.New(409, "visual_card_conflict", "设定卡已更新，请保存后重试")
 		}
 		return operations.Record(ctx, tx, scope, map[string]string{"task_id": taskID})
 	})

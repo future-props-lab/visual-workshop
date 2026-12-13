@@ -79,17 +79,7 @@ func cardDeletionSelection(snap cardDeleteSnapshot, in project.CardDeletionInput
 }
 func cardDeletionWriteOne(ctx context.Context, tx *sql.Tx, statement string, args ...any) error {
 	r, e := tx.ExecContext(ctx, statement, args...)
-	if e != nil {
-		return e
-	}
-	n, e := r.RowsAffected()
-	if e != nil {
-		return e
-	}
-	if n != 1 {
-		return cardDeletionUnconfirmed()
-	}
-	return nil
+	return sqlite.RequireOne(r, e, cardDeletionUnconfirmed())
 }
 func applyCardDocumentDetach(ctx context.Context, tx *sql.Tx, d cardDeleteDoc) error {
 	if d.Count == 0 {

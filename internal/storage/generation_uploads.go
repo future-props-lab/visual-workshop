@@ -143,15 +143,5 @@ func (j *GenerationUploadJournal) CompareAndSwap(ctx context.Context, before, af
 
 func generationUploadOne(ctx context.Context, tx *sql.Tx, statement string, args ...any) error {
 	result, err := tx.ExecContext(ctx, statement, args...)
-	if err != nil {
-		return err
-	}
-	count, err := result.RowsAffected()
-	if err != nil {
-		return err
-	}
-	if count != 1 {
-		return generationUploadUnconfirmed()
-	}
-	return nil
+	return sqlite.RequireOne(result, err, generationUploadUnconfirmed())
 }

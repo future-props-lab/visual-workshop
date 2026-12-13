@@ -126,15 +126,8 @@ func (s *Projects) RegroupCards(ctx context.Context, owner string, input CardReg
 			}
 			next := card.revision + 1
 			res, err := tx.ExecContext(ctx, `UPDATE visual_asset_cards SET data=?,media_projects=?,revision=? WHERE owner_user_id=? AND id=? AND revision=?`, string(raw), string(mediaRaw), next, owner, id, card.revision)
-			if err != nil {
+			if err := sqlite.RequireOne(res, err, fault.New(409, "visual_card_conflict", "设定卡已在其他窗口更新")); err != nil {
 				return err
-			}
-			changed, err := res.RowsAffected()
-			if err != nil {
-				return err
-			}
-			if changed != 1 {
-				return fault.New(409, "visual_card_conflict", "设定卡已在其他窗口更新")
 			}
 			card.data, card.media, card.revision = data, media, next
 		}

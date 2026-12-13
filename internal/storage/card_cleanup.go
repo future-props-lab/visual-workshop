@@ -268,15 +268,8 @@ func (s *CardCleanups) Retry(ctx context.Context, owner, id string, fresh func(c
 				return e
 			}
 			updated, e := tx.ExecContext(ctx, `UPDATE visual_card_cleanup_files SET status=?,data=? WHERE owner_user_id=? AND request_id=? AND asset_id=? AND revision=? AND status='pending' AND data=?`, result.Status, string(data), owner, id, file.ID, file.Revision, snap.Data[file.ID])
-			if e != nil {
+			if e := sqlite.RequireOne(updated, e, cleanupInvalid()); e != nil {
 				return e
-			}
-			n, e := updated.RowsAffected()
-			if e != nil {
-				return e
-			}
-			if n != 1 {
-				return cleanupInvalid()
 			}
 			return fresh(ctx)
 		})

@@ -7,6 +7,7 @@ import (
 
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/entityedit"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/sqlite"
 	"github.com/future-props-lab/visual-workshop/internal/project"
 	"github.com/google/uuid"
 )
@@ -19,17 +20,7 @@ func canvasItemString(item entityedit.Item, key string) string {
 func canvasSet(item entityedit.Item, key string, value any) { item[key], _ = json.Marshal(value) }
 func canvasWriteOne(ctx context.Context, tx *sql.Tx, statement string, args ...any) error {
 	result, err := tx.ExecContext(ctx, statement, args...)
-	if err != nil {
-		return err
-	}
-	count, err := result.RowsAffected()
-	if err != nil {
-		return err
-	}
-	if count != 1 {
-		return fault.New(503, "canvas_write_unconfirmed", "画布结果写入未确认")
-	}
-	return nil
+	return sqlite.RequireOne(result, err, fault.New(503, "canvas_write_unconfirmed", "画布结果写入未确认"))
 }
 
 // resolveUploadInputs observes the exact output rows visible under the caller's

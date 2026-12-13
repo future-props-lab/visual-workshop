@@ -87,15 +87,8 @@ func (s *Projects) putCanvas(ctx context.Context, owner, id string, input projec
 			return err
 		}
 		changed, err := tx.ExecContext(ctx, `UPDATE visual_canvas_documents SET nodes=?,edges=?,categories=?,groups=?,project_card_ids=?,revision=?,updated_at=? WHERE project_id=? AND revision=?`, string(candidate.Nodes), string(candidate.Edges), string(candidate.Categories), string(candidate.Groups), string(cards), candidate.Revision, candidate.Updated, id, latest.Revision)
-		if err != nil {
+		if err := sqlite.RequireOne(changed, err, fault.New(409, "revision_conflict", "画布版本已更新")); err != nil {
 			return err
-		}
-		n, err := changed.RowsAffected()
-		if err != nil {
-			return err
-		}
-		if n != 1 {
-			return fault.New(409, "revision_conflict", "画布版本已更新")
 		}
 		if err := registerCanvasUploads(ctx, tx, latest, &candidate); err != nil {
 			return err

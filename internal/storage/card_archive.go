@@ -60,15 +60,8 @@ func (s *Projects) ArchiveCards(ctx context.Context, owner string, in project.Ca
 				raw, _ := json.Marshal(r.data)
 				next := r.rev + 1
 				changed, err := tx.ExecContext(ctx, `UPDATE visual_asset_cards SET data=?,revision=? WHERE owner_user_id=? AND id=? AND revision=?`, string(raw), next, owner, r.id, r.rev)
-				if err != nil {
+				if err := sqlite.RequireOne(changed, err, fault.New(409, "visual_card_cleanup_changed", "设定卡已更新")); err != nil {
 					return err
-				}
-				n, err := changed.RowsAffected()
-				if err != nil {
-					return err
-				}
-				if n != 1 {
-					return fault.New(409, "visual_card_cleanup_changed", "设定卡已更新")
 				}
 				r.rev = next
 			}

@@ -283,15 +283,8 @@ func (s *Projects) OrganizeCards(ctx context.Context, owner string, p CardOrgani
 			raw, _ := json.Marshal(r.data)
 			media, _ := json.Marshal(r.media)
 			res, e := tx.ExecContext(ctx, `UPDATE visual_asset_cards SET data=?,media_projects=?,revision=revision+1 WHERE owner_user_id=? AND id=? AND revision=?`, string(raw), string(media), owner, c.ID, c.Expected)
-			if e != nil {
+			if e := sqlite.RequireOne(res, e, errors.New("card revision conflict")); e != nil {
 				return e
-			}
-			n, e := res.RowsAffected()
-			if e != nil {
-				return e
-			}
-			if n != 1 {
-				return errors.New("card revision conflict")
 			}
 			if v, ok := prepared[c.ID]; ok {
 				if e = s.References.Record(ctx, tx, v, c.Expected+1, false); e != nil {
