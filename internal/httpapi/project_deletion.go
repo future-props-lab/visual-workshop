@@ -6,6 +6,7 @@ import (
 	"strconv"
 
 	"github.com/future-props-lab/fpl-core/packages/go/apphost"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/projecthttp"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/jsonio"
 	"github.com/future-props-lab/visual-workshop/internal/project"
@@ -24,11 +25,7 @@ func (api ProjectDeletion) Install(mux *http.ServeMux) {
 			return e
 		}
 		out, e := api.Repository.Impact(r.Context(), p.OwnerID, r.PathValue("project"))
-		if e != nil {
-			return e
-		}
-		jsonio.Write(w, 200, out)
-		return nil
+		return projecthttp.WriteRead(w, r, p, out, e)
 	}))
 	mux.HandleFunc("DELETE /v1/visual-workshop/projects/{project}", endpoint(func(w http.ResponseWriter, r *http.Request) error {
 		p, e := apphost.Current(r.Context())
@@ -43,10 +40,7 @@ func (api ProjectDeletion) Install(mux *http.ServeMux) {
 		if e != nil {
 			return e
 		}
-		if e = api.Repository.Delete(r.Context(), p.OwnerID, r.PathValue("project"), expected, in, p.Refresh); e != nil {
-			return e
-		}
-		jsonio.Write(w, 200, map[string]bool{"deleted": true})
-		return nil
+		e = api.Repository.Delete(r.Context(), p.OwnerID, r.PathValue("project"), expected, in, p.Refresh)
+		return projecthttp.WriteDeletion(w, r, p, e)
 	}))
 }

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -21,11 +22,15 @@ import (
 type projectWriteAuthority struct {
 	generationWriteAuthority
 	calls, revokeAt int
+	unavailable     bool
 }
 
 func (a *projectWriteAuthority) Introspect(ctx context.Context, token string) (client.Session, error) {
 	a.calls++
 	if a.calls == a.revokeAt {
+		if a.unavailable {
+			return client.Session{}, &client.Error{Status: 503, Code: "unavailable"}
+		}
 		return client.Session{}, &client.Error{Status: 401, Code: "unauthorized"}
 	}
 	return a.generationWriteAuthority.Introspect(ctx, token)
@@ -75,11 +80,15 @@ func TestProjectHTTPWrite(t *testing.T) {
 	}
 	mux := http.NewServeMux()
 	(Projects{Service: project.Service{Repository: store}}).Install(mux)
+	(ProjectDeletion{Repository: &storage.ProjectDeletion{Projects: store, Files: files}}).Install(mux)
 	handler := host.Handler(mux)
+	request := func(method, path, id, body string) *httptest.ResponseRecorder {
+		auth.calls = 0
+		return generationWriteCall(ctx, handler, method, path, body, id, true)
+	}
 	call := func(t *testing.T, method, path, id, body string, want int) project.Project {
 		t.Helper()
-		auth.calls = 0
-		w := generationWriteCall(ctx, handler, method, path, body, id, true)
+		w := request(method, path, id, body)
 		if w.Code != want {
 			t.Fatalf("%s status %d, want %d", method, w.Code, want)
 		}
@@ -145,6 +154,16 @@ func TestProjectHTTPWrite(t *testing.T) {
 		call(t, "POST", base, "new-revoked", input, 200)
 	})
 	path := base + "/" + first.ID
+	preview := path + "/deletion-impact"
+	initial := request("GET", preview, "", "")
+	var impact project.DeletionImpact
+	if initial.Code != 200 || json.Unmarshal(initial.Body.Bytes(), &impact) != nil || len(impact.Confirmation) != 64 || impact.Revision != 0 {
+		t.Fatal("missing initial deletion preview")
+	}
+	removal, err := json.Marshal(project.DeletionInput{Confirmation: impact.Confirmation})
+	if err != nil {
+		t.Fatal(err)
+	}
 	unchanged := func(t *testing.T) {
 		t.Helper()
 		saved, err := store.Get(context.Background(), "owner", first.ID)
@@ -182,6 +201,49 @@ func TestProjectHTTPWrite(t *testing.T) {
 		t.Fatal("missing patch")
 	}
 	call(t, "PATCH", path, "", patch, 409)
+
+	t.Run("check access again before returning project data", func(t *testing.T) {
+		t.Cleanup(func() { auth.revokeAt = 0; auth.unavailable = false })
+		for _, tc := range []struct {
+			name, method, url, body string
+			check, want             int
+		}{
+			{"list", "GET", base, "", 2, 200},
+			{"detail", "GET", path, "", 2, 200},
+			{"canvas", "GET", path + "/canvas", "", 2, 200},
+			// Entry, transaction admission and the read of the conflicting snapshot.
+			{"conflict", "PATCH", path, patch, 3, 409},
+			{"impact", "GET", preview, "", 2, 200},
+			{"delete conflict", "DELETE", path + "?expected_revision=0", string(removal), 3, 409},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				auth.revokeAt = 0
+				ok := request(tc.method, tc.url, "", tc.body)
+				marker := first.ID
+				if tc.url == preview || tc.method == "DELETE" {
+					marker = `"confirmation"`
+				}
+				if ok.Code != tc.want || !strings.Contains(ok.Body.String(), marker) {
+					t.Fatalf("expected project in status %d, got %d", tc.want, ok.Code)
+				}
+				auth.revokeAt = tc.check
+				for status, code := range map[int]string{401: "core_identity_revoked", 503: "core_identity_unavailable"} {
+					auth.unavailable = status == 503
+					w := request(tc.method, tc.url, "", tc.body)
+					var problem map[string]json.RawMessage
+					if w.Code != status || json.Unmarshal(w.Body.Bytes(), &problem) != nil || string(problem["code"]) != `"`+code+`"` {
+						t.Errorf("expected %d %s, got %d %s", status, code, w.Code, problem["code"])
+						continue
+					}
+					for _, field := range []string{"items", "current", "id", "projectId", "project_id", "document", "nodes", "confirmation", "cards"} {
+						if problem[field] != nil {
+							t.Errorf("authorization error exposed %s", field)
+						}
+					}
+				}
+			})
+		}
+	})
 
 	t.Run("replay waits only for this project's initial references", func(t *testing.T) {
 		ctx := t.Context()
