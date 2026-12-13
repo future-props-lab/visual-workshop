@@ -10,9 +10,11 @@ import (
 
 	"github.com/future-props-lab/fpl-core/packages/go/apphost"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/assets"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/workshop"
 	"github.com/future-props-lab/fpl-core/packages/go/core-client"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/sqlite"
+	"github.com/future-props-lab/visual-workshop/internal/storage"
 )
 
 func TestSourceOriginalAssemblyRequiresPreparedCacheAndActualPrincipal(t *testing.T) {
@@ -32,8 +34,7 @@ func TestSourceOriginalAssemblyRequiresPreparedCacheAndActualPrincipal(t *testin
 	if err = sqlite.Apply(ctx, db, "assets", assets.Migrations()); err != nil {
 		t.Fatal(err)
 	}
-	files, err := assets.New(ctx, db, root)
-	if err != nil {
+	if err := os.Mkdir(filepath.Join(root, "assets"), 0700); err != nil {
 		t.Fatal(err)
 	}
 	core, err := client.New("http://127.0.0.1:19310", "dsh-visual-workshop", strings.Repeat("s", 48))
@@ -42,8 +43,9 @@ func TestSourceOriginalAssemblyRequiresPreparedCacheAndActualPrincipal(t *testin
 	}
 	defer core.CloseIdleConnections()
 	runtime := apphost.Runtime{Root: root, Core: core}
-	plain, err := configureSourceOriginals(ctx, runtime, db, files)
-	if err != nil || plain != files {
+	bindings := storage.NewSourceOriginalBindings(db)
+	files, err := workshop.OpenLibrary(ctx, runtime, bindings)
+	if err != nil || files == nil {
 		t.Fatal("native store changed", err)
 	}
 	cache := filepath.Join(root, "source-original-cache")
@@ -54,10 +56,15 @@ func TestSourceOriginalAssemblyRequiresPreparedCacheAndActualPrincipal(t *testin
 	if err != nil {
 		t.Fatal(err)
 	}
+	native, _, err := files.Content(ctx, "owner", upload.ID)
+	if err != nil || native == nil {
+		t.Fatal("native upload unreadable", err)
+	}
+	native.Close()
 	if _, err = db.ExecContext(ctx, `UPDATE visual_assets SET storage_version=3 WHERE id=?`, upload.ID); err != nil {
 		t.Fatal(err)
 	}
-	if _, err = configureSourceOriginals(ctx, runtime, db, files); err == nil {
+	if _, err = workshop.OpenLibrary(ctx, runtime, bindings); err == nil {
 		t.Fatal("missing import cache accepted")
 	}
 	if _, err = os.Lstat(cache); !os.IsNotExist(err) {
@@ -66,7 +73,7 @@ func TestSourceOriginalAssemblyRequiresPreparedCacheAndActualPrincipal(t *testin
 	if err = os.Mkdir(cache, 0700); err != nil {
 		t.Fatal(err)
 	}
-	configured, err := configureSourceOriginals(ctx, runtime, db, files)
+	configured, err := workshop.OpenLibrary(ctx, runtime, bindings)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -78,7 +85,7 @@ func TestSourceOriginalAssemblyRequiresPreparedCacheAndActualPrincipal(t *testin
 	if err = os.Chmod(cache, 0755); err != nil {
 		t.Fatal(err)
 	}
-	if _, err = configureSourceOriginals(ctx, runtime, db, files); err == nil {
+	if _, err = workshop.OpenLibrary(ctx, runtime, bindings); err == nil {
 		t.Fatal("public cache accepted")
 	}
 }

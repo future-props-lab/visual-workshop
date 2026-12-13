@@ -613,25 +613,9 @@ func (s *ProjectDeletion) Delete(ctx context.Context, owner, id string, expected
 	return nil
 }
 func (s *ProjectDeletion) Recover(ctx context.Context) error {
-	rows, e := s.Projects.db.QueryContext(ctx, `SELECT owner_user_id,project_id FROM visual_native_project_removals WHERE state='committed' ORDER BY owner_user_id,project_id`)
+	pairs, e := sqlite.StringPairs(ctx, s.Projects.db, `SELECT owner_user_id,project_id FROM visual_native_project_removals WHERE state='committed' ORDER BY owner_user_id,project_id`)
 	if e != nil {
 		return e
-	}
-	pairs := [][2]string{}
-	for rows.Next() {
-		var p [2]string
-		if e = rows.Scan(&p[0], &p[1]); e != nil {
-			break
-		}
-		pairs = append(pairs, p)
-	}
-	re := rows.Err()
-	rows.Close()
-	if e != nil {
-		return e
-	}
-	if re != nil {
-		return re
 	}
 	for _, p := range pairs {
 		if e = s.finish(ctx, p[0], p[1]); e != nil {

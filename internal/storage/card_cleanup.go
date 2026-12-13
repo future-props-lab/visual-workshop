@@ -166,21 +166,7 @@ func (s *CardCleanups) Pending(ctx context.Context, owner string) ([]project.Car
 		return nil, err
 	}
 	defer tx.Rollback()
-	rows, err := tx.QueryContext(ctx, `SELECT request_id FROM visual_card_cleanups WHERE owner_user_id=? ORDER BY request_id`, owner)
-	if err != nil {
-		return nil, err
-	}
-	ids := []string{}
-	for rows.Next() {
-		var id string
-		if err = rows.Scan(&id); err != nil {
-			rows.Close()
-			return nil, err
-		}
-		ids = append(ids, id)
-	}
-	err = rows.Err()
-	rows.Close()
+	ids, err := sqlite.Strings(ctx, tx, `SELECT request_id FROM visual_card_cleanups WHERE owner_user_id=? ORDER BY request_id`, owner)
 	if err != nil {
 		return nil, err
 	}

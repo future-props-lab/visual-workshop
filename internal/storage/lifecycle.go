@@ -3,8 +3,8 @@ package storage
 import (
 	"context"
 	"database/sql"
-	"fmt"
-	"github.com/future-props-lab/fpl-core/packages/go/apphost"
+
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/stopcheck"
 	"github.com/future-props-lab/fpl-core/packages/go/protocol"
 )
 
@@ -12,17 +12,11 @@ import (
 // turn an unsettled handoff or unknown remote job into a terminal result.
 type StopChecks struct {
 	Business, Files, Rendering *sql.DB
-	References                 interface{ ResumePending(context.Context) error }
+	References                 stopcheck.References
 }
 
 func (c StopChecks) Blockers(ctx context.Context) ([]protocol.LifecycleBlocker, error) {
-	if c.References == nil {
-		return nil, fmt.Errorf("引用回执端口未连接")
-	}
-	if err := c.References.ResumePending(ctx); err != nil {
-		return nil, err
-	}
-	return apphost.LifecycleBlockers(ctx, []apphost.LedgerCheck{
+	return stopcheck.WithReferences(ctx, c.References, []stopcheck.Ledger{
 		{DB: c.Business, Table: "visual_canvas_reference_mutations", Column: "state", Terminal: []string{"delivered", "aborted"}},
 		{DB: c.Business, Table: "visual_native_project_removals", Column: "state", Terminal: []string{"done"}},
 		{DB: c.Business, Table: "visual_generation_tasks", Column: "status", Terminal: []string{"completed", "failed", "cancelled"}},
