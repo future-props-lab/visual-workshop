@@ -16,6 +16,6 @@ go build -o .runtime/bin/fpl-visual ./cmd/fpl-visual
 
 `init` 只面向明确的新目录。普通启动只打开已有库，不升级、不接管来源、不重提未知远端任务。媒体与 Agent 执行需要明确声明的引擎环境；正式程序安装会准备私有引擎与媒体工具。源码入口读取本仓库 `.runtime/local-source.json` 的私有 version 2 配置。
 
-`pnpm start`、`pnpm open`、`pnpm status`、`pnpm stop` 使用当前 Go 源码启动器。桌面关闭先收集当前应用编辑器的保存确认；未挂载保存入口、未保存或任务未核清时阻止停止。插件启用只注册，业务请求可按明确配置启动；停用插件只解绑。
+`pnpm start`、`pnpm open`、`pnpm status`、`pnpm stop` 使用当前 Go 源码启动器。桌面保存、窗口与后端所有权、未知任务恢复遵循 [Core 桌面生命周期说明](https://github.com/future-props-lab/fpl-core/blob/main/docs/desktop-lifecycle.md)。插件启用只注册，业务请求可按明确配置启动；停用插件只解绑。
 
 既有外部 Core 根应通过提供方显式停止、保全和 `migrate-embedded` 迁入，不可用新 `init` 覆盖。停止状态下的业务与 Agent 配置转换使用 `upgrade`。具体数据边界见 Core 的 `docs/embedded-go.md`。
