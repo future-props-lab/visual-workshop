@@ -25,7 +25,7 @@ if(!st.isFile()||st.isSymbolicLink()||(st.mode&0o077))throw Error('本地源码�
 const configText=await readFile(manifest,'utf8');
 const q=JSON.parse(configText);
 const fields=['version','visual_binary','visual_root','visual_port','web_root','media_python','media_script','media_tools'];
-if(q.version!==2||Object.keys(q).some(k=>!fields.includes(k)&&k!=='resource_root')||fields.some(k=>!(k in q)))throw Error('本地源码配置字段不匹配');
+if(q.version!==2||Object.keys(q).some(k=>!fields.includes(k)&&k!=='resource_root'&&k!=='identity_issuer')||fields.some(k=>!(k in q)))throw Error('本地源码配置字段不匹配');
 for(const k of fields.filter(k=>!['version','visual_port'].includes(k)))if(typeof q[k]!=='string'||!isAbsolute(q[k]))throw Error('本地源码配置需要明确的绝对路径');
 if(!Number.isInteger(q.visual_port)||q.visual_port<1024||q.visual_port>65535)throw Error('本地端口无效');
 const path=resolve(q.visual_root,'go-owner.json'),ownerFile=await lstat(path);
@@ -33,7 +33,7 @@ if(!ownerFile.isFile()||ownerFile.isSymbolicLink())throw Error('嵌入式工作�
 const owner=JSON.parse(await readFile(path,'utf8'));
 if(owner.application_id!=='dsh-visual-workshop'||owner.runtime!=='go'||owner.embedded_core!==true)throw Error('当前数据仍为历史兼容根，须先显式完成嵌入式迁入');
 if(q.resource_root!==undefined&&(!isAbsolute(q.resource_root)||typeof q.resource_root!=='string'))throw Error('资源库镜像需要明确的绝对路径');
-const env={...process.env,FPL_RESOURCE_LIBRARY_ROOT:q.resource_root||'',FPL_MEDIA_ENGINE_PYTHON:q.media_python,FPL_MEDIA_ENGINE_SCRIPT:q.media_script,FPL_MEDIA_ENGINE_TOOL_DIRECTORY:q.media_tools};
+const env={...process.env,FPL_IDENTITY_ISSUER:q.identity_issuer||process.env.FPL_IDENTITY_ISSUER||'',FPL_RESOURCE_LIBRARY_ROOT:q.resource_root||'',FPL_MEDIA_ENGINE_PYTHON:q.media_python,FPL_MEDIA_ENGINE_SCRIPT:q.media_script,FPL_MEDIA_ENGINE_TOOL_DIRECTORY:q.media_tools};
 async function cli(operation){
  const a=[operation,'--data-root',q.visual_root];
  if(operation==='start')a.push('--port',String(q.visual_port),'--web-root',q.web_root,'--desktop-entry');

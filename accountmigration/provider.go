@@ -7,5 +7,5 @@ import (
 )
 
 func Provider() accountmerge.Provider {
-	return accountmerge.Provider{App: "dsh-visual-workshop", Service: "visual", Projects: "visual_workshop_projects", Port: 9361, Open: schema.Open, Restricted: []string{}}
+	return accountmerge.Provider{App: "dsh-visual-workshop", Service: "visual", Projects: "visual_workshop_projects", Port: 9361, Open: schema.Open, UpgradeBusiness: schema.Upgrade, Restricted: []string{}}
 }

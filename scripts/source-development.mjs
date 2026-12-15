@@ -79,7 +79,7 @@ export async function startSourceDevelopment(options={}){
  if(port===initial.visual_port||port<1024||port>65535)throw Error('热开发端口无效');
  const runtime=resolve(repo,'.runtime/source-development',hash(initial.visual_root).slice(0,16));await mkdir(runtime,{recursive:true,mode:0o700});
  const lease=await claimDevelopmentRecord(resolve(runtime,'controller.json'),{id:randomUUID(),origin,manifest});
- const environment=q=>({...process.env,FPL_DEVELOPMENT_CONTROLLER_PID:String(process.pid),FPL_RESOURCE_LIBRARY_ROOT:q.resource_root||'',FPL_MEDIA_ENGINE_PYTHON:q.media_python,FPL_MEDIA_ENGINE_SCRIPT:q.media_script,FPL_MEDIA_ENGINE_TOOL_DIRECTORY:q.media_tools});
+ const environment=q=>({...process.env,FPL_IDENTITY_ISSUER:q.identity_issuer||process.env.FPL_IDENTITY_ISSUER||'',FPL_DEVELOPMENT_CONTROLLER_PID:String(process.pid),FPL_RESOURCE_LIBRARY_ROOT:q.resource_root||'',FPL_MEDIA_ENGINE_PYTHON:q.media_python,FPL_MEDIA_ENGINE_SCRIPT:q.media_script,FPL_MEDIA_ENGINE_TOOL_DIRECTORY:q.media_tools});
  const cli=async(q,action,...extra)=>{const args=[action,'--data-root',q.visual_root,...extra];if(action==='start')args.push('--port',String(q.visual_port),'--web-root',q.web_root,'--desktop-entry');const result=await execute(q.visual_binary,args,{env:environment(q),timeout:180000,maxBuffer:1<<20});return JSON.parse(result.stdout)};
  const log=options.log||console.log;let server,closed=false,closeRequested=false,working=false,requested=0,timer,desktop,backendState='unchanged',lastError='',startupUnconfirmed=false;
  const publish=(state,error='')=>{backendState=state;lastError=error;server?.ws.send({type:'custom',event:'fpl:backend-update',data:{state}});log(`视觉工坊：${state}${error?'；'+error:''}`)};
