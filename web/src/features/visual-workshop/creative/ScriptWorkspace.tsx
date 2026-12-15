@@ -1,3 +1,7 @@
+import {
+  patchScriptItem, appendScriptShot, removeScriptEntry,
+  retainScriptShotDrafts, moveScriptItem as move,
+} from "./scriptTreeCommands";
 import { shotSettingIds } from "./SettingSummary";
 import { ProjectSettingsDirectory, ProjectSettingEditor, useProjectSettings, type SettingEditorHandle } from "./ProjectSettings";
 import { ScriptContentEditor, type ScriptXmlDraft } from "./ScriptContentEditor";
@@ -64,20 +68,6 @@ const exampleScene = {
     "声音：窗外细雨、杯子轻放在桌面的声音。",
   ].join("\n\n"),
 };
-
-function move<T>(
-  items: T[],
-  id: (item: T) => string,
-  active: string,
-  delta: number,
-) {
-  const from = items.findIndex((item) => id(item) === active);
-  const to = from + delta;
-  if (from < 0 || to < 0 || to >= items.length) return items;
-  const ordered = [...items];
-  [ordered[from], ordered[to]] = [ordered[to], ordered[from]];
-  return ordered;
-}
 
 export default function ScriptWorkspace({
   project,
@@ -218,9 +208,7 @@ export default function ScriptWorkspace({
   function changeGroup(patch: Partial<ScriptGroup>) {
     if (episode && group)
       changeEpisode({
-        scenes: episode.scenes.map((item) =>
-          item.id === group.id ? { ...item, ...patch } : item,
-        ),
+        scenes: patchScriptItem(episode.scenes, group.id, patch),
       });
   }
 
@@ -289,17 +277,14 @@ export default function ScriptWorkspace({
   function updateEpisodes(episodes: Script["episodes"]) {
     if (current && !readOnly) {
       setDraft({ ...current, episodes });
-      const ids = new Set(episodes.flatMap(ep => ep.scenes.flatMap(group => group.shots.map(shot => shot.id))));
-      setXmlDrafts(values => Object.fromEntries(Object.entries(values).filter(([id]) => ids.has(id))));
+      setXmlDrafts((values) => retainScriptShotDrafts(episodes, values));
     }
   }
 
   function changeEpisode(patch: Partial<Script["episodes"][number]>) {
     if (current && episode)
       updateEpisodes(
-        current.episodes.map((item) =>
-          item.id === episode.id ? { ...item, ...patch } : item,
-        ),
+        patchScriptItem(current.episodes, episode.id, patch),
       );
   }
 
@@ -315,64 +300,21 @@ export default function ScriptWorkspace({
   function deleteEntry() {
     if (readOnly || busy || flight.current || !current || !deleteEpisode)
       return;
-    let episodes = current.episodes;
-    if (deleting?.scene && deleteGroup) {
-      episodes = episodes.map((owner) =>
-        owner.id !== deleteEpisode.id
-          ? owner
-          : {
-              ...owner,
-              scenes: owner.scenes.map((g) =>
-                g.id !== deleteGroup.id
-                  ? g
-                  : {
-                      ...g,
-                      shots: g.shots.filter(
-                        (shot) => shot.id !== deleting.scene,
-                      ),
-                    },
-              ),
-            },
-      );
-      if (scene?.id === deleting.scene)
-        selectEntry(deleteEpisode.id, deleteGroup.id);
-    } else if (deleteGroup) {
-      if (
-        deleteGroup.shots.length &&
-        !deleteEpisode.scenes.some(
-          (g) => g.id === deleteDestination && g.id !== deleteGroup.id,
-        )
-      )
-        return;
-      episodes = episodes.map((owner) =>
-        owner.id !== deleteEpisode.id
-          ? owner
-          : {
-              ...owner,
-              scenes: owner.scenes
-                .filter((g) => g.id !== deleteGroup.id)
-                .map((g) =>
-                  g.id === deleteDestination
-                    ? { ...g, shots: [...g.shots, ...deleteGroup.shots] }
-                    : g,
-                ),
-            },
-      );
-      selectEntry(deleteEpisode.id);
-    } else {
-      episodes = episodes.filter((owner) => owner.id !== deleteEpisode.id);
-      if (episode?.id === deleteEpisode.id) selectEntry(episodes[0]?.id ?? "");
-    }
-    updateEpisodes(episodes);
+    const result = removeScriptEntry(current.episodes, deleteEpisode,
+      deleteGroup, deleting?.scene, deleteDestination);
+    if (!result) return;
+    if (result.kind === "shot") {
+      if (scene?.id === deleting?.scene) selectEntry(deleteEpisode.id, deleteGroup!.id);
+    } else if (result.kind === "group") selectEntry(deleteEpisode.id);
+    else if (episode?.id === deleteEpisode.id) selectEntry(result.episodes[0]?.id ?? "");
+    updateEpisodes(result.episodes);
     setDeleting(undefined);
     setSelection(undefined);
   }
   function changeScene(patch: Partial<ScriptScene>) {
     if (group && scene)
       changeGroup({
-        shots: group.shots.map((item) =>
-          item.id === scene.id ? { ...item, ...patch } : item,
-        ),
+        shots: patchScriptItem(group.shots, scene.id, patch),
       });
   }
   function locateSetting(id: string) {
@@ -394,18 +336,12 @@ export default function ScriptWorkspace({
   function createShot(ownerId: string, groupId: string) {
     if (!current || readOnly || busy) return;
     const id = crypto.randomUUID();
-    updateEpisodes(current.episodes.map(item => item.id === ownerId ? {
-      ...item,
-      scenes: item.scenes.map(g => g.id === groupId ? {
-        ...g,
-        shots: [...g.shots, {
-          id,
-          title: `镜头 ${String(g.shots.length + 1).padStart(2, "0")}`,
-          ...exampleScene,
-          blocks: [newBlock("narrative", exampleScene.text)],
-        }],
-      } : g),
-    } : item));
+    updateEpisodes(appendScriptShot(current.episodes, ownerId, groupId, (group) => ({
+      id,
+      title: `镜头 ${String(group.shots.length + 1).padStart(2, "0")}`,
+      ...exampleScene,
+      blocks: [newBlock("narrative", exampleScene.text)],
+    })));
     selectEntry(ownerId, groupId, id);
   }
 
