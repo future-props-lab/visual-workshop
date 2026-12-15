@@ -1,5 +1,5 @@
 import {
-  patchScriptItem, appendScriptShot, removeScriptEntry,
+  patchScriptItem, appendScriptShot, removeScriptEntry, resolveScriptDeletionTarget,
   retainScriptShotDrafts, moveScriptItem as move,
 } from "./scriptTreeCommands";
 import { shotSettingIds } from "./SettingSummary";
@@ -291,17 +291,13 @@ export default function ScriptWorkspace({
   const deleteEpisode = current?.episodes.find(
     (item) => item.id === deleting?.episode,
   );
-  const deleteGroup = deleteEpisode?.scenes.find(
-    (item) => item.id === deleting?.group,
-  );
-  const deleteScene = deleteGroup?.shots.find(
-    (item) => item.id === deleting?.scene,
-  );
+  const resolvedDeletion = resolveScriptDeletionTarget(current?.episodes ?? [], deleting);
+  const deleteGroup = resolvedDeletion && "group" in resolvedDeletion ? resolvedDeletion.group : undefined;
+  const deleteScene = resolvedDeletion?.kind === "shot" ? resolvedDeletion.shot : undefined;
   function deleteEntry() {
-    if (readOnly || busy || flight.current || !current || !deleteEpisode)
+    if (readOnly || busy || flight.current || !current || !deleteEpisode || !deleting || !resolvedDeletion)
       return;
-    const result = removeScriptEntry(current.episodes, deleteEpisode,
-      deleteGroup, deleting?.scene, deleteDestination);
+    const result = removeScriptEntry(current.episodes, deleting, deleteDestination);
     if (!result) return;
     if (result.kind === "shot") {
       if (scene?.id === deleting?.scene) selectEntry(deleteEpisode.id, deleteGroup!.id);
@@ -1019,9 +1015,10 @@ export default function ScriptWorkspace({
       />
       <ConfirmDialog
         open={Boolean(deleteEpisode)}
-        title={`删除${deleting?.scene ? "镜头" : deleting?.group ? "场景" : "整集"}“${deleteScene?.title ?? deleteGroup?.title ?? deleteEpisode?.title ?? ""}”？`}
+        title={`删除${deleting?.scene ? "镜头" : deleting?.group ? "场景" : "整集"}“${resolvedDeletion ? deleteScene?.title ?? deleteGroup?.title ?? deleteEpisode?.title ?? "" : "目标已变化"}”？`}
         description={
           <>
+            {!resolvedDeletion && <p role="status">删除目标已变化，请关闭对话框后重新选择。</p>}
             {!deleting?.scene && !deleting?.group && (
               <p>
                 将删除本集及其全部{" "}
@@ -1062,6 +1059,7 @@ export default function ScriptWorkspace({
         confirmDisabled={
           busy ||
           readOnly ||
+          !resolvedDeletion ||
           Boolean(
             deleteGroup &&
               !deleting?.scene &&

@@ -20,23 +20,53 @@ export function appendScriptShot(
   } : episode);
 }
 
+export type ScriptDeletionTarget = { episode: string; group?: string; scene?: string };
+type ResolvedDeletion =
+  | { kind: "episode"; episode: ScriptEpisode }
+  | { kind: "group"; episode: ScriptEpisode; group: ScriptGroup }
+  | { kind: "shot"; episode: ScriptEpisode; group: ScriptGroup; shot: ScriptScene };
+
+/** Resolve the requested depth exactly; an absent child never means its parent. */
+export function resolveScriptDeletionTarget(
+  episodes: Episodes,
+  target: ScriptDeletionTarget | undefined,
+): ResolvedDeletion | null {
+  if (!target) return null;
+  const episode = episodes.find((item) => item.id === target.episode);
+  if (!episode) return null;
+  const group = episode.scenes.find((item) => item.id === target.group);
+  if (target.group !== undefined && !group) return null;
+  if (target.scene !== undefined) {
+    const shot = group?.shots.find((item) => item.id === target.scene);
+    return group && shot ? { kind: "shot", episode, group, shot } : null;
+  }
+  return target.group !== undefined && group
+    ? { kind: "group", episode, group }
+    : { kind: "episode", episode };
+}
+
 export function removeScriptEntry(
   episodes: Episodes,
-  episode: ScriptEpisode,
-  group: ScriptGroup | undefined,
-  shotId: string | undefined,
+  target: ScriptDeletionTarget,
   destination: string,
 ): { episodes: Episodes; kind: "shot" | "group" | "episode" } | null {
-  if (shotId && group) return {
-    kind: "shot",
-    episodes: episodes.map((owner) => owner.id !== episode.id ? owner : {
-      ...owner,
-      scenes: owner.scenes.map((g) => g.id !== group.id ? g : {
-        ...g, shots: g.shots.filter((shot) => shot.id !== shotId),
+  const resolved = resolveScriptDeletionTarget(episodes, target);
+  if (!resolved) return null;
+  const { episode } = resolved;
+  if (resolved.kind === "shot") {
+    const { group, shot } = resolved;
+    return {
+      kind: "shot",
+      episodes: episodes.map((owner) => owner.id !== episode.id ? owner : {
+        ...owner,
+        scenes: owner.scenes.map((g) => g.id !== group.id ? g : {
+          ...g, shots: g.shots.filter((item) => item.id !== shot.id),
+        }),
       }),
-    }),
-  };
-  if (group) {
+    };
+  }
+  if (resolved.kind === "group") {
+    const { group } = resolved;
     if (group.shots.length && !episode.scenes.some((g) => g.id === destination && g.id !== group.id)) return null;
     return {
       kind: "group",
